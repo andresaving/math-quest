@@ -760,7 +760,7 @@ function show(){
           :`<div class="banner warn">Not quite. Your answer: <b>${esc(fb.ans)}</b><br>The answer is <b>${mt(p.a)}</b>.${p.sol?`<br><span class="muted">${mt(p.sol)}</span>`:''}</div>`)
         :`<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="Type your answer">
           ${s.hint&&p.hint?`<details class="hint"><summary>Need a hint?</summary>${mt(p.hint)}</details>`:''}`}
-      <div class="actions">${fb?`<button class="btn" id="next">Next →</button>${!fb.ok?`<button class="btn ghost" id="mine">My answer means the same thing</button>`:''}`
+      <div class="actions">${fb?`<button class="btn" id="next">Next →</button>${!fb.ok&&fb.ans!=='(stuck)'?`<button class="btn ghost" id="mine">My answer means the same thing</button>`:''}`
         :`<button class="btn" id="check" disabled>Check</button><button class="btn ghost" id="skip">I'm stuck. Show me</button>`}</div></div>`;
   }else if(s.t==='done'){
     const sc=L.score,ex=sc.exit||{right:0,of:0},tot=Object.values(sc).reduce((a,x)=>({right:a.right+x.right,of:a.of+x.of}),{right:0,of:0});
