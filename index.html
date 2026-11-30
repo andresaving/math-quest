@@ -600,7 +600,7 @@ function parent(){
      <label><input type="checkbox" id="brk" ${breaks?'checked':''}> Christmas weeks off</label></div>
    ${verdict}
    ${weeks}
-   <div class="ctrls noprint" style="margin-top:22px"><button class="sbtn" id="print">Print / save PDF</button><button class="sbtn" id="copy">Copy summary</button><button class="sbtn danger" id="reset">Erase all results</button></div>
+   <div class="ctrls noprint" style="margin-top:22px"><button class="sbtn" id="print">Print / save PDF</button><button class="sbtn danger" id="reset">Erase all results</button></div>
    <p class="noprint" style="font-size:13px;opacity:.7;margin-top:10px">${unsent().length?`${unsent().length} result(s) waiting to save to Dad's sheet (will send when online).`:'All results saved to Dad\'s sheet ✓'}</p>
   </div>`;
   $('#toKid').onclick=home;
@@ -609,24 +609,12 @@ function parent(){
   $('#tg').onchange=e=>{S.settings.target=e.target.value;save();parent();};
   $('#brk').onchange=e=>{S.settings.breaks=e.target.checked;save();parent();};
   $('#print').onclick=()=>window.print();
-  $('#copy').onclick=()=>copySummary(plan);
   $('#reset').onclick=()=>{if(confirm('Erase all of Cady\'s results on this device?')){S={results:{},history:[],settings:S.settings};save();parent();}};
   window.scrollTo(0,0);
 }
 function latestDate(){const ds=Object.values(S.results).filter(r=>r&&r.date).map(r=>new Date(r.date));return ds.length?new Date(Math.max(...ds)):null;}
 function iso(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function parseISO(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
-function copySummary(plan){
-  const lines=['Cady Math Map — '+new Date().toLocaleDateString()];
-  for(const id of LADDER.concat(['word'])){const r=S.results[id];const st=statusOf(r);
-    const miss=r&&r.items?r.items.filter(i=>!i.ok).map(i=>`${i.q} → ${i.ans}`).join('; '):'';
-    lines.push(`${SK[id].name}: ${st.label}${id==='facts'&&r&&r.date?` (${r.right}/${r.of}, ${(r.medianMs/1000).toFixed(1)}s)`:''}${miss?` | missed: ${miss}`:''}`);}
-  lines.push(`Plan: ${plan.teachWeeks} teaching weeks, finishes week of ${fmtD(plan.finish)}.`);
-  const txt=lines.join('\n');
-  const done=()=>{const b=$('#copy');b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy summary',1500);};
-  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,()=>fallback());else fallback();
-  function fallback(){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}t.remove();}
-}
 home();
 flush();
 </script>
