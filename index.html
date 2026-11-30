@@ -418,21 +418,30 @@ const LOG_URL='https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRa
 const LOG_FIELD='entry.139038487';
 if(!S.device){S.device=Math.random().toString(36).slice(2,8);save();}
 let flushing=false;
+const OUT='cadyMathMap.outbox';
+const outbox=()=>{try{return JSON.parse(localStorage.getItem(OUT))||[]}catch(e){return[]}};
+const setOutbox=a=>{try{localStorage.setItem(OUT,JSON.stringify(a));}catch(e){}};
+function logAnswer(id,item){const a=outbox();a.push({v:1,kind:'answer',device:S.device,id,name:SK[id]?SK[id].name:id,...item,date:new Date().toISOString()});setOutbox(a);flush();}
 function unsent(){return Object.entries(S.results).filter(([id,r])=>r&&r.date&&!r.sent);}
+function pending(){return unsent().length+outbox().length;}
+async function post(obj){const payload=JSON.stringify(obj);
+  await fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:payload.length<60000,
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({[LOG_FIELD]:payload})});}
 async function flush(){
   if(flushing)return;flushing=true;
-  try{for(const [id,r] of unsent()){
-    const {sent,...rest}=r;
-    const payload=JSON.stringify({v:1,kind:'skill',device:S.device,id,name:SK[id]?SK[id].name:id,...rest});
-    try{await fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:payload.length<60000,
-        headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({[LOG_FIELD]:payload})});
-      if(S.results[id]===r){r.sent=true;save();}}
-    catch(e){break;} // offline: try again later
-  }}finally{flushing=false;}
+  try{
+    while(outbox().length){const a=outbox();
+      try{await post(a[0]);}catch(e){return;} // offline: try again later
+      const b=outbox();b.shift();setOutbox(b);}
+    for(const [id,r] of unsent()){
+      const {sent,...rest}=r;
+      try{await post({v:1,kind:'skill',device:S.device,id,name:SK[id]?SK[id].name:id,...rest});}catch(e){return;}
+      if(S.results[id]===r){r.sent=true;save();}
+    }}finally{flushing=false;}
 }
 window.addEventListener('online',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flush();});
-setInterval(()=>{if(unsent().length)flush();},60000);
+setInterval(()=>{if(pending())flush();},60000);
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -525,6 +534,7 @@ function submit(raw){
   const E=run.entry,sk=SK[E.id],ms=Date.now()-t0;
   const res=raw===null?{ok:false,note:'not learned yet'}:check(Q,raw);
   E.items.push({q:Q.text,lvl:E.lvl+1,ans:raw===null?'—':String(raw),right:Q.canon,ok:res.ok,note:res.note||'',ms});
+  logAnswer(E.id,E.items[E.items.length-1]);
   flash();
   if(sk.sprint){E.fi++;if(E.fi<E.facts.length)return setTimeout(ask,250);
     const sc=scoreSprint(E.items);const missed=E.items.filter(i=>!i.ok).map(i=>i.q);
@@ -601,7 +611,7 @@ function parent(){
    ${verdict}
    ${weeks}
    <div class="ctrls noprint" style="margin-top:22px"><button class="sbtn" id="print">Print / save PDF</button><button class="sbtn danger" id="reset">Erase all results</button></div>
-   <p class="noprint" style="font-size:13px;opacity:.7;margin-top:10px">${unsent().length?`${unsent().length} result(s) waiting to save to Dad's sheet (will send when online).`:'All results saved to Dad\'s sheet ✓'}</p>
+   <p class="noprint" style="font-size:13px;opacity:.7;margin-top:10px">${pending()?`${pending()} item(s) waiting to save to Dad's sheet (will send when online).`:'All results saved to Dad\'s sheet ✓'}</p>
   </div>`;
   $('#toKid').onclick=home;
   app.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>startRun({title:`Check-in: ${SK[b.dataset.re].name}`,ids:[b.dataset.re],stopRule:false}));
@@ -609,7 +619,7 @@ function parent(){
   $('#tg').onchange=e=>{S.settings.target=e.target.value;save();parent();};
   $('#brk').onchange=e=>{S.settings.breaks=e.target.checked;save();parent();};
   $('#print').onclick=()=>window.print();
-  $('#reset').onclick=()=>{if(confirm('Erase all of Cady\'s results on this device?')){S={results:{},history:[],settings:S.settings};save();parent();}};
+  $('#reset').onclick=()=>{if(confirm('Erase all of Cady\'s results on this device?')){S={results:{},history:[],settings:S.settings,device:S.device};save();{const a=outbox();a.push({v:1,kind:'erase',device:S.device,date:new Date().toISOString()});setOutbox(a);flush();}parent();}};
   window.scrollTo(0,0);
 }
 function latestDate(){const ds=Object.values(S.results).filter(r=>r&&r.date).map(r=>new Date(r.date));return ds.length?new Date(Math.max(...ds)):null;}
