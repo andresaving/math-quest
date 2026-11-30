@@ -152,6 +152,49 @@ details.hint{max-width:420px;margin:6px auto;text-align:left;font-size:17px}
 details.rm{margin-top:18px}details.rm .week{margin-left:0}
 
 .rowbtn.locked{opacity:.45;cursor:not-allowed}
+/* ===== game layer ===== */
+.pcard{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#1b2a4a,#2c4377);color:#fff;border-radius:18px;padding:14px 16px;margin:12px 0 18px;box-shadow:0 6px 18px rgba(27,42,74,.25);text-align:left;flex-wrap:wrap}
+.lvbadge{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a8,#d99b26 70%);color:#1b2a4a;display:grid;place-items:center;font-weight:800;font-size:24px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.pinfo{flex:1;min-width:160px}.pname{font-weight:800;font-size:18px}
+.xpbar{height:12px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin:6px 0 4px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#f6c453,#ffde8a);border-radius:8px;transition:width .8s cubic-bezier(.25,0,.25,1)}
+.pmeta{font-size:13px;opacity:.85}.flame{font-size:15px;font-weight:700;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:12px;flex:none}
+.shelf{width:100%;margin-top:4px}.shelf summary{cursor:pointer;font-size:14px;opacity:.9}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
+.st{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 4px;text-align:center;font-size:11px;opacity:.4;filter:grayscale(1)}
+.st span{display:block;font-size:28px}.st b{display:block;font-weight:600;line-height:1.2}
+.st.got{opacity:1;filter:none;background:rgba(255,255,255,.16)}
+.celebrate .stk.new .st{background:var(--gold-soft);color:var(--ink);animation:pop .5s both}
+.celebrate .stk.new .st:nth-child(2){animation-delay:.15s}.celebrate .stk.new .st:nth-child(3){animation-delay:.3s}
+.hud{display:inline-flex;gap:6px;align-items:center}
+.hs,.hc{font-weight:800;font-size:15px;padding:3px 9px;border-radius:20px;background:var(--gold-soft);color:#8a5a00}
+.hc{background:#ffe1d6;color:#b3401f;animation:pop .35s}
+.bossbar{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border-radius:14px;background:#2a1838;color:#fff}
+.bossbar .be{font-size:26px}.bossbar b{flex:1;font-size:15px}.bossbar .hearts{font-size:18px;letter-spacing:2px}
+.bossbar.dead .be{filter:grayscale(1);transform:rotate(90deg)}
+.bosscard{text-align:center;background:linear-gradient(180deg,#2a1838,#3e2256);color:#fff}
+.bosscard .lead{color:#e9dcf5}.bossbig{font-size:96px;animation:wobble 1.6s ease-in-out infinite}
+.banner .gm{font-weight:700;color:#8a5a00}.banner.secb{background:var(--gold-soft);border-color:var(--gold);font-weight:700;animation:pop .4s}
+.pop{animation:pop .35s cubic-bezier(.25,0,.25,1)}.shake{animation:shake .4s}
+.earn{margin:6px 0 10px}.earn .en{font-size:56px;font-weight:900;color:var(--gold);line-height:1}.earn .el{color:var(--soft);font-size:14px}
+.stats{display:flex;justify-content:center;gap:22px;margin:8px 0 12px}.stats b{display:block;font-size:22px}.stats small{color:var(--soft)}
+.celebrate .pcard{margin-top:18px}
+.floatup{position:fixed;left:50%;top:38%;transform:translate(-50%,0);font-weight:900;font-size:30px;color:var(--gold);text-shadow:0 2px 0 #fff,0 3px 8px rgba(0,0,0,.2);pointer-events:none;z-index:60;animation:floatup 1.3s ease-out forwards}
+.floatup.hot{color:#d8431f;font-size:34px}
+.bigtoast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);background:#1b2a4a;color:#fff;border-radius:22px;padding:26px 34px;text-align:center;z-index:70;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:toastin .45s;transition:opacity .4s,transform .4s}
+.bigtoast.out{opacity:0;transform:translate(-50%,-50%) scale(.9)}
+.lvup{font-size:14px;letter-spacing:.08em;color:#f6c453;font-weight:800}.lvn{font-size:54px;font-weight:900}.lvt{font-size:20px;font-weight:700}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:65}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes floatup{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
+@keyframes wobble{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-6px)}}
+.bigtoast{transform:translate(-50%,-50%)}
+@media (prefers-reduced-motion:reduce){.pop,.shake,.hc,.bossbig,.bigtoast,.floatup,.banner.secb,.celebrate .stk.new .st{animation:none!important}}
+@keyframes toastin{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}100%{transform:translate(-50%,-50%) scale(1)}}
+.lvbadge{flex-direction:column;display:flex;justify-content:center;align-items:center;line-height:1}.lvbadge small{font-size:8px;letter-spacing:.08em;font-weight:800;margin-bottom:2px}
+.pmeta{display:flex;justify-content:space-between;gap:10px}.pcard .muted{color:rgba(255,255,255,.7)}
+.flame{display:flex;flex-direction:column;align-items:center;line-height:1.1;filter:grayscale(1);opacity:.6}.flame.on{filter:none;opacity:1}.flame span{font-size:22px}.flame small{font-size:11px;font-weight:600}
 
 </style>
 </head>
@@ -639,7 +682,7 @@ function parent(){
   $('#tg').onchange=e=>{S.settings.target=e.target.value;save();parent();};
   $('#brk').onchange=e=>{S.settings.breaks=e.target.checked;save();parent();};
   $('#print').onclick=()=>window.print();
-  $('#reset').onclick=()=>{if(confirm('Erase all of Cady\'s results on this device?')){S={results:{},history:[],settings:S.settings,device:S.device,kid:S.kid,lessons:S.lessons,lpos:S.lpos};save();{const a=outbox();a.push({v:1,kind:'erase',device:S.device,date:new Date().toISOString()});setOutbox(a);flush();}parent();}};
+  $('#reset').onclick=()=>{if(confirm('Erase all of Cady\'s results on this device?')){S={results:{},history:[],settings:S.settings,device:S.device,kid:S.kid,lessons:S.lessons,lpos:S.lpos,game:S.game,mute:S.mute};save();{const a=outbox();a.push({v:1,kind:'erase',device:S.device,date:new Date().toISOString()});setOutbox(a);flush();}parent();}};
   window.scrollTo(0,0);
 }
 function latestDate(){const ds=Object.values(S.results).filter(r=>r&&r.date).map(r=>new Date(r.date));return ds.length?new Date(Math.max(...ds)):null;}
@@ -678,6 +721,75 @@ function lcheck(right,ans){
   return false;}
 function logLesson(o){const a=outbox();a.push({v:1,kind:'lesson',device:S.device,...o,date:new Date().toISOString()});setOutbox(a);flush();}
 
+/* ===== Game layer: stars, combos, levels, boss battles, stickers, day streaks ===== */
+S.game=S.game||{};
+const LEVELS=[[0,'Number Scout'],[600,'Number Explorer'],[1500,'Math Ranger'],[2700,'Fact Knight'],[4200,'Number Ninja'],[6000,'Math Wizard'],[8200,'Mathlete'],[11000,'Math Champion'],[14500,'Number Legend'],[19000,'Grand Mathmaster'],[25000,'Math Royalty']];
+const STICKERS=[
+ ['first','🎉','First lesson','Finish a lesson'],['combo5','🔥','On fire','5 right in a row'],['combo10','🌋','Volcano','10 right in a row'],
+ ['fast5','⚡','Lightning','5 fast answers in one lesson'],['boss','🏆','Boss beater','Beat a boss'],['perfect','💎','Flawless','Beat a boss without a miss'],
+ ['grit','💪','Never quit','Finish a lesson that was really hard'],['brave','🦁','Brave','A whole lesson with no "I\'m stuck"'],
+ ['streak3','📅','3-day streak','Lessons 3 school days in a row'],['streak5','🗓️','5-day streak','Lessons 5 school days in a row'],
+ ['review','🔁','Comeback','Finish a review'],['lvl5','👑','Number Ninja','Reach level 5']];
+const BOSSES=[['👾','The Carry Goblin'],['🐉','Borrow Dragon'],['🦖','Times-Rex'],['👹','Captain Remainder'],['🤖','Robo-Regroup'],['🦑','The Kraken of Tens'],['🧌','Bridge Troll'],['👻','The Fraction Phantom'],['🦂','Scorpion of Zeros'],['🐙','Octo-Multiplier']];
+const boss=d=>BOSSES[Math.floor(d*2)%BOSSES.length];
+function G(k){const g=S.game[k]=S.game[k]||{stars:0,best:0,days:[],stickers:{},seen:0};
+  if(!g.seeded){g.seeded=1;Object.entries(S.lessons[k]||{}).forEach(([d,x])=>{const r=Object.values(x.score||{}).reduce((a,s)=>a+(s.right||0),0);g.stars+=r*10;addDay(g,x.date);g.stickers.first=g.stickers.first||x.date;if(!Number.isInteger(+d))g.stickers.review=g.stickers.review||x.date;});}
+  return g;}
+const levelOf=st=>{let i=0;LEVELS.forEach(([t],j)=>{if(st>=t)i=j;});return i;};
+const ymd=d=>{const x=new Date(d);return`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;};
+function addDay(g,d){const t=ymd(d||Date.now());if(!g.days.includes(t))g.days.push(t);g.days.sort();}
+function streak(g){ // school days in a row (weekends don't break it), counting back from today or the last school day
+  const set=new Set(g.days);let n=0,d=new Date();d.setHours(12);
+  if(!set.has(ymd(d))){do d.setDate(d.getDate()-1);while(d.getDay()===0||d.getDay()===6);}
+  while(set.has(ymd(d))){n++;do d.setDate(d.getDate()-1);while(d.getDay()===0||d.getDay()===6);}
+  return n;}
+/* sound: soft lo-fi tones (same voice as CateKids) */
+let AC=null,SFX=null;
+function tone(freqs,dur=.09){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  if(!SFX){SFX=AC.createBiquadFilter();SFX.type='lowpass';SFX.frequency.value=1800;const v=AC.createGain();v.gain.value=1.2;SFX.connect(v);v.connect(AC.destination);}
+  freqs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f>1000?f/2:f;const t=AC.currentTime+i*dur;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur*2.2);o.connect(g);g.connect(SFX);o.start(t);o.stop(t+dur*2.4);});}catch(e){}}
+const sfx={ding:()=>tone([660,880,1320],.07),combo:n=>tone([660,880,1320,1320*Math.pow(2,Math.min(n,8)/12)],.06),miss:()=>tone([220,185],.12),
+  hit:()=>tone([330,262,196,523],.06),fanfare:()=>tone([523,659,784,1047,1319],.09),level:()=>tone([392,523,659,784,1047,1319,1568],.08),pop:()=>tone([880,1175],.05)};
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(n=140){if(calm())return;let c=$('#fx');if(!c){c=document.createElement('canvas');c.id='fx';document.body.appendChild(c);}
+  const x=c.getContext('2d'),dp=devicePixelRatio||1,W=c.width=innerWidth*dp,H=c.height=innerHeight*dp,cols=['#d99b26','#1b2a4a','#2e8b57','#3a7bbf','#c8553d','#f6d365'];
+  const ps=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*28*dp,vy:(-Math.random()*22-6)*dp,s:(6+Math.random()*10)*dp,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let t=0;(function f(){x.clearRect(0,0,W,H);t++;ps.forEach(p=>{p.vy+=.9*dp;p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore();});
+    if(t<120)requestAnimationFrame(f);else x.clearRect(0,0,W,H);})();}
+function floatUp(txt,cls=''){const e=document.createElement('div');e.className='floatup '+cls;e.textContent=txt;document.body.appendChild(e);setTimeout(()=>e.remove(),1300);}
+function toastBig(html,ms=2200){const e=document.createElement('div');e.className='bigtoast';e.innerHTML=html;document.body.appendChild(e);setTimeout(()=>e.classList.add('out'),ms);setTimeout(()=>e.remove(),ms+500);}
+function award(k,n){const g=G(k),before=levelOf(g.stars);g.stars+=n;const after=levelOf(g.stars);
+  if(after>before){setTimeout(()=>{sfx.level();confetti(200);toastBig(`<div class="lvup">LEVEL UP!</div><div class="lvn">Level ${after+1}</div><div class="lvt">${LEVELS[after][1]}</div>`,2600);},450);
+    if(after>=4)sticker(k,'lvl5');}}
+function sticker(k,id){const g=G(k);if(g.stickers[id])return false;g.stickers[id]=new Date().toISOString();(L&&L.g?(L.g.newSt=L.g.newSt||[]).push(id):0);return true;}
+const stk=id=>STICKERS.find(s=>s[0]===id);
+function playerCard(k){const g=G(k),lv=levelOf(g.stars),[lo,name]=LEVELS[lv],hi=(LEVELS[lv+1]||[lo+2000])[0],pct=Math.min(100,Math.round(100*(g.stars-lo)/(hi-lo))),st=streak(g);
+  return`<div class="pcard"><div class="lvbadge"><small>LEVEL</small>${lv+1}</div><div class="pinfo"><div class="pname">${esc(name)}</div>
+    <div class="xpbar"><i style="width:${pct}%"></i></div><div class="pmeta"><span>⭐ <b>${g.stars.toLocaleString()}</b></span><span class="muted">${(hi-g.stars).toLocaleString()} to Level ${lv+2}</span></div></div>
+    <div class="flame ${st?'on':''}" title="School days in a row"><span>🔥</span><b>${st}</b><small>day${st===1?'':'s'}</small></div>
+    <details class="shelf"><summary>My stickers: ${Object.keys(g.stickers).length} of ${STICKERS.length}</summary><div class="stk">${STICKERS.map(([id,e,n,how])=>g.stickers[id]?`<div class="st got"><span>${e}</span><b>${n}</b></div>`:`<div class="st"><span>?</span><b>${how}</b></div>`).join('')}</div></details></div>`;}
+/* scoring one answer */
+function gameAnswer(s,ok,ms,stuck){const g=L.g;let pts=0,msg='';
+  if(ok){g.combo++;g.best=Math.max(g.best,g.combo);pts=10;
+    const fast=ms<7000&&s.part!=='word'&&String(s.p.q).length<40;if(fast){pts+=5;g.fast++;msg+='⚡ Fast! ';}
+    if(g.combo>=5){pts+=10;}else if(g.combo>=3){pts+=5;}
+    if(g.combo>=3)msg+=`🔥 ${g.combo} in a row! `;
+    if(s.part==='exit'){g.boss=Math.max(0,g.boss-1);sfx.hit();}else g.combo>=3?sfx.combo(g.combo):sfx.ding();
+    if(g.combo===5)sticker(L.k,'combo5');if(g.combo===10)sticker(L.k,'combo10');if(g.fast===5)sticker(L.k,'fast5');
+  }else{if(g.combo>=3)msg='Streak ended. Start a new one! ';g.combo=0;stuck?g.stuck++:g.miss++;if(!stuck)sfx.miss();}
+  g.stars+=pts;g.last={pts,msg};if(pts){award(L.k,pts);floatUp(`+${pts} ⭐`,g.combo>=3?'hot':'');}
+  return pts;}
+function sectionEnd(s){ // called after answering the last question of a part
+  const sc=L.score[s.part];if(!sc||s.part==='exit')return;const pct=sc.right/sc.of;
+  if(pct>=.8){const b=pct===1?30:15;L.g.stars+=b;award(L.k,b);L.g.sec=`${s.label} cleared${pct===1?' perfectly':''}! +${b} ⭐ bonus`;}}
+function gameFinish(){const k=L.k,g=G(k),lg=L.g,ex=L.score.exit||{right:0,of:0};let bonus=25;
+  addDay(g,Date.now());sticker(k,'first');if(!Number.isInteger(+L.d))sticker(k,'review');
+  if(ex.of&&lg.boss===0){bonus+=100;sticker(k,'boss');if(ex.right===ex.of)sticker(k,'perfect');}else if(ex.of&&lg.boss<=1)bonus+=40;
+  if(!lg.stuck)sticker(k,'brave');if(lg.miss+lg.stuck>=10)sticker(k,'grit');
+  const st=streak(g);if(st>=3)sticker(k,'streak3');if(st>=5)sticker(k,'streak5');
+  g.best=Math.max(g.best||0,lg.best);lg.bonus=bonus;lg.stars+=bonus;award(k,bonus);save();}
+
 /* ---------- who's doing math ---------- */
 function home(){
   run=null;L=null;
@@ -693,11 +805,13 @@ function home(){
     return`<button class="part small ${done?'done':''}" data-part="${p.n}"><div class="num">${done?'✓':p.n}</div><div><h3>${p.title}</h3><p>${p.blurb}</p></div><div class="go">${done?'Done!':'Start →'}</div></button>`;}).join('')}</div>`:'';
   app.innerHTML=`<header class="top"><h1>Math Map</h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
    <div class="hello">Hi ${nm}!</div>
+   ${playerCard(k)}
    <p class="lead">Today's lesson is ready. Do it with Mom or Dad. When you see "Read together", stop and read it with them.</p>
    ${todayCard}
    ${ds.length?`<details class="all"><summary>All my lessons</summary><div class="rows">${list}</div></details>`:''}
    ${map}
-   <div class="actions noprint"><button class="link" id="switch">Not ${nm}? Switch</button></div>`;
+   <div class="actions noprint"><button class="link" id="switch">Not ${nm}? Switch</button><button class="link" id="mute">${S.mute?'🔇 Sound off':'🔊 Sound on'}</button></div>`;
+  $('#mute').onclick=()=>{S.mute=!S.mute;save();home();if(!S.mute)sfx.ding();};
   const t=$('#today');if(t)t.onclick=()=>startLesson(k,nd);
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>startLesson(k,+b.dataset.day));
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{const p=PARTS[+b.dataset.part-1];startRun({title:`Part ${p.n}: ${p.title}`,ids:p.ids,stopRule:true});});
@@ -707,7 +821,7 @@ function home(){
 function picker(){
   app.innerHTML=`<header class="top"><h1>Math Map</h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
    <div class="hello">Who's doing math?</div><p class="lead">Tap your name.</p>
-   <div class="parts">${Object.keys(KIDS).map(k=>`<button class="part" data-kid="${k}"><div class="num">${kidName(k)[0]}</div><div><h3>${kidName(k)}</h3><p>${days(k).length?`${days(k).filter(d=>doneOf(k,d)).length} of ${days(k).length} lessons done`:'Lessons coming soon'}</p></div><div class="go">Go →</div></button>`).join('')}</div>`;
+   <div class="parts">${Object.keys(KIDS).map(k=>`<button class="part" data-kid="${k}"><div class="num">${kidName(k)[0]}</div><div><h3>${kidName(k)}</h3><p>Level ${levelOf(G(k).stars)+1} ${LEVELS[levelOf(G(k).stars)][1]} · ⭐ ${G(k).stars.toLocaleString()}</p></div><div class="go">Go →</div></button>`).join('')}</div>`;
   app.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{S.kid=b.dataset.kid;save();home();});
   $('#toParent').onclick=parent;
 }
@@ -723,18 +837,21 @@ function screensFor(l){
   (l.guided||[]).forEach((p,i,a)=>sc.push({t:'q',part:'guided',label:'Together',p,i,n:a.length,hint:true}));
   (l.practice||[]).forEach((p,i,a)=>sc.push({t:'q',part:'practice',label:'On my own',p,i,n:a.length}));
   (l.wordProblems||[]).forEach((w,i,a)=>sc.push({t:'q',part:'word',label:'Word problems',p:{q:w.story,a:w.a,sol:w.solution},i,n:a.length,words:true}));
-  (l.exitTicket||[]).forEach((p,i,a)=>sc.push({t:'q',part:'exit',label:'Exit ticket',p,i,n:a.length}));
+  if((l.exitTicket||[]).length)sc.push({t:'boss'});
+  (l.exitTicket||[]).forEach((p,i,a)=>sc.push({t:'q',part:'exit',label:'Boss battle',p,i,n:a.length}));
   sc.push({t:'done'});return sc;}
 function startLesson(k,d){if(!doneOf(k,d)&&d!==nextDay(k))return home();
   const l=lessonOf(k,d);if(!l)return home();
   const pos=S.lpos[k];
   L={k,d,l,sc:screensFor(l),i:(pos&&pos.day===d)?pos.i:0,score:(pos&&pos.day===d&&pos.score)||{}};
+  L.g=(pos&&pos.day===d&&pos.g)||{stars:0,combo:0,best:0,fast:0,stuck:0,miss:0,boss:(l.exitTicket||[]).length};G(k);
   if(L.i>=L.sc.length-1)L.i=0;
   show();}
-function savePos(){S.lpos[L.k]={day:L.d,i:L.i,score:L.score};save();}
+function savePos(){S.lpos[L.k]={day:L.d,i:L.i,score:L.score,g:L.g};save();}
 function go(n){L.i=Math.max(0,Math.min(L.sc.length-1,L.i+n));savePos();show();}
 function lhead(label){const pct=Math.round(100*L.i/(L.sc.length-1));
-  return`<div class="qhead"><span>${esc(kidName(L.k))} · ${dayName(L.d)}${label?` · ${esc(label)}`:''}</span><span class="muted">${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div>`;}
+  return`<div class="qhead"><span>${esc(kidName(L.k))} · ${dayName(L.d)}${label?` · ${esc(label)}`:''}</span><span class="hud"><span class="hs">⭐ ${L.g.stars}</span>${L.g.combo>=2?`<span class="hc">🔥 ${L.g.combo}</span>`:''}</span></div><div class="bar"><i style="width:${pct}%"></i></div>${L.sc[L.i].part==='exit'||L.sc[L.i].t==='boss'?bossBar():''}`;}
+function bossBar(){const [e,n]=boss(L.d),hp=L.g.boss,max=(L.l.exitTicket||[]).length;return`<div class="bossbar ${hp?'':'dead'}"><span class="be">${e}</span><b>${esc(n)}</b><span class="hearts">${'❤️'.repeat(hp)}${'🖤'.repeat(max-hp)}</span></div>`;}
 const navBack=`<div class="actions noprint"><button class="link" id="lquit">Take a break (it remembers where you are)</button></div>`;
 function show(){
   const s=L.sc[L.i],l=L.l;let h='';
@@ -755,20 +872,28 @@ function show(){
   }else if(s.t==='tricks'){
     h=`${lhead('Memory tricks')}<div class="card"><div class="tag">🧠 Memory tricks</div>${(l.memoryTricks||[]).map(t=>`<div class="trick"><div class="tf">${mt(t.fact)}</div><div>${mt(t.trick)}</div></div>`).join('')}
       <div class="actions"><button class="btn" id="next">Next →</button></div></div>`;
+  }else if(s.t==='boss'){const [e,n]=boss(L.d);
+    h=`${lhead('Boss battle')}<div class="card bosscard"><div class="bossbig">${e}</div><h2>${esc(n)} appears!</h2><p class="lead">Every right answer knocks off one of his hearts. Knock off all ${(l.exitTicket||[]).length} to beat him and win <b>+100 ⭐</b>.</p>
+      <div class="actions"><button class="btn gold" id="next">Fight! ⚔️</button></div></div>`;
   }else if(s.t==='q'){
     const p=s.p,fb=L.fb;
     h=`${lhead(`${s.label} ${s.i+1} of ${s.n}`)}<div class="card qcard">
       <div class="qmain ${s.words||String(p.q).length>40?'words':''}">${mt(p.q)}</div>
-      ${fb?(fb.ok?`<div class="banner good"><b>${fb.self?'Great!':'Yes! ✓'}</b> ${fb.self?'':''}${p.sol?`<br><span class="muted">${mt(p.sol)}</span>`:''}</div>`
-          :`<div class="banner warn">Not quite. Your answer: <b>${esc(fb.ans)}</b><br>The answer is <b>${mt(p.a)}</b>.${p.sol?`<br><span class="muted">${mt(p.sol)}</span>`:''}</div>`)
+      ${fb?(fb.ok?`<div class="banner good pop"><b>${fb.self?'Great!':s.part==='exit'?'Hit! 💥':'Yes! ✓'}</b> ${fb.self?'':`<span class="gm">${L.g.last&&L.g.last.pts?`+${L.g.last.pts} ⭐ `:''}${esc(L.g.last&&L.g.last.msg||'')}</span>`} ${fb.self?'':''}${p.sol?`<br><span class="muted">${mt(p.sol)}</span>`:''}</div>`
+          :`<div class="banner warn">Not quite. Your answer: <b>${esc(fb.ans)}</b><br>The answer is <b>${mt(p.a)}</b>.${L.g.last&&L.g.last.msg?`<br><span class="gm">${esc(L.g.last.msg)}</span>`:''}${p.sol?`<br><span class="muted">${mt(p.sol)}</span>`:''}</div>`)
         :`<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="Type your answer">
           ${s.hint&&p.hint?`<details class="hint"><summary>Need a hint?</summary>${mt(p.hint)}</details>`:''}`}
-      <div class="actions">${fb?`<button class="btn" id="next">Next →</button>${!fb.ok&&fb.ans!=='(stuck)'?`<button class="btn ghost" id="mine">My answer means the same thing</button>`:''}`
+      ${fb&&L.g.sec?`<div class="banner secb">🎯 ${esc(L.g.sec)}</div>`:''}<div class="actions">${fb?`<button class="btn" id="next">Next →</button>${!fb.ok&&fb.ans!=='(stuck)'?`<button class="btn ghost" id="mine">My answer means the same thing</button>`:''}`
         :`<button class="btn" id="check" disabled>Check</button><button class="btn ghost" id="skip">I'm stuck. Show me</button>`}</div></div>`;
   }else if(s.t==='done'){
     const sc=L.score,ex=sc.exit||{right:0,of:0},tot=Object.values(sc).reduce((a,x)=>({right:a.right+x.right,of:a.of+x.of}),{right:0,of:0});
-    h=`<div class="card celebrate"><div class="big">⭐️</div><h2>${dayName(L.d)} done, ${esc(kidName(L.k))}!</h2>
-      <p class="lead">Exit ticket: ${ex.right} of ${ex.of}. All together: ${tot.right} of ${tot.of}.</p>
+    const g=L.g,[be,bn]=boss(L.d),won=ex.of&&g.boss===0,ns=(g.newSt||[]).map(stk).filter(Boolean);
+    h=`<div class="card celebrate"><div class="big">${won?'🏆':'⭐️'}</div><h2>${dayName(L.d)} done, ${esc(kidName(L.k))}!</h2>
+      <div class="earn"><div class="en" data-to="${g.stars}">0</div><div class="el">stars this lesson</div></div>
+      <div class="stats"><div><b>${tot.right}/${tot.of}</b><small>right</small></div><div><b>🔥 ${g.best}</b><small>best streak</small></div><div><b>⚡ ${g.fast}</b><small>fast answers</small></div></div>
+      <p class="lead">${ex.of?(won?`You beat ${esc(bn)} ${be}! +100 ⭐`:g.boss<=1?`${esc(bn)} barely got away (+40 ⭐). Next time!`:`${esc(bn)} got away this time. You'll get him next time!`):''}</p>
+      ${ns.length?`<h3>New sticker${ns.length>1?'s':''}!</h3><div class="stk new">${ns.map(([id,e,n])=>`<div class="st got"><span>${e}</span><b>${n}</b></div>`).join('')}</div>`:''}
+      ${playerCard(L.k)}
       <div class="actions"><button class="btn gold" id="fin">Back to my Math Map</button></div></div>`;
   }
   app.innerHTML=h+(s.t==='done'?'':navBack);
@@ -781,22 +906,26 @@ function show(){
     inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();answer(inp.value.trim());}};
     c.onclick=()=>answer(inp.value.trim());q('#skip').onclick=()=>answer(null);
     if(!('ontouchstart' in window))inp.focus();}
-  if(q('#mine'))q('#mine').onclick=()=>{const p=L.sc[L.i].part;L.score[p].right++;L.fb.ok=true;L.fb.self=true;savePos();
+  if(q('#mine'))q('#mine').onclick=()=>{const p=L.sc[L.i].part;L.score[p].right++;L.fb.ok=true;L.fb.self=true;if(L.sc[L.i].part==='exit'&&L.g.boss>0)L.g.boss--;L.g.stars+=10;award(L.k,10);L.g.last={pts:10,msg:''};sfx.ding();savePos();
     logLesson({kid:L.k,day:L.d,part:p,q:L.sc[L.i].p.q,right:L.sc[L.i].p.a,ans:L.fb.ans,ok:true,self:true,note:'marked same by her'});show();};
   if(q('#fin'))q('#fin').onclick=()=>{L=null;home();};
+  if(s.t==='done'){const en=$('.earn .en');if(en){const to=+en.dataset.to,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1200);en.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})(t0);}
+    if(!L.g.cele){L.g.cele=1;savePos();sfx.fanfare();confetti(220);}}
   window.scrollTo(0,0);
 }
 function answer(raw){
   const s=L.sc[L.i],ok=raw!==null&&lcheck(s.p.a,raw),ms=Date.now()-(L.t0||Date.now());L.t0=0;
   const sc=L.score[s.part]=L.score[s.part]||{right:0,of:0};sc.of++;if(ok)sc.right++;
+  L.g.sec=null;gameAnswer(s,ok,ms,raw===null);const nx=L.sc[L.i+1];if(!nx||nx.part!==s.part)sectionEnd(s);
   L.fb={ok,ans:raw===null?'(stuck)':raw};savePos();
   logLesson({kid:L.k,day:L.d,part:s.part,n:s.i+1,q:s.p.q,right:s.p.a,ans:raw===null?'—':raw,ok,ms});
   if(L.sc[L.i+1]&&L.sc[L.i+1].t==='done')finishLesson();
-  show();}
+  show();if(!ok&&!calm()){const c=$('.qcard');if(c)c.classList.add('shake');}}
 function finishLesson(){
   S.lessons[L.k]=S.lessons[L.k]||{};
   S.lessons[L.k][L.d]={date:new Date().toISOString(),exit:L.score.exit||{right:0,of:0},score:L.score};
-  save();logLesson({kind:'lessonDone',kid:L.k,day:L.d,title:L.l.title,score:L.score});
+  gameFinish();
+  save();logLesson({kind:'lessonDone',kid:L.k,day:L.d,title:L.l.title,score:L.score,stars:L.g.stars});
 }
 
 /* ---------- parent page: lesson roadmaps + progress (shown above the Math Map report) ---------- */
