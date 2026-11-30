@@ -151,6 +151,8 @@ details.hint{max-width:420px;margin:6px auto;text-align:left;font-size:17px}
 .celebrate{text-align:center}.celebrate .big{font-size:64px}.celebrate h2{color:var(--navy)}
 details.rm{margin-top:18px}details.rm .week{margin-left:0}
 
+.rowbtn.locked{opacity:.45;cursor:not-allowed}
+
 </style>
 </head>
 <body>
@@ -685,7 +687,7 @@ function home(){
   const resume=pos&&pos.day===nd&&pos.i>0;
   const todayCard=today?`<button class="part today" id="today"><div class="num">${nd}</div><div><h3>${mt(today.title)}</h3><p>${mt(today.goal)}</p></div><div class="go">${resume?'Keep going →':'Start →'}</div></button>`
     :ds.length?`<div class="card"><b>All ${ds.length} lessons done!</b> <span class="muted">New lessons are on the way.</span></div>`:`<div class="card muted">Lessons are on the way.</div>`;
-  const list=ds.map(d=>{const l=lessonOf(k,d),dn=doneOf(k,d);return`<button class="rowbtn ${dn?'done':''}" data-day="${d}"><span class="dn">${dn?'✓':d}</span><span class="tt">${mt(l.title)}</span>${dn&&dn.exit?`<span class="muted">${dn.exit.right}/${dn.exit.of}</span>`:''}</button>`;}).join('');
+  const list=ds.map(d=>{const l=lessonOf(k,d),dn=doneOf(k,d),lk=!dn&&d!==nd;return`<button class="rowbtn ${dn?'done':''}${lk?' locked':''}" data-day="${d}"${lk?' disabled title="Finish the day before first"':''}><span class="dn">${dn?'✓':lk?'🔒':d}</span><span class="tt">${mt(l.title)}</span>${dn&&dn.exit?`<span class="muted">${dn.exit.right}/${dn.exit.of}</span>`:''}</button>`;}).join('');
   const map=k==='cady'?`<h2 class="sec">Math Map check-ups</h2><div class="parts">${PARTS.map(p=>{const done=partDone(p);
     return`<button class="part small ${done?'done':''}" data-part="${p.n}"><div class="num">${done?'✓':p.n}</div><div><h3>${p.title}</h3><p>${p.blurb}</p></div><div class="go">${done?'Done!':'Start →'}</div></button>`;}).join('')}</div>`:'';
   app.innerHTML=`<header class="top"><h1>Math Map</h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
@@ -722,7 +724,7 @@ function screensFor(l){
   (l.wordProblems||[]).forEach((w,i,a)=>sc.push({t:'q',part:'word',label:'Word problems',p:{q:w.story,a:w.a,sol:w.solution},i,n:a.length,words:true}));
   (l.exitTicket||[]).forEach((p,i,a)=>sc.push({t:'q',part:'exit',label:'Exit ticket',p,i,n:a.length}));
   sc.push({t:'done'});return sc;}
-function startLesson(k,d){
+function startLesson(k,d){if(!doneOf(k,d)&&d!==nextDay(k))return home();
   const l=lessonOf(k,d);if(!l)return home();
   const pos=S.lpos[k];
   L={k,d,l,sc:screensFor(l),i:(pos&&pos.day===d)?pos.i:0,score:(pos&&pos.day===d&&pos.score)||{}};
