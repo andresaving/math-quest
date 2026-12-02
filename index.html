@@ -762,10 +762,17 @@ function screenSpeech(){const s=L.sc[L.i],l=L.l;
   if(s.t==='tricks')return (l.memoryTricks||[]).map(t=>t.fact+'. '+t.trick).join('. ');
   if(s.t==='boss'){const [,n]=boss(L.d);return `${n} appears! Every right answer knocks off one of his hearts.`;}
   if(s.t==='q'){const p=s.p,fb=L.fb;if(!fb)return p.q;return fb.ok?`Yes! ${p.sol||''}`:`Not quite. The answer is ${p.a}. ${p.sol||''}`;}
-  if(s.t==='done')return `${dayName(L.d)} done, ${kidName(L.k)}! Great work!`;return '';}
+  if(s.t==='done')return L.pass===false?failSay():`${dayName(L.d)} done, ${kidName(L.k)}! Great work!`;return '';}
+function failSay(){const n=kidName(L.k);return `Good try, ${n}! You got ${Math.round(L.pct*100)} percent. You need 80 percent to unlock the next lesson, so we will do this one again. Every time you practice, it gets easier!`;}
 const days=k=>Object.keys((LESSONS[k]&&LESSONS[k].days)||{}).map(Number).sort((a,b)=>a-b);
 const lessonOf=(k,d)=>LESSONS[k]&&LESSONS[k].days&&LESSONS[k].days[d];
-const doneOf=(k,d)=>S.lessons[k]&&S.lessons[k][d];
+/* 80% gate (Andres 2026-12-02): a lesson only counts as passed at 80%+ of the non-warmup questions.
+   Lessons before GATE_FROM were finished under the old rule and stay passed. A failed lesson stays "next" and repeats. */
+const PASS=.8,GATE_FROM={soren:3.7,ada:3.5,cady:6.6};
+function pctOf(sc){const v=Object.entries(sc||{}).filter(([p])=>p!=='warmup').map(([,x])=>x);const t=(v.length?v:Object.values(sc||{})).reduce((a,x)=>({r:a.r+(x.right||0),o:a.o+(x.of||0)}),{r:0,o:0});return t.o?t.r/t.o:0;}
+const triedOf=(k,d)=>S.lessons[k]&&S.lessons[k][d];
+const passOf=(k,d,rec)=>rec&&(d<(GATE_FROM[k]||0)||pctOf(rec.score)>=PASS);
+const doneOf=(k,d)=>{const r=triedOf(k,d);return passOf(k,d,r)?r:null;};
 const dayName=d=>Number.isInteger(+d)?`Day ${d}`:'Review';
 function nextDay(k){return days(k).find(d=>!doneOf(k,d))||null;}
 /* math text: [] -> box, "a x b" -> ×, spaced "a / b" -> ÷ (unspaced 3/4 stays a fraction) */
@@ -913,7 +920,7 @@ function preSpeech(){const s=L.sc[L.i],l=L.l,r=L.reveal||0;
   if(s.t==='explain'){const st=explainSteps(l)[r];return st?st.say+(tryOn(st.show)?' Type the missing number.':''):'';}
   if(s.t==='example'){const st=exSteps(s.e);return r===0?`Watch how it's done. ${s.e.problem}`:r<=st.length?st[r-1].say+(tryOn(st[r-1].show)?' Type the missing number.':''):`The answer is ${s.e.answer}.`;}
   if(s.t==='q'){const p=s.p,fb=L.fb;if(L.hint&&!fb)return p.hint||'';if(!fb)return p.q;return fb.ok?`Yes! ${p.sol||''}`:`Not quite. The answer is ${p.a}. ${p.sol||''}`;}
-  if(s.t==='done'){const g=L.g;return `${dayName(L.d)} done, ${kidName(L.k)}! You got ${g.stars} stars! Tap the house to go back.`;}
+  if(s.t==='done'){const g=L.g;return L.pass===false?failSay()+` You got ${g.stars} stars! Tap the house to go back.`:`${dayName(L.d)} done, ${kidName(L.k)}! You got ${g.stars} stars! Tap the house to go back.`;}
   return screenSpeech();}
 /* L.tr = this step's try: {v:typed, ok} once answered */
 const tryOn=sh=>solveShow(sh)!=null;
@@ -1031,8 +1038,9 @@ function screensFor(l,k){
   sc.push({t:'done'});return sc;}
 function startLesson(k,d){if(!doneOf(k,d)&&d!==nextDay(k))return home();
   const l=lessonOf(k,d);if(!l)return home();
-  const pos0=S.lpos[k],pos=(pos0&&pos0.day===d&&(pos0.rev||0)!==(l.rev||0))?null:pos0; // lesson rewritten since she saved: start it fresh
-  L={k,d,l,sc:screensFor(l,k),i:(pos&&pos.day===d)?pos.i:0,score:(pos&&pos.day===d&&pos.score)||{}};
+  const pos0=S.lpos[k];let pos=(pos0&&pos0.day===d&&(pos0.rev||0)!==(l.rev||0))?null:pos0; // lesson rewritten since she saved: start it fresh
+  const sc0=screensFor(l,k);if(pos&&pos.day===d&&pos.i>=sc0.length-1)pos=null; // finished (e.g. failed the 80% gate): a retry starts fresh
+  L={k,d,l,sc:sc0,i:(pos&&pos.day===d)?pos.i:0,score:(pos&&pos.day===d&&pos.score)||{}};
   L.g=(pos&&pos.day===d&&pos.g)||{stars:0,combo:0,best:0,fast:0,stuck:0,miss:0,boss:(l.exitTicket||[]).length};G(k);
   if(pos&&pos.day===d&&pos.key){const j=L.sc.findIndex(x=>skey(x)===pos.key);if(j>=0)L.i=j;}
   if(L.i>=L.sc.length-1)L.i=0;
@@ -1085,7 +1093,7 @@ function show(){
   }else if(s.t==='done'){
     const sc=L.score,ex=sc.exit||{right:0,of:0},tot=Object.values(sc).reduce((a,x)=>({right:a.right+x.right,of:a.of+x.of}),{right:0,of:0});
     const g=L.g,[be,bn]=boss(L.d),won=ex.of&&g.boss===0,ns=(g.newSt||[]).map(stk).filter(Boolean);
-    h=`<div class="card celebrate"><div class="big">${won?'🏆':'⭐️'}</div><h2>${dayName(L.d)} done, ${esc(kidName(L.k))}!</h2>
+    h=`<div class="card celebrate"><div class="big">${won?'🏆':'⭐️'}</div><h2>${L.pass===false?`Good try, ${esc(kidName(L.k))}!`:`${dayName(L.d)} done, ${esc(kidName(L.k))}!`}</h2>${L.pass===false?`<p class="lead">You got <b>${Math.round(L.pct*100)}%</b>. 80% unlocks the next lesson, so this one comes back next time. Practice makes it easy! 💪</p>`:''}
       <div class="earn"><div class="en" data-to="${g.stars}">0</div><div class="el">stars this lesson</div></div>
       <div class="stats"><div><b>${tot.right}/${tot.of}</b><small>right</small></div><div><b>🔥 ${g.best}</b><small>best streak</small></div><div><b>⚡ ${g.fast}</b><small>fast answers</small></div></div>
       <p class="lead">${ex.of?(won?`You beat ${esc(bn)} ${be}! +100 ⭐`:g.boss<=1?`${esc(bn)} barely got away (+40 ⭐). Next time!`:`${esc(bn)} got away this time. You'll get him next time!`):''}</p>
@@ -1125,8 +1133,9 @@ function answer(raw){
 function finishLesson(){
   S.lessons[L.k]=S.lessons[L.k]||{};
   S.lessons[L.k][L.d]={date:new Date().toISOString(),exit:L.score.exit||{right:0,of:0},score:L.score};
+  L.pct=pctOf(L.score);L.pass=!!passOf(L.k,L.d,S.lessons[L.k][L.d]);
   gameFinish();
-  save();logLesson({kind:'lessonDone',kid:L.k,day:L.d,title:L.l.title,score:L.score,stars:L.g.stars});
+  save();logLesson({kind:'lessonDone',kid:L.k,day:L.d,title:L.l.title,score:L.score,stars:L.g.stars,pct:Math.round(L.pct*100),passed:L.pass});
 }
 
 /* ---------- parent page: lesson roadmaps + progress (shown above the Math Map report) ---------- */
