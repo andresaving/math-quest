@@ -245,6 +245,10 @@ svg.nl .jp{fill:none;stroke:#c8553d;stroke-width:3}svg.nl .jd{fill:#c8553d}svg.n
 .pacts .pb.go{animation:gopulse 1.4s ease-in-out 1.5s infinite}
 @media (prefers-reduced-motion:reduce){.pacts .pb.go{animation:none}}
 
+/* wrong-answer hold: Next locked with a countdown */
+.pb.go.held,.pacts .pb.go.held{background:#e9e3d6;border-color:#c9c1ae;box-shadow:none;color:var(--navy);font-size:44px;font-weight:800;animation:none}
+.btn.held{opacity:.55}
+
 </style>
 </head>
 <body>
@@ -771,6 +775,11 @@ const lessonOf=(k,d)=>LESSONS[k]&&LESSONS[k].days&&LESSONS[k].days[d];
 /* 80% gate (Andres 2026-12-02): a lesson only counts as passed at 80%+ of the non-warmup questions.
    Lessons before GATE_FROM were finished under the old rule and stay passed. A failed lesson stays "next" and repeats. */
 const PASS=.8,GATE_FROM={};
+/* After a wrong answer the Next button stays locked HOLD ms so the explanation gets read/heard (Andres, Dec 2 2026). */
+const HOLD=15000;
+function holdNext(b,lab){if(!b||!L)return;if(!L.hold)L.hold=Date.now()+HOLD;
+  const tick=()=>{if(!L||!L.hold||!b.isConnected)return;const left=Math.ceil((L.hold-Date.now())/1000);
+    if(left>0){b.disabled=true;b.classList.add('held');b.textContent=lab(left);setTimeout(tick,250);}else{b.disabled=false;b.classList.remove('held');b.textContent=lab(0);}};tick();}
 function pctOf(sc){const v=Object.entries(sc||{}).filter(([p])=>p!=='warmup').map(([,x])=>x);const t=(v.length?v:Object.values(sc||{})).reduce((a,x)=>({r:a.r+(x.right||0),o:a.o+(x.of||0)}),{r:0,o:0});return t.o?t.r/t.o:0;}
 const triedOf=(k,d)=>S.lessons[k]&&S.lessons[k][d];
 const passOf=(k,d,rec)=>rec&&(d<(GATE_FROM[k]||0)||pctOf(rec.score)>=PASS);
@@ -949,11 +958,12 @@ function showPre(){const s=L.sc[L.i],l=L.l,r=L.reveal=L.reveal||0;let h='',acts=
   say(preSpeech());
   const q=x=>$(x);
   q('#phear')&&(q('#phear').onclick=()=>say(preSpeech()));
-  if(q('#pnext'))q('#pnext').onclick=()=>{sfx.pop();
-    L.tr=null;
+  if(q('#pnext'))q('#pnext').onclick=()=>{if(q('#pnext').disabled)return;sfx.pop();
+    L.tr=null;L.hold=null;
     if(s.t==='explain'&&r<explainSteps(l).length-1){L.reveal++;return showPre();}
     if(s.t==='example'&&r<=exSteps(s.e).length){L.reveal++;return showPre();}
     L.fb=null;L.reveal=null;L.hint=null;go(1);};
+  if((s.t==='q'&&L.fb&&!L.fb.ok)||(L.tr&&!L.tr.ok))holdNext(q('#pnext'),n=>n?String(n):'▶️');
   if(q('#lquit'))q('#lquit').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}L.tr=null;L=null;home();};
   if(q('#fin'))q('#fin').onclick=()=>{L=null;home();};
   if(q('#phint'))q('#phint').onclick=()=>{L.hint=1;showPre();};
@@ -1109,7 +1119,8 @@ function show(){
     const hd=$('details.hint');if(hd)hd.ontoggle=()=>{if(hd.open)say(s.p.hint);};}
   else if(window.speechSynthesis)try{speechSynthesis.cancel();}catch(e){}
   const q=x=>$(x);
-  if(q('#next'))q('#next').onclick=()=>{L.fb=null;L.reveal=null;go(1);};
+  if(q('#next'))q('#next').onclick=()=>{if(q('#next').disabled)return;L.fb=null;L.reveal=null;L.hold=null;go(1);};
+  if(s.t==='q'&&L.fb&&!L.fb.ok)holdNext(q('#next'),n=>n?`Read it first… ${n}`:'Next →');
   if(q('#step'))q('#step').onclick=()=>{L.reveal++;show();};
   if(q('#lquit'))q('#lquit').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}L.tr=null;L=null;home();};
   if(s.t==='q'&&!L.fb){const inp=q('#lin'),c=q('#check');L.t0=L.t0||Date.now();
