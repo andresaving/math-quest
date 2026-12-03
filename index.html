@@ -1156,9 +1156,9 @@ function show(){
   if(q('#step'))q('#step').onclick=()=>{L.reveal++;show();};
   if(q('#lquit'))q('#lquit').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}L.tr=null;L=null;home();};
   if(s.t==='q'&&!L.fb){const inp=q('#lin'),c=q('#check');L.t0=L.t0||Date.now();
-    inp.oninput=()=>{c.disabled=!inp.value.trim();};
+    inp.oninput=inp.onkeyup=inp.onchange=()=>{c.disabled=!inp.value.trim();};
     inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();answer(inp.value.trim());}};
-    c.onclick=()=>answer(inp.value.trim());q('#skip').onclick=()=>answer(null);
+    c.onclick=()=>answer(inp.value.trim());q('#skip').onclick=()=>{const v=inp.value.trim();answer(v?v:null);}; // typed something then hit Stuck: grade what she typed (Cady's 120, Dec 3)
     if(!('ontouchstart' in window))inp.focus();}
   if(q('#mine'))q('#mine').onclick=()=>{const p=L.sc[L.i].part;L.score[p].right++;L.fb.ok=true;L.fb.self=true;if(L.sc[L.i].part==='exit'&&L.g.boss>0)L.g.boss--;L.g.stars+=10;award(L.k,10);L.g.last={pts:10,msg:''};sfx.ding();savePos();
     logLesson({kid:L.k,day:L.d,part:p,q:L.sc[L.i].p.q,right:L.sc[L.i].p.a,ans:L.fb.ans,ok:true,self:true,note:'marked same by her'});show();};
