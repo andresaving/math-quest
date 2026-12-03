@@ -1199,6 +1199,21 @@ function lessonsReport(){
 home();
 flush();
 
+/* Self-update (Andres, Dec 3 2026): an iPad tab left open kept serving yesterday's lessons and fixes.
+   Every 2 min and whenever the tab comes back, fetch the live page; if its lessons or app code differ,
+   reload as soon as no question is on screen. Progress lives in localStorage, so nothing is lost. */
+(function(){let pending=false;
+  const sig=d=>['lessons','lessonsui'].map(id=>{const e=d.getElementById(id);return e?e.textContent.length+':'+e.textContent.slice(-200):''}).join('|');
+  const mine=sig(document);
+  const go=()=>{if(pending&&!L)location.replace(location.pathname+'?u='+Date.now());};
+  async function check(){if(pending||!navigator.onLine)return go();
+    try{const t=await (await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'})).text();
+      if(sig(new DOMParser().parseFromString(t,'text/html'))!==mine)pending=true;}catch(e){}
+    go();}
+  setInterval(check,120000);setInterval(go,5000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+  setTimeout(check,4000);})();
+
 </script>
 </body>
 </html>
