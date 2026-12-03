@@ -790,7 +790,7 @@ const PASS=.8,GATE_FROM={};
 /* After a wrong answer the right answer + explanation sit under silver scratch-off strips, one strip per sentence.
    Only the next strip down can be scratched (the rest show a lock), and the voice reads each strip as it is uncovered,
    so the explanation gets read in order. Next stays locked until the last strip is off (Andres, Dec 2 2026). */
-const SCRATCH_SAY='Not quite! Scratch the silver strips one at a time, top to bottom, and read each one.';
+const SCRATCH_SAY='Not quite! Hold your finger on each silver strip and read it as it opens up. If you let go, it starts over.';
 const sents=t=>String(t||'').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
 function silver(el){const w=Math.max(1,el.offsetWidth),h=Math.max(1,el.offsetHeight),cv=document.createElement('canvas');
   cv.className='scrc';cv.width=w;cv.height=h;el.appendChild(cv);return {cv,c:cv.getContext('2d'),w,h};}
@@ -799,22 +799,26 @@ function paint(o,lab){const c=o.c,{w,h}=o;c.save();c.globalCompositeOperation='s
   c.fillStyle=g;c.fillRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';c.font='16px system-ui';c.globalAlpha=.3;
   for(let y=12,r=0;y<h;y+=28,r++)for(let x=r%2?40:12;x<w;x+=56)c.fillText('⭐',x,y);
   c.globalAlpha=1;c.font=`bold ${Math.round(Math.min(26,h*.5))}px system-ui`;c.fillStyle='#4a5260';c.fillText(lab,w/2,h/2);c.restore();}
-function arm(o,done){const {cv,c,w,h}=o;cv.classList.add('on');c.globalCompositeOperation='destination-out';c.lineCap='round';c.lineWidth=20;
-  let down=false,last=null,n=0,t=0,fin=false;
-  const pt=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*w/b.width,(e.clientY-b.top)*h/b.height];};
-  const check=()=>{if(fin)return;const d=c.getImageData(0,0,w,h).data;let k=0,a=0;for(let i=3;i<d.length;i+=40){a++;if(d[i]<60)k++;}if(k/a>.65)finish();};
-  const finish=()=>{fin=true;cv.classList.remove('on');cv.style.transition='opacity .4s';cv.style.opacity=0;setTimeout(()=>cv.remove(),450);done();};
-  const dab=q=>{c.beginPath();if(last){c.moveTo(last[0],last[1]);c.lineTo(q[0],q[1]);c.stroke();}c.beginPath();c.arc(q[0],q[1],10,0,7);c.fill();last=q;
-    if(++n%8===0)check();const now=Date.now();if(now-t>80){t=now;tone([1200+Math.random()*900],.015);}};
-  cv.onpointerdown=e=>{e.preventDefault();down=true;last=null;try{cv.setPointerCapture(e.pointerId);}catch(x){}dab(pt(e));};
-  cv.onpointermove=e=>{if(down)dab(pt(e));};
-  cv.onpointerup=cv.onpointercancel=()=>{down=false;last=null;check();};}
+/* Hold-to-read (Andres, Dec 3 2026): no scratching. Holding a strip slowly wipes the silver off left to right, at a
+   reading pace set by the sentence length. Letting go early snaps that strip all the way back to covered. */
+function arm(o,done,txt){const {cv,c,w,h}=o;cv.classList.add('on');
+  const D=Math.min(9000,Math.max(2500,String(txt||'').length*65));let raf=null,t0=0,fin=false,tk=null;
+  const draw=f=>{paint(o,'✋ Hold to read');c.save();c.globalCompositeOperation='destination-out';c.fillRect(0,0,w*f,h);c.restore();
+    c.save();c.fillStyle='rgba(255,196,0,.9)';c.fillRect(Math.max(0,w*f-6),0,6,h);c.restore();};
+  const stop=()=>{cancelAnimationFrame(raf);clearInterval(tk);raf=tk=null;};
+  const finish=()=>{fin=true;stop();cv.classList.remove('on');cv.style.transition='opacity .3s';cv.style.opacity=0;setTimeout(()=>cv.remove(),350);done();};
+  const tick=()=>{const f=Math.min(1,(Date.now()-t0)/D);draw(f);if(f>=1)return finish();raf=requestAnimationFrame(tick);};
+  cv.onpointerdown=e=>{if(fin||raf)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(x){}t0=Date.now();
+    let n=0;tk=setInterval(()=>tone([500+40*(++n%12)],.03),400);raf=requestAnimationFrame(tick);};
+  const back=()=>{if(fin||!raf)return;stop();paint(o,'✋ Hold to read');floatUp('Keep holding ✋');sfx.miss&&sfx.miss();};
+  cv.onpointerup=cv.onpointercancel=back;
+  cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});cv.oncontextmenu=e=>e.preventDefault();}
 function scratchSeq(root,done){const ls=root?[...root.querySelectorAll('.scl')]:[];const n0=(L&&L.scr)||0;
   if(!L||!ls.length||n0>=ls.length){done(true);return;}
   const os=ls.map((el,i)=>i<n0?null:silver(el));
   const step=i=>{if(!L)return;if(i>=ls.length){L.scrDone=1;sfx.ding();done(false);return;}
-    os.forEach((o,k)=>{if(o&&k>i)paint(o,'🔒');});paint(os[i],'👆 Scratch!');
-    arm(os[i],()=>{if(!L)return;L.scr=i+1;const t=ls[i].dataset.say;if(t)say(t);step(i+1);});};
+    os.forEach((o,k)=>{if(o&&k>i)paint(o,'🔒');});paint(os[i],'✋ Hold to read');
+    arm(os[i],()=>{if(!L)return;L.scr=i+1;const t=ls[i].dataset.say;if(t)say(t);step(i+1);},ls[i].dataset.say||ls[i].textContent);};
   step(n0);}
 function lockUntilScratched(b){if(!b)return;b.disabled=true;b.classList.add('held');
   scratchSeq(document.querySelector('#scr'),()=>{b.disabled=false;b.classList.remove('held');});}
