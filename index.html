@@ -769,7 +769,7 @@ function say(t){if(!voiceOn())return;try{speechSynthesis.cancel();const u=new Sp
 function screenSpeech(){const s=L.sc[L.i],l=L.l;
   if(s.t==='intro')return `${dayName(L.d)}. ${l.title}. ${l.goal||''}. Tap Let's go when you're ready.`;
   if(s.t==='explain')return `${(l.explain&&l.explain.script)||''} ${l.explain&&l.explain.visual?'Now draw this: '+l.explain.visual:''}`;
-  if(s.t==='example'){const st=s.e.steps||[];return L.reveal?(L.reveal>=st.length?`${st[st.length-1]}. The answer is ${s.e.answer}.`:st[L.reveal-1]):`Watch how it's done. ${s.e.problem}`;}
+  if(s.t==='example'){const st=exSteps(s.e).map(x=>x.say);return L.reveal?(L.reveal>=st.length?`${st[st.length-1]}. The answer is ${s.e.answer}.`:st[L.reveal-1]):`Watch how it's done. ${s.e.problem}`;}
   if(s.t==='watch')return `Watch this short video. ${s.v.why||''} Tap the big play button. When it's over, tap Next.`;
   if(s.t==='tricks')return (l.memoryTricks||[]).map(t=>t.fact+'. '+t.trick).join('. ');
   if(s.t==='boss'){const [,n]=boss(L.d);return `${n} appears! Every right answer knocks off one of his hearts.`;}
@@ -1108,7 +1108,7 @@ function show(){
       ${l.explain&&l.explain.visual?`<div class="draw"><b>✏️ Draw this${voiceOn()?'':' together'}:</b> ${mt(l.explain.visual)}</div>`:''}
       <div class="actions"><button class="btn" id="next">Next →</button></div></div>`;
   }else if(s.t==='example'){
-    const e=s.e;L.reveal=L.reveal==null?0:L.reveal;const st=e.steps||[];
+    const e=s.e;L.reveal=L.reveal==null?0:L.reveal;const st=exSteps(e).map(x=>x.say);
     h=`${lhead(`Example ${s.i+1} of ${s.n}`)}<div class="card"><div class="tag">👀 Watch how it's done</div><div class="qmain ex">${mt(e.problem)}</div>
       <ol class="steps">${st.slice(0,L.reveal).map(x=>`<li>${mt(x)}</li>`).join('')}</ol>
       ${L.reveal>=st.length?`<div class="banner good"><b>Answer:</b> ${mt(e.answer)}</div>`:''}
