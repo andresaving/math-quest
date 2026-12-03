@@ -254,6 +254,12 @@ svg.nl .jp{fill:none;stroke:#c8553d;stroke-width:3}svg.nl .jd{fill:#c8553d}svg.n
 .psol{font-size:20px;line-height:1.35;max-width:440px;color:var(--navy)}
 .pb.go.held,.pacts .pb.go.held{opacity:.35;box-shadow:none;animation:none}
 .btn.held{opacity:.45}
+/* hold-to-press */
+.hold{position:relative;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;isolation:isolate}
+.hold .hbar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,196,0,.6);pointer-events:none;z-index:-1}
+.hold.holding{transform:scale(.97)}
+.hold.nudge{animation:nudge .35s}
+@keyframes nudge{20%{transform:translateX(-5px)}50%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 
 </style>
 </head>
@@ -1213,6 +1219,24 @@ flush();
   setInterval(check,120000);setInterval(go,5000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
   setTimeout(check,4000);})();
+
+/* Hold-to-press (Andres, Dec 3 2026): kids were bumping Check / Stuck / Help in the car and getting dinged.
+   Those buttons now fire only after a 3-second hold; a gold bar fills while held, a short tap just says "Hold it". */
+const HOLD_MS=3000,HOLD_SEL='#check,#skip,#mine,#phint,#pstuck,.nk.ok';
+function holdify(el){const fn=el.onclick;if(!fn||el.dataset.hold)return;el.dataset.hold=1;el.onclick=null;el.classList.add('hold');
+  const bar=document.createElement('span');bar.className='hbar';el.appendChild(bar);
+  let t=null,tk=null,t0=0;
+  const stop=()=>{clearTimeout(t);clearInterval(tk);t=tk=null;el.classList.remove('holding');bar.style.transition='width .15s';bar.style.width='0';};
+  el.addEventListener('pointerdown',e=>{if(el.disabled||t)return;e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(x){}
+    t0=Date.now();el.classList.add('holding');bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;
+    bar.style.transition=`width ${HOLD_MS}ms linear`;bar.style.width='100%';let n=0;tk=setInterval(()=>tone([440+90*(++n)],.05),500);
+    t=setTimeout(()=>{stop();if(!el.disabled&&el.isConnected){fn.call(el,new Event('click'));}},HOLD_MS);});
+  const up=()=>{if(!t)return;const short=Date.now()-t0<HOLD_MS;stop();if(short){el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');floatUp('Hold it down ✋');}};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',stop);
+  el.addEventListener('touchstart',e=>{if(!el.disabled)e.preventDefault();},{passive:false});
+  el.addEventListener('contextmenu',e=>e.preventDefault());}
+function holdAll(){if(typeof app!=='undefined')app.querySelectorAll(HOLD_SEL).forEach(holdify);}
+for(const n of ['show','showPre']){const f=window[n];if(typeof f==='function')window[n]=function(){const r=f.apply(this,arguments);try{holdAll();}catch(e){}return r;};}
 
 </script>
 </body>
