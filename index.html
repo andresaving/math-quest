@@ -1127,12 +1127,12 @@ function show(){
   }else if(s.t==='q'){
     const p=s.p,fb=L.fb;
     h=`${lhead(`${s.label} ${s.i+1} of ${s.n}`)}<div class="card qcard">
-      <div class="qmain ${s.words||String(p.q).length>40?'words':''}">${mt(p.q)}</div>
+      <div class="qmain ${s.words||String(p.q).length>40?'words':''}">${mt(p.q)}</div>${p.pic?`<div class="ppic">${pic(p.pic)}</div>`:''}
       ${fb?(fb.ok?`<div class="banner good pop"><b>${fb.self?'Great!':s.part==='exit'?'Hit! 💥':'Yes! ✓'}</b> ${fb.self?'':`<span class="gm">${L.g.last&&L.g.last.pts?`+${L.g.last.pts} ⭐ `:''}${esc(L.g.last&&L.g.last.msg||'')}</span>`} ${fb.self?'':''}${p.sol?`<br><span class="muted">${mt(p.sol)}</span>`:''}</div>`
           :`<div class="banner warn">Not quite. Your answer: <b>${esc(fb.ans)}</b>${L.g.last&&L.g.last.msg?` <span class="gm">${esc(L.g.last.msg)}</span>`:''}<div class="scr" id="scr"><div class="scl" data-say="The answer is ${esc(String(p.a))}.">The answer is <b>${mt(p.a)}</b>.</div>${sents(p.sol).map(t=>`<div class="scl muted" data-say="${esc(t)}">${mt(t)}</div>`).join('')}</div></div>`)
         :`<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="${KIDS[L.k]&&KIDS[L.k].pad?'numeric':'text'}" placeholder="Type your answer">
           ${s.hint&&p.hint?`<details class="hint"><summary>Need a hint?</summary>${mt(p.hint)}</details>`:''}`}
-      ${fb&&L.g.sec?`<div class="banner secb">🎯 ${esc(L.g.sec)}</div>`:''}<div class="actions">${fb?`<button class="btn" id="next">Next →</button>${!fb.ok&&fb.ans!=='(stuck)'?`<button class="btn ghost" id="mine">My answer means the same thing</button>`:''}`
+      ${fb&&L.g.sec?`<div class="banner secb">🎯 ${esc(L.g.sec)}</div>`:''}<div class="actions">${fb?`<button class="btn" id="next">Next →</button>${!fb.ok&&fb.ans!=='(stuck)'&&!/^-?[\d,.]+$/.test(String(p.a).trim())?`<button class="btn ghost" id="mine">My answer means the same thing</button>`:''}`
         :`<button class="btn" id="check" disabled>Check</button><button class="btn ghost" id="skip">I'm stuck. Show me</button>`}</div></div>`;
   }else if(s.t==='done'){
     const sc=L.score,ex=sc.exit||{right:0,of:0},tot=Object.values(sc).reduce((a,x)=>({right:a.right+x.right,of:a.of+x.of}),{right:0,of:0});
