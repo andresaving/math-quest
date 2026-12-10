@@ -33,6 +33,8 @@ header.top h1{font-size:26px;margin:0;font-weight:900;color:var(--navy)}
 .parts{display:grid;gap:14px}
 .part{display:flex;align-items:center;gap:16px;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
 .part:active{transform:scale(.99)}
+.part.car{margin-top:14px;background:#dcebf8;border-color:#3a7bbf}
+.part.car .num{background:#fff;font-size:32px}
 .part .num{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:26px;background:var(--gold-soft);color:var(--navy)}
 .part.done .num{background:#dff1e6;color:var(--strong)}
 .part h3{margin:0;font-size:21px;font-weight:900}
@@ -1057,11 +1059,13 @@ function home(){
    ${playerCard(k)}
    <p class="lead">Today's lesson is ready. You can do it on your own.</p>
    ${todayCard}
+   ${(k==='cady'||k==='ada')?`<button class="part car" id="carDrill"><div class="num">🚗</div><div><h3>Car Drill</h3><p>Math in the car. No paper needed.</p></div><div class="go">Go →</div></button>`:''}
    ${ds.length?`<details class="all"><summary>All my lessons</summary><div class="rows">${list}</div></details>`:''}
    ${map}
    <div class="actions noprint"><button class="link" id="switch">Not ${nm}? Switch</button><button class="link" id="mute">${S.mute?'🔇 Sound off':'🔊 Sound on'}</button></div>`;
   $('#mute').onclick=()=>{S.mute=!S.mute;save();home();if(!S.mute)sfx.ding();};
   const t=$('#today');if(t)t.onclick=()=>startLesson(k,nd);
+  const cd=$('#carDrill');if(cd)cd.onclick=()=>{location.href='car.html?kid='+k;};
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>startLesson(k,+b.dataset.day));
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{const p=PARTS[+b.dataset.part-1];startRun({title:`Part ${p.n}: ${p.title}`,ids:p.ids,stopRule:true});});
   $('#toParent').onclick=parent;$('#switch').onclick=()=>{S.kid=null;save();home();};

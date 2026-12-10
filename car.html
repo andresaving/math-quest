@@ -4,12 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Car Drill">
-<link rel="apple-touch-icon" href="car-icon.png">
-<link rel="icon" href="car-icon.png">
-<link rel="manifest" href="car.webmanifest">
-<meta name="theme-color" content="#3a7bbf">
-<title>🚗 Car Drill</title>
+<meta name="apple-mobile-web-app-title" content="Math Quest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Math Quest · Car Drill</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -56,6 +53,7 @@ h1{font-size:34px;margin:6px 0 4px;text-align:center}
 .score{font-size:64px;font-weight:900;text-align:center;margin:8px 0}
 .list{font-size:19px;line-height:1.5}
 .list .m{color:var(--bad)}
+.back{display:inline-block;font-size:19px;font-weight:800;color:var(--navy);background:none;padding:8px 0;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -138,15 +136,16 @@ function holdify(el,fn){el.classList.add('hold');const bar=document.createElemen
 
 /* ---------- screens ---------- */
 let G=null;
-function pick(){G=null;app.innerHTML=`<div style="font-size:120px;text-align:center;line-height:1;margin-top:24px">🚗</div><div class="card" style="margin-top:10px"><h1>Car Drill</h1>
+function pick(only){G=null;app.innerHTML=`<button class="back" id="back">← Math Map</button><div style="font-size:120px;text-align:center;line-height:1;margin-top:24px">🚗</div><div class="card" style="margin-top:10px"><h1>Car Drill</h1>
   <p class="sub">No paper needed. Your numbers stay on the screen, one small step at a time.</p>
-  <button class="kid" data-k="cady">Cady</button><button class="kid" data-k="ada">Ada</button></div>`;
-  app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>start(b.dataset.k));}
+  ${['cady','ada'].filter(k=>!only||k===only).map(k=>`<button class="kid" data-k="${k}">${only?'Start, ':''}${k==='cady'?'Cady':'Ada'}${only?' →':''}</button>`).join('')}</div>`;
+  app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>start(b.dataset.k));document.getElementById('back').onclick=toMap;}
+function toMap(){try{speechSynthesis.cancel();}catch(e){}location.href='./';}
 function start(kid){G={kid,name:kid==='cady'?'Cady':'Ada',set:makeSet(kid),i:0,s:0,val:'',missed:false,right:0,miss:[],fb:null,t0:Date.now()};
   say(`Hi ${G.name}! Car drill. No paper needed. I'll keep every number on the screen for you. Type with the number buttons, then hold Check.`);
   setTimeout(render,50);}
 function render(){const p=G.set[G.i];
-  app.innerHTML=`<div class="top"><span>🚗 ${G.name} · Car Drill</span><span>${G.i+1} of ${G.set.length} · ⭐ ${G.right}</span></div>
+  app.innerHTML=`<div class="top"><span><button class="back" id="quit" style="padding:0;font-size:18px">← Map</button> 🚗 ${G.name} · Car Drill</span><span>${G.i+1} of ${G.set.length} · ⭐ ${G.right}</span></div>
   <div class="bar"><i style="width:${G.i/G.set.length*100}%"></i></div>
   <div class="card"><div class="q">${p.q}</div><div class="how">${p.how}</div>
   ${p.steps.map((st,j)=>{const cls=j<G.s?(st.fixed?'fix':'ok'):j===G.s?'cur':'wait';
@@ -159,6 +158,7 @@ function render(){const p=G.set[G.i];
   app.querySelectorAll('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const n=b.dataset.n;
     if(n==='del')G.val=G.val.slice(0,-1);else if(n==='clr')G.val='';else if(G.val.length<6)G.val=(G.val==='0'?'':G.val)+n;tone([660],.03);
     const slot=app.querySelector('.step.cur .slot');if(slot)slot.innerHTML=G.val?fmt(+G.val):'&nbsp;';const c=document.getElementById('check');if(c)c.disabled=!G.val;}));
+  const qb=document.getElementById('quit');if(qb)holdify(qb,toMap);
   const c=document.getElementById('check');if(c)holdify(c,check);
   const sk=document.getElementById('stuck');if(sk)holdify(sk,()=>wrong(''));
   const nx=document.getElementById('next');if(nx)holdify(nx,advance);
@@ -181,10 +181,10 @@ function end(){const pct=Math.round(G.right/G.set.length*100);
   app.innerHTML=`<div class="card" style="margin-top:30px"><h1>Done, ${G.name}! 🚗</h1>
   <div class="score">${G.right} / ${G.set.length}</div><p class="sub">${pct>=80?'Great driving! That is 80% or better.':'Good practice. Every miss showed you the step.'}</p>
   ${G.miss.length?`<div class="list"><b>Ones to try again:</b><br>${G.miss.map(q=>`<span class="m">${q}</span>`).join('<br>')}</div>`:''}
-  <div class="acts"><button class="big" id="again">New numbers, go again</button></div><div class="acts"><button class="big alt" id="home">Switch kid</button></div></div>`;
+  <div class="acts"><button class="big" id="again">New numbers, go again</button></div><div class="acts"><button class="big alt" id="home">Back to Math Map</button></div></div>`;
   say(`Done, ${G.name}! You got ${G.right} out of ${G.set.length}.`);
-  const k=G.kid;document.getElementById('again').onclick=()=>start(k);document.getElementById('home').onclick=pick;}
-pick();
+  const k=G.kid;document.getElementById('again').onclick=()=>start(k);document.getElementById('home').onclick=toMap;}
+{const q=new URLSearchParams(location.search).get('kid');pick(q==='cady'||q==='ada'?q:null);}
 </script>
 </body>
 </html>
