@@ -8,10 +8,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Math Quest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Cady's Math Map</title>
+<title>Math Quest</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f7f3ea; --card:#fffdf8; --ink:#1f2a3d; --soft:#5b6578; --line:#e6dfd0;
@@ -269,6 +270,60 @@ body.holdlock button:not(.holding),body.holdlock input{pointer-events:none}
 @media (max-width:500px){.npad{grid-template-columns:repeat(3,72px);gap:7px}.nk{height:52px;font-size:30px;border-radius:14px}
 .pdisp{height:56px;font-size:40px;min-width:130px;border-width:3px}.pdisp .caret{height:34px}.pacts{margin:10px 0}.pb{width:64px;height:64px;font-size:30px}
 .pcardx{padding:10px 10px;gap:8px;min-height:0}.pshow{font-size:42px}.tf10{grid-template-columns:repeat(5,36px);grid-auto-rows:36px}.tf10>*{font-size:24px}.bossbar{margin-top:6px;padding:5px 10px}}
+</style>
+<style id="questcss">
+/* ===== Math Quest look (Dec 10 2026): navy + gold, Fredoka headings, compass logo, entry motion ===== */
+:root{--bg:#fff6e3;--card:#fff;--ink:#18213d;--soft:#5d6785;--line:#ecdfc2;--navy:#14204a;--gold:#ffb72b;--gold-soft:#fff0cc;--coral:#ff6b4a;--teal:#17b3a1}
+h1,h2,h3,.hello,.lvn,.pname,.part .go,.btn{font-family:'Fredoka','Nunito',ui-rounded,system-ui,sans-serif}
+header.top h1.brand{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:700;letter-spacing:-.01em}
+h1.brand svg{width:38px;height:38px;border-radius:11px;flex:none;box-shadow:0 3px 0 rgba(20,32,74,.25)}
+h1.brand i,.hero .wm i{font-style:normal;color:var(--coral)}
+.hello{font-weight:700}
+.card{border:2px solid var(--line);border-radius:22px;box-shadow:0 4px 0 var(--line)}
+.part{border:2px solid var(--line);border-radius:22px;box-shadow:0 5px 0 var(--line);transition:transform .12s}
+.part:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.part .num{border-radius:16px;font-family:'Fredoka','Nunito',sans-serif;font-weight:700}
+.part .go{color:#c47c00}
+.part.today{border-color:var(--gold);background:linear-gradient(180deg,#fff7df,#ffeab8);box-shadow:0 5px 0 #e6a41c;animation:ring 2.2s ease-out 1.2s infinite}
+.part.today .num{background:var(--coral);color:#fff}
+.part.today .go{background:var(--gold);color:var(--navy);padding:8px 14px;border-radius:999px;box-shadow:0 3px 0 #c47c00}
+.part.car{box-shadow:0 5px 0 #3a7bbf}
+.btn{border-radius:18px;box-shadow:0 4px 0 #0b1330;font-weight:600}
+.btn.gold{box-shadow:0 4px 0 #c47c00}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b1330}
+.pad button{border-radius:15px;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);transition:transform .06s}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.pcard{background:linear-gradient(135deg,#14204a,#2b4391)}
+.bar i{background:linear-gradient(90deg,var(--gold),var(--coral))}
+.nk{background:var(--navy);box-shadow:0 4px 0 #0b1330;font-family:'Fredoka','Nunito',sans-serif;font-weight:600}
+.nk:active{box-shadow:0 1px 0 #0b1330}
+/* picker hero: night sky */
+.hero{position:relative;overflow:hidden;margin:-20px -16px 18px;padding:26px 16px 22px;text-align:center;color:#fff;border-radius:0 0 30px 30px;
+  background:radial-gradient(120% 80% at 50% 0,#2b4391 0,#14204a 70%)}
+.hero .sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 2.6s ease-in-out infinite}
+.hero .logo{width:108px;height:108px;border-radius:28px;display:block;margin:0 auto 10px;box-shadow:0 10px 24px rgba(0,0,0,.35);animation:drop .9s cubic-bezier(.2,1.5,.4,1) backwards}
+.hero .logo .needle,h1.brand .needle{transform-origin:256px 256px;animation:spin 1.6s cubic-bezier(.2,.9,.3,1) .2s backwards}
+.hero .wm{font-family:'Fredoka','Nunito',sans-serif;font-size:40px;font-weight:700;line-height:1;margin:0;animation:rise .6s .35s backwards}
+.hero .wm i{color:var(--gold)}
+.hero .who{font-family:'Fredoka','Nunito',sans-serif;font-size:21px;font-weight:500;opacity:.85;margin:8px 0 0;animation:rise .6s .5s backwards}
+.hero .plink{position:absolute;top:10px;right:12px;color:#c9d3f5;font-size:14px}
+.parts>.part,.parts>button,.wrap>.part,.wrap>.card,.pcard{animation:slide .55s cubic-bezier(.2,1.3,.4,1) backwards}
+.parts>:nth-child(2){animation-delay:.08s}.parts>:nth-child(3){animation-delay:.16s}.parts>:nth-child(4){animation-delay:.24s}.parts>:nth-child(5){animation-delay:.32s}
+.part .num.pk{animation:bob 2.4s ease-in-out infinite;background:#fff0cc}
+.parts>:nth-child(2) .num.pk{animation-delay:.4s}.parts>:nth-child(3) .num.pk{animation-delay:.8s}
+.xpbar i{animation:fill 1.1s .3s cubic-bezier(.25,0,.25,1) backwards}
+.pstart,.pcar,.pdays{animation:rise .5s backwards}.pcar{animation-delay:.1s}.pdays{animation-delay:.2s}
+@keyframes drop{from{transform:translateY(-60px) scale(.5);opacity:0}}
+@keyframes spin{from{transform:rotate(-540deg)}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+@keyframes slide{from{transform:translateX(-40px) scale(.92);opacity:0}}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-5deg)}}
+@keyframes tw{50%{opacity:.15}}
+@keyframes fill{from{width:0}}
+@keyframes ring{0%{box-shadow:0 5px 0 #e6a41c,0 0 0 0 rgba(255,107,74,.45)}100%{box-shadow:0 5px 0 #e6a41c,0 0 0 16px rgba(255,107,74,0)}}
+@media (max-width:500px){.hero{padding:18px 12px 16px;margin-bottom:12px}.hero .logo{width:84px;height:84px;border-radius:22px}.hero .wm{font-size:34px}}
+@media (prefers-reduced-motion:reduce){.hero *,.hero .logo .needle,h1.brand .needle,.parts>*,.part.today,.part .num.pk,.xpbar i,.pstart,.pcar,.pdays,.pcard,.wrap>.card,.wrap>.part{animation:none!important}}
+@media print{.hero{display:none}}
 </style>
 </head>
 <body>
@@ -1033,7 +1088,7 @@ function showPre(){const s=L.sc[L.i],l=L.l,r=L.reveal=L.reveal||0;let h='',acts=
     if(!L.g.cele){L.g.cele=1;savePos();sfx.fanfare();confetti(220);}}
   window.scrollTo(0,0);}
 function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
-  app.innerHTML=`<header class="top"><h1>Math Map</h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
+  app.innerHTML=`<header class="top"><h1 class="brand">${LOGO}<span>Math <i>Quest</i></span></h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
    <div class="phome"><div class="pav big">${AV[k]||'⭐'}</div>
    <div class="pstat"><span>⭐ ${g.stars.toLocaleString()}</span><span>🔥 ${streak(g)}</span><span>🏅 ${levelOf(g.stars)+1}</span></div>
    ${today?`<button class="pstart" id="today" aria-label="Start"><span class="pi">${esc(today.icon||'▶️')}</span><span class="pd">${Number.isInteger(nd)?nd:'🔁'}</span><span class="pg">▶️</span></button>`:`<div class="pbig">🎉</div>`}
@@ -1062,7 +1117,7 @@ function home(){
   const list=ds.map(d=>{const l=lessonOf(k,d),dn=doneOf(k,d),lk=!dn&&d!==nd;return`<button class="rowbtn ${dn?'done':''}${lk?' locked':''}" data-day="${d}"${lk?' disabled title="Finish the day before first"':''}><span class="dn">${dn?'✓':lk?'🔒':Number.isInteger(d)?d:'R'}</span><span class="tt">${mt(l.title)}</span>${dn&&dn.exit?`<span class="muted">${dn.exit.right}/${dn.exit.of}</span>`:''}</button>`;}).join('');
   const map=k==='cady'?`<h2 class="sec">Math Map check-ups</h2><div class="parts">${PARTS.map(p=>{const done=partDone(p);
     return`<button class="part small ${done?'done':''}" data-part="${p.n}"><div class="num">${done?'✓':p.n}</div><div><h3>${p.title}</h3><p>${p.blurb}</p></div><div class="go">${done?'Done!':'Start →'}</div></button>`;}).join('')}</div>`:'';
-  app.innerHTML=`<header class="top"><h1>Math Map</h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
+  app.innerHTML=`<header class="top"><h1 class="brand">${LOGO}<span>Math <i>Quest</i></span></h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
    <div class="hello">Hi ${nm}!</div>
    ${playerCard(k)}
    <p class="lead">Today's lesson is ready. You can do it on your own.</p>
@@ -1079,9 +1134,10 @@ function home(){
   $('#toParent').onclick=parent;$('#switch').onclick=()=>{S.kid=null;save();home();};
   window.scrollTo(0,0);
 }
+const LOGO=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="mqN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4391"/><stop offset="1" stop-color="#14204a"/></linearGradient><linearGradient id="mqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd772"/><stop offset="1" stop-color="#ffa81a"/></linearGradient></defs><rect width="512" height="512" fill="url(#mqN)"/><circle cx="256" cy="256" r="186" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="10"/><path d="M256 46v26M256 440v26M46 256h26M440 256h26" stroke="#fff" stroke-opacity=".5" stroke-width="8" stroke-linecap="round"/><g class="needle"><g transform="rotate(45 256 256)" fill="#7f95d8"><rect x="232" y="112" width="48" height="288" rx="24"/><rect x="112" y="232" width="288" height="48" rx="24"/></g><path d="M256 78l46 132 132 46-132 46-46 132-46-132-132-46 132-46z" fill="url(#mqG)"/><path d="M256 78l46 132-46 46z" fill="#ff6b4a"/><path d="M256 78l-46 132 46 46z" fill="#ff8f73"/><circle cx="256" cy="256" r="26" fill="#14204a"/><circle cx="256" cy="256" r="11" fill="#fff"/></g></svg>`;
+const STARS=`<i style="left:8%;top:18%;animation-delay:0s"></i><i style="left:22%;top:62%;animation-delay:0.7s"></i><i style="left:35%;top:12%;animation-delay:1.3s"></i><i style="left:64%;top:20%;animation-delay:0.4s"></i><i style="left:78%;top:58%;animation-delay:1.8s"></i><i style="left:90%;top:14%;animation-delay:1s"></i><i style="left:14%;top:84%;animation-delay:2.1s"></i><i style="left:52%;top:82%;animation-delay:0.2s"></i><i style="left:86%;top:88%;animation-delay:1.5s"></i><i style="left:46%;top:40%;animation-delay:2.4s"></i>`;
 function picker(){
-  app.innerHTML=`<header class="top"><h1>Math Map</h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
-   <div class="hello">Who's doing math?</div><p class="lead">Tap your name.</p>
+  app.innerHTML=`<div class="hero"><div class="sky">${STARS}</div><button class="link plink" id="toParent">For Mom &amp; Dad</button>${LOGO.replace('<svg ','<svg class="logo" ')}<h1 class="wm">Math <i>Quest</i></h1><p class="who">Who's doing math today?</p></div>
    <div class="parts">${Object.keys(KIDS).map(k=>`<button class="part" data-kid="${k}"><div class="num pk">${AV[k]||kidName(k)[0]}</div><div><h3>${kidName(k)}</h3><p>Level ${levelOf(G(k).stars)+1} ${LEVELS[levelOf(G(k).stars)][1]} · ⭐ ${G(k).stars.toLocaleString()}</p></div><div class="go">Go →</div></button>`).join('')}</div>`;
   app.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{S.kid=b.dataset.kid;save();home();});
   $('#toParent').onclick=parent;

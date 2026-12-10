@@ -7,9 +7,10 @@
 <meta name="apple-mobile-web-app-title" content="Math Quest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Math Quest · Car Drill</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#dcebf8;--card:#fffdf8;--ink:#1f2a3d;--soft:#5b6578;--line:#bcd3ea;--navy:#1b2a4a;--gold:#d99b26;--gold-soft:#fdf1d6;--ok:#2e8b57;--bad:#c8553d;--blue:#3a7bbf}
 *{box-sizing:border-box}
@@ -71,6 +72,16 @@ body.holdlock button:not(.holding),body.holdlock input{pointer-events:none}
 .why{font-size:15px;min-height:18px;margin:3px 0 0}.pad{gap:6px;margin-top:6px}.pad button{padding:3px 0;font-size:24px;border-radius:12px}
 .acts{margin-top:6px;gap:8px}.big{padding:11px 6px;font-size:18px;border-radius:14px}.pic{font-size:28px;margin:0 0 4px}.hear{width:44px;height:44px;font-size:22px}
 .tf{grid-template-columns:repeat(5,40px)}.tf i{height:40px;font-size:26px}.tw{margin:0 2px;gap:1px}.tw i{width:18px;height:8px}.br{width:16px;height:16px;margin:0 2px;border-radius:3px}.opx{font-size:30px;margin:0 4px}.grpx{max-width:150px}}
+/* Math Quest look (Dec 10 2026) */
+:root{--navy:#14204a;--gold:#ffb72b;--gold-soft:#fff0cc;--card:#fff}
+h1,.q,.big,.kid,.pad button{font-family:'Fredoka','Nunito',ui-rounded,system-ui,sans-serif}
+h1,.kid,.big{font-weight:700}.pad button,.q{font-weight:600}
+.big{box-shadow:0 4px 0 #0b1330}.big:active{transform:translateY(3px);box-shadow:0 1px 0 #0b1330}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.kid{box-shadow:0 5px 0 rgba(0,0,0,.25);animation:slide .5s cubic-bezier(.2,1.3,.4,1) backwards}
+.kid:nth-of-type(2){animation-delay:.08s}.kid:nth-of-type(3){animation-delay:.16s}
+@keyframes slide{from{transform:translateX(-40px) scale(.92);opacity:0}}
+@media (prefers-reduced-motion:reduce){.kid{animation:none}}
 </style>
 </head>
 <body>
@@ -178,7 +189,7 @@ function holdify(el,fn,MS=HOLD_MS){el.classList.add('hold');const bar=document.c
 /* ---------- screens ---------- */
 let G=null;
 const NAME={cady:'Cady',ada:'Ada',soren:'Soren'};
-function pick(only){G=null;app.innerHTML=`<button class="back" id="back">← Math Map</button><div style="font-size:120px;text-align:center;line-height:1;margin-top:24px">🚗</div><div class="card" style="margin-top:10px"><h1>Car Drill</h1>
+function pick(only){G=null;app.innerHTML=`<button class="back" id="back">← Math Quest</button><div style="font-size:120px;text-align:center;line-height:1;margin-top:24px">🚗</div><div class="card" style="margin-top:10px"><h1>Car Drill</h1>
   <p class="sub">No paper needed. Your numbers stay on the screen, one small step at a time.</p>
   ${['cady','ada','soren'].filter(k=>!only||k===only).map(k=>`<button class="kid" data-k="${k}">${only?'Start, ':''}${NAME[k]}${only?' →':''}</button>`).join('')}</div>`;
   app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>start(b.dataset.k));document.getElementById('back').onclick=toMap;}
