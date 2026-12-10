@@ -238,6 +238,7 @@ svg.nl .jp{fill:none;stroke:#c8553d;stroke-width:3}svg.nl .jd{fill:#c8553d}svg.n
 .dots{display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--gold)}
 .phome{text-align:center}.pstat{display:flex;gap:18px;justify-content:center;font-size:28px;font-weight:900;margin:6px 0 18px}
 .pstart{display:flex;align-items:center;justify-content:center;gap:20px;width:100%;max-width:420px;margin:0 auto;min-height:150px;border-radius:30px;border:0;background:var(--strong);color:#fff;box-shadow:0 6px 0 #1d5e3a}
+.pcar{display:block;width:100%;max-width:420px;margin:18px auto 0;min-height:96px;border-radius:30px;border:3px solid #24578c;background:#dcebf8;font-size:64px;box-shadow:0 6px 0 #24578c}
 .pstart .pi{font-size:70px}.pstart .pd{font-size:64px;font-weight:900}.pstart .pg{font-size:60px}
 .pdays{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0}.pdays span{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:900;background:#f1ece1;color:var(--soft)}.pdays span.now{background:var(--gold);color:var(--navy)}.pdays span.on{background:#dff1e6}
 .num.pk{font-size:30px}
@@ -1032,10 +1033,12 @@ function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
    <div class="pstat"><span>⭐ ${g.stars.toLocaleString()}</span><span>🔥 ${streak(g)}</span><span>🏅 ${levelOf(g.stars)+1}</span></div>
    ${today?`<button class="pstart" id="today" aria-label="Start"><span class="pi">${esc(today.icon||'▶️')}</span><span class="pd">${Number.isInteger(nd)?nd:'🔁'}</span><span class="pg">▶️</span></button>`:`<div class="pbig">🎉</div>`}
    <div class="pdays">${days(k).map(d=>`<span class="${doneOf(k,d)?'on':d===nd?'now':''}">${doneOf(k,d)?'✅':d}</span>`).join('')}</div>
+   <button class="pcar" id="carDrill" aria-label="Car Drill">🚗</button>
    <div class="pacts"><button class="pb" id="phear" aria-label="Hear">🔊</button><button class="pb" id="switch" aria-label="Switch kid">👥</button><button class="pb" id="mute" aria-label="Sound">${S.mute?'🔇':'🎵'}</button></div></div>`;
   const msg=today?`Hi ${kidName(k)}! Tap the big green button to start ${Number.isInteger(nd)?`day ${nd}`:`your review`}.`:`Hi ${kidName(k)}! You finished all your lessons! New ones are coming.`;
   sayK(k,msg);$('#phear').onclick=()=>sayK(k,msg);
   if($('#today'))$('#today').onclick=()=>startLesson(k,nd);
+  $('#carDrill').onclick=()=>{location.href='car.html?kid='+k;};
   $('#mute').onclick=()=>{S.mute=!S.mute;save();homePre(k);};
   $('#switch').onclick=()=>{S.kid=null;save();home();};$('#toParent').onclick=parent;window.scrollTo(0,0);}
 function sayK(k,t){if(!(KIDS[k]&&KIDS[k].voice&&window.speechSynthesis))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayable(t));u.rate=.92;u.pitch=1.05;u.lang='en-US';if(VOICE)u.voice=VOICE;speechSynthesis.speak(u);}catch(e){}}

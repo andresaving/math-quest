@@ -53,6 +53,15 @@ h1{font-size:34px;margin:6px 0 4px;text-align:center}
 .score{font-size:64px;font-weight:900;text-align:center;margin:8px 0}
 .list{font-size:19px;line-height:1.5}
 .list .m{color:var(--bad)}
+.pic{text-align:center;margin:4px 0 10px;font-size:42px;line-height:1.15}
+.tf{display:inline-grid;grid-template-columns:repeat(5,52px);gap:4px;background:#fff;border:3px solid var(--navy);border-radius:12px;padding:4px}
+.tf i{font-style:normal;height:52px;display:grid;place-items:center;border-radius:8px;background:#f4f1ea;font-size:36px}
+.tw{display:inline-flex;flex-direction:column;gap:2px;margin:0 5px;vertical-align:bottom;padding:2px;border:2px solid #1d5e3a;border-radius:4px;background:#fff}
+.tw i{display:block;width:30px;height:13px;background:#2e8b57;border-radius:2px}
+.br{display:inline-block;width:30px;height:30px;background:var(--gold);border-radius:5px;margin:0 3px;vertical-align:bottom}
+.grpx{display:inline-block;max-width:300px;vertical-align:middle}.opx{font-size:48px;font-weight:900;color:var(--navy);margin:0 10px;vertical-align:middle}
+.gone{position:relative;display:inline-block;vertical-align:bottom}.gone>*{opacity:.3}.gone::after{content:'✖';position:absolute;inset:0;display:grid;place-items:center;color:var(--bad);font-size:38px;font-weight:900}
+.hear{background:#fff;border:2px solid var(--line);border-radius:50%;width:56px;height:56px;font-size:28px;vertical-align:middle;margin-left:10px}
 .back{display:inline-block;font-size:19px;font-weight:800;color:var(--navy);background:none;padding:8px 0;text-decoration:underline}
 </style>
 </head>
@@ -117,7 +126,26 @@ function adaBack(){const h=R(1,9),t=R(1,9),o=R(0,1)?R(1,9):0,n=h*100+t*10+o;retu
   {lab:`Tens digit of ${n}:`,a:t,why:`In ${n} the middle digit is the tens: ${t}.`},
   {lab:'The missing part:',a:t*10,why:`${t} tens is ${t*10}.`}]};}
 
+/* Soren (pre-reader): one answer per problem, the picture is the paper, every question is spoken. */
+const tower=()=>`<span class="tw">${'<i></i>'.repeat(10)}</span>`;
+const bricks=k=>'<span class="br"></span>'.repeat(k);
+const towers=(t,k)=>`<div class="pic">${tower().repeat(t)}${k?'<span style="display:inline-block;width:14px"></span>'+bricks(k):''}</div>`;
+const FR=['🍎','🐶','⭐','🚗','🐟','🍪','🦆','🎈'];
+const one=(o)=>({...o,soren:true,how:'',steps:[{lab:'=',a:o.a,why:o.why}]});
+function sMake10(){const n=R(1,9);return one({q:`${n} + ? = 10`,say:`${n} dots. How many more make 10? Count the empty spots.`,
+  pic:`<div class="pic"><span class="tf">${Array.from({length:10},(_,i)=>`<i>${i<n?'🔵':''}</i>`).join('')}</span></div>`,a:10-n,why:`${n} and ${10-n} make 10. There are ${10-n} empty spots.`});}
+function sTeen(){const k=R(1,9);return one({q:`10 + ${k}`,say:`One tower of ten and ${k} loose bricks. How many in all?`,pic:towers(1,k),a:10+k,why:`One tower is 10. 10 and ${k} is ${10+k}.`});}
+function sTens(){const t=R(2,4),k=R(0,9);return one({q:k?`${t} towers + ${k}`:`${t} towers`,say:`Count the towers by tens, then the loose bricks. How many in all?`,pic:towers(t,k),a:t*10+k,
+  why:`${Array.from({length:t},(_,i)=>(i+1)*10).join(', ')}${k?`, then ${k} more is ${t*10+k}`:''}. That is ${t*10+k}.`});}
+function sTenMore(){const t=R(1,4),k=R(1,9),n=t*10+k,up=R(0,1)===1;
+  return up?one({q:`${n} + 10`,say:`${n}. Add one more tower of ten. How many now?`,pic:towers(t,k).replace('</div>',`<span class="opx">+</span>${tower()}</div>`),a:n+10,why:`One more tower: ${n} becomes ${n+10}. The loose bricks stay ${k}.`})
+    :one({q:`${n} − 10`,say:`${n}. Take away one tower of ten. How many now?`,pic:towers(t,k).replace(/<span class="tw">(.*?)<\/span>/,'<span class="gone"><span class="tw">$1</span></span>'),a:n-10,why:`One tower less: ${n} becomes ${n-10}. The loose bricks stay ${k}.`});}
+function sDouble(){const n=R(2,9),e=FR[R(0,FR.length-1)],g=`<span class="grpx">${e.repeat(n)}</span>`;
+  return one({q:`${n} + ${n}`,say:`${n} plus ${n}. A double! How many in all?`,pic:`<div class="pic" style="font-size:34px">${g}<span class="opx">+</span>${g}</div>`,a:2*n,why:`${n} and ${n} is ${2*n}.`});}
+function sTake(){const n=R(4,10),m=R(1,n-1),e=FR[R(0,FR.length-1)];
+  return one({q:`${n} − ${m}`,say:`${n}. ${m} went away. How many are left?`,pic:`<div class="pic" style="font-size:38px"><span class="grpx" style="max-width:420px">${e.repeat(n-m)}${`<span class="gone"><span>${e}</span></span>`.repeat(m)}</span></div>`,a:n-m,why:`${n} take away ${m} leaves ${n-m}. Count the ones without an X.`});}
 function makeSet(kid){
+  if(kid==='soren')return[...uniq(sMake10,4),...uniq(sTeen,3),...uniq(sTens,3),...uniq(sTenMore,3),...uniq(sDouble,4),...uniq(sTake,3)];
   if(kid==='cady')return[...uniq(cadyTens,4),...uniq(cadyBox,12),...uniq(cadyClose,4)];
   return[...uniq(ada3,12),...uniq(ada4,4),...uniq(adaBack,4)];}
 
@@ -136,25 +164,26 @@ function holdify(el,fn){el.classList.add('hold');const bar=document.createElemen
 
 /* ---------- screens ---------- */
 let G=null;
+const NAME={cady:'Cady',ada:'Ada',soren:'Soren'};
 function pick(only){G=null;app.innerHTML=`<button class="back" id="back">← Math Map</button><div style="font-size:120px;text-align:center;line-height:1;margin-top:24px">🚗</div><div class="card" style="margin-top:10px"><h1>Car Drill</h1>
   <p class="sub">No paper needed. Your numbers stay on the screen, one small step at a time.</p>
-  ${['cady','ada'].filter(k=>!only||k===only).map(k=>`<button class="kid" data-k="${k}">${only?'Start, ':''}${k==='cady'?'Cady':'Ada'}${only?' →':''}</button>`).join('')}</div>`;
+  ${['cady','ada','soren'].filter(k=>!only||k===only).map(k=>`<button class="kid" data-k="${k}">${only?'Start, ':''}${NAME[k]}${only?' →':''}</button>`).join('')}</div>`;
   app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>start(b.dataset.k));document.getElementById('back').onclick=toMap;}
 function toMap(){try{speechSynthesis.cancel();}catch(e){}location.href='./';}
-function start(kid){G={kid,name:kid==='cady'?'Cady':'Ada',set:makeSet(kid),i:0,s:0,val:'',missed:false,right:0,miss:[],fb:null,t0:Date.now()};
-  say(`Hi ${G.name}! Car drill. No paper needed. I'll keep every number on the screen for you. Type with the number buttons, then hold Check.`);
+function start(kid){G={kid,name:NAME[kid],set:makeSet(kid),i:0,s:0,val:'',missed:false,right:0,miss:[],fb:null,t0:Date.now()};
+  say(kid==='soren'?`Hi Soren! Car drill. Look at the picture and listen. Tap the number, then hold the green check.`:`Hi ${G.name}! Car drill. No paper needed. I'll keep every number on the screen for you. Type with the number buttons, then hold Check.`);
   setTimeout(render,50);}
 function render(){const p=G.set[G.i];
   app.innerHTML=`<div class="top"><span><button class="back" id="quit" style="padding:0;font-size:18px">← Map</button> 🚗 ${G.name} · Car Drill</span><span>${G.i+1} of ${G.set.length} · ⭐ ${G.right}</span></div>
   <div class="bar"><i style="width:${G.i/G.set.length*100}%"></i></div>
-  <div class="card"><div class="q">${p.q}</div><div class="how">${p.how}</div>
+  <div class="card"><div class="q">${p.q}${p.soren?'<button class="hear" id="hear">🔊</button>':''}</div>${p.soren?p.pic:`<div class="how">${p.how}</div>`}
   ${p.steps.map((st,j)=>{const cls=j<G.s?(st.fixed?'fix':'ok'):j===G.s?'cur':'wait';
      const v=j<G.s?fmt(st.a):j===G.s?(G.fb?fmt(st.a):(G.val||'&nbsp;')):'&nbsp;';
      return`<div class="step ${cls}${j===G.s&&G.fb?' fix':''}"><span class="lab">${j>G.s&&G.kid==='cady'?'next step':st.lab}</span><span class="slot">${v}</span></div>`;}).join('')}
   <div class="why${G.fb==='good'?' good':''}" id="why">${G.fb&&G.fb!=='good'?G.fb:''}</div></div>
   ${G.fb&&G.fb!=='good'?`<div class="acts"><button class="big" id="next">Got it → (hold)</button></div>`:
   `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="del">⌫</button><button data-n="0">0</button><button data-n="clr">C</button></div>
-  <div class="acts"><button class="big alt" id="stuck">I'm stuck (hold)</button><button class="big" id="check" ${G.val?'':'disabled'}>Check (hold)</button></div>`}`;
+  <div class="acts"><button class="big alt" id="stuck">${p.soren?'🤔 Help':"I'm stuck"} (hold)</button><button class="big" id="check" ${p.soren?'style="background:var(--ok)"':''} ${G.val?'':'disabled'}>${p.soren?'✅ Check':'Check'} (hold)</button></div>`}`;
   app.querySelectorAll('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const n=b.dataset.n;
     if(n==='del')G.val=G.val.slice(0,-1);else if(n==='clr')G.val='';else if(G.val.length<6)G.val=(G.val==='0'?'':G.val)+n;tone([660],.03);
     const slot=app.querySelector('.step.cur .slot');if(slot)slot.innerHTML=G.val?fmt(+G.val):'&nbsp;';const c=document.getElementById('check');if(c)c.disabled=!G.val;}));
@@ -162,7 +191,8 @@ function render(){const p=G.set[G.i];
   const c=document.getElementById('check');if(c)holdify(c,check);
   const sk=document.getElementById('stuck');if(sk)holdify(sk,()=>wrong(''));
   const nx=document.getElementById('next');if(nx)holdify(nx,advance);
-  if(!G.fb){const st=p.steps[G.s];say(G.s===0?`${p.q}. ${st.lab}`:st.lab);}}
+  const hr=document.getElementById('hear');if(hr)hr.onclick=()=>say(G.fb&&G.fb!=='good'?G.fb:p.say);
+  if(!G.fb){const st=p.steps[G.s];say(p.soren?p.say:G.s===0?`${p.q}. ${st.lab}`:st.lab);}}
 function check(){const p=G.set[G.i],st=p.steps[G.s];
   if(+G.val===st.a||(st.alt!=null&&+G.val===st.alt)){if(+G.val!==st.a)floatUp(`Yes! ${fmt(st.alt)} is ${st.a} ${st.lab.replace(':','').toLowerCase()}. Just the ${st.a} goes in the box.`);G.val=String(st.a);tone([660,880]);G.s++;G.val='';
     if(G.s>=p.steps.length)return finishProblem();render();}
@@ -184,7 +214,7 @@ function end(){const pct=Math.round(G.right/G.set.length*100);
   <div class="acts"><button class="big" id="again">New numbers, go again</button></div><div class="acts"><button class="big alt" id="home">Back to Math Map</button></div></div>`;
   say(`Done, ${G.name}! You got ${G.right} out of ${G.set.length}.`);
   const k=G.kid;document.getElementById('again').onclick=()=>start(k);document.getElementById('home').onclick=toMap;}
-{const q=new URLSearchParams(location.search).get('kid');pick(q==='cady'||q==='ada'?q:null);}
+{const q=new URLSearchParams(location.search).get('kid');pick(NAME[q]?q:null);}
 </script>
 </body>
 </html>
