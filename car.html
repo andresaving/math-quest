@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Car Drill">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Car Drill</title>
+<link rel="apple-touch-icon" href="car-icon.png">
+<link rel="icon" href="car-icon.png">
+<link rel="manifest" href="car.webmanifest">
+<meta name="theme-color" content="#3a7bbf">
+<title>🚗 Car Drill</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f3ea;--card:#fffdf8;--ink:#1f2a3d;--soft:#5b6578;--line:#e6dfd0;--navy:#1b2a4a;--gold:#d99b26;--gold-soft:#fdf1d6;--ok:#2e8b57;--bad:#c8553d;--blue:#3a7bbf}
+:root{--bg:#dcebf8;--card:#fffdf8;--ink:#1f2a3d;--soft:#5b6578;--line:#bcd3ea;--navy:#1b2a4a;--gold:#d99b26;--gold-soft:#fdf1d6;--ok:#2e8b57;--bad:#c8553d;--blue:#3a7bbf}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',ui-rounded,system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -22,7 +25,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-
 .card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 4px 0 var(--line)}
 h1{font-size:34px;margin:6px 0 4px;text-align:center}
 .sub{color:var(--soft);text-align:center;font-size:19px;margin:0 0 16px}
-.kid{display:block;width:100%;margin:12px 0;padding:22px;border-radius:20px;background:var(--navy);color:#fff;font-size:30px;font-weight:900}
+.kid{display:block;width:100%;margin:12px 0;padding:22px;border-radius:20px;background:#d8382e;color:#fff;font-size:30px;font-weight:900}
 .q{font-size:30px;font-weight:900;text-align:center;margin:2px 0 12px}
 .how{font-size:17px;color:var(--soft);text-align:center;margin:-6px 0 10px}
 .step{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800;padding:8px 12px;border-radius:14px;margin:6px 0;border:2px solid transparent}
@@ -135,7 +138,7 @@ function holdify(el,fn){el.classList.add('hold');const bar=document.createElemen
 
 /* ---------- screens ---------- */
 let G=null;
-function pick(){G=null;app.innerHTML=`<div class="card" style="margin-top:30px"><h1>🚗 Car Drill</h1>
+function pick(){G=null;app.innerHTML=`<div style="font-size:120px;text-align:center;line-height:1;margin-top:24px">🚗</div><div class="card" style="margin-top:10px"><h1>Car Drill</h1>
   <p class="sub">No paper needed. Your numbers stay on the screen, one small step at a time.</p>
   <button class="kid" data-k="cady">Cady</button><button class="kid" data-k="ada">Ada</button></div>`;
   app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>start(b.dataset.k));}
@@ -143,7 +146,7 @@ function start(kid){G={kid,name:kid==='cady'?'Cady':'Ada',set:makeSet(kid),i:0,s
   say(`Hi ${G.name}! Car drill. No paper needed. I'll keep every number on the screen for you. Type with the number buttons, then hold Check.`);
   setTimeout(render,50);}
 function render(){const p=G.set[G.i];
-  app.innerHTML=`<div class="top"><span>${G.name} · Car Drill</span><span>${G.i+1} of ${G.set.length} · ⭐ ${G.right}</span></div>
+  app.innerHTML=`<div class="top"><span>🚗 ${G.name} · Car Drill</span><span>${G.i+1} of ${G.set.length} · ⭐ ${G.right}</span></div>
   <div class="bar"><i style="width:${G.i/G.set.length*100}%"></i></div>
   <div class="card"><div class="q">${p.q}</div><div class="how">${p.how}</div>
   ${p.steps.map((st,j)=>{const cls=j<G.s?(st.fixed?'fix':'ok'):j===G.s?'cur':'wait';
