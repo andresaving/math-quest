@@ -7,10 +7,11 @@
 <meta name="apple-mobile-web-app-title" content="Math Quest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Math Quest · Car Drill</title>
+<meta name="description" content="Car Drill: no-paper math practice for the road, part of Math Quest.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#dcebf8;--card:#fffdf8;--ink:#1f2a3d;--soft:#5b6578;--line:#bcd3ea;--navy:#1b2a4a;--gold:#d99b26;--gold-soft:#fdf1d6;--ok:#2e8b57;--bad:#c8553d;--blue:#3a7bbf}
 *{box-sizing:border-box}
@@ -82,6 +83,13 @@ h1,.kid,.big{font-weight:700}.pad button,.q{font-weight:600}
 .kid:nth-of-type(2){animation-delay:.08s}.kid:nth-of-type(3){animation-delay:.16s}
 @keyframes slide{from{transform:translateX(-40px) scale(.92);opacity:0}}
 @media (prefers-reduced-motion:reduce){.kid{animation:none}}
+svg.art{width:1em;height:1em;display:inline-block;vertical-align:-.14em}
+.bar{overflow:visible;background:#14204a;height:8px;margin-right:12px}
+.bar i{position:relative;border-radius:6px;min-width:4px}
+.bar i::after{content:'';position:absolute;right:-11px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:7px;background:url(logo.svg) center/cover;box-shadow:0 2px 0 rgba(20,32,74,.35)}
+/* car keys: big enough for a bumpy road, filling the phone */
+@media (max-width:500px){.pad button{min-height:clamp(44px,7.4vh,76px);font-size:28px}}
+@media print{.bar i::after{display:none}}
 </style>
 </head>
 <body>
@@ -189,7 +197,7 @@ function holdify(el,fn,MS=HOLD_MS){el.classList.add('hold');const bar=document.c
 /* ---------- screens ---------- */
 let G=null;
 const NAME={cady:'Cady',ada:'Ada',soren:'Soren'};
-function pick(only){G=null;app.innerHTML=`<button class="back" id="back">← Math Quest</button><div style="font-size:120px;text-align:center;line-height:1;margin-top:24px">🚗</div><div class="card" style="margin-top:10px"><h1>Car Drill</h1>
+function pick(only){G=null;app.innerHTML=`<button class="back" id="back">← Math Quest</button><div style="font-size:120px;text-align:center;line-height:1;margin-top:24px"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 40c0-5 3-8 8-9l6-11c1-3 4-4 7-4h13c3 0 5 1 7 4l6 11c4 1 6 4 6 8v5c0 2-1 3-3 3H9c-2 0-3-1-3-3z" fill="#e2463c"/><path d="M19 31l4-8c1-1 2-2 3-2h5v10zM34 21h6c1 0 2 1 3 2l4 8H34z" fill="#cfeaff"/><rect x="6" y="40" width="52" height="4" fill="#c2362d"/><circle cx="19" cy="48" r="7" fill="#14204a"/><circle cx="19" cy="48" r="3" fill="#cfd6ea"/><circle cx="46" cy="48" r="7" fill="#14204a"/><circle cx="46" cy="48" r="3" fill="#cfd6ea"/><rect x="52" y="35" width="5" height="4" rx="2" fill="#ffd772"/></svg></div><div class="card" style="margin-top:10px"><h1>Car Drill</h1>
   <p class="sub">No paper needed. Your numbers stay on the screen, one small step at a time.</p>
   ${['cady','ada','soren'].filter(k=>!only||k===only).map(k=>`<button class="kid" data-k="${k}">${only?'Start, ':''}${NAME[k]}${only?' →':''}</button>`).join('')}</div>`;
   app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>start(b.dataset.k));document.getElementById('back').onclick=toMap;}
@@ -198,7 +206,7 @@ function start(kid){G={kid,name:NAME[kid],set:makeSet(kid),i:0,s:0,val:'',missed
   say(kid==='soren'?`Hi Soren! Car drill. Look at the picture and listen. Tap the number, then hold the green check.`:`Hi ${G.name}! Car drill. No paper needed. I'll keep every number on the screen for you. Type with the number buttons, then hold Check.`);
   setTimeout(render,50);}
 function render(){const p=G.set[G.i];
-  app.innerHTML=`<div class="top"><span><button class="back" id="quit" style="padding:0;font-size:18px">← Map</button> 🚗 ${G.name} · Car Drill</span><span>${G.i+1} of ${G.set.length} · ⭐ ${G.right}</span></div>
+  app.innerHTML=`<div class="top"><span><button class="back" id="quit" style="padding:0;font-size:18px">← Math Quest</button> ${G.name} · Car Drill</span><span>${G.i+1} of ${G.set.length} · ⭐ ${G.right}</span></div>
   <div class="bar"><i style="width:${G.i/G.set.length*100}%"></i></div>
   <div class="card"><div class="q">${p.q}${p.soren?'<button class="hear" id="hear">🔊</button>':''}</div>${p.soren?p.pic:`<div class="how">${p.how}</div>`}
   ${p.steps.map((st,j)=>{const cls=j<G.s?(st.fixed?'fix':'ok'):j===G.s?'cur':'wait';
@@ -232,10 +240,10 @@ function finishProblem(){const p=G.set[G.i];const ok=!G.missed;if(ok)G.right++;e
   else done();}
 function end(){const pct=Math.round(G.right/G.set.length*100);
   log({kid:G.kid,kind:'carDone',right:G.right,of:G.set.length,pct,mins:Math.round((Date.now()-G.t0)/60000)});
-  app.innerHTML=`<div class="card" style="margin-top:30px"><h1>Done, ${G.name}! 🚗</h1>
+  app.innerHTML=`<div class="card" style="margin-top:30px"><h1>Done, ${G.name}!</h1>
   <div class="score">${G.right} / ${G.set.length}</div><p class="sub">${pct>=80?'Great driving! That is 80% or better.':'Good practice. Every miss showed you the step.'}</p>
   ${G.miss.length?`<div class="list"><b>Ones to try again:</b><br>${G.miss.map(q=>`<span class="m">${q}</span>`).join('<br>')}</div>`:''}
-  <div class="acts"><button class="big" id="again">New numbers, go again</button></div><div class="acts"><button class="big alt" id="home">Back to Math Map</button></div></div>`;
+  <div class="acts"><button class="big" id="again">New numbers, go again</button></div><div class="acts"><button class="big alt" id="home">Back to Math Quest</button></div></div>`;
   say(`Done, ${G.name}! You got ${G.right} out of ${G.set.length}.`);
   const k=G.kid;document.getElementById('again').onclick=()=>start(k);document.getElementById('home').onclick=toMap;}
 {const q=new URLSearchParams(location.search).get('kid');pick(NAME[q]?q:null);}
