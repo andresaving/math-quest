@@ -227,6 +227,7 @@ svg.nl .jp{fill:none;stroke:#c8553d;stroke-width:3}svg.nl .jd{fill:#c8553d}svg.n
 .phint{background:#fff8e6;border:2px dashed var(--gold);border-radius:16px;padding:10px;font-size:30px}
 .pdisp{min-width:160px;height:76px;border:4px solid var(--gold);border-radius:18px;background:#fff;font-size:52px;font-weight:900;color:var(--navy);display:flex;align-items:center;justify-content:center;padding:0 16px}
 .pdisp .caret{width:3px;height:44px;background:var(--gold);margin-left:4px;animation:blink 1s steps(1) infinite}
+body.holdlock button:not(.holding),body.holdlock input{pointer-events:none}
 .npad{display:grid;grid-template-columns:repeat(3,84px);gap:10px;justify-content:center}
 .nk{height:84px;border-radius:20px;border:0;background:var(--navy);color:#fff;font-size:40px;font-weight:900;box-shadow:0 4px 0 #0e1830}
 .nk:active{transform:translateY(3px);box-shadow:0 1px 0 #0e1830}.nk.del{background:#e9e3d6;color:var(--navy);box-shadow:0 4px 0 #c9c1ae}.nk.ok{background:var(--strong);box-shadow:0 4px 0 #1d5e3a}.nk:disabled{opacity:.35}
@@ -264,6 +265,10 @@ svg.nl .jp{fill:none;stroke:#c8553d;stroke-width:3}svg.nl .jd{fill:#c8553d}svg.n
 .hold.nudge{animation:nudge .35s}
 @keyframes nudge{20%{transform:translateX(-5px)}50%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 
+/* iPhone (Andres, Dec 10 2026): keypad must fit under the question, no scrolling */
+@media (max-width:500px){.npad{grid-template-columns:repeat(3,72px);gap:7px}.nk{height:52px;font-size:30px;border-radius:14px}
+.pdisp{height:56px;font-size:40px;min-width:130px;border-width:3px}.pdisp .caret{height:34px}.pacts{margin:10px 0}.pb{width:64px;height:64px;font-size:30px}
+.pcardx{padding:10px 10px;gap:8px;min-height:0}.pshow{font-size:42px}.tf10{grid-template-columns:repeat(5,36px);grid-auto-rows:36px}.tf10>*{font-size:24px}.bossbar{margin-top:6px;padding:5px 10px}}
 </style>
 </head>
 <body>
@@ -1233,16 +1238,21 @@ flush();
 
 /* Hold-to-press (Andres, Dec 3 2026): kids were bumping Check / Stuck / Help in the car and getting dinged.
    Those buttons now fire only after a 3-second hold; a gold bar fills while held, a short tap just says "Hold it". */
-const HOLD_MS=3000,HOLD_SEL='#check,#skip,#mine,#phint,#pstuck,.nk.ok';
+const HOLD_MS=3000,CHECK_MS=2000,CHECK_SEL='#check,.nk.ok',HOLD_SEL='#check,#skip,#mine,#phint,#pstuck,.nk.ok';
+/* While any hold button is down, nothing else on the screen takes a tap or a key (Andres, Dec 10 2026: kids were adding a digit in the last instant of holding Check). */
+function holdLock(on){document.body.classList.toggle('holdlock',on);}
+for(const ev of ['click','pointerdown'])addEventListener(ev,e=>{if(document.body.classList.contains('holdlock')&&!(e.target.closest&&e.target.closest('.holding'))){e.preventDefault();e.stopImmediatePropagation();}},true);
+addEventListener('keydown',e=>{if(document.body.classList.contains('holdlock')){e.preventDefault();e.stopImmediatePropagation();}},true);
+
 function holdify(el){const fn=el.onclick;if(!fn||el.dataset.hold)return;el.dataset.hold=1;el.onclick=null;el.classList.add('hold');
   const bar=document.createElement('span');bar.className='hbar';el.appendChild(bar);
-  let t=null,tk=null,t0=0;
-  const stop=()=>{clearTimeout(t);clearInterval(tk);t=tk=null;el.classList.remove('holding');bar.style.transition='width .15s';bar.style.width='0';};
+  let t=null,tk=null,t0=0;const MS=el.matches(CHECK_SEL)?CHECK_MS:HOLD_MS;
+  const stop=()=>{clearTimeout(t);clearInterval(tk);t=tk=null;holdLock(false);el.classList.remove('holding');bar.style.transition='width .15s';bar.style.width='0';};
   el.addEventListener('pointerdown',e=>{if(el.disabled||t)return;e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(x){}
-    t0=Date.now();el.classList.add('holding');bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;
-    bar.style.transition=`width ${HOLD_MS}ms linear`;bar.style.width='100%';let n=0;tk=setInterval(()=>tone([440+90*(++n)],.05),500);
-    t=setTimeout(()=>{stop();if(!el.disabled&&el.isConnected){fn.call(el,new Event('click'));}},HOLD_MS);});
-  const up=()=>{if(!t)return;const short=Date.now()-t0<HOLD_MS;stop();if(short){el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');floatUp('Hold it down ✋');}};
+    t0=Date.now();el.classList.add('holding');holdLock(true);bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;
+    bar.style.transition=`width ${MS}ms linear`;bar.style.width='100%';let n=0;tk=setInterval(()=>tone([440+90*(++n)],.05),500);
+    t=setTimeout(()=>{stop();if(!el.disabled&&el.isConnected){fn.call(el,new Event('click'));}},MS);});
+  const up=()=>{if(!t)return;const short=Date.now()-t0<MS;stop();if(short){el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');floatUp('Hold it down ✋');}};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',stop);
   el.addEventListener('touchstart',e=>{if(!el.disabled)e.preventDefault();},{passive:false});
   el.addEventListener('contextmenu',e=>e.preventDefault());}

@@ -43,6 +43,7 @@ h1{font-size:34px;margin:6px 0 4px;text-align:center}
 .big{padding:18px;border-radius:18px;font-size:24px;font-weight:900;background:var(--navy);color:#fff}
 .big.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
 .big:disabled{opacity:.4}
+body.holdlock button:not(.holding),body.holdlock input{pointer-events:none}
 .hold{position:relative;overflow:hidden;isolation:isolate;touch-action:none}
 .hold .hbar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,196,0,.65);z-index:-1;pointer-events:none}
 .hold.holding{transform:scale(.97)}
@@ -63,6 +64,13 @@ h1{font-size:34px;margin:6px 0 4px;text-align:center}
 .gone{position:relative;display:inline-block;vertical-align:bottom}.gone>*{opacity:.3}.gone::after{content:'✖';position:absolute;inset:0;display:grid;place-items:center;color:var(--bad);font-size:38px;font-weight:900}
 .hear{background:#fff;border:2px solid var(--line);border-radius:50%;width:56px;height:56px;font-size:28px;vertical-align:middle;margin-left:10px}
 .back{display:inline-block;font-size:19px;font-weight:800;color:var(--navy);background:none;padding:8px 0;text-decoration:underline}
+/* iPhone (Andres, Dec 10 2026): question, steps, keypad and Check must all fit on one screen, no scrolling */
+@media (max-width:500px){#app{padding:6px 10px 10px;min-height:0}.top{font-size:15px;margin-bottom:4px}.bar{height:8px;margin-bottom:6px}
+.card{padding:8px 12px;border-radius:16px}.q{font-size:24px;margin:0 0 4px}.how{font-size:14px;margin:0 0 4px}
+.step{font-size:20px;line-height:1.15;padding:2px 8px;margin:2px 0;gap:8px}.step .slot{min-width:104px;padding:1px 8px;border-width:2px}
+.why{font-size:15px;min-height:18px;margin:3px 0 0}.pad{gap:6px;margin-top:6px}.pad button{padding:3px 0;font-size:24px;border-radius:12px}
+.acts{margin-top:6px;gap:8px}.big{padding:11px 6px;font-size:18px;border-radius:14px}.pic{font-size:28px;margin:0 0 4px}.hear{width:44px;height:44px;font-size:22px}
+.tf{grid-template-columns:repeat(5,40px)}.tf i{height:40px;font-size:26px}.tw{margin:0 2px;gap:1px}.tw i{width:18px;height:8px}.br{width:16px;height:16px;margin:0 2px;border-radius:3px}.opx{font-size:30px;margin:0 4px}.grpx{max-width:150px}}
 </style>
 </head>
 <body>
@@ -74,7 +82,12 @@ h1{font-size:34px;margin:6px 0 4px;text-align:center}
 const LOG_URL='https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse';
 const LOG_FIELD='entry.139038487';
 const OUTBOX='carDrill.outbox';
-const HOLD_MS=3000, N=20;
+const HOLD_MS=3000, CHECK_MS=2000, N=20;
+/* While any hold button is down, nothing else on the screen takes a tap or a key (Andres, Dec 10 2026: kids were adding a digit in the last instant of holding Check). */
+function holdLock(on){document.body.classList.toggle('holdlock',on);}
+for(const ev of ['click','pointerdown'])addEventListener(ev,e=>{if(document.body.classList.contains('holdlock')&&!(e.target.closest&&e.target.closest('.holding'))){e.preventDefault();e.stopImmediatePropagation();}},true);
+addEventListener('keydown',e=>{if(document.body.classList.contains('holdlock')){e.preventDefault();e.stopImmediatePropagation();}},true);
+
 const app=document.getElementById('app');
 const device=(()=>{try{const s=JSON.parse(localStorage.getItem('cadyMathMap.v1')||'{}');if(s.device)return s.device;}catch(e){}
   let d=localStorage.getItem('carDrill.device');if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem('carDrill.device',d);}return d;})();
@@ -150,14 +163,14 @@ function makeSet(kid){
   return[...uniq(ada3,12),...uniq(ada4,4),...uniq(adaBack,4)];}
 
 /* ---------- hold buttons (3 s, same as the Math Map) ---------- */
-function holdify(el,fn){el.classList.add('hold');const bar=document.createElement('span');bar.className='hbar';el.appendChild(bar);
+function holdify(el,fn,MS=HOLD_MS){el.classList.add('hold');const bar=document.createElement('span');bar.className='hbar';el.appendChild(bar);
   let t=null,tk=null,t0=0;
-  const stop=()=>{clearTimeout(t);clearInterval(tk);t=tk=null;el.classList.remove('holding');bar.style.transition='width .15s';bar.style.width='0';};
+  const stop=()=>{clearTimeout(t);clearInterval(tk);t=tk=null;holdLock(false);el.classList.remove('holding');bar.style.transition='width .15s';bar.style.width='0';};
   el.addEventListener('pointerdown',e=>{if(el.disabled||t)return;e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(x){}
-    t0=Date.now();el.classList.add('holding');bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;
-    bar.style.transition=`width ${HOLD_MS}ms linear`;bar.style.width='100%';let n=0;tk=setInterval(()=>tone([440+90*(++n)],.05),500);
-    t=setTimeout(()=>{stop();if(!el.disabled&&el.isConnected)fn();},HOLD_MS);});
-  el.addEventListener('pointerup',()=>{if(!t)return;const short=Date.now()-t0<HOLD_MS;stop();if(short){el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');floatUp('Hold it down ✋');}});
+    t0=Date.now();el.classList.add('holding');holdLock(true);bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;
+    bar.style.transition=`width ${MS}ms linear`;bar.style.width='100%';let n=0;tk=setInterval(()=>tone([440+90*(++n)],.05),500);
+    t=setTimeout(()=>{stop();if(!el.disabled&&el.isConnected)fn();},MS);});
+  el.addEventListener('pointerup',()=>{if(!t)return;const short=Date.now()-t0<MS;stop();if(short){el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');floatUp('Hold it down ✋');}});
   el.addEventListener('pointercancel',stop);
   el.addEventListener('touchstart',e=>{if(!el.disabled)e.preventDefault();},{passive:false});
   el.addEventListener('contextmenu',e=>e.preventDefault());}
@@ -188,7 +201,7 @@ function render(){const p=G.set[G.i];
     if(n==='del')G.val=G.val.slice(0,-1);else if(n==='clr')G.val='';else if(G.val.length<6)G.val=(G.val==='0'?'':G.val)+n;tone([660],.03);
     const slot=app.querySelector('.step.cur .slot');if(slot)slot.innerHTML=G.val?fmt(+G.val):'&nbsp;';const c=document.getElementById('check');if(c)c.disabled=!G.val;}));
   const qb=document.getElementById('quit');if(qb)holdify(qb,toMap);
-  const c=document.getElementById('check');if(c)holdify(c,check);
+  const c=document.getElementById('check');if(c)holdify(c,check,CHECK_MS);
   const sk=document.getElementById('stuck');if(sk)holdify(sk,()=>wrong(''));
   const nx=document.getElementById('next');if(nx)holdify(nx,advance);
   const hr=document.getElementById('hear');if(hr)hr.onclick=()=>say(G.fb&&G.fb!=='good'?G.fb:p.say);
