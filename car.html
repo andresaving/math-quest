@@ -83,7 +83,7 @@ addEventListener('online',flush);setInterval(flush,30000);flush();
 const sayable=t=>String(t).replace(/\bAda\b/g,'Aid uh').replace(/×/g,' times ').replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/=\s*\?/g,'').replace(/=/g,' equals ').replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,'');
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayable(t));u.rate=.92;u.lang='en-US';speechSynthesis.speak(u);}catch(e){}}
 let AC=null;function tone(fs,d=.09){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;for(const f of fs){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d;}}catch(e){}}
-function floatUp(t){const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1300);}
+function floatUp(t){const d=document.createElement('div');d.className='float';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),d.textContent.length>20?3500:1300);}
 
 /* ---------- problem makers ---------- */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -108,7 +108,7 @@ function cadyClose(){let n;do{n=R(21,89);}while(n%10===0||n%10===5);const m=R(3,
 /* Ada: the place chart is the paper. One digit per place, then the whole number. */
 const PL=[['Thousands',1000],['Hundreds',100],['Tens',10],['Ones',1]];
 function adaBuild(parts,four){const n=parts.reduce((s,x)=>s+x,0);const places=four?PL:PL.slice(1);
-  const steps=places.map(([name,v])=>{const d=Math.floor(n/v)%10;return{lab:`${name}:`,a:d,why:d?`${fmt(d*v)} is ${d} ${name.toLowerCase()}, so the ${name.toLowerCase()} digit is ${d}.`:`There are no ${name.toLowerCase()}, so that place gets a 0.`};});
+  const steps=places.map(([name,v])=>{const d=Math.floor(n/v)%10;return{lab:`${name}:`,a:d,alt:d?d*v:null,why:d?`${fmt(d*v)} is ${d} ${name.toLowerCase()}, so the ${name.toLowerCase()} digit is ${d}.`:`There are no ${name.toLowerCase()}, so that place gets a 0.`};});
   steps.push({lab:'Number:',a:n,why:`Put the digits together in order: ${fmt(n)}.`});
   return{q:parts.map(fmt).join(' + '),how:'Fill each place. An empty place gets a 0.',steps};}
 function ada3(){const h=R(1,9)*100,t=R(1,9)*10,o=R(1,9);const k=R(0,2);return adaBuild(k===0?[h,t]:k===1?[h,o]:[h,t,o],false);}
@@ -164,7 +164,7 @@ function render(){const p=G.set[G.i];
   const nx=document.getElementById('next');if(nx)holdify(nx,advance);
   if(!G.fb){const st=p.steps[G.s];say(G.s===0?`${p.q}. ${st.lab}`:st.lab);}}
 function check(){const p=G.set[G.i],st=p.steps[G.s];
-  if(+G.val===st.a){tone([660,880]);G.s++;G.val='';
+  if(+G.val===st.a||(st.alt!=null&&+G.val===st.alt)){if(+G.val!==st.a)floatUp(`Yes! ${fmt(st.alt)} is ${st.a} ${st.lab.replace(':','').toLowerCase()}. Just the ${st.a} goes in the box.`);G.val=String(st.a);tone([660,880]);G.s++;G.val='';
     if(G.s>=p.steps.length)return finishProblem();render();}
   else wrong(G.val);}
 function wrong(ans){const p=G.set[G.i],st=p.steps[G.s];G.missed=true;st.fixed=true;tone([300,220],.15);
