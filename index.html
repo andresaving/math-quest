@@ -1213,6 +1213,7 @@ function home(){
    <p class="lead">Today's lesson is ready. You can do it on your own.</p>
    ${todayCard}
    ${(k==='cady'||k==='ada')?`<button class="part car" id="carDrill"><div class="num">${ART.car}</div><div><h3>Car Drill</h3><p>Math in the car. No paper needed.</p></div><div class="go">Go →</div></button>`:''}
+   ${k==='ada'?`<button class="part car small" id="blockHouses"><div class="num">${svgA('<path d="M6 30 18 18 30 30z" fill="#e09a00"/><rect x="8" y="30" width="20" height="26" fill="#fff3d6" stroke="#e09a00" stroke-width="3"/><path d="M34 30 46 18 58 30z" fill="#2f6fb3"/><rect x="36" y="30" width="20" height="26" fill="#e3effb" stroke="#2f6fb3" stroke-width="3"/><ellipse cx="46" cy="44" rx="5" ry="7" fill="none" stroke="#ffb72b" stroke-width="3"/><rect x="11" y="46" width="14" height="4" fill="#ffc54d"/><rect x="11" y="40" width="14" height="4" fill="#ffc54d"/>')}</div><div><h3>Block Houses</h3><p>Drag the blocks home. Zero saves the seat.</p></div><div class="go">Go →</div></button>`:''}
    <button class="part car small" id="trainCamp"><div class="num">${svgA('<path d="M32 12 5 56h54z" fill="#ffb72b"/><path d="M32 12 19 56h26z" fill="#ff6b4a"/><path d="M32 32 25 56h14z" fill="#14204a"/><path d="M32 4v10" stroke="#14204a" stroke-width="3" stroke-linecap="round"/><path d="M33 4l11 4-11 4z" fill="#2e8b57"/>')}</div><div><h3>Training Camp</h3><p>Short games for your tricky spots.</p></div><div class="go">Go →</div></button>
    ${ds.length?`<details class="all"><summary>All my lessons</summary><div class="rows">${list}</div></details>`:''}
    ${map}
@@ -1221,6 +1222,7 @@ function home(){
   const t=$('#today');if(t)t.onclick=()=>startLesson(k,nd);
   const cd=$('#carDrill');if(cd)cd.onclick=()=>{location.href='car.html?kid='+k;};
   const tc=$('#trainCamp');if(tc)tc.onclick=()=>{location.href='train.html?kid='+k;};
+  const bh=$('#blockHouses');if(bh)bh.onclick=()=>{location.href='blocks.html?kid='+k;};
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>startLesson(k,+b.dataset.day));
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{const p=PARTS[+b.dataset.part-1];startRun({title:`Part ${p.n}: ${p.title}`,ids:p.ids,stopRule:true});});
   $('#toParent').onclick=parent;$('#switch').onclick=()=>{S.kid=null;save();home();};

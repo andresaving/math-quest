@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math Quest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Math Quest · Block Houses</title>
+<meta name="description" content="Block Houses: drag hundreds, tens and ones blocks into their houses and see why zero saves the seat.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* tokens: same as car.html / train.html (Math Quest look) */
+:root{--bg:#dcebf8;--card:#fff;--ink:#1f2a3d;--soft:#4f596b;--line:#bcd3ea;--navy:#14204a;--gold:#ffb72b;--gold-soft:#fff0cc;--ok:#23764a;--bad:#b0412b;
+  --H:#e09a00;--H-soft:#fff3d6;--T:#2f6fb3;--T-soft:#e3effb;--O:#e0532f;--O-soft:#ffe9e2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',ui-rounded,system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:none}
+button:focus-visible{outline:3px solid var(--navy);outline-offset:2px;box-shadow:0 0 0 6px var(--gold)}
+#app{max-width:560px;margin:0 auto;padding:10px 12px 18px;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,.prompt,.dg,.door,.pad button,.go,.big{font-family:'Fredoka','Nunito',ui-rounded,system-ui,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--soft);font-size:17px}
+.back{font-size:17px;font-weight:800;color:var(--navy);text-decoration:underline;min-height:36px}
+.bar{height:8px;background:var(--navy);border-radius:6px;margin:6px 0 8px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:6px;min-width:4px;transition:width .3s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 14px;box-shadow:0 4px 0 var(--line)}
+h1{font-size:32px;margin:4px 0;text-align:center}
+.sub{color:var(--soft);text-align:center;font-size:18px;margin:0 0 10px}
+.prompt{font-size:24px;font-weight:700;text-align:center;margin:2px 0 6px;min-height:30px}
+.hint.bad{color:var(--bad)}
+.hint{font-size:16px;color:var(--soft);text-align:center;margin:0 0 6px;min-height:21px;font-weight:700}
+/* the board: a gutter + three place columns, everything in a column lines up */
+.board{display:grid;grid-template-columns:28px repeat(3,1fr);column-gap:6px;align-items:end}
+.lbl{text-align:center;font-weight:900;font-size:15px;border-radius:10px 10px 0 0;padding:3px 0}
+.lbl.H{color:var(--H);background:var(--H-soft)}.lbl.T{color:var(--T);background:var(--T-soft)}.lbl.O{color:var(--O);background:var(--O-soft)}
+.dg{text-align:center;font-size:34px;font-weight:700;line-height:1.15;height:40px}
+.dg.H{color:var(--H)}.dg.T{color:var(--T)}.dg.O{color:var(--O)}
+.dg.gh{color:transparent}
+.op{font-size:30px;font-weight:700;text-align:center;line-height:1.15;color:var(--soft)}
+.rule{grid-column:2 / span 3;border-top:4px solid var(--navy);border-radius:2px;margin:2px 0 6px}
+.house{position:relative;height:188px;border-radius:0 0 14px 14px;border:3px solid;border-top-width:0;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:2px;padding:4px 2px;transition:background .2s,box-shadow .2s}
+.house.H{border-color:var(--H);background:var(--H-soft)}.house.T{border-color:var(--T);background:var(--T-soft)}.house.O{border-color:var(--O);background:var(--O-soft)}
+.house.over{box-shadow:inset 0 0 0 4px var(--navy)}
+.house.no{animation:shake .35s}
+.house.bare{height:22px;border-top-width:0;background:transparent!important}
+.roof{height:22px;clip-path:polygon(0 100%,50% 0,100% 100%);}
+.roof.H{background:var(--H)}.roof.T{background:var(--T)}.roof.O{background:var(--O)}
+.blk{flex:none;border-radius:3px;box-shadow:0 2px 0 rgba(20,32,74,.35)}
+.blk.H{width:88%;max-width:96px;height:17px;background:repeating-linear-gradient(90deg,#ffc54d 0 9%,#d98f00 9% 10%);border:1.5px solid #a86e00}
+.blk.T{width:88%;max-width:96px;height:10px;background:repeating-linear-gradient(90deg,#5d9be0 0 9%,#1f548c 9% 10%);border:1.5px solid #1f4f86}
+.blk.O{width:14px;height:14px;background:#ff7a55;border:1.5px solid #a8381a}
+.house .blk{cursor:pointer;animation:drop .22s ease-out}
+.seat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;text-align:center;font-weight:900;font-size:13px;line-height:1.1;pointer-events:none;animation:pop .3s ease-out}
+.seat svg{width:68px;height:68px;display:block;margin:0 auto 2px}
+.door{height:58px;margin-top:6px;border-radius:14px;border:3px dashed #9fbbd8;background:#fff;font-size:38px;font-weight:700;display:flex;align-items:center;justify-content:center;width:100%}
+.door.H{color:var(--H)}.door.T{color:var(--T)}.door.O{color:var(--O)}
+.door.sel{border:3px solid var(--navy);box-shadow:0 0 0 4px var(--gold)}
+.door.bad{border:3px solid var(--bad);background:#fde4de}
+.door.good{border:3px solid var(--ok);background:#dff3e6}
+.door:disabled{opacity:.45}
+.tray{display:flex;gap:8px;margin-top:10px}
+.piece{flex:1;border-radius:16px;border:2px solid var(--line);background:#fff;box-shadow:0 4px 0 var(--line);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:14px;touch-action:none;min-height:74px;justify-content:center}
+.piece .blk{width:70px}.piece .blk.O{width:16px;height:16px}
+.piece.H{color:var(--H)}.piece.T{color:var(--T)}.piece.O{color:var(--O)}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);opacity:.92}
+.ghost.H,.ghost.T{width:80px}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
+.pad button{background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:14px;font-size:30px;font-weight:700;min-height:54px}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.go{display:block;width:100%;margin-top:10px;padding:14px;border-radius:18px;background:var(--navy);color:#fff;font-size:24px;font-weight:700;box-shadow:0 5px 0 #0a1230}
+.go.alt{background:var(--gold);color:var(--navy);box-shadow:0 5px 0 #c98a00}
+.go:disabled{opacity:.4}
+.msg{margin-top:8px;border-radius:16px;padding:10px 12px;font-weight:800;font-size:18px;text-align:center}
+.msg.ok{background:#dff3e6;color:var(--ok)}.msg.bad{background:#fde4de;color:var(--bad)}
+/* the collapse strip: what the number becomes when a seat is left empty */
+.strip{display:flex;justify-content:center;gap:4px;margin:8px 0 2px;height:46px}
+.strip span{width:40px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-size:34px;font-weight:700;background:#fff;border:2px solid var(--line);transition:transform .6s cubic-bezier(.4,1.4,.6,1),opacity .4s}
+.strip span.gap{border:2px dashed var(--bad);background:transparent}
+.strip span.gone{opacity:0}
+.big{font-size:60px;text-align:center;margin:6px 0}
+.rule-card{display:flex;gap:12px;align-items:center;background:var(--gold-soft);border:2px solid var(--gold);border-radius:18px;padding:10px 12px;margin:8px 0}
+.rule-card svg{flex:none;width:64px;height:64px}
+.rule-card b{font-family:'Fredoka',sans-serif;font-size:22px;display:block}
+.float{position:fixed;left:50%;top:40%;transform:translateX(-50%);font-size:48px;font-weight:900;color:var(--gold);text-shadow:0 3px 0 var(--navy);pointer-events:none;animation:up 1.3s forwards;z-index:60}
+@keyframes up{to{transform:translate(-50%,-90px);opacity:0}}
+@keyframes drop{from{transform:translateY(-22px);opacity:.3}}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+'use strict';
+/* Block Houses — Ada's place-value review (Dec 11 2026).
+   Why: her logged misses put the zero in the wrong seat (300+60→306, 500+30→503, 800+9→890).
+   Concrete → bare: items 1–3 build with blocks and show the Zero seat-saver in any empty house;
+   items 4–6 build with blocks, the seat-saver only appears after a miss; items 7–10 have no blocks.
+   The visual cue: every column is a house. An empty house still gets a 0 on its door —
+   "Zero saves the seat." Leave a door blank and the strip shows the digits sliding over and the
+   number shrinking (306 → 36). Each column, its digits, its blocks and its door share one colour. */
+const LOG_URL='https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse';
+const LOG_FIELD='entry.139038487';
+const OUTBOX='blockHouses.outbox';
+const app=document.getElementById('app');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const kid=(new URLSearchParams(location.search).get('kid')||'ada').toLowerCase();
+const NAME={ada:'Ada',cady:'Cady',soren:'Soren'}[kid]||'Ada';
+const device=(()=>{try{const s=JSON.parse(localStorage.getItem('cadyMathMap.v1')||'{}');if(s.device)return s.device;}catch(e){}
+  let d=localStorage.getItem('carDrill.device');if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem('carDrill.device',d);}return d;})();
+const outbox=()=>{try{return JSON.parse(localStorage.getItem(OUTBOX)||'[]');}catch(e){return[];}};
+const setOutbox=a=>{try{localStorage.setItem(OUTBOX,JSON.stringify(a));}catch(e){}};
+let flushing=false;
+async function post(o){await fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({[LOG_FIELD]:JSON.stringify(o)})});}
+async function flush(){if(flushing)return;flushing=true;try{while(outbox().length){const a=outbox();try{await post(a[0]);}catch(e){return;}const b=outbox();b.shift();setOutbox(b);}}finally{flushing=false;}}
+function log(o){const a=outbox();a.push({v:1,kind:'blocks',kid,device,date:new Date().toISOString(),...o});setOutbox(a);flush();}
+addEventListener('online',flush);setInterval(flush,30000);flush();
+
+const sayable=t=>String(t).replace(/\bAda\b/g,'Aid uh').replace(/\+/g,' plus ').replace(/=\s*\?/g,'').replace(/=/g,' equals ');
+let mute=localStorage.getItem('blockHouses.mute')==='1';
+function say(t){if(mute)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayable(t));u.rate=.92;u.lang='en-US';speechSynthesis.speak(u);}catch(e){}}
+let AC=null;function tone(fs,d=.09){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;for(const f of fs){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d;}}catch(e){}}
+function floatUp(t){const d=document.createElement('div');d.className='float';d.setAttribute('aria-hidden','true');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1400);}
+
+const P=['H','T','O'],PN={H:'Hundreds',T:'Tens',O:'Ones'},PIECE={H:'hundred',T:'ten',O:'one'},VAL={H:100,T:10,O:1};
+const SEAT=`<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="32" rx="21" ry="27" fill="#fff" stroke="#ffb72b" stroke-width="9"/><circle cx="26" cy="28" r="3.2" fill="#14204a"/><circle cx="38" cy="28" r="3.2" fill="#14204a"/><path d="M25 38q7 6 14 0" stroke="#14204a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M8 60h48" stroke="#14204a" stroke-width="4" stroke-linecap="round"/><path d="M14 60V48M50 60V48" stroke="#14204a" stroke-width="4" stroke-linecap="round"/></svg>`;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const digits=n=>({H:Math.floor(n/100),T:Math.floor(n/10)%10,O:n%10});
+
+/* item makers: every answer is a 3-digit number; most have an empty house */
+function mk(kind){
+  const h=rnd(1,9),t=rnd(1,9),o=rnd(1,9);
+  switch(kind){
+    case 'HT': return {parts:[h*100,t*10],kind};                 // 300 + 60 → 360  (her 306 miss)
+    case 'HO': return {parts:[h*100,o],kind};                    // 800 + 9 → 809   (her 890 miss)
+    case 'OH': return {parts:[o,h*100],kind};                    // 9 + 800: order flipped
+    case 'TH': return {parts:[t*10,h*100],kind};                 // 30 + 500
+    case 'HTO':return {parts:shuffle([h*100,t*10,o]),kind};      // all three, mixed order
+    case 'B0': return {build:h*100+o,kind};                      // build 407
+    case 'BT': return {build:h*100+t*10,kind};                   // build 640
+  }}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function makeRound(){
+  // blocks: 6 items (1 warm build, then her miss shapes, a 640/604 contrast pair); bare: 4 items
+  const a=rnd(1,9),b=rnd(1,9),c=b===a?(a%9)+1:b;
+  const contrastA={build:a*100+c*10,kind:'BT'},contrastB={build:a*100+c,kind:'B0'};
+  const blocks=[mk('B0'),mk('HT'),mk('HO'),contrastA,contrastB,mk('TH')];
+  const bare=[mk('OH'),mk('HT'),mk('HTO'),mk(Math.random()<.5?'HO':'TH')];
+  return [...blocks.map((x,i)=>({...x,tier:i<3?1:2})),...bare.map(x=>({...x,tier:3}))];}
+const answerOf=it=>it.build!=null?it.build:it.parts.reduce((s,x)=>s+x,0);
+const promptOf=it=>it.build!=null?`Build ${it.build}`:`${it.parts.join(' + ')} = ?`;
+
+let R=null; // round state
+function start(){R={items:makeRound(),i:0,right:0,t0:Date.now(),firstTry:[]};next();}
+function next(){if(R.i>=R.items.length)return end();const it=R.items[R.i];
+  R.cur={it,ans:answerOf(it),need:digits(answerOf(it)),have:{H:0,T:0,O:0},door:{H:'',T:'',O:''},sel:'H',phase:it.tier<3?'build':'doors',missed:false,tries:0,msg:'',st0:Date.now()};
+  render();say(it.build!=null?`Build ${it.build}. Drag the blocks into their houses.`:(it.tier<3?`${it.parts.join(' + ')}. Drag the blocks into their houses.`:`${it.parts.join(' + ')}. Fill in each door.`));}
+
+function rowDigits(n){ // a number written in place columns; leading blanks are ghosts
+  const s=String(n),pad=3-s.length;return P.map((p,i)=>i<pad?`<div class="dg gh">0</div>`:`<div class="dg ${p}">${s[i-pad]}</div>`).join('');}
+function seatShown(c,p){return c.it.tier<3&&c.need[p]===0&&c.have[p]===0&&(c.it.tier===1||c.missed)&&(c.phase==='doors'||c.it.tier===1);}
+function render(){const c=R.cur,it=c.it;
+  const rows=it.build!=null?'':it.parts.map((n,i)=>`<div class="op">${i===it.parts.length-1?'+':''}</div>${rowDigits(n)}`).join('')+`<div></div><div class="rule"></div>`;
+  const houses=P.map(p=>{const blocks=Array.from({length:c.have[p]},(_,k)=>`<div class="blk ${p}" data-rm="${p}" aria-label="${PIECE[p]} block"></div>`).join('');
+    return it.tier<3?`<div class="house ${p}" data-house="${p}">${blocks}${seatShown(c,p)?`<div class="seat">${SEAT}<span style="color:var(--navy)">Zero saves the seat</span></div>`:''}</div>`:`<div class="house bare ${p}"></div>`;}).join('');
+  const doors=P.map(p=>`<button class="door ${p}${c.phase==='doors'&&c.sel===p?' sel':''}${c.mark?' '+(c.mark[p]?'good':'bad'):''}" data-door="${p}" ${c.phase!=='doors'?'disabled':''} aria-label="${PN[p]} door ${c.door[p]||'empty'}">${c.door[p]}</button>`).join('');
+  const built=P.every(p=>c.have[p]===c.need[p]);
+  const bottom=c.phase==='build'
+    ?`<div class="tray">${P.map(p=>`<div class="piece ${p}" data-piece="${p}" role="button" tabindex="0" aria-label="${PIECE[p]} block, drag to the ${PN[p]} house"><div class="blk ${p}"></div>${VAL[p]}</div>`).join('')}</div>
+      <button class="go" id="built" ${built?'':'disabled'}>${built?'Blocks are home →':'Drag the blocks up'}</button>`
+    :c.phase==='doors'?`<div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('')}</div><button class="go" id="check">Check</button>`
+    :`<button class="go alt" id="nx">${R.i+1<R.items.length?'Next →':'Finish →'}</button>`;
+  app.innerHTML=`<div class="top"><button class="back" id="home">← Math Quest</button><span>${R.i+1} / ${R.items.length} · ⭐ ${R.right}</span><button class="back" id="mute" aria-label="sound">${mute?'🔇':'🔊'}</button></div>
+   <div class="bar"><i style="width:${R.i/R.items.length*100}%"></i></div>
+   <div class="card">
+    <div class="prompt">${promptOf(it)}</div>
+    <div class="hint${c.warn?' bad':''}">${c.warn?c.warn:c.phase==='build'?'Drag each block to its own house.':c.phase==='doors'?'Every door gets a number. Empty house? Put a 0.':''}</div>
+    <div class="board">
+      <div></div>${P.map(p=>`<div class="lbl ${p}">${PN[p]}</div>`).join('')}
+      ${rows}
+      <div></div>${P.map(p=>it.tier<3?`<div class="roof ${p}"></div>`:'').join('')}
+      <div></div>${houses}
+      <div></div>${doors}
+    </div>
+    ${c.msg}
+   </div>${bottom}`;
+  wire();}
+
+function wire(){const c=R.cur;
+  $('#home').onclick=()=>{location.href='./';};
+  $('#mute').onclick=()=>{mute=!mute;localStorage.setItem('blockHouses.mute',mute?'1':'0');render();};
+  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(c.phase!=='build')return;c.have[b.dataset.rm]--;tone([330],.06);render();});
+  app.querySelectorAll('[data-piece]').forEach(el=>{el.addEventListener('pointerdown',e=>drag(e,el.dataset.piece));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();drop(el.dataset.piece,el.dataset.piece);}});});
+  const b=$('#built');if(b)b.onclick=()=>{c.phase='doors';c.warn='';c.sel='H';tone([523,659]);render();say('Now fill in each door. Every house gets a number on its door.');};
+  app.querySelectorAll('[data-door]').forEach(d=>d.onclick=()=>{c.sel=d.dataset.door;c.mark=null;render();});
+  app.querySelectorAll('[data-k]').forEach(k=>k.onclick=()=>{c.door[c.sel]=k.dataset.k;c.mark=null;const i=P.indexOf(c.sel);if(i<2)c.sel=P[i+1];tone([600],.04);render();});
+  const ch=$('#check');if(ch)ch.onclick=check;
+  const nx=$('#nx');if(nx)nx.onclick=()=>{R.i++;next();};}
+const $=s=>app.querySelector(s);
+
+/* drag: a floating copy follows the finger; drop on the right house adds it, the wrong house bounces */
+function drag(e,p){if(R.cur.phase!=='build')return;e.preventDefault();
+  const g=document.createElement('div');g.className=`blk ${p} ghost`;document.body.appendChild(g);
+  let over=null;const mv=ev=>{g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';
+    const h=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-house]');
+    if(over&&over!==h)over.classList.remove('over');if(h){h.classList.add('over');}over=h;};
+  mv(e);
+  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);g.remove();
+    if(over){over.classList.remove('over');drop(p,over.dataset.house);}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
+function drop(p,house){const c=R.cur;
+  if(p!==house){const h=$(`[data-house="${house}"]`);if(h){h.classList.add('no');}tone([300,220],.12);
+    c.warn=`A ${PIECE[p]} block lives in the ${PN[p]} house.`;render();say(`A ${PIECE[p]} lives in the ${PN[p]} house.`);
+    log({q:promptOf(c.it),step:'drop',ans:house,right:p,ok:false,tier:c.it.tier,tag:'wrong-house'});return;}
+  if(c.have[p]>=9){c.warn=`Ten ${PIECE[p]}s won't fit! A house holds 9 at most.`;render();return;}
+  c.have[p]++;c.warn='';tone([440+c.have[p]*30],.05);render();}
+
+/* check the doors */
+function check(){const c=R.cur,want=c.need;c.tries++;
+  const mark={},blank=P.filter(p=>c.door[p]==='');P.forEach(p=>mark[p]=c.door[p]!==''&&+c.door[p]===want[p]);
+  const ok=P.every(p=>mark[p]);const ans=P.map(p=>c.door[p]||'_').join('');
+  const tag=ok?'':blank.length?'blank-door':(P.some(p=>want[p]===0&&c.door[p]!=='0')?'zero-seat':'digit-place');
+  log({q:promptOf(c.it),step:'doors',ans,right:String(c.ans),ok,tier:c.it.tier,attempt:c.tries===1?'first':'retry',ms:Date.now()-c.st0,tag});
+  c.mark=mark;
+  if(ok){if(!c.missed)R.right++;R.firstTry.push(!c.missed);c.phase='done';tone([523,659,784]);if(!c.missed)floatUp('⭐');
+    const zeros=P.filter(p=>want[p]===0);
+    c.msg=`<div class="msg ok">${c.ans}! ${zeros.length?`The 0 saved the ${zeros.map(p=>PN[p]).join(' and ')} seat.`:'Every house has someone home.'}</div>`;
+    render();say(`${c.ans}! ${zeros.length?'Zero saved the seat.':'Great.'}`);return;}
+  c.missed=true;tone([300,220],.15);
+  let why;
+  if(blank.length){ // show the collapse: digits slide over the empty seat
+    const kept=P.filter(p=>c.door[p]!==''),shown=kept.map(p=>c.door[p]).join('')||'?';
+    why=`<div class="msg bad">An empty door lets the numbers slide over!<div class="strip" id="strip">${P.map(p=>`<span class="${c.door[p]===''?'gap':''}" style="color:var(--${p})">${c.door[p]}</span>`).join('')}</div>
+      <span id="shrink">Without a 0 it reads ${shown}, not ${c.ans}. Zero saves the seat.</span></div>`;
+  } else {
+    const wrong=P.filter(p=>!mark[p]);const p=wrong[0];
+    why=`<div class="msg bad">Look at the ${PN[p]} house: ${want[p]===0?'nobody lives there, so its door gets a 0.':`it has ${want[p]} ${PIECE[p]}${want[p]>1?'s':''}, so its door gets ${want[p]}.`}${c.it.tier===3?` (${c.ans} has ${want.H} hundreds, ${want.T} tens, ${want.O} ones.)`:''}</div>`;
+  }
+  c.msg=why;
+  if(c.it.tier===3&&c.tries>=2){ // bring the blocks back for a bare miss
+    c.it={...c.it,tier:2};c.phase='build';c.have={H:0,T:0,O:0};c.door={H:'',T:'',O:''};c.mark=null;
+    c.msg+=`<div class="msg bad" style="margin-top:6px">Let's build it with blocks.</div>`;}
+  render();
+  const st=document.getElementById('strip');
+  if(st&&!RM){setTimeout(()=>{const sp=[...st.children];let shift=0;sp.forEach(s=>{if(s.classList.contains('gap')){shift++;s.classList.add('gone');}else if(shift){s.style.transform=`translateX(-${shift*44}px)`;}});},700);}
+  say(blank.length?'An empty door lets the numbers slide over. Zero saves the seat.':'Look at that house again.');}
+
+function end(){const secs=Math.round((Date.now()-R.t0)/1000),of=R.items.length,pct=Math.round(R.right/of*100);
+  log({kind:'blocksDone',right:R.right,of,pct,secs,mins:Math.round(secs/60)});
+  tone(pct>=80?[523,659,784,1047]:[440,523]);
+  app.innerHTML=`<div class="top"><button class="back" id="home">← Math Quest</button><span></span></div>
+   <div class="card" style="margin-top:10px"><h1>${pct>=80?'House party!':'Nice building!'}</h1>
+   <div class="big">⭐ ${R.right} / ${of}</div>
+   <div class="rule-card">${SEAT}<div><b>Zero saves the seat.</b>Every house gets a number on its door. Nobody home? Put a 0, so the other numbers stay in their own houses.</div></div>
+   <p class="sub">${pct>=80?`Great job, ${NAME}!`:`Let's play again with new numbers.`}</p></div>
+   <button class="go alt" id="again">Play again</button>`;
+  $('#home').onclick=()=>{location.href='./';};$('#again').onclick=start;
+  say(`${R.right} out of ${of}. Remember: zero saves the seat.`);}
+
+function intro(){app.innerHTML=`<div class="top"><button class="back" id="home">← Math Quest</button><span></span></div>
+  <div class="card" style="margin-top:10px"><h1>Block Houses</h1><p class="sub">Hundreds, tens and ones each have their own house.</p>
+  <div class="board" style="margin:0 auto;max-width:330px">
+   <div></div>${P.map(p=>`<div class="lbl ${p}">${PN[p]}</div>`).join('')}
+   <div></div>${P.map(p=>`<div class="roof ${p}"></div>`).join('')}
+   <div></div><div class="house H" style="height:120px"><div class="blk H"></div><div class="blk H"></div><div class="blk H"></div></div><div class="house T" style="height:120px"><div class="seat" style="width:60px">${SEAT}</div></div><div class="house O" style="height:120px">${'<div class="blk O"></div>'.repeat(6)}</div>
+   <div></div><div class="door H">3</div><div class="door T">0</div><div class="door O">6</div></div>
+  <div class="rule-card">${SEAT}<div><b>Zero saves the seat.</b>Nobody in a house? Its door still gets a 0.</div></div></div>
+  <button class="go" id="go">Start building →</button>`;
+  $('#home').onclick=()=>{location.href='./';};$('#go').onclick=()=>{start();};
+  say(`Hi ${NAME}! Hundreds, tens and ones each have their own house. Three hundreds, no tens, six ones. The tens house is empty, so zero saves the seat. Three hundred six.`);}
+window.__bh={answerOf,makeRound,digits};
+intro();
+</script>
+</body>
+</html>
