@@ -1182,11 +1182,13 @@ function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
    ${today?`<button class="pstart" id="today" aria-label="Start"><span class="pi">${esc(today.icon||'▶️')}</span><span class="pd">${Number.isInteger(nd)?nd:'🔁'}</span><span class="pg">${ART.play}</span></button>`:`<div class="pbig">🎉</div>`}
    <div class="pdays">${days(k).map(d=>`<span class="${doneOf(k,d)?'on':d===nd?'now':''}">${doneOf(k,d)?'✅':d}</span>`).join('')}</div>
    <button class="pcar" id="carDrill" aria-label="Car Drill">${ART.car}</button>
+   <button class="pcar" id="trainCamp" aria-label="Training Camp" style="min-height:72px;font-size:48px;margin-top:10px">${svgA('<path d="M32 12 5 56h54z" fill="#ffb72b"/><path d="M32 12 19 56h26z" fill="#ff6b4a"/><path d="M32 32 25 56h14z" fill="#14204a"/><path d="M32 4v10" stroke="#14204a" stroke-width="3" stroke-linecap="round"/><path d="M33 4l11 4-11 4z" fill="#2e8b57"/>')}</button>
    <div class="pacts"><button class="pb" id="phear" aria-label="Hear">${ART.hear}</button><button class="pb" id="switch" aria-label="Switch kid">${ART.kids}</button><button class="pb" id="mute" aria-label="Sound">${S.mute?ART.mute:ART.sound}</button></div></div>`;
   const msg=today?`Hi ${kidName(k)}! Tap the big green button to start ${Number.isInteger(nd)?`day ${nd}`:`your review`}.`:`Hi ${kidName(k)}! You finished all your lessons! New ones are coming.`;
   sayK(k,msg);$('#phear').onclick=()=>sayK(k,msg);
   if($('#today'))$('#today').onclick=()=>startLesson(k,nd);
   $('#carDrill').onclick=()=>{location.href='car.html?kid='+k;};
+  $('#trainCamp').onclick=()=>{location.href='train.html?kid='+k;};
   $('#mute').onclick=()=>{S.mute=!S.mute;save();homePre(k);};
   $('#switch').onclick=()=>{S.kid=null;save();home();};$('#toParent').onclick=parent;window.scrollTo(0,0);}
 function sayK(k,t){if(!(KIDS[k]&&KIDS[k].voice&&window.speechSynthesis))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayable(t));u.rate=.92;u.pitch=1.05;u.lang='en-US';if(VOICE)u.voice=VOICE;speechSynthesis.speak(u);}catch(e){}}
@@ -1211,12 +1213,14 @@ function home(){
    <p class="lead">Today's lesson is ready. You can do it on your own.</p>
    ${todayCard}
    ${(k==='cady'||k==='ada')?`<button class="part car" id="carDrill"><div class="num">${ART.car}</div><div><h3>Car Drill</h3><p>Math in the car. No paper needed.</p></div><div class="go">Go →</div></button>`:''}
+   <button class="part car small" id="trainCamp"><div class="num">${svgA('<path d="M32 12 5 56h54z" fill="#ffb72b"/><path d="M32 12 19 56h26z" fill="#ff6b4a"/><path d="M32 32 25 56h14z" fill="#14204a"/><path d="M32 4v10" stroke="#14204a" stroke-width="3" stroke-linecap="round"/><path d="M33 4l11 4-11 4z" fill="#2e8b57"/>')}</div><div><h3>Training Camp</h3><p>Short games for your tricky spots.</p></div><div class="go">Go →</div></button>
    ${ds.length?`<details class="all"><summary>All my lessons</summary><div class="rows">${list}</div></details>`:''}
    ${map}
    <div class="actions noprint"><button class="link" id="switch">Not ${nm}? Switch</button><button class="link" id="mute">${S.mute?'🔇 Sound off':'🔊 Sound on'}</button></div>`;
   $('#mute').onclick=()=>{S.mute=!S.mute;save();home();if(!S.mute)sfx.ding();};
   const t=$('#today');if(t)t.onclick=()=>startLesson(k,nd);
   const cd=$('#carDrill');if(cd)cd.onclick=()=>{location.href='car.html?kid='+k;};
+  const tc=$('#trainCamp');if(tc)tc.onclick=()=>{location.href='train.html?kid='+k;};
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>startLesson(k,+b.dataset.day));
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{const p=PARTS[+b.dataset.part-1];startRun({title:`Part ${p.n}: ${p.title}`,ids:p.ids,stopRule:true});});
   $('#toParent').onclick=parent;$('#switch').onclick=()=>{S.kid=null;save();home();};
