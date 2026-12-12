@@ -114,6 +114,22 @@ svg.nl{width:100%;max-width:400px;height:auto;display:block}
 .eqn span.now{border-color:var(--gold);background:var(--gold-soft);border-radius:10px 10px 0 0}
 .eqn small{font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;color:#1d5e8c}.eqn b{color:var(--navy)}.eqn .q{color:#8aa3bd}
 .pkey{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:0;font-size:15px;font-weight:800;color:#1d5e8c}
+.stk{display:grid;gap:5px;justify-content:center;align-items:center;margin:10px auto 0}
+.stk .lab{text-align:center;font-size:15px;font-weight:900;color:var(--navy);border-radius:6px}
+.stk .op{font-family:'Fredoka','Nunito',sans-serif;font-size:26px;font-weight:600;text-align:center}
+.stk .c{height:50px;display:grid;place-items:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:30px;border-radius:9px;box-sizing:border-box}
+.stk .c.e{border:2px dotted #9fbbd8;background:#f7fbff}.stk .c.ph{border:2px dashed #e1e9f2;background:transparent}
+.stk .c.d{background:#fff;border:2px solid var(--navy)}.stk .c.mv{background:var(--gold-soft);border-color:#c47c00;touch-action:none;cursor:grab}
+.stk .c.lock{background:#e5f4ea;border-color:var(--ok)}
+.stk .c.edge{box-shadow:4px 0 0 var(--gold)}
+.stk .c.prev{outline:3px solid var(--coral);outline-offset:-1px;background:#fff1ec}
+.stk .hi{background:var(--gold-soft)}.stk .c.sum{border:2px solid var(--line);background:#fff}.stk .c.sum.go{border:3px solid var(--gold);background:var(--gold-soft)}
+.stk .rule{height:3px;background:var(--navy);border-radius:2px}
+.tray{display:flex;justify-content:center;align-items:center;min-height:66px;margin:12px 0 6px;padding:8px;border:2px dashed var(--line);border-radius:18px;background:#fff}
+.tr0{color:var(--soft);font-weight:800;font-size:16px}
+.ncard{display:flex;gap:5px;touch-action:none;cursor:grab}
+.ncard i{width:52px;height:50px;display:grid;place-items:center;font-style:normal;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:30px;background:var(--gold-soft);border:2px solid #c47c00;border-radius:9px;box-shadow:0 4px 0 #c47c00;box-sizing:border-box}
+.ncard.drag{position:fixed;z-index:50;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(20,32,74,.25))}
 .stack{display:grid;gap:5px;width:100%;max-width:300px;align-items:center}
 .stack .lab{text-align:center;font-size:15px;font-weight:900;color:var(--navy)}
 .stack .op{font-family:'Fredoka','Nunito',sans-serif;font-size:26px;font-weight:600;text-align:center}
@@ -237,6 +253,7 @@ const ART={
  boxes:svg('<rect x="6" y="18" width="34" height="34" rx="3" fill="#e9f1fb" stroke="#14204a" stroke-width="3"/><rect x="40" y="18" width="18" height="34" rx="3" fill="#fff0cc" stroke="#14204a" stroke-width="3"/><text x="23" y="14" font-size="11" text-anchor="middle" font-weight="900" font-family="sans-serif" fill="#14204a">40</text><text x="49" y="14" font-size="11" text-anchor="middle" font-weight="900" font-family="sans-serif" fill="#14204a">8</text><path d="M30 35h6m-3-3v6" stroke="#ff6b4a" stroke-width="3" stroke-linecap="round"/>'),
  tenx:svg('<rect x="6" y="8" width="11" height="48" rx="2" fill="#fff" stroke="#14204a" stroke-width="3"/><rect x="21" y="8" width="11" height="48" rx="2" fill="#fff" stroke="#14204a" stroke-width="3"/><path d="M9 16h5M9 24h5M9 32h5M9 40h5M9 48h5M24 16h5M24 24h5M24 32h5M24 40h5M24 48h5" stroke="#d9822b" stroke-width="3"/><path d="M40 26l14 14M54 26 40 40" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round"/>'),
  place:svg('<rect x="4" y="22" width="16" height="22" rx="3" fill="#fff" stroke="#14204a" stroke-width="3"/><rect x="24" y="22" width="16" height="22" rx="3" fill="#e9f1fb" stroke="#14204a" stroke-width="3"/><rect x="44" y="22" width="16" height="22" rx="3" fill="#fff" stroke="#14204a" stroke-width="3"/><text x="12" y="39" font-size="14" text-anchor="middle" font-weight="900" font-family="sans-serif" fill="#14204a">5</text><text x="32" y="39" font-size="14" text-anchor="middle" font-weight="900" font-family="sans-serif" fill="#1d5e8c">0</text><text x="52" y="39" font-size="14" text-anchor="middle" font-weight="900" font-family="sans-serif" fill="#14204a">1</text><text x="12" y="57" font-size="9" text-anchor="middle" font-weight="900" font-family="sans-serif" fill="#14204a">H</text><text x="32" y="57" font-size="9" text-anchor="middle" font-weight="900" font-family="sans-serif" fill="#14204a">T</text><text x="52" y="57" font-size="9" text-anchor="middle" font-weight="900" font-family="sans-serif" fill="#14204a">O</text><path d="M24 6h16v10H24z" fill="#ffb72b"/>'),
+ stack:svg('<rect x="34" y="8" width="13" height="13" rx="2" fill="#fff" stroke="#14204a" stroke-width="2.5"/><rect x="49" y="8" width="13" height="13" rx="2" fill="#fff" stroke="#14204a" stroke-width="2.5"/><rect x="19" y="25" width="13" height="13" rx="2" fill="#fff0cc" stroke="#c47c00" stroke-width="2.5"/><rect x="34" y="25" width="13" height="13" rx="2" fill="#fff0cc" stroke="#c47c00" stroke-width="2.5"/><rect x="49" y="25" width="13" height="13" rx="2" fill="#fff0cc" stroke="#c47c00" stroke-width="2.5"/><path d="M4 31h10m-4-4 4 4-4 4" stroke="#ff6b4a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 44h44" stroke="#14204a" stroke-width="3"/><path d="M62 4v52" stroke="#ffb72b" stroke-width="3" stroke-dasharray="3 3"/>'),
  digit:svg('<circle cx="26" cy="26" r="17" fill="#fff" stroke="#14204a" stroke-width="5"/><path d="M38 38l16 16" stroke="#14204a" stroke-width="7" stroke-linecap="round"/><text x="26" y="33" font-size="20" text-anchor="middle" font-weight="900" font-family="sans-serif" fill="#ff6b4a">7</text>'),
  tenless:svg('<rect x="10" y="6" width="16" height="52" rx="2" fill="#fff" stroke="#1d5e3a" stroke-width="3"/><path d="M13 12h10M13 19h10M13 26h10M13 33h10M13 40h10M13 47h10M13 53h10" stroke="#2e8b57" stroke-width="4"/><rect x="34" y="44" width="12" height="12" rx="2" fill="#ffb72b" stroke="#c47c00" stroke-width="2"/><rect x="48" y="44" width="12" height="12" rx="2" fill="#ffb72b" stroke="#c47c00" stroke-width="2"/>'),
  make10:svg('<rect x="4" y="14" width="56" height="36" rx="5" fill="#fff" stroke="#14204a" stroke-width="3"/><path d="M15 14v36M26 14v36M37 14v36M48 14v36M4 32h56" stroke="#14204a" stroke-width="2"/><circle cx="9.5" cy="23" r="4" fill="#2f6fd6"/><circle cx="20.5" cy="23" r="4" fill="#ffb72b"/><circle cx="31.5" cy="23" r="4" fill="#ffb72b"/><circle cx="42.5" cy="23" r="4" fill="#ffb72b"/><circle cx="53.5" cy="23" r="4" fill="#ffb72b"/>'),
@@ -445,6 +462,66 @@ MIS.place={id:'place',kid:'ada',title:'Name It, Box It',blurb:'Say its name, the
     return[null,`Say each part's name, then stack them: ${big}. Add down each column.`];},
   say(it){return it.q;}};
 
+/* ---- d2. Stack It (Ada): drag each number into the columns so its last digit lands in the Ones, then add down.
+   Built Dec 12 2026 from her paper: written by hand her stacks drift left (3,000 + 600 + 2 came out 8,602). ---- */
+function stackChunks(top,L){const below=[...Array(L-1).keys()].reverse(),pl=below.filter(()=>R(0,1));if(!pl.length)pl.push(pick(below));
+  const dig={};pl.forEach(e=>dig[e]=R(1,9));const val=es=>es.reduce((a,e)=>a+dig[e]*10**e,0);
+  const merge=pl.length>1&&R(0,2)===0;return[top*10**(L-1),...(merge?[val(pl)]:pl.map(e=>val([e])))];}
+MIS.stack={id:'stack',kid:'ada',title:'Stack It',blurb:'Slide each number into its columns.',badge:'Straight Stacker',color:'#d9822b',
+  gen(){const L=R(0,3)?4:3;return this.mk(stackChunks(R(1,9),L));},
+  contrast(){const a=R(1,9),b=R(1,9),c=R(1,9);const x=this.mk([a*1000,b*100,c]),y=this.mk([a*1000,b*10,c]);x.twin=y.twin=1;return R(0,1)?[x,y]:[y,x];},
+  warm(){return this.mk([R(1,9)*100,R(0,1)?R(1,9):R(1,9)*10]);},
+  mk(parts){const n=parts.reduce((a,b)=>a+b,0);return{m:'stack',parts,ans:n,L:String(n).length,q:parts.map(fmt).join(' + ')};},
+  stages(it,tier){const s=it.parts.map((p,i)=>({t:'drag',key:'drag'+i,part:i}));
+    if(tier===3)s.push(NUM(it.ans,'Answer:','final'));
+    else for(let e=0;e<it.L;e++)s.push({...NUM(Math.floor(it.ans/10**e)%10,`Add the ${PF[e]}:`,'c'+e),col:e});
+    return s;},
+  board(it,ctx,st,tier,mode){const L=it.L,NC=L+1,rep=mode==='replay',cur=st&&st.t==='drag'?st.part:-1,col=st&&st.col!=null?st.col:null;
+    const E=k=>L-1-k,ed=k=>tier===1&&!rep&&E(k)===0?' edge':'',hi=k=>col!=null&&E(k)===col?' hi':'';
+    let h=`<div class="stk" style="grid-template-columns:24px repeat(${NC},52px)"><span></span>${[...Array(NC).keys()].map(k=>`<div class="lab${hi(k)}">${k<L?PL[E(k)]:''}</div>`).join('')}`;
+    it.parts.forEach((p,j)=>{const s=String(p),n=s.length,done=rep||ctx.done['drag'+j],live=j===cur&&!done;
+      if(!done&&!live&&j>cur){return;}
+      const k0=done?L-n:live&&ctx.pos!=null?ctx.pos:null;
+      h+=`<span class="op">${j?'+':''}</span>`;
+      for(let k=0;k<NC;k++){const inC=k0!=null&&k>=k0&&k<k0+n,ph=k===L?' ph':'',d=inC?s[k-k0]:'';
+        if(inC)h+=`<div class="c d${done?' lock':' mv'}${ed(k)}${hi(k)}${rep?' rp':''}"${rep?rp(j):''} data-r="${j}" data-k="${k}"${done?'':' data-mv="1"'}>${d}</div>`;
+        else h+=`<div class="c e${ph}${ed(k)}${hi(k)}" data-r="${j}" data-k="${k}"></div>`;}});
+    h+=`<div class="rule" style="grid-column:2/-1"></div><span class="op">=</span>`;
+    for(let k=0;k<NC;k++){if(k===L){h+='<span></span>';continue;}const e=E(k),show=rep||ctx.done['c'+e]||ctx.done.final;
+      h+=`<div class="c sum${col===e?' go':''}${hi(k)}${rep?' rp':''}"${rep?rp(it.parts.length+L-1-e):''}>${show?Math.floor(it.ans/10**e)%10:''}</div>`;}
+    return h+'</div>';},
+  model(it,tier,ctx,st){const i=st&&st.t==='drag'?st.part:-1;return MIS.place.eqn(it,i,null)+this.board(it,ctx,st,tier,'ask');},
+  controls(it,tier,ctx,st){const p=it.parts[st.part],s=String(p),inTray=ctx.pos==null;
+    return`<p class="hint">${tier===1?`Drag ${fmt(p)} into its row. Its last digit goes in the Ones.`:`Drag ${fmt(p)} into its row.`}</p>
+      <div class="tray" id="tray">${inTray?`<div class="ncard" data-mv="1" role="button" aria-label="${fmt(p)}">${[...s].map(d=>`<i>${d}</i>`).join('')}</div>`:'<span class="tr0">Not right? Drag it again.</span>'}</div>
+      <div class="acts"><button class="big go" id="lock" ${inTray?'disabled':''}>Check</button></div>`;},
+  bind(it,tier,ctx,api,st){if(!st||st.t!=='drag')return;const j=st.part,s=String(it.parts[j]),n=s.length,L=it.L,NC=L+1;
+    const cells=()=>[...app.querySelectorAll(`.c[data-r="${j}"]`)].sort((a,b)=>a.dataset.k-b.dataset.k);
+    const grid=app.querySelector('.stk');
+    app.querySelectorAll('[data-mv]').forEach(src=>src.addEventListener('pointerdown',e=>{e.preventDefault();
+      const first=src.classList.contains('ncard')?src:cells().find(c=>c.dataset.mv),r0=first.getBoundingClientRect(),dx=e.clientX-r0.left,dy=e.clientY-r0.top;
+      const fl=document.createElement('div');fl.className='ncard drag';fl.innerHTML=[...s].map(d=>`<i>${d}</i>`).join('');document.body.appendChild(fl);
+      const hideEls=src.classList.contains('ncard')?[src]:cells().filter(c=>c.dataset.mv);hideEls.forEach(x=>x.style.visibility='hidden');
+      let k0=null;const place=(x,y)=>{fl.style.left=(x-dx)+'px';fl.style.top=(y-dy)+'px';
+        const g=grid.getBoundingClientRect(),cy=y-dy+25,over=cy>g.top-30&&cy<g.bottom+30;cells().forEach(c=>c.classList.remove('prev'));k0=null;
+        if(!over)return;const cs=cells(),left=x-dx;let best=1e9;for(let k=0;k<=NC-n;k++){const dd=Math.abs(cs[k].getBoundingClientRect().left-left);if(dd<best){best=dd;k0=k;}}
+        for(let k=k0;k<k0+n;k++)cs[k].classList.add('prev');};
+      place(e.clientX,e.clientY);tone([520],.04);
+      const mv=ev=>place(ev.clientX,ev.clientY);
+      const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);fl.remove();
+        ctx.pos=k0;if(k0!=null)tone([700],.05);api.redraw();};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}));
+    const lk=document.getElementById('lock');if(lk)lk.onclick=()=>{if(ctx.pos==null)return;const p=it.parts[j],lastE=L-1-(ctx.pos+n-1),ok=lastE===0;
+      const got=lastE>=0?PF[lastE]:'past the Ones';
+      if(ok){ctx.done[st.key]=1;ctx.pos=null;tone([660,880]);api.logTap(got,'Ones',true,null);api.next();return;}
+      const tag=lastE>0?'left-drift':'right-drift',msg=lastE>0?`The last digit of ${fmt(p)} is sitting in the ${PF[lastE]}. Slide it right until it's in the Ones.`:`Too far! The last digit of ${fmt(p)} goes in the Ones, no farther.`;
+      ctx.pos=null;api.logTap(got,'Ones',false,tag);api.miss(tag,msg);};},
+  replay(it){return MIS.place.eqn(it,-1,null,'replay')+this.board(it,{done:{}},null,2,'replay')+`<div class="strat rp"${rp(it.parts.length+it.L)}>${it.q} = ${fmt(it.ans)}</div>`;},
+  diag(it,ans,st){if(st&&st.col!=null){const ds=it.parts.map(p=>Math.floor(p/10**st.col)%10);return['col-add',`Look down the ${PF[st.col]} column: ${ds.join(' + ')} = ${st.a}.`];}
+    const a=placeAlts(it.parts)[ans];if(a)return[a,`Stack them so the last digits line up in the Ones, then add down each column.`];
+    return[null,`Line up the last digits in the Ones, then add down each column, ones first.`];},
+  say(it){return it.q;}};
+
 /* ---- e. Digit or value? (Ada) ---- */
 function digitsNum(L,zero){for(;;){const ds=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,L);return Number(ds.join(''));}}
 MIS.digit={id:'digit',kid:'ada',title:'Digit or Value?',blurb:'The digit, or what it is worth?',badge:'Value Detective',color:'#2e8b57',len:8,
@@ -529,7 +606,7 @@ MIS.make10={id:'make10',kid:'soren',title:'Make-10 Friends',blurb:'Fill the ten 
     return[null,`Count the empty spots. ${n} and how many make 10?`];},
   say(it){return it.kind==='teen'?(it.form==='make'?`One tower of ten and ${it.k} more. How many?`:`${10+it.k} is ten and how many more?`):`${it.n} and how many make 10?`;}};
 
-const KIDS={cady:{name:'Cady',missions:['hop','boss','tenx','boxes']},ada:{name:'Ada',missions:['place','digit']},soren:{name:'Soren',missions:['tenless','make10'],voice:1}};
+const KIDS={cady:{name:'Cady',missions:['hop','boss','tenx','boxes']},ada:{name:'Ada',missions:['stack','place','digit']},soren:{name:'Soren',missions:['tenless','make10'],voice:1}};
 const TIERNAME=['','with help','less help','on my own'];
 const INT=[1,3,7];
 
@@ -606,7 +683,7 @@ function render(){const M=MIS[RD.mid],c=RD.cur,st=c.stages[c.s],m=mst(RD.mid),is
   app.innerHTML=`<div class="top"><span class="nm"><button class="back" id="quit">← Map</button> ${M.title}</span><span class="stat">${comboTxt}<span aria-label="${RD.stars} stars this round">${ART.star} ${RD.stars}</span></span></div>
   <div class="bar" role="progressbar" aria-label="Round progress" aria-valuenow="${RD.i}" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>
   <div class="card"><div class="tierchip">${RD.mode==='sharp'?'Keep sharp':`${tierPips(c.tier)}Tier ${c.tier}: ${TIERNAME[c.tier]}`}${c.sl.role==='return'?' · back again':c.sl.twin||c.it.twin?' · twin check':''}</div>
-   <div class="qrow"${RD.mid==='place'&&c.tier<3&&!isS?' style="display:none"':''}><div class="q${longQ?' sm':''}">${qtxt}</div>${isS?'<button class="hear" id="hear" aria-label="Hear it again">🔊</button>':''}</div>
+   <div class="qrow"${(RD.mid==='place'&&c.tier<3||RD.mid==='stack')&&!isS?' style="display:none"':''}><div class="q${longQ?' sm':''}">${qtxt}</div>${isS?'<button class="hear" id="hear" aria-label="Hear it again">🔊</button>':''}</div>
    <div class="model">${model}</div><div class="why${c.good?' good':''}" id="why" role="status">${c.msg||''}</div></div>${ctl}`;
   document.getElementById('quit').onclick=()=>mapFor(G.kid);
   const hr=document.getElementById('hear');if(hr)hr.onclick=()=>say(c.phase!=='ask'&&c.msg?c.msg:M.say(c.it));
