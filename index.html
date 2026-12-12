@@ -954,7 +954,11 @@ function lockUntilScratched(b){if(!b)return;b.disabled=true;b.classList.add('hel
 function pctOf(sc){const v=Object.entries(sc||{}).filter(([p])=>p!=='warmup').map(([,x])=>x);const t=(v.length?v:Object.values(sc||{})).reduce((a,x)=>({r:a.r+(x.right||0),o:a.o+(x.of||0)}),{r:0,o:0});return t.o?t.r/t.o:0;}
 const triedOf=(k,d)=>S.lessons[k]&&S.lessons[k][d];
 const passOf=(k,d,rec)=>rec&&(d<(GATE_FROM[k]||0)||pctOf(rec.score)>=PASS);
-const doneOf=(k,d)=>{const r=triedOf(k,d);return passOf(k,d,r)?r:null;};
+/* Progress lives on each device, so a new phone or tablet would start a kid at Day 1 (Dec 12: the iPhone sent Cady back to Day 1).
+   PASSED is every day each kid has passed in Dad's log (curriculum v2). Any device counts those days as done.
+   Claude refreshes it from the log at each math assessment. */
+const PASSED={cady:8,ada:3,soren:0};
+const doneOf=(k,d)=>{const r=triedOf(k,d);if(passOf(k,d,r))return r;return Number.isInteger(+d)&&+d<=(PASSED[k]||0)?{logged:1}:null;};
 const dayName=d=>Number.isInteger(+d)?`Day ${d}`:'Review';
 function nextDay(k){return days(k).find(d=>!doneOf(k,d))||null;}
 /* math text: [] -> box, "a x b" -> ×, spaced "a / b" -> ÷ (unspaced 3/4 stays a fraction) */
@@ -1359,7 +1363,7 @@ function finishLesson(){
 function lessonsReport(){
   return Object.keys(KIDS).map(k=>{const R=LESSONS[k];if(!R)return'';const rm=R.roadmap||{weeks:[]};
     const prog=days(k).map(d=>{const l=lessonOf(k,d),dn=doneOf(k,d);
-      return`<div class="rung" style="--c:var(--${dn?'strong':'untested'})"><span class="g">${dayName(d)}</span><span class="n">${mt(l.title)}</span>${dn?`<span class="chip c-strong">Exit ${dn.exit.right}/${dn.exit.of}</span>`:`<span class="chip c-untested">Not yet</span>`}</div>
+      return`<div class="rung" style="--c:var(--${dn?'strong':'untested'})"><span class="g">${dayName(d)}</span><span class="n">${mt(l.title)}</span>${dn?`<span class="chip c-strong">${dn.exit?`Exit ${dn.exit.right}/${dn.exit.of}`:'Passed'}</span>`:`<span class="chip c-untested">Not yet</span>`}</div>
         <details class="items"><summary>Grown-up notes</summary><p>${mt(l.parentNote||'')}</p></details>`;}).join('');
     const weeks=(rm.weeks||[]).map(w=>`<div class="week ${w.checkpoint&&w.checkpoint!=='null'?'':''}"><div class="wh"><b>Week ${w.week}: ${esc(w.unit)}</b><span class="wd">${esc(w.dates||'')}</span></div>
       <ul><li>${esc(w.goal||'')}</li>${w.keyIdea?`<li><b>Key idea:</b> ${mt(w.keyIdea)}</li>`:''}${w.misconception?`<li><b>Watch for:</b> ${mt(w.misconception)}</li>`:''}
