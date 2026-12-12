@@ -109,6 +109,21 @@ svg.nl{width:100%;max-width:400px;height:auto;display:block}
 .parts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-weight:800;font-size:17px}
 .parts span{padding:2px 8px;border-radius:8px;background:#eef3f9;border:2px solid var(--line)}
 .parts span.now{border-color:var(--gold);background:var(--gold-soft)}.parts span.used{opacity:.45}
+.eqn{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:4px 10px;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:36px;line-height:1.1}
+.eqn span{display:flex;flex-direction:column;align-items:center;padding:0 6px;border-bottom:4px solid transparent}
+.eqn span.now{border-color:var(--gold);background:var(--gold-soft);border-radius:10px 10px 0 0}
+.eqn small{font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;color:#1d5e8c}.eqn b{color:var(--navy)}.eqn .q{color:#8aa3bd}
+.pkey{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:0;font-size:15px;font-weight:800;color:#1d5e8c}
+.stack{display:grid;gap:5px;width:100%;max-width:300px;align-items:center}
+.stack .lab{text-align:center;font-size:15px;font-weight:900;color:var(--navy)}
+.stack .op{font-family:'Fredoka','Nunito',sans-serif;font-size:26px;font-weight:600;text-align:center}
+.stack .cell{height:44px;display:grid;place-items:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:28px;border:2px solid var(--line);border-radius:9px;background:#fff}
+.stack button.cell{background:#f7fbff;border:3px dashed var(--navy);cursor:pointer}
+.stack .cell.blank{background:transparent;border-style:dotted}
+.stack .cell.z{color:#1d5e8c;background:#e9f1fb}
+.stack .cell.hi{background:var(--gold-soft);border-color:#c47c00}
+.stack .cell.sum{border:3px solid var(--navy)}.stack .cell.sum.go{background:var(--gold-soft);border-color:#c47c00}
+.stack .rule{height:3px;background:var(--navy);border-radius:2px}
 .board{display:grid;gap:6px;width:100%;max-width:320px}
 .board .lab{text-align:center;font-size:15px;font-weight:900;color:var(--navy)}
 .board .cell{height:58px;display:grid;place-items:center;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:34px;border:3px solid var(--navy);border-radius:10px;background:#fff}
@@ -155,6 +170,8 @@ button.twb{padding:3px;border-radius:8px}
 .bx .c{height:44px;font-size:22px}.bx .h,.bx .s,.sumline{font-size:19px}.board .cell{height:48px;font-size:28px}.pcard{font-size:28px}.pcard small{font-size:18px}
 .tf{grid-template-columns:repeat(5,42px)}.tf>*{height:42px}.dot{width:28px;height:28px}.tw i{width:20px;height:8px}.br{width:20px;height:20px}.bricks{max-width:100px}.cnt{font-size:28px}
 .strat{font-size:19px}.chip{min-width:26px;height:26px;font-size:14px}.medal{width:104px;height:104px}.score{font-size:44px}.kid{padding:16px;font-size:26px}}
+@media (max-width:500px){.eqn{font-size:30px}.eqn small{font-size:13px}.pkey{font-size:13px;gap:2px 8px}.stack{gap:4px}.stack .cell{height:36px;font-size:24px}.stack .op{font-size:22px}}
+@media (max-height:700px) and (max-width:500px){.stack{gap:3px}.stack .cell{height:30px;font-size:22px}.stack .lab{font-size:13px}.eqn{font-size:26px;line-height:1}}
 /* keypad keys: the car.html phone rule */
 @media (max-width:500px){.pad button{min-height:clamp(44px,7.4vh,76px);font-size:28px}}
 </style>
@@ -392,39 +409,40 @@ MIS.place={id:'place',kid:'ada',title:'Name It, Box It',blurb:'Say its name, the
   warm(){return this.mk([R(1,9)*100,R(1,9)*10,R(1,9)]);},
   mk(parts){const n=parts.reduce((a,b)=>a+b,0);return{m:'place',parts,ans:n,L:String(n).length,q:parts.map(fmt).join(' + ')};},
   stages(it,tier){if(tier===3)return[NUM(it.ans,'Answer:','final')];const s=[];
-    it.parts.forEach((p,i)=>{const[d,e]=lead(p);
-      if(tier===2){const es=[...new Set([e,0,1,2,...(it.L>3?[3]:[])])].slice(0,it.L>3?4:3).sort((a,b)=>b-a);
-        s.push({t:'choice',key:'name'+i,part:i,prompt:`What is ${fmt(p)}?`,opts:es.map(x=>({label:`${d} ${d===1?PS[x]:PN[x]}`,ok:x===e,tag:'named-by-digit',msg:`Count the zeros: ${fmt(p)} has ${e} zero${e===1?'':'s'}, so it is ${nameOf(p)}.`}))});}
+    it.parts.forEach((p,i)=>{const[d,e]=lead(p);const es=[...new Set([e,0,1,2,...(it.L>3?[3]:[])])].slice(0,it.L>3?4:3).sort((a,b)=>b-a);
+      s.push({t:'choice',key:'name'+i,part:i,prompt:`Say it: ${fmt(p)} is ${d} …`,opts:es.map(x=>({label:d===1?PS[x]:PN[x],ok:x===e,tag:'named-by-digit',msg:`Count the zeros: ${fmt(p)} has ${e} zero${e===1?'':'s'}, so it is ${nameOf(p)}.`}))});
       s.push({t:'col',key:'col'+i,part:i,d,e});});
-    const filled=new Set(it.parts.map(p=>lead(p)[1]));if(filled.size<it.L)s.push({t:'zero',key:'zero'});
-    s.push(NUM(it.ans,'The number:','final'));return s;},
-  board(it,ctx,st,mode){const L=it.L,cols=[...Array(L)].map((_,i)=>L-1-i);
-    const taps=st&&(st.t==='col'||st.t==='zero')&&mode!=='replay';
-    return`<div class="board" style="grid-template-columns:repeat(${L},1fr)">${cols.map(e=>`<div class="lab" aria-hidden="true">${PL[e]}</div>`).join('')}
-      ${cols.map((e,i)=>{const v=mode==='replay'?Math.floor(it.ans/10**e)%10:ctx.cells[e];const has=v!=null&&v!=='';const z=mode==='replay'?v===0:ctx.zero&&ctx.zero.has(e);
-        const can=taps&&(st.t==='col'?!has:!has);const cl=`cell${z?' z':''}${ctx.hi===e?' hi':''}`;
-        return can?`<button class="${cl}" data-col="${e}" aria-label="${PF[e]} box">${has?v:''}</button>`:`<div class="${cl}${mode==='replay'?' rp':''}"${mode==='replay'?rp(i+it.parts.length):''} aria-label="${PF[e]}: ${has?v:'empty'}">${has?v:''}</div>`;}).join('')}</div>`;},
-  model(it,tier,ctx,st){if(tier===3)return'';const i=st&&st.part!=null?st.part:-1,p=it.parts[i];
-    const chips=`<div class="parts">${it.parts.map((x,j)=>`<span class="${j===i?'now':j<i||i<0?'used':''}">${fmt(x)}</span>`).join('<b aria-hidden="true">+</b>')}</div>`;
-    const card=i>=0?`<div class="pcard">${fmt(p)}${tier===1||ctx.named[i]?`<small>= ${nameOf(p)}</small>`:''}</div>`:st&&st.t==='zero'?`<div class="pcard" style="font-size:22px">Zero Patrol! <small>Tap each empty box.</small></div>`:'';
-    return chips+card+this.board(it,ctx,st,'ask');},
-  controls(it,tier,ctx,st){return st.t==='col'?`<p class="hint">Tap its box.</p>`:`<p class="hint">Empty boxes get a 0.</p>`;},
+    s.push(NUM(it.ans,'Add down each column:','final'));return s;},
+  eqn(it,i,named,mode){return`<div class="eqn">${it.parts.map((x,j)=>`<span class="${j===i?'now':''}${mode==='replay'?' rp':''}"${mode==='replay'?rp(j):''}>${fmt(x)}${named&&named[j]||mode==='replay'?`<small>${nameOf(x)}</small>`:''}</span>`).join('<b aria-hidden="true">+</b>')}<b aria-hidden="true">=</b><span class="q">?</span></div>`;},
+  board(it,ctx,st,mode){const L=it.L,cols=[...Array(L)].map((_,i)=>L-1-i),rep=mode==='replay';
+    const row=(p,j)=>{const[d,e]=lead(p),placed=rep||ctx.done['col'+j],live=!rep&&st&&st.t==='col'&&st.part===j&&!placed;
+      return`<span class="op" aria-hidden="true">${j?'+':''}</span>`+cols.map(c=>{
+        if(live)return`<button class="cell${ctx.hi===c?' hi':''}" data-col="${c}" aria-label="${PF[c]} box"></button>`;
+        if(!placed||c>e)return`<div class="cell blank" aria-hidden="true"></div>`;
+        return`<div class="cell${c<e?' z':''}${rep?' rp':''}"${rep?rp(it.parts.length+j):''} aria-label="${PF[c]}: ${c===e?d:0}">${c===e?d:0}</div>`;}).join('');};
+    const fin=st&&st.t==='num';
+    return`<div class="stack" style="grid-template-columns:22px repeat(${L},1fr)"><span></span>${cols.map(c=>`<div class="lab" aria-hidden="true">${PL[c]}</div>`).join('')}
+      ${it.parts.map(row).join('')}<div class="rule" style="grid-column:2/-1"></div>
+      <span class="op" aria-hidden="true">=</span>${cols.map((c,k)=>rep?`<div class="cell sum rp"${rp(2*it.parts.length+k)}>${Math.floor(it.ans/10**c)%10}</div>`:`<div class="cell sum${fin?' go':''}" aria-hidden="true"></div>`).join('')}</div>`;},
+  model(it,tier,ctx,st){if(tier===3)return'';const i=st&&st.part!=null?st.part:-1;
+    let key='';if(tier===1&&st&&st.t==='choice'){const d=lead(it.parts[i])[0];key=`<p class="pkey">Count its zeros: ${[...Array(it.L).keys()].reverse().map(e=>`<span>${PN[e]} ${e?e+' zero'+(e>1?'s':''):'no zeros'}</span>`).join('')}</p>`;void d;}
+    return this.eqn(it,i,ctx.named)+key+this.board(it,ctx,st,'ask');},
+  controls(it,tier,ctx,st){return`<p class="hint">Where does the ${st.d} go? Tap its box in this row.</p>`;},
   bind(it,tier,ctx,api,st){app.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const e=+b.dataset.col;
-    if(st.t==='zero'){ctx.cells[e]=0;ctx.zero.add(e);tone([700],.05);const left=[...Array(it.L).keys()].filter(x=>ctx.cells[x]==null);if(!left.length)api.next();else api.redraw();return;}
     const p=it.parts[st.part],ok=e===st.e;
-    if(ok){ctx.cells[e]=st.d;tone([660,880]);api.logTap(PF[e],PF[st.e],true,null);api.next();return;}
+    if(ok){ctx.done[st.key]=1;ctx.hi=null;tone([660,880]);api.logTap(PF[e],PF[st.e],true,null);api.next();return;}
     const prev=st.part>0?lead(it.parts[st.part-1])[1]:it.L;const nm=PF[st.e];
-    let tag,msg;if(e===prev-1){tag='next-box';msg=`${fmt(p)} is ${nameOf(p)}. Not the next box: find the ${nm} box. Empty boxes get a 0 at the end.`;}
-    else if(st.e===1&&e===0){tag='middle-zero';msg=`${fmt(p)} is ${st.d} TENS, so it goes in the Tens box. Zeros go in last.`;}
-    else{tag='wrong-box';msg=`Say its name first: ${fmt(p)} is ${nameOf(p)}. Find the ${nm} box.`;}
+    let tag,msg;if(e===prev-1&&e!==st.e){tag='next-box';msg=`${fmt(p)} is ${nameOf(p)}. Not the next box over: the ${st.d} goes in the ${nm} box, and its zeros fill in after it.`;}
+    else if(st.e===1&&e===0){tag='middle-zero';msg=`${fmt(p)} is ${st.d} TENS, so the ${st.d} goes in the Tens box.`;}
+    else{tag='wrong-box';msg=`Say its name first: ${fmt(p)} is ${nameOf(p)}. The ${st.d} goes in the ${nm} box.`;}
     ctx.hi=st.e;api.logTap(PF[e],PF[st.e],false,tag);api.miss(tag,msg);});},
-  replay(it){return`<div class="parts">${it.parts.map((x,i)=>`<span class="rp"${rp(i)}>${fmt(x)} = ${nameOf(x)}</span>`).join('')}</div>${this.board(it,{cells:{}},null,'replay')}<div class="strat rp"${rp(it.parts.length+it.L)}>${fmt(it.ans)}</div>`;},
+  replay(it){return this.eqn(it,-1,null,'replay')+this.board(it,{done:{}},null,'replay')+`<div class="strat rp"${rp(3*it.parts.length+it.L)}>${it.q} = ${fmt(it.ans)}</div>`;},
   diag(it,ans){const a=placeAlts(it.parts)[ans];const big=it.parts.map(p=>`${fmt(p)} is ${nameOf(p)}`).join(', ');
-    if(a==='next-box')return[a,`Each part goes in its own box, not the next box. ${big}. Empty boxes get a 0.`];
-    if(a==='middle-zero'){const T=Math.floor(it.ans/10)%10;return[a,`The middle box isn't always zero. ${T*10} is ${T} TENS, so ${T} goes in the Tens box. Zeros go in last.`];}
-    if(a==='wrote-as-said')return[a,`That's the parts written side by side. Say each part's name, then put it in its box.`];
-    if(a==='lost-zeros')return[a,`An empty place still needs its 0. Zeros go in last.`];
-    return[null,`Say each part's name, then find its box: ${big}. Zeros go in last.`];},
+    if(a==='next-box')return[a,`Stack them in H T O: each part keeps its zeros. ${big}. Then add down each column.`];
+    if(a==='middle-zero'){const T=Math.floor(it.ans/10)%10;return[a,`The middle isn't always zero. ${T*10} is ${T} TENS, so the Tens column adds up to ${T}.`];}
+    if(a==='wrote-as-said')return[a,`That's the parts written side by side. Stack them in H T O and add down each column.`];
+    if(a==='lost-zeros')return[a,`A column with nothing in it still needs its 0.`];
+    return[null,`Say each part's name, then stack them: ${big}. Add down each column.`];},
   say(it){return it.q;}};
 
 /* ---- e. Digit or value? (Ada) ---- */
@@ -588,7 +606,7 @@ function render(){const M=MIS[RD.mid],c=RD.cur,st=c.stages[c.s],m=mst(RD.mid),is
   app.innerHTML=`<div class="top"><span class="nm"><button class="back" id="quit">← Map</button> ${M.title}</span><span class="stat">${comboTxt}<span aria-label="${RD.stars} stars this round">${ART.star} ${RD.stars}</span></span></div>
   <div class="bar" role="progressbar" aria-label="Round progress" aria-valuenow="${RD.i}" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>
   <div class="card"><div class="tierchip">${RD.mode==='sharp'?'Keep sharp':`${tierPips(c.tier)}Tier ${c.tier}: ${TIERNAME[c.tier]}`}${c.sl.role==='return'?' · back again':c.sl.twin||c.it.twin?' · twin check':''}</div>
-   <div class="qrow"><div class="q${longQ?' sm':''}">${qtxt}</div>${isS?'<button class="hear" id="hear" aria-label="Hear it again">🔊</button>':''}</div>
+   <div class="qrow"${RD.mid==='place'&&c.tier<3&&!isS?' style="display:none"':''}><div class="q${longQ?' sm':''}">${qtxt}</div>${isS?'<button class="hear" id="hear" aria-label="Hear it again">🔊</button>':''}</div>
    <div class="model">${model}</div><div class="why${c.good?' good':''}" id="why" role="status">${c.msg||''}</div></div>${ctl}`;
   document.getElementById('quit').onclick=()=>mapFor(G.kid);
   const hr=document.getElementById('hear');if(hr)hr.onclick=()=>say(c.phase!=='ask'&&c.msg?c.msg:M.say(c.it));
