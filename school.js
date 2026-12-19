@@ -252,11 +252,12 @@ const ICON={
  writing:'<rect x="7" y="8" width="28" height="34" rx="4" fill="#fff" stroke="#ecdfc2" stroke-width="2.5" transform="rotate(-6 21 25)"/><path d="M12 18h18M12 25h18M12 32h11" stroke="#ecdfc2" stroke-width="2" stroke-linecap="round" transform="rotate(-6 21 25)"/><g transform="rotate(40 33 26)"><rect x="29" y="6" width="8" height="28" rx="2" fill="#ff6b4a"/><rect x="29" y="6" width="8" height="5" fill="#ffb72b"/><path d="M29 34 L33 42 L37 34Z" fill="#f7d8b5"/><path d="M32 40 L33 42 L34 40Z" fill="#14204a"/></g>',
  bible:'<path d="M5 15 Q14 11 24 16 V40 Q14 36 5 40Z" fill="#7c3aed"/><path d="M43 15 Q34 11 24 16 V40 Q34 36 43 40Z" fill="#9b67f2"/><path d="M24 4v18M18 10h12" stroke="#ffb72b" stroke-width="3.4" stroke-linecap="round"/><path d="M14 6l2 3M34 6l-2 3" stroke="#ffb72b" stroke-width="2" stroke-linecap="round"/>',
  science:'<path d="M20 6 C10 10 8 20 11 30 C14 36 20 38 22 38 C30 34 34 24 30 14 C28 10 24 7 20 6Z" fill="#17a34a"/><path d="M21 9 V36" stroke="#4eb878" stroke-width="2.2" stroke-linecap="round"/><circle cx="31" cy="30" r="8" fill="#eaf5ff" stroke="#14204a" stroke-width="3"/><path d="M37 36 L43 42" stroke="#14204a" stroke-width="4" stroke-linecap="round"/>',
+ worldview:'<circle cx="14" cy="28" r="9" fill="#cdeefe" stroke="#0e7490" stroke-width="3.5"/><circle cx="34" cy="28" r="9" fill="#cdeefe" stroke="#0e7490" stroke-width="3.5"/><path d="M23 27q1-3 2 0M5 26l-3-6M43 26l3-6" stroke="#0e7490" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M10 25l3-3M30 25l3-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M24 4v10M19 9h10" stroke="#ffb72b" stroke-width="3.5" stroke-linecap="round"/>',
  history:'<path d="M8 40V16l5 4 5-8 6 8 6-8 5 8 5-4v24Z" fill="#b45309"/><path d="M8 40V16l5 4 5-8 6 8 6-8 5 8 5-4v24Z" fill="none" stroke="#7c3a0a" stroke-width="2" stroke-linejoin="round"/><path d="M20 40v-9a4 4 0 0 1 8 0v9" fill="#fff6e3"/><rect x="13" y="24" width="4" height="5" rx="1" fill="#fff6e3"/><rect x="31" y="24" width="4" height="5" rx="1" fill="#fff6e3"/><path d="M24 12V4l6 2-6 2" fill="#ffb72b" stroke="#7c3a0a" stroke-width="1.5"/>',
  piano:'<rect x="4" y="18" width="34" height="24" rx="4" fill="#fff" stroke="#14204a" stroke-width="2.5"/><path d="M12.5 18v24M21 18v24M29.5 18v24" stroke="#14204a" stroke-width="2"/><rect x="9.5" y="18" width="6" height="13" rx="1.5" fill="#14204a"/><rect x="26.5" y="18" width="6" height="13" rx="1.5" fill="#14204a"/><path d="M40 4 V16" stroke="#ffb72b" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="37" cy="16.5" rx="4" ry="3" fill="#ffb72b"/><path d="M40 4 q5 2 4 7" stroke="#ffb72b" stroke-width="2.6" fill="none" stroke-linecap="round"/>'};
-const SUBCOL={math:['#2563eb','#eaf2ff'],reading:['#17b3a1','#e6f9f6'],writing:['#ff6b4a','#fff0ec'],bible:['#7c3aed','#f3ecff'],science:['#17a34a','#e8f8ee'],history:['#b45309','#fdf0e1'],piano:['#14204a','#eef1f8']};
-const BLURB={math:'Math Quest',reading:'Read and tell back',writing:'Print your worksheet',bible:'Verse and catechism',science:'Explore God\'s world',history:'Long ago and far away',piano:'Psalter Piano'};
-const SAY={math:'Math! Tap to play.',reading:'Reading time!',writing:'Writing! Print your worksheet.',bible:'Bible and catechism!',science:'Science! Let\'s explore.',history:'History! Let\'s go back in time.',piano:'Piano! Let\'s play.'};
+const SUBCOL={math:['#2563eb','#eaf2ff'],reading:['#17b3a1','#e6f9f6'],writing:['#ff6b4a','#fff0ec'],bible:['#7c3aed','#f3ecff'],worldview:['#0e7490','#e3f4f8'],science:['#17a34a','#e8f8ee'],history:['#b45309','#fdf0e1'],piano:['#14204a','#eef1f8']};
+const BLURB={math:'Math Quest',reading:'Read and tell back',writing:'Print your worksheet',bible:'Verse and catechism',worldview:'Seeing life through God\'s Word',science:'Explore God\'s world',history:'Long ago and far away',piano:'Psalter Piano'};
+const SAY={math:'Math! Tap to play.',reading:'Reading time!',writing:'Writing! Print your worksheet.',bible:'Bible and catechism!',worldview:'Worldview! Let\'s see the world through God\'s Word.',science:'Science! Let\'s explore.',history:'History! Let\'s go back in time.',piano:'Piano! Let\'s play.'};
 
 /* ---------- screens ---------- */
 function greeting(){const h_=new Date().getHours();return h_<12?'Good morning':h_<17?'Good afternoon':'Good evening';}
@@ -342,7 +343,7 @@ function open(k,s){
   OAK.start(k,s);
   if(s==='math')return location.href='math.html?kid='+k;
   if(s==='piano')return location.href='piano/?kid='+k;
-  const X=window.SCHOOL_APP;({bible,writing,reading:X.reading||timed,science:X.lesson||timed,history:X.lesson||timed})[s](k,s);
+  const X=window.SCHOOL_APP;({bible,writing,reading:X.reading||timed,science:X.lesson||timed,history:X.lesson||timed,worldview:X.lesson||timed})[s](k,s);
 }
 function sheet(k){return h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back to school',on:{click:()=>school(k)}},'←'),h('h1',{},''));}
 function finished(k,s,o){
@@ -441,7 +442,27 @@ function timed(k,s){
 }
 
 /* ---------- grown-ups ---------- */
-function parentGate(fn){const a=6+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*7);const v=prompt('Grown-ups only: what is '+a+' × '+b+' + 17?');if(v!=null&&+v===a*b+17)fn();}
+/* Parent password: chosen by Mom and Dad on first use, stored only as a salted SHA-256 hash on this device. */
+const PWK='oakSchool.pw';
+async function pwHash(pw,salt){const d=new TextEncoder().encode(salt+'|'+pw);const b=await crypto.subtle.digest('SHA-256',d);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+function pwRec(){try{return JSON.parse(localStorage.getItem(PWK)||'null');}catch(e){return null;}}
+function pwSheet(title,fields,onOk){const ov=h('div',{class:'pw-ov',role:'dialog','aria-modal':'true','aria-label':title});
+  const msg=h('p',{class:'pw-msg','aria-live':'polite'});const ins=fields.map(f=>h('input',{type:'password',autocomplete:'off',placeholder:f,'aria-label':f,class:'pw-in'}));
+  let busy=false,doneOnce=false;const close=()=>ov.remove();const go=async()=>{if(busy||doneOnce)return;busy=true;let r=false;
+    try{if(!(window.crypto&&crypto.subtle))throw new Error('nocrypto');r=await onOk(ins.map(i=>i.value),m=>{msg.textContent=m;ins.forEach(i=>i.value='');ins[0].focus();});}
+    catch(e){msg.textContent='This browser cannot check passwords here. Open the school at its https address.';r=false;}
+    busy=false;if(r){doneOnce=true;close();}};
+  ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')go();}));
+  ov.append(h('div',{class:'pw-box'},h('p',{class:'q'},title),...ins,msg,h('button',{class:'big gold',on:{click:go}},'OK'),h('button',{class:'big ghost',style:'margin-top:8px',on:{click:close}},'Cancel')));
+  document.body.append(ov);setTimeout(()=>ins[0].focus(),50);}
+function setPw(then){pwSheet('Set the parent password',['New password','Type it again'],async([a,b],err)=>{
+  if(a.length<4){err('Use at least 4 characters.');return false;}if(a!==b){err('Those did not match. Try again.');return false;}
+  const salt=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,'0')).join('');
+  localStorage.setItem(PWK,JSON.stringify({salt,hash:await pwHash(a,salt)}));if(then)then();return true;});}
+function parentGate(fn,title){const rec=pwRec();if(!rec)return setPw(fn);
+  pwSheet(title||'Parent password',['Password'],async([a],err)=>{if(await pwHash(a,rec.salt)===rec.hash){fn();return true;}err('That is not the password.');return false;});}
+function pwBtn(label,fn,cls='big gold'){return h('button',{class:cls+' pw-btn',on:{click:()=>parentGate(fn,label)}},'🔒 '+label);}
+function changePw(){parentGate(()=>setPw(()=>alert('Password changed.')),'Current password');}
 function settings(){
   clear();
   const f=(label,el)=>h('label',{class:'fld'},h('span',{},label),el);
@@ -449,16 +470,16 @@ function settings(){
   const vr=h('input',{value:C.verse.ref}),vt=h('textarea',{rows:3},C.verse.text);
   const per=Object.entries(KIDS).map(([k,v])=>{const kc=KC(k);const ln=h('input',{type:'number',min:1,max:WSC.length,value:kc.learned}),X=window.SCHOOL_APP,P=(OAK.kidOf(OAK.load(),k).prog)||{},PR=P.reading||{b:0,c:1},books=(X.READING&&X.READING[k].books)||[],L=window.LESSONS||{};
     const bk=h('select',{},...books.map((b,i)=>{const o=h('option',{value:String(i)},b.t);if(i===PR.b)o.selected=true;return o;})),ch=h('input',{type:'number',min:1,value:PR.c||1}),
-      sl=h('input',{type:'number',min:1,max:(L.science||[]).length||1,value:(P.science||0)+1}),hl=h('input',{type:'number',min:1,max:(L.history||[]).length||1,value:(P.history||0)+1});
-    return{k,ln,bk,ch,sl,hl,el:h('div',{class:'card'},h('h3',{},v.name),f('Catechism learned through question #',ln),f('Reading book',bk),f('Chapter',ch),f('Science lesson #',sl),f('History lesson #',hl))};});
+      sl=h('input',{type:'number',min:1,max:(L.science||[]).length||1,value:(P.science||0)+1}),hl=h('input',{type:'number',min:1,max:(L.history||[]).length||1,value:(P.history||0)+1}),wl=h('input',{type:'number',min:1,max:(L.worldview||[]).length||1,value:(P.worldview||0)+1});
+    return{k,ln,bk,ch,sl,hl,wl,el:h('div',{class:'card'},h('h3',{},v.name),f('Catechism learned through question #',ln),f('Reading book',bk),f('Chapter',ch),f('Science lesson #',sl),f('History lesson #',hl),f('Worldview lesson #',wl))};});
   app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:picker}},'←'),h('h1',{},'For Mom & Dad')),
     h('div',{class:'card'},h('h3',{},'Family Grove (weekly goal for all the kids together)'),f('Acorn goal',gg),f('Prize',gz),h('label',{class:'fld row'},mu,h('span',{},'Sounds on'))),
     h('div',{class:'card'},h('h3',{},'Memory verse this week'),f('Reference',vr),f('Text (any translation you like)',vt)),...per.map(p=>p.el),window.SCHOOL_APP.shopSettings?window.SCHOOL_APP.shopSettings():null,
-    h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||300),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const st=OAK.load(),KK=OAK.kidOf(st,p.k);KK.prog=KK.prog||{};KK.prog.reading=Object.assign(KK.prog.reading||{},{b:+p.bk.value||0,c:Math.max(1,Math.round(+p.ch.value)||1)});KK.prog.science=Math.max(0,(Math.round(+p.sl.value)||1)-1);KK.prog.history=Math.max(0,(Math.round(+p.hl.value)||1)-1);OAK.save(st);});per.forEach(p=>{const kc=KC(p.k);kc.learned=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));});saveC();picker();}}},'Save'),
-    h('p',{class:'note'},'Math Quest and Psalter Piano keep their own progress; this page only sets the school day.'));
+    h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||300),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const st=OAK.load(),KK=OAK.kidOf(st,p.k);KK.prog=KK.prog||{};KK.prog.reading=Object.assign(KK.prog.reading||{},{b:+p.bk.value||0,c:Math.max(1,Math.round(+p.ch.value)||1)});KK.prog.science=Math.max(0,(Math.round(+p.sl.value)||1)-1);KK.prog.history=Math.max(0,(Math.round(+p.hl.value)||1)-1);KK.prog.worldview=Math.max(0,(Math.round(+p.wl.value)||1)-1);OAK.save(st);});per.forEach(p=>{const kc=KC(p.k);kc.learned=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));});saveC();picker();}}},'Save'),
+    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:changePw}},'Change parent password'),h('p',{class:'note'},'Math Quest and Psalter Piano keep their own progress; this page only sets the school day.'));
 }
 
-window.SCHOOL_APP={picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};
+window.SCHOOL_APP={pwBtn,changePw,picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};
 const qk=new URLSearchParams(location.search).get('kid');
 const boot=()=>{if(qk&&KIDS[qk])school(qk);else picker();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.addEventListener('pageshow',e=>{if(e.persisted){const k=new URLSearchParams(location.search).get('kid');if(k&&KIDS[k])school(k);}});

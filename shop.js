@@ -4,8 +4,17 @@
    Rewards are Andres's picks. Grown-ups change prices / hide rewards in Settings. */
 (function(){
 'use strict';
-const U=window.SCHOOL_APP,{h,clear,sheet,say,holdBtn,app,KIDS,ACORN,C,saveC}=U;
+const U=window.SCHOOL_APP,{h,clear,sheet,say,holdBtn,pwBtn,app,KIDS,ACORN,C,saveC}=U;
 const ART={ // flat icons in the tree's palette, 64x64
+ loft:'<path d="M6 58V26L32 8l26 18v32z" fill="#ffd98a"/><path d="M2 28L32 6l30 22" stroke="#995735" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="34" width="10" height="16" rx="1" fill="#2fb7e8"/><rect x="28" y="38" width="8" height="12" rx="1" fill="#e9523f"/><rect x="38" y="32" width="9" height="18" rx="1" fill="#61ae60"/><path d="M12 52h40" stroke="#995735" stroke-width="4" stroke-linecap="round"/>',
+ bed:'<rect x="6" y="22" width="10" height="34" rx="3" fill="#995735"/><rect x="14" y="34" width="44" height="14" rx="4" fill="#2fb7e8"/><rect x="18" y="28" width="14" height="9" rx="4" fill="#fff"/><path d="M14 48h44v8" stroke="#995735" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M44 10l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#ffb72b"/>',
+ sofa:'<rect x="10" y="20" width="44" height="20" rx="8" fill="#7c3aed"/><rect x="4" y="32" width="56" height="16" rx="6" fill="#9b67f2"/><rect x="2" y="28" width="12" height="20" rx="6" fill="#7c3aed"/><rect x="50" y="28" width="12" height="20" rx="6" fill="#7c3aed"/><path d="M10 48v6M54 48v6" stroke="#5b331a" stroke-width="4" stroke-linecap="round"/>',
+ table:'<rect x="4" y="24" width="56" height="7" rx="3" fill="#bc7642"/><path d="M10 31v24M54 31v24" stroke="#995735" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="18" r="6" fill="#fff" stroke="#e3d3ad" stroke-width="2"/><circle cx="42" cy="18" r="6" fill="#fff" stroke="#e3d3ad" stroke-width="2"/><path d="M32 8v14" stroke="#ffb72b" stroke-width="3" stroke-linecap="round"/><path d="M32 4q3 3 0 5q-3-2 0-5" fill="#ff6b4a"/>',
+ vacuum:'<path d="M40 6l-8 38" stroke="#14204a" stroke-width="5" stroke-linecap="round"/><rect x="34" y="4" width="14" height="8" rx="4" fill="#e9523f"/><rect x="20" y="36" width="22" height="16" rx="6" fill="#e9523f"/><rect x="10" y="50" width="30" height="7" rx="3" fill="#14204a"/><path d="M50 52h4M48 46h6M50 40h4" stroke="#c9b8a0" stroke-width="3" stroke-linecap="round"/>',
+ broom:'<path d="M46 4L28 36" stroke="#995735" stroke-width="5" stroke-linecap="round"/><path d="M22 32l14 8-6 18-22-12z" fill="#ffb72b"/><path d="M14 46l12 7M18 40l12 7" stroke="#c98a1a" stroke-width="2.5"/><circle cx="48" cy="54" r="2.5" fill="#c9b8a0"/><circle cx="56" cy="48" r="2" fill="#c9b8a0"/>',
+ laundry:'<path d="M8 26h48l-6 30H14z" fill="#bc7642"/><path d="M10 34h44M12 44h40" stroke="#995735" stroke-width="2"/><path d="M14 26c2-10 8-14 14-12 2-6 12-6 14 0 6-2 10 4 8 12" fill="#cdeefe"/><path d="M24 20h10" stroke="#2fb7e8" stroke-width="3" stroke-linecap="round"/>',
+ drawers:'<rect x="8" y="8" width="48" height="50" rx="5" fill="#bc7642"/><rect x="13" y="13" width="38" height="12" rx="3" fill="#df9b58"/><rect x="13" y="28" width="38" height="12" rx="3" fill="#df9b58"/><rect x="13" y="43" width="38" height="11" rx="3" fill="#df9b58"/><circle cx="32" cy="19" r="2.5" fill="#5b331a"/><circle cx="32" cy="34" r="2.5" fill="#5b331a"/><circle cx="32" cy="48.5" r="2.5" fill="#5b331a"/><path d="M18 13c2-6 8-6 10 0" fill="#ff9fbf"/>',
+ earn:'<circle cx="32" cy="32" r="26" fill="#61ae60"/><g transform="translate(32 34) scale(1.3)"><ellipse cx="0" cy="3" rx="8" ry="10" fill="#d9822b"/><path d="M-10-2Q0-13 10-2Q10 2 0 2Q-10 2-10-2z" fill="#57331a"/></g><path d="M48 12v12M42 18h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
  late:'<circle cx="30" cy="34" r="22" fill="#14204a"/><circle cx="30" cy="34" r="17" fill="#fff6e3"/><path d="M30 34V22M30 34l8 5" stroke="#14204a" stroke-width="4" stroke-linecap="round"/><path d="M48 6a9 9 0 1 0 10 11 7 7 0 0 1-10-11z" fill="#ffd25a"/><circle cx="12" cy="10" r="2" fill="#ffd25a"/>',
  game:'<rect x="6" y="20" width="26" height="26" rx="6" fill="#fff" stroke="#ff6b4a" stroke-width="3" transform="rotate(-12 19 33)"/><circle cx="14" cy="28" r="2.6" fill="#ff6b4a"/><circle cx="24" cy="36" r="2.6" fill="#ff6b4a"/><circle cx="19" cy="32" r="2.6" fill="#ff6b4a"/><rect x="34" y="14" width="22" height="32" rx="4" fill="#2fb7e8"/><rect x="38" y="18" width="14" height="24" rx="2" fill="#fff"/><path d="M45 23l4 7-4 7-4-7z" fill="#e9523f"/>',
  car:'<path d="M8 40l6-14h36l6 14v8H8z" fill="#e9523f"/><path d="M18 28h28l4 10H14z" fill="#cdeefe"/><circle cx="19" cy="48" r="6" fill="#14204a"/><circle cx="45" cy="48" r="6" fill="#14204a"/><path d="M40 6v14a4 4 0 1 1-2-3V9l12-3v11a4 4 0 1 1-2-3V6z" fill="#7c3aed"/>',
@@ -66,7 +75,8 @@ function tabs(k,on){
   const n=unused(kidK(k)).length;
   return h('div',{class:'shop-tabs',role:'tablist'},
     h('button',{class:on==='shop'?'on':'',role:'tab','aria-selected':String(on==='shop'),on:{click:()=>shop(k)}},'Shop'),
-    h('button',{class:on==='tix'?'on':'',role:'tab','aria-selected':String(on==='tix'),on:{click:()=>tickets(k)}},'My tickets',n?h('span',{class:'tix-n'},String(n)):null));
+    h('button',{class:on==='earn'?'on':'',role:'tab','aria-selected':String(on==='earn'),on:{click:()=>jobs(k)}},'Earn'),
+    h('button',{class:on==='tix'?'on':'',role:'tab','aria-selected':String(on==='tix'),on:{click:()=>tickets(k)}},'Tickets',n?h('span',{class:'tix-n'},String(n)):null));
 }
 function frame(k,title){clear();const top=sheet(k);top.querySelector('h1').textContent=title;app.classList.add('shop');app.append(top);return top;}
 
@@ -97,7 +107,7 @@ function shop(k){
 function review(k,r,p){
   const K=kidK(k),bal=OAK.balance(K);frame(k,'Acorn Shop');
   const big=art(r.id,'r-big');
-  const ok=holdBtn('Grown-up: hold to approve',1500,()=>{
+  const ok=pwBtn('Parent: approve',()=>{
     const K2=kidK(k);if(OAK.balance(K2)<p)return shop(k);
     const t=OAK.spend(k,r.id,p,r.n,r.cap);if(!t)return shop(k);
     fly(big,Math.min(3,Math.ceil(p/100)));tone(523,0,.15,'triangle',.08);tone(659,.08,.15,'triangle',.08);tone(784,.16,.3,'triangle',.08);
@@ -105,9 +115,9 @@ function review(k,r,p){
   },'big gold');
   app.append(h('div',{class:'card buy'},big,h('p',{class:'q'},r.n),h('p',{class:'hint'},r.d),
     h('div',{class:'math'},h('span',{},'You have'),acornN(bal),h('span',{},'It costs'),acornN(p),h('span',{},'You\'ll have'),acornN(bal-p)),
-    h('p',{class:'hint'},KIDS[k].pre?'Show Mom or Dad!':'Show Mom or Dad. A grown-up holds the button to say yes.'),ok,
+    h('p',{class:'hint'},KIDS[k].pre?'Show Mom or Dad!':'Show Mom or Dad. Only a parent can say yes.'),ok,
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Not now')));
-  say(k,r.n+'. It costs '+p+' acorns. Ask Mom or Dad to hold the button.');
+  say(k,r.n+'. It costs '+p+' acorns. Ask Mom or Dad to say yes.');
 }
 function fly(target,n){
   if(reduce())return;const from=document.querySelector('.top')||document.body,a=from.getBoundingClientRect(),b=target.getBoundingClientRect();
@@ -140,24 +150,44 @@ function tickets(k){
   const list=h('div',{class:'tix'});
   if(!open.length)list.append(h('div',{class:'card',style:'text-align:center'},h('p',{class:'hint'},'No tickets yet. Get a reward in the shop!')));
   open.forEach(t=>{const box=h('div',{class:'tix-item'},ticketEl(k,t),
-    holdBtn('Grown-up: hold to use this ticket',1500,()=>{const s=OAK.load(),KK=OAK.kidOf(s,k),b=(KK.bought||[]).find(x=>x.at===t.at&&x.id===t.id);if(!b||b.used)return tickets(k);b.used=true;b.usedAt=Date.now();OAK.save(s);
+    pwBtn('Parent: use this ticket',()=>{const s=OAK.load(),KK=OAK.kidOf(s,k),b=(KK.bought||[]).find(x=>x.at===t.at&&x.id===t.id);if(!b||b.used)return tickets(k);b.used=true;b.usedAt=Date.now();OAK.save(s);
       box.replaceChildren(h('div',{class:'punch-wrap'},ticketEl(k,Object.assign({},t,{used:true,usedAt:Date.now()}),{punched:true}),reduce()?null:h('span',{class:'shop-punch-tool'})));
       tone(140,.11,.12,'triangle',.12);setTimeout(()=>tickets(k),1200);},'big ghost'));list.append(box);});
   app.append(header(k,K),tabs(k,'tix'),list);if(past.length)app.append(h('p',{class:'tag',style:'margin:20px 4px 8px;color:var(--soft)'},'USED'),...past.map(t=>ticketEl(k,t)));
   say(k,open.length?'You have '+open.length+' ticket'+(open.length>1?'s':'')+'.':'No tickets yet.');
 }
-/* Be the teacher: a kid teaches a sibling and EARNS 50 (lifetime, grows the tree). Once a day. */
-const TEACH=50;
-function teachCard(k){const did=OAK.awardedToday(k,'teach');
-  return h('button',{class:'extra teach'+(did?' off':''),on:{click:()=>did?say(k,'You were the teacher today. Great job!'):teach(k)}},art('teach'),
-    h('span',{class:'tx'},h('b',{},'Be the teacher'),h('span',{},did?'Done today. Great job!':'Teach a brother or sister')),h('span',{class:'earn'},'+'+TEACH));}
-function teach(k){frame(k,'Be the teacher');
-  app.append(h('div',{class:'card buy'},art('teach','r-big'),h('p',{class:'q'},'Be the teacher!'),
-    h('p',{class:'hint'},KIDS[k].pre?'Show your brother or sister something you learned.':'Teach a brother or sister something from today: a math fact, a catechism answer, a science idea or a history story.'),
-    h('p',{class:'gain'},h('span',{html:ACORN}),'+'+TEACH),
-    holdBtn('Grown-up: hold when they taught it',1500,()=>{if(OAK.award(k,TEACH,'teach')){tone(659,0,.15,'triangle',.08);tone(988,.1,.3,'triangle',.08);}shop(k);},'big gold'),
-    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Not now')));
-  say(k,'Be the teacher! Teach your brother or sister something you learned today.');}
+/* Earn acorns: jobs a grown-up approves. Each once a day. Earned acorns grow the tree. Prices editable in Settings. */
+const JOBS=[ // Andres's list 2026-12-19 (amounts are starting guesses, set in For Mom & Dad)
+ {id:'teach',n:'Be the teacher',d:'Teach a brother or sister',p:50},
+ {id:'loft',n:'Clean the school loft',d:'Books away, desks clear',p:25},
+ {id:'bedroom',n:'Clean your bedroom',d:'Floor, bed and toys',p:15,art:'bed'},
+ {id:'living',n:'Clean the living room',d:'Pillows, toys, tidy',p:20,art:'sofa'},
+ {id:'dining',n:'Clean the dining room',d:'Table wiped, chairs in',p:15,art:'table'},
+ {id:'vacdown',n:'Vacuum downstairs',d:'Every room downstairs',p:20,art:'vacuum'},
+ {id:'vacup',n:'Vacuum upstairs',d:'Every room upstairs',p:20,art:'vacuum'},
+ {id:'sweep',n:'Sweep downstairs',d:'Kitchen and hard floors',p:15,art:'broom'},
+ {id:'fold',n:'Fold laundry',d:'One basket, neatly folded',p:15,art:'laundry'},
+ {id:'putaway',n:'Put away laundry',d:'Into the right drawers',p:10,art:'drawers'}];
+const jPrice=j=>{const o=(C.jobs||{})[j.id];return o!=null&&o>=0?o:j.p;};
+const jOff=j=>!!((C.jobsOff||{})[j.id]);
+const jDone=(k,j)=>OAK.awardedToday(k,'job:'+j.id)||(j.id==='teach'&&OAK.awardedToday(k,'teach'));
+function teachCard(k){const live=JOBS.filter(j=>!jOff(j)),done=live.filter(j=>jDone(k,j)).length;
+  return h('button',{class:'extra teach',on:{click:()=>jobs(k)}},art('earn'),
+    h('span',{class:'tx'},h('b',{},'Earn acorns'),h('span',{},done?done+' done today':'Jobs and helping')),h('span',{class:'earn'},'+'));}
+function jobs(k){const K=kidK(k);frame(k,'Earn acorns');
+  const grid=h('div',{class:'shop-grid'});
+  JOBS.filter(j=>!jOff(j)).forEach((j,i)=>{const done=jDone(k,j),p=jPrice(j);
+    grid.append(h('div',{class:'reward job'+(done?' capped':''),style:'--i:'+i},art(j.art||j.id),h('div',{class:'r-tx'},h('b',{},j.n),h('span',{},j.d)),
+      h('div',{class:'r-foot'},h('span',{class:'gain-s'},'+'+p),h('button',{class:'get'+(done?' off':''),on:{click:()=>done?say(k,'Done today. Thank you!'):job(k,j)}},done?'Done today':'I did it'))));});
+  app.append(header(k,K),tabs(k,'earn'),h('p',{class:'hint',style:'margin:4px 4px 10px'},'Do the job, then Mom or Dad checks it and puts in your acorns. Each job once a day.'),grid,h('p',{class:'note'},'Acorns you earn here grow your tree too.'));
+  say(k,'Earn acorns! Do a job, then ask a grown-up to check it.');}
+function job(k,j){const p=jPrice(j),teach=j.id==='teach';frame(k,j.n);
+  app.append(h('div',{class:'card buy'},art(j.art||j.id,'r-big'),h('p',{class:'q'},teach?'Be the teacher!':j.n),
+    h('p',{class:'hint'},teach?(KIDS[k].pre?'Show your brother or sister something you learned.':'Teach a brother or sister something from today: a math fact, a catechism answer, a science idea or a history story.'):'Mom or Dad checks it first. Is it really done?'),
+    h('p',{class:'gain'},h('span',{html:ACORN}),'+'+p),
+    pwBtn('Parent: approve +'+p,()=>{if(OAK.award(k,p,'job:'+j.id)){tone(659,0,.15,'triangle',.08);tone(988,.1,.3,'triangle',.08);say(k,'Great work! Plus '+p+' acorns.');}jobs(k);},'big gold'),
+    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>jobs(k)}},'Not yet')));
+  say(k,teach?'Be the teacher! Teach your brother or sister something you learned today.':j.n+'. A grown-up checks it first.');}
 /* Give acorns to a sibling: any amount, from spendable only; the receiver can spend it, but it never grows their tree. */
 function giveCard(k,bal){return h('button',{class:'extra give',on:{click:()=>give(k)}},art('give'),
     h('span',{class:'tx'},h('b',{},'Give acorns'),h('span',{},'To a brother or sister')),h('span',{class:'earn'},'♥'));}
@@ -167,8 +197,8 @@ function give(k){const bal=OAK.balance(kidK(k));frame(k,'Give acorns');let to=nu
   const step=d=>{if(bal<1)return;n=Math.max(1,Math.min(bal,n+d));num.textContent=String(n);};
   app.append(h('div',{class:'card buy'},art('give','r-big'),h('p',{class:'q'},'Who gets your acorns?'),pick,
     bal<1?null:h('div',{class:'give-amt'},h('button',{class:'stp','aria-label':'Less',on:{click:()=>step(-1)}},'−'),h('span',{html:ACORN}),num,h('button',{class:'stp','aria-label':'More',on:{click:()=>step(1)}},'+')),
-    h('p',{class:'hint'},'You have '+bal+'. A grown-up holds the button to send them.'),
-    bal<1?h('p',{class:'hint'},'Earn some acorns first!'):holdBtn('Grown-up: hold to send',1500,()=>{if(!to){say(k,'Pick who gets them first.');return give(k);}
+    h('p',{class:'hint'},'You have '+bal+'. Mom or Dad sends them for you.'),
+    bal<1?h('p',{class:'hint'},'Earn some acorns first!'):pwBtn('Parent: send them',()=>{if(!to){say(k,'Pick who gets them first.');return give(k);}
       if(OAK.gift(k,to,n)){tone(784,0,.15,'triangle',.08);tone(1047,.1,.3,'triangle',.08);say(k,'You gave '+n+' acorns to '+KIDS[to].name+'. That was kind!');}shop(k);},'big gold'),
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Not now')));
   say(k,'Who gets your acorns?');}
@@ -180,6 +210,12 @@ function shopSettings(){
     inp.addEventListener('change',()=>{C.shop=C.shop||{};C.shop[r.id]=Math.max(0,Math.round(+inp.value||0));saveC();});
     chk.addEventListener('change',()=>{C.shopOff=C.shopOff||{};C.shopOff[r.id]=!chk.checked;saveC();});
     box.append(h('label',{class:'shop-row'},chk,h('span',{},r.n),inp));});
+  box.append(h('h3',{style:'margin-top:16px'},'Earn acorns (jobs)'));
+  JOBS.forEach(j=>{const inp=h('input',{type:'number',min:'0',step:'5',value:String(jPrice(j)),style:'width:90px','aria-label':j.n+' acorns'});
+    const chk=h('input',{type:'checkbox','aria-label':'Show '+j.n});chk.checked=!jOff(j);
+    inp.addEventListener('change',()=>{C.jobs=C.jobs||{};C.jobs[j.id]=Math.max(0,Math.round(+inp.value||0));saveC();});
+    chk.addEventListener('change',()=>{C.jobsOff=C.jobsOff||{};C.jobsOff[j.id]=!chk.checked;saveC();});
+    box.append(h('label',{class:'shop-row'},chk,h('span',{},j.n),inp));});
   return box;
 }
 U.shopBtn=shopBtn;U.shop=shop;U.shopSettings=shopSettings;U.REWARDS=REWARDS;

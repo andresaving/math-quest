@@ -39,9 +39,11 @@ const UNITS=[['Creation',6,'#ffb72b'],['Plants',3,'#61ae60'],['Bugs',3,'#e9523f'
 function unitOf(i){let n=0;for(const u of UNITS){if(i<n+u[1])return{name:u[0],c:u[2],at:i-n+1,of:u[1]};n+=u[1];}return null;}
 function timeline(i){const y=YEARS[i];if(!y)return null;const pos=Math.max(0,Math.min(100,(y-400)/(1600-400)*100));
   return h('div',{class:'tl','aria-label':'Around the year '+y},h('div',{class:'tl-bar'},h('i',{style:'left:'+pos+'%'}),h('b',{style:'left:'+pos+'%'},'AD '+y)),h('div',{class:'tl-ends'},h('span',{},'400'),h('span',{},'Middle Ages'),h('span',{},'1600')));}
+function areaChip(les,i,L){if(!les.area)return null;const n=L.filter(x=>x.area===les.area),at=n.indexOf(les)+1;
+  return h('div',{class:'unit',style:'--uc:#0e7490'},h('b',{},les.area),h('span',{},'Part '+at+' of '+n.length),h('div',{class:'dots'},...n.map((_,j)=>h('i',{class:j<at?'on':''}))));}
 function unitChip(i){const u=unitOf(i);if(!u)return null;return h('div',{class:'unit',style:'--uc:'+u.c},h('b',{},u.name),h('span',{},'Part '+u.at+' of '+u.of),h('div',{class:'dots'},...Array.from({length:u.of},(_,j)=>h('i',{class:j<u.at?'on':''}))));}
 function prog(k){const s=OAK.load(),K=OAK.kidOf(s,k);K.prog=K.prog||{};const p=K.prog;
-  if(!p.reading)p.reading={b:0,c:1};if(p.science==null)p.science=0;if(p.history==null)p.history=0;return{s,p};}
+  if(!p.reading)p.reading={b:0,c:1};if(p.science==null)p.science=0;if(p.history==null)p.history=0;if(p.worldview==null)p.worldview=0;return{s,p};}
 function setProg(k,fn){const{s,p}=prog(k);fn(p);OAK.save(s);}
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((m,n)=>m[0]-n[0]).map(x=>x[1]);
 
@@ -82,9 +84,9 @@ function lesson(k,s){
   if(!L.length){app.append(h('div',{class:'card'},h('p',{class:'q'},'Lessons are on their way.'),holdBtn('Grown-up: hold when it\'s done',2000,()=>finished(k,s,{pass:true}))));return;}
   const i=p[s]%L.length,les=L[i],lv=les[ageOf(k)]||les.mid,qs=lv.q.map(x=>({q:x.q,right:x.a[0],opts:shuffle(x.a)}));
   let qi=0,first=0;const body=h('div');
-  const card=h('div',{class:'card lesson'},h('p',{class:'tag',style:'color:'+(s==='science'?'#17a34a':'#b45309')},(s==='science'?'SCIENCE':'HISTORY')+' · LESSON '+(i+1)+' OF '+L.length),
-    s==='history'?timeline(i):unitChip(i),h('p',{class:'q'},les.title),les.book?h('p',{class:'hint'},'Open: '+les.book):null,
-    h('p',{class:'read'},lv.read),KIDS[k].pre?h('button',{class:'big ghost',on:{click:()=>say(k,lv.read)}},'🔊 Hear it again'):null,
+  const card=h('div',{class:'card lesson'},h('p',{class:'tag',style:'color:'+({science:'#17a34a',history:'#b45309',worldview:'#0e7490'})[s]},s.toUpperCase()+' · LESSON '+(i+1)+' OF '+L.length),
+    s==='history'?timeline(i):s==='worldview'?areaChip(les,i,L):unitChip(i),h('p',{class:'q'},les.title),les.book?h('p',{class:'hint'},'Open: '+les.book):null,
+    h('p',{class:'read'},lv.read),s==='worldview'&&les.verse?h('p',{class:'wv-verse'},les.verse):null,KIDS[k].pre?h('button',{class:'big ghost',on:{click:()=>say(k,lv.read)}},'🔊 Hear it again'):null,
     lv.do?h('details',{class:'do'},h('summary',{},'Try it'),h('p',{},lv.do)):null);
   const go=h('button',{class:'big gold',on:{click:()=>{go.remove();quiz();}}},'I\'m ready for questions');
   app.append(card,go,body);say(k,les.title+'. '+lv.read);

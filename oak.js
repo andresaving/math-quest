@@ -12,6 +12,7 @@ const SUBJ={            // [floor, target] minutes per kid
   reading:{name:'Reading',          t:{cady:[8,20],ada:[5,15],soren:[3,8]}},
   writing:{name:'Writing',          t:{cady:[8,20],ada:[5,15],soren:[3,10]}},
   bible:  {name:'Bible & Catechism',t:{cady:[3,8],ada:[3,8],soren:[2,8]}},
+  worldview:{name:'Worldview',      t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
   science:{name:'Science',          t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
   history:{name:'History',          t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
   piano:  {name:'Piano',            t:{cady:[8,20],ada:[5,15],soren:[3,10]}}
