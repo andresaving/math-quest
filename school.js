@@ -118,9 +118,9 @@ function picker(){
     h('header',{class:'brand'},h('span',{class:'badge',html:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#14204a"/><path d="M22 40 L23 28 L25 28 L26 40Z" fill="#c98a5a"/><circle cx="17" cy="22" r="8" fill="#2f8f5b"/><circle cx="31" cy="22" r="8" fill="#2f8f5b"/><circle cx="24" cy="15" r="9" fill="#4eb878"/>'+nut(24,30,'#ffb72b',.8)+'</svg>'}),
       h('div',{},h('h1',{},SCHOOL_MARK),h('p',{},SCHOOL))),
     h('p',{class:'who'},greeting()+'! Who\'s at school today?'),
-    h('div',{class:'kids'},...Object.entries(KIDS).map(([k,v])=>{const K=OAK.kidOf(OAK.load(),k),st=OAK.stage(K.acorns),D=OAK.today(k),plan=OAK.subjectsFor(k),done=plan.filter(s=>D[s]&&D[s].done).length;
+    h('div',{class:'kids'},...Object.entries(KIDS).map(([k,v])=>{const K=OAK.kidOf(OAK.load(),k),st=OAK.stage(OAK.grown(k,K)),D=OAK.today(k),plan=OAK.subjectsFor(k),done=plan.filter(s=>D[s]&&D[s].done).length;
       return h('button',{class:'kid',style:'--kc:'+v.color,on:{click:()=>school(k)},'aria-label':v.name+', '+done+' of '+plan.length+' done today'},
-        scene(k,K.acorns,done),
+        scene(k,OAK.grown(k,K),done),
         h('span',{class:'kname'},v.name),
         h('span',{class:'kmeta'},acornPill(K.acorns),streakPill(OAK.streak(k)),h('span',{class:'stage'},st.name)),
         h('span',{class:'seg'},...plan.map(s=>h('i',{class:D[s]&&D[s].done?'on':''}))));})),
@@ -132,20 +132,20 @@ function picker(){
 let lastSeen={};try{lastSeen=JSON.parse(sessionStorage.getItem('oakSeen'))||{};}catch(e){}
 function school(k){
   clear();history.replaceState(null,'','?kid='+k);
-  const v=KIDS[k],K=OAK.kidOf(OAK.load(),k),st=OAK.stage(K.acorns),D=OAK.today(k),plan=OAK.subjectsFor(k);
+  const v=KIDS[k],K=OAK.kidOf(OAK.load(),k),st=OAK.stage(OAK.grown(k,K)),D=OAK.today(k),plan=OAK.subjectsFor(k);
   const done=plan.filter(s=>D[s]&&D[s].done).length,left=plan.length-done,todayA=plan.reduce((a,s)=>a+((D[s]&&D[s].acorns)||0),0)+(D._bonus||0);
-  const pct=st.next?Math.round((K.acorns-st.from)/(st.next-st.from)*100):100;
+  const pct=st.next?Math.round((OAK.grown(k,K)-st.from)/(st.next-st.from)*100):100;
   const next=plan.find(s=>!(D[s]&&D[s].done));
   document.title=v.name+'\'s School';
   const hello=left===0?'School\'s done, '+v.name+'!':done?'Keep going, '+v.name+'!':greeting()+', '+v.name+'!';
-  const tr=scene(k,K.acorns,done,{cls:'hero-scene'});
+  const tr=scene(k,OAK.grown(k,K),done,{cls:'hero-scene'});
   tr.addEventListener('click',()=>{tr.classList.remove('shake');void tr.offsetWidth;tr.classList.add('shake');chirp(k);});
   app.className=v.pre?'pre-reader':'';
   app.append(
     h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:picker}},'←'),h('h1',{},v.name+'\'s School'),acornPill(K.acorns),streakPill(OAK.streak(k))),
     h('section',{class:'hero',style:'--kc:'+v.color},tr,h('div',{class:'hero-tx'},
       h('p',{class:'hello'},hello),
-      h('p',{class:'sub'},st.next?(st.next-K.acorns)+' acorns until your tree becomes a '+st.nextName:'Your oak is fully grown!'),
+      h('p',{class:'sub'},st.next?(st.next-OAK.grown(k,K))+' acorns until your tree becomes a '+st.nextName:'Your oak is fully grown!'),
       h('div',{class:'grow','aria-label':'Tree growth'},h('i',{style:'width:'+pct+'%'})),
       h('div',{class:'seg lg'},...plan.map(s=>h('i',{class:D[s]&&D[s].done?'on':''}))),
       h('p',{class:'today'},h('span',{},done+' of '+plan.length+' done'),h('span',{class:'dot'},'·'),h('span',{html:ACORN}),h('b',{},'+'+todayA+' today'),
@@ -179,7 +179,7 @@ function celebrate(k){
   const shower=h('div',{class:'shower','aria-hidden':'true'},...Array.from({length:18},(_,i)=>h('span',{style:`left:${(i*53)%100}%;animation-delay:${(i%6)*.12}s;animation-duration:${2+(i%4)*.3}s`,html:i%3?ACORN:'<svg viewBox="0 0 24 24"><path d="M12 2c-5 3-7 9-4 15 2 3 5 4 6 5 2-6 4-13-2-20z" fill="#4eb878"/></svg>'})));
   const close=()=>{m.remove();};
   const m=h('div',{class:'modal',role:'dialog','aria-label':'School is done'},shower,h('div',{class:'cele'},
-    scene(k,K.acorns,plan.length,{cls:'halo'}),
+    scene(k,OAK.grown(k,K),plan.length,{cls:'halo'}),
     h('h2',{},'School\'s Done, '+v.name+'!'),h('p',{class:'sub'},'You stood tall like a mighty oak today.'),
     h('div',{class:'tally'},...rows.map(([a,b])=>h('div',{},h('span',{},a),h('b',{},'+'+b))),h('div',{class:'sum'},h('span',{},'Total today'),h('b',{},'+'+total+' acorns!'))),
     OAK.streak(k)>1?h('p',{class:'streakline',html:FLAME+' '+OAK.streak(k)+' school days in a row!'}):null,

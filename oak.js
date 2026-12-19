@@ -17,6 +17,8 @@ const SUBJ={            // [floor, target] minutes per kid
 };
 const PAY={done:5,pass:3,prompt:2,allDone:15,streak3:5,streak5:10};
 const STAGES=[[0,'Acorn'],[50,'Sprout'],[250,'Sapling'],[750,'Young Oak'],[1750,'Mighty Oak']];
+const HEAD={cady:1000,ada:400,soren:120}; // tree head start (lifetime only, never spendable): Cady > Ada > Soren
+function grown(k,K){return (K.acorns||0)+(HEAD[k]||0);}
 const FRIENDS=[[150,'cardinal','Red Cardinal'],[500,'squirrel','Curious Squirrel'],[1000,'swing','Tire Swing'],[2500,'house','Treehouse'],[4000,'flies','Fireflies']];
 const pad=n=>String(n).padStart(2,'0');
 const dayNum=()=>{const n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5);};
@@ -52,8 +54,8 @@ function finish(k,sub,o={}){
       const cyc=((K.streak-1)%5)+1;if(cyc===3)b+=PAY.streak3;if(cyc===5)b+=PAY.streak5;}
     D._bonus=b;got+=b;out.allDone=b;out.streak=K.streak;}
   K.acorns+=got;save(s);
-  out.acorns=got;out.total=K.acorns;out.grew=stage(K.acorns).i>stage(before).i?stage(K.acorns):null;
-  out.friend=FRIENDS.find(f=>before<f[0]&&K.acorns>=f[0])||null;
+  out.acorns=got;out.total=K.acorns;const h=HEAD[k]||0;out.grew=stage(K.acorns+h).i>stage(before+h).i?stage(K.acorns+h):null;
+  out.friend=FRIENDS.find(f=>before+h<f[0]&&K.acorns+h>=f[0])||null;
   if(got)try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'subjectDone',kid:k,subject:sub,mins:r.mins,pass,prompt:!!out.prompt,acorns:got,total:K.acorns,pct:r.pct==null?null:r.pct,date:new Date().toISOString()}));
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}
   return out;
@@ -62,5 +64,5 @@ function stage(a){let i=0;STAGES.forEach((s,j)=>{if(a>=s[0])i=j;});const nx=STAG
 function friends(a){return FRIENDS.filter(f=>a>=f[0]).map(f=>f[1]);}
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));return n;}
-window.OAK={dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();
