@@ -191,7 +191,7 @@ function render(){const c=R.cur,it=c.it;
   wire();}
 
 function wire(){const c=R.cur;
-  $('#home').onclick=()=>{location.href='./';};
+  $('#home').onclick=()=>{location.href='math.html';};
   $('#mute').onclick=()=>{mute=!mute;localStorage.setItem('blockHouses.mute',mute?'1':'0');render();};
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(c.phase!=='build')return;c.have[b.dataset.rm]--;tone([330],.06);render();});
   app.querySelectorAll('[data-piece]').forEach(el=>{el.addEventListener('pointerdown',e=>drag(e,el.dataset.piece));
@@ -259,7 +259,7 @@ function end(){const secs=Math.round((Date.now()-R.t0)/1000),of=R.items.length,p
    <div class="rule-card">${SEAT}<div><b>Zero saves the seat.</b>Every house gets a number on its door. Nobody home? Put a 0, so the other numbers stay in their own houses.</div></div>
    <p class="sub">${pct>=80?`Great job, ${NAME}!`:`Let's play again with new numbers.`}</p></div>
    <button class="go alt" id="again">Play again</button>`;
-  $('#home').onclick=()=>{location.href='./';};$('#again').onclick=start;
+  $('#home').onclick=()=>{location.href='math.html';};$('#again').onclick=start;
   say(`${R.right} out of ${of}. Remember: zero saves the seat.`);}
 
 function intro(){app.innerHTML=`<div class="top"><button class="back" id="home">← Math Quest</button><span></span></div>
@@ -271,7 +271,7 @@ function intro(){app.innerHTML=`<div class="top"><button class="back" id="home">
    <div></div><div class="door H">3</div><div class="door T">0</div><div class="door O">6</div></div>
   <div class="rule-card">${SEAT}<div><b>Zero saves the seat.</b>Nobody in a house? Its door still gets a 0.</div></div></div>
   <button class="go" id="go">Start building →</button>`;
-  $('#home').onclick=()=>{location.href='./';};$('#go').onclick=()=>{start();};
+  $('#home').onclick=()=>{location.href='math.html';};$('#go').onclick=()=>{start();};
   say(`Hi ${NAME}! Hundreds, tens and ones each have their own house. Three hundreds, no tens, six ones. The tens house is empty, so zero saves the seat. Three hundred six.`);}
 window.__bh={answerOf,makeRound,digits};
 intro();

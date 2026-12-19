@@ -622,7 +622,7 @@ function streakNow(){const s=ST.streak;if(!s.last)return 0;const g=daysBetween(s
 let G={kid:null},ST=null,RD=null;
 
 /* ---------- screens ---------- */
-function toHome(){try{speechSynthesis.cancel();}catch(e){}location.href='./';}
+function toHome(){try{speechSynthesis.cancel();}catch(e){}location.href='math.html';}
 function picker(){app.innerHTML=`<button class="back" id="back">← Math Quest</button><div class="camp">${ART.camp}</div><div class="card" style="margin-top:10px"><h1>Training Camp</h1>
   <p class="sub">Short games for your tricky spots.</p>${Object.keys(KIDS).map(k=>`<button class="kid" data-k="${k}">${KIDS[k].name}</button>`).join('')}</div>`;
   app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>{history.replaceState(null,'','?kid='+b.dataset.k);mapFor(b.dataset.k);});document.getElementById('back').onclick=toHome;}

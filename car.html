@@ -201,7 +201,7 @@ function pick(only){G=null;app.innerHTML=`<button class="back" id="back">← Mat
   <p class="sub">No paper needed. Your numbers stay on the screen, one small step at a time.</p>
   ${['cady','ada','soren'].filter(k=>!only||k===only).map(k=>`<button class="kid" data-k="${k}">${only?'Start, ':''}${NAME[k]}${only?' →':''}</button>`).join('')}</div>`;
   app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>start(b.dataset.k));document.getElementById('back').onclick=toMap;}
-function toMap(){try{speechSynthesis.cancel();}catch(e){}location.href='./';}
+function toMap(){try{speechSynthesis.cancel();}catch(e){}location.href='math.html';}
 function start(kid){G={kid,name:NAME[kid],set:makeSet(kid),i:0,s:0,val:'',missed:false,right:0,miss:[],fb:null,t0:Date.now()};
   say(kid==='soren'?`Hi Soren! Car drill. Look at the picture and listen. Tap the number, then hold the green check.`:`Hi ${G.name}! Car drill. No paper needed. I'll keep every number on the screen for you. Type with the number buttons, then hold Check.`);
   setTimeout(render,50);}

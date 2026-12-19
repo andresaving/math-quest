@@ -1,0 +1,66 @@
+/* Ortiz Academy: shared daily-rewards ledger (economy from Astra's spec, look from Gemini's).
+   Subject apps call OAK.start(kid, subject) when work begins and OAK.finish(kid, subject, {pass, pct})
+   each time an attempt ends.
+   Per subject per day:  Complete +5 (any genuine finish) · Pass +3 (≥80% or grown-up approval, retries allowed)
+                         · Prompt +2 (first attempt passed, between the floor and the target minutes).
+   Day: All done +15 · 3rd day in a row +5 · 5th day in a row +10. Weekends never break a streak.
+   Acorns are never taken away. Stored in localStorage 'oakSchool.v1'; Math Quest's own stats are untouched. */
+(function(){
+const KEY='oakSchool.v1';
+const SUBJ={            // [floor, target] minutes per kid
+  math:   {name:'Math',             t:{cady:[10,25],ada:[6,15],soren:[3,8]}},
+  reading:{name:'Reading',          t:{cady:[8,20],ada:[5,15],soren:[3,8]}},
+  writing:{name:'Writing',          t:{cady:[8,20],ada:[5,15],soren:[3,10]}},
+  bible:  {name:'Bible & Catechism',t:{cady:[3,8],ada:[3,8],soren:[2,8]}},
+  science:{name:'Science',          t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
+  piano:  {name:'Piano',            t:{cady:[8,20],ada:[5,15],soren:[3,10]}}
+};
+const PAY={done:5,pass:3,prompt:2,allDone:15,streak3:5,streak5:10};
+const STAGES=[[0,'Acorn'],[50,'Sprout'],[250,'Sapling'],[750,'Young Oak'],[1750,'Mighty Oak']];
+const FRIENDS=[[150,'cardinal','Red Cardinal'],[500,'squirrel','Curious Squirrel'],[1000,'swing','Tire Swing'],[2500,'house','Treehouse'],[4000,'flies','Fireflies']];
+const pad=n=>String(n).padStart(2,'0');
+const dayNum=()=>{const n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5);};
+const day=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.kids)return s;}catch(e){}return{kids:{}};}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
+function kidOf(s,k){return s.kids[k]=s.kids[k]||{acorns:0,streak:0,best:0,lastAll:'',days:{},plan:null};}
+function today(k){return kidOf(load(),k).days[day()]||{};}
+function tgt(k,sub){const t=(SUBJ[sub]&&SUBJ[sub].t[k])||[3,15];return{floor:t[0],target:t[1]};}
+function subjectsFor(k){return kidOf(load(),k).plan||Object.keys(SUBJ);}
+function start(k,sub){const s=load(),K=kidOf(s,k),D=K.days[day()]=K.days[day()]||{},r=D[sub]=D[sub]||{};
+  if(!r.start||(!r.done&&Date.now()-r.start>3*3600e3))r.start=Date.now();save(s);}
+/* previous school day (Mon→Fri, so weekends keep a streak) */
+function prevSchoolDay(d=new Date()){const p=new Date(d);do{p.setDate(p.getDate()-1);}while(p.getDay()===0||p.getDay()===6);return day(p);}
+function streak(k){const K=kidOf(load(),k);if(!K.lastAll)return 0;const n=new Date(),wd=n.getDay();
+  if(wd===0||wd===6){const f=new Date(n);f.setDate(n.getDate()-(wd===6?1:2));if(K.lastAll===day(f)||K.lastAll===prevSchoolDay(f))return K.streak;return 0;}
+  return(K.lastAll===day()||K.lastAll===prevSchoolDay())?K.streak:0;}
+function finish(k,sub,o={}){
+  const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk]=K.days[dk]||{},r=D[sub]=D[sub]||{};
+  const pass=o.pass!==false,now=Date.now(),before=K.acorns;let got=0;const out={pass};
+  if(!r.start)r.start=now-tgt(k,sub).target*60e3-60e3;          // opened directly, not from the school: no prompt bonus
+  const mins=(now-r.start)/6e4;
+  r.tries=(r.tries||0)+1;
+  if(!r.done){r.done=now;r.mins=Math.round(mins*10)/10;got+=PAY.done;out.done=1;}
+  if(pass&&!r.passed){r.passed=now;got+=PAY.pass;out.passed=1;
+    const t=tgt(k,sub);if(r.tries===1&&mins>=t.floor&&mins<=t.target&&o.prompt!==false){r.prompt=1;got+=PAY.prompt;out.prompt=1;}}
+  if(o.pct!=null)r.pct=Math.max(r.pct||0,Math.round(o.pct*100));
+  r.acorns=(r.acorns||0)+got;
+  const plan=subjectsFor(k);
+  if(!D._all&&plan.every(x=>D[x]&&D[x].done)){
+    D._all=1;let b=PAY.allDone;const wd=new Date().getDay();
+    if(wd!==0&&wd!==6){K.streak=(K.lastAll===prevSchoolDay())?K.streak+1:1;K.lastAll=dk;K.best=Math.max(K.best||0,K.streak);   // weekend work earns the bonus but never touches the weekday streak
+      const cyc=((K.streak-1)%5)+1;if(cyc===3)b+=PAY.streak3;if(cyc===5)b+=PAY.streak5;}
+    D._bonus=b;got+=b;out.allDone=b;out.streak=K.streak;}
+  K.acorns+=got;save(s);
+  out.acorns=got;out.total=K.acorns;out.grew=stage(K.acorns).i>stage(before).i?stage(K.acorns):null;
+  out.friend=FRIENDS.find(f=>before<f[0]&&K.acorns>=f[0])||null;
+  if(got)try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'subjectDone',kid:k,subject:sub,mins:r.mins,pass,prompt:!!out.prompt,acorns:got,total:K.acorns,pct:r.pct==null?null:r.pct,date:new Date().toISOString()}));
+    fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}
+  return out;
+}
+function stage(a){let i=0;STAGES.forEach((s,j)=>{if(a>=s[0])i=j;});const nx=STAGES[i+1];return{i,name:STAGES[i][1],from:STAGES[i][0],next:nx?nx[0]:null,nextName:nx?nx[1]:null};}
+function friends(a){return FRIENDS.filter(f=>a>=f[0]).map(f=>f[1]);}
+function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
+  Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));return n;}
+window.OAK={dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+})();

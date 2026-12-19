@@ -230,7 +230,7 @@ function home(){
 function map(){
   clear();const s=K(kid),n=nextLesson(kid),U=UNITS[n.u-1];
   const goalOn=GOALAT.map(u=>unitPct(kid,u)>=1);
-  app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:home}},'←'),h('h1',{},KIDS[kid].name),h('span',{class:'pill'},'⭐ '+(s.stars||0)),h('span',{class:'pill'},'🔥 '+(s.streak||0))),
+  app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:()=>{if(qk)location.href='../?kid='+kid;else home();}}},'←'),h('h1',{},KIDS[kid].name),h('span',{class:'pill'},'⭐ '+(s.stars||0)),h('span',{class:'pill'},'🔥 '+(s.streak||0))),
     h('div',{class:'card'},
       h('div',{class:'tag'},n.locked?'NEXT UP':'TODAY · UNIT '+n.u+' · DAY '+n.d),
       h('h2',{style:'font-size:26px;margin:4px 0 2px'},n.locked?'More lessons are on the way':U[4]+' '+U[1]),
@@ -387,6 +387,7 @@ function finish(){
   s.best=s.best||{};s.best[key]=Math.max(s.best[key]||0,pct);
   if(pass){s.done[key]=Math.max(s.done[key]||0,pct);s.stars=(s.stars||0)+stars;}
   if(s.last!==today()){const y=new Date(Date.now()-864e5);s.streak=s.last===(y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate())?(s.streak||0)+1:1;s.last=today();}
+  try{if(window.OAK)OAK.finish(kid,'piano',{pass,pct});}catch(e){}
   save();post({kind:'pianoDone',unit:LS.u,day:LS.d,title:LS.title,right:LS.right,of:LS.total,pct:Math.round(pct*100),passed:pass,mins:Math.round((Date.now()-LS.t0)/6e4),tries:s.tries[key]});
   app.append(h('div',{class:'card done-card'},h('div',{class:'tag'},'UNIT '+LS.u+' · DAY '+LS.d),h('h2',{style:'font-size:28px'},LS.title),
     h('div',{class:'score'},Math.round(pct*100)+'%'),h('div',{class:'stars','aria-label':stars+' stars'},'★'.repeat(stars)+'☆'.repeat(3-stars)),
@@ -435,6 +436,7 @@ function hymn(t,part='S',ph=0){
   ensureEar().then(()=>{if(g!==GEN)return;RUN.play(it,body,fb,{scored:false,next:()=>{if(ph<phr.length-1)hymn(t,part,ph+1);else if(fin()){fb.className='fb ok';fb.textContent='You played the whole '+(part==='S'?'tune':'piece')+'! 🎉';}else{fb.className='fb';fb.textContent='Last phrase done. Play every phrase well (80%) to finish the hymn.';}},result:(r,n)=>{if(n&&r/n>=PASS){HY.ok[ph]=1;if(ph<phr.length-1&&fin()){fb.className='fb ok';fb.textContent='Every phrase done: you played the whole hymn! 🎉';}}post({kind:'pianoHymn',tune:t.id,tph:t.tph[0],part,phrase:ph+1,right:r,of:n});}});});
 }
 
+const qk=new URLSearchParams(location.search).get('kid');
 window.PP={buildDay,K,S,save,startLesson,library,hymn,map,home,virtualStrike,get LS(){return LS;},set kid(v){kid=v;},get kid(){return kid;}};
-home();
+if(qk&&KIDS[qk]){kid=qk;map();}else home();
 })();
