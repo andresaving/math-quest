@@ -40,19 +40,19 @@ function post(o){try{const b=new URLSearchParams();b.set(LOGF,JSON.stringify(Obj
   fetch(LOG,{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}}
 
 /* ---------- sound ---------- */
-let AC=null;const ac=()=>{if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;};
+let AC=null,LIVE=[],muteUntil=0;const hush=()=>{LIVE.forEach(o=>{try{o.stop(0);}catch(e){}});LIVE=[];};const ac=()=>{if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;};
 function tone(m,dur=0.6,when=0,vol=0.22){const a=ac(),t=a.currentTime+when,f=440*Math.pow(2,(m-69)/12);
   [1,2,3,4].forEach((h,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f*h;o.type='sine';
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol/(h*h*0.8+0.2),t+0.01);g.gain.exponentialRampToValueAtTime(0.0008,t+dur+0.4);
-    o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+0.5);});}
-function click(when,hi){setTimeout(()=>{muteUntil=Math.max(muteUntil,performance.now()+90);},Math.max(0,when*1000-10));const a=ac(),t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.06);o.connect(g).connect(a.destination);o.start(t);o.stop(t+0.08);}
-function playNotes(notes,bpm=72){const q=60/bpm/4, t0=notes[0][0];notes.forEach(n=>tone(n[2],n[1]*q*0.95,(n[0]-t0)*q));const d=(notes[notes.length-1][0]+notes[notes.length-1][1]-t0)*q;mute(d);return d;}
+    o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+0.5);LIVE.push(o);o.onended=()=>{LIVE=LIVE.filter(x=>x!==o);};});}
+function click(when,hi){later(()=>{muteUntil=Math.max(muteUntil,performance.now()+90);},Math.max(0,when*1000-10));const a=ac(),t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.06);o.connect(g).connect(a.destination);o.start(t);o.stop(t+0.08);LIVE.push(o);o.onended=()=>{LIVE=LIVE.filter(x=>x!==o);};}
+function playNotes(notes,bpm=72){const q=60/bpm/4, t0=notes[0][0];notes.forEach(n=>tone(n[2],n[1]*q*0.95,(n[0]-t0)*q));const d=(Math.max(...notes.map(n=>n[0]+n[1]))-t0)*q;mute(d);return d;}
 function say(t){if(!kid||!KIDS[kid].pre||S.voice===false||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/Ada/g,'Aid uh'));u.rate=0.95;speechSynthesis.speak(u);}catch(e){}}
 
 /* ---------- input: microphone or touch keys ---------- */
 const ear=new Ear();let listeners=[];
 function onPlay(cb){listeners.push(cb);return()=>{listeners=listeners.filter(x=>x!==cb);};}
-let muteUntil=0;const mute=sec=>{muteUntil=Math.max(muteUntil,performance.now()+sec*1000+600);};
+const mute=sec=>{muteUntil=Math.max(muteUntil,performance.now()+sec*1000+600);};
 ear.onStrike(st=>{if(S.input!=='mic'||performance.now()<muteUntil)return;listeners.slice().forEach(cb=>cb(st));});
 function virtualStrike(m){const sc={};sc[m]=1;const st={best:m,conf:9,sc,top:1,echo:false,virtual:true,t:performance.now()};tone(m,0.5);listeners.slice().forEach(cb=>cb(st));}
 function heard(st,m){if(st.virtual)return st.best===m?'yes':'no';return ear.heard(st,m);}
@@ -217,8 +217,8 @@ function buildDay(u,d){
 
 /* ---------- screens ---------- */
 function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='on')Object.entries(v).forEach(([ev,fn])=>e.addEventListener(ev,fn));else if(k==='html')e.innerHTML=v;else if(v!==false&&v!=null)e.setAttribute(k,v);}kids.flat().forEach(c=>{if(c==null||c===false)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
-let cleanup=[],GEN=0;function clear(){GEN++;cleanup.forEach(f=>{try{f();}catch(e){}});cleanup=[];app.innerHTML='';window.scrollTo(0,0);}
-const later=(fn,ms)=>{const g=GEN;const id=setTimeout(()=>{if(g===GEN)fn();},ms);cleanup.push(()=>clearTimeout(id));return id;};
+let cleanup=[],GEN=0;function clear(){GEN++;hush();muteUntil=0;cleanup.forEach(f=>{try{f();}catch(e){}});cleanup=[];app.innerHTML='';window.scrollTo(0,0);}
+function later(fn,ms){const g=GEN;const id=setTimeout(()=>{if(g===GEN)fn();},ms);cleanup.push(()=>clearTimeout(id));return id;}
 
 function home(){
   clear();kid=null;if(ear.on)ear.stop();
@@ -281,7 +281,7 @@ function micCheck(back){
 /* ---------- lesson player ---------- */
 let LS=null;
 async function startLesson(u,d){
-  await ensureEar();
+  const g=GEN,who=kid;await ensureEar();if(g!==GEN||who!==kid||!kid)return;
   const day=buildDay(u,d);const steps=[];
   day.teach.forEach(x=>steps.push({sec:'teach',it:x}));
   day.warm.forEach(x=>steps.push({sec:'warm',it:x}));day.guided.forEach(x=>steps.push({sec:'guided',it:Object.assign({hint:true},x)}));
@@ -332,6 +332,7 @@ const RUN={
     // events: groups of notes starting together
     const parts=it.parts||[{notes:it.notes,clef:it.clef,hand:it.hand}];
     const ev=[];parts.forEach((p,pi)=>p.notes.forEach((n,ni)=>{let e=ev.find(x=>x.o===n[0]);if(!e){e={o:n[0],ns:[]};ev.push(e);}e.ns.push({pi,ni,m:n[2]});}));ev.sort((a,b)=>a.o-b.o);
+    if(!ev.length){body.append(h('p',{class:'prompt'},'Rest: this hand waits here'));later(next,1400);return;}
     const marks={};let i=0,miss=0,right=0,firstTry=true,done=false;
     const m=h('div',{class:'music'});
     const all=parts.flatMap(p=>p.notes.map(n=>n[2])), lo=Math.min(...all), hi=Math.max(...all);
@@ -344,7 +345,7 @@ const RUN={
     requestAnimationFrame(render);say(it.hint?'Play along. The blue note is next.':'Read it and play it');
     const advance=(good)=>{const e=ev[i];e.ns.forEach(n=>marks[n.pi+'.'+n.ni]=good&&firstTry?'ok':good?'oct':'bad');if(good&&firstTry)right++;i++;firstTry=true;
       if(i>=ev.length){done=true;const sc=right/ev.length;fb.className='fb '+(sc>=PASS?'ok':'bad');fb.textContent=right+' of '+ev.length+' right first try'+(sc>=PASS?' 🎉':'');result(right,ev.length,{title:it.title||'',tune:it.tune||''});
-        if(it.pid&&scored){K(kid).hymns[it.pid]=1;save();}
+        if(it.pid&&scored&&sc>=PASS){K(kid).hymns[it.pid]=1;save();}
         render();later(next,1500);return;}
       render();};
     let held=[];
@@ -430,8 +431,8 @@ function hymn(t,part='S',ph=0){
     h('div',{class:'tag'},'TPH '+t.tph.join(', ')+' · '+nice(t.tune)+(t.by?' · '+t.by:'')),seg,body,fb,
     h('div',{class:'foot'},h('button',{class:'big ghost',disabled:ph>0?false:'',on:{click:()=>hymn(t,part,ph-1)}},'← Phrase'),h('button',{class:'big ghost',disabled:ph<phr.length-1?false:'',on:{click:()=>hymn(t,part,ph+1)}},'Phrase →')),
     part.length>2?h('p',{class:'note'},'Several notes at once are harder for the microphone to hear. A quiet room helps; Skip note if it gets stuck.'):null,h('p',{class:'note'},'Tune = right hand · Bass = left hand')].filter(Boolean));
-  const g=GEN;HY=HY&&HY.id===t.id&&HY.part===part?HY:{id:t.id,part,ok:{}};
-  ensureEar().then(()=>{if(g!==GEN)return;RUN.play(it,body,fb,{scored:false,next:()=>{if(ph<phr.length-1)hymn(t,part,ph+1);else if(phr.every((_,j)=>HY.ok[j])){K(kid).hymns['lib.'+t.id]=1;save();fb.className='fb ok';fb.textContent='You played the whole '+(part==='S'?'tune':'piece')+'! 🎉';}else{fb.className='fb';fb.textContent='Last phrase done. Play every phrase well (80%) to finish the hymn.';}},result:(r,n)=>{if(n&&r/n>=PASS)HY.ok[ph]=1;post({kind:'pianoHymn',tune:t.id,tph:t.tph[0],part,phrase:ph+1,right:r,of:n});}});});
+  const g=GEN;HY=HY&&HY.id===t.id&&HY.part===part&&HY.kid===kid?HY:{id:t.id,part,kid,ok:{}};const fin=()=>{if(phr.every((_,j)=>HY.ok[j])){K(kid).hymns['lib.'+t.id]=1;save();return true;}return false;};
+  ensureEar().then(()=>{if(g!==GEN)return;RUN.play(it,body,fb,{scored:false,next:()=>{if(ph<phr.length-1)hymn(t,part,ph+1);else if(fin()){fb.className='fb ok';fb.textContent='You played the whole '+(part==='S'?'tune':'piece')+'! 🎉';}else{fb.className='fb';fb.textContent='Last phrase done. Play every phrase well (80%) to finish the hymn.';}},result:(r,n)=>{if(n&&r/n>=PASS){HY.ok[ph]=1;if(ph<phr.length-1&&fin()){fb.className='fb ok';fb.textContent='Every phrase done: you played the whole hymn! 🎉';}}post({kind:'pianoHymn',tune:t.id,tph:t.tph[0],part,phrase:ph+1,right:r,of:n});}});});
 }
 
 window.PP={buildDay,K,S,save,startLesson,library,hymn,map,home,virtualStrike,get LS(){return LS;},set kid(v){kid=v;},get kid(){return kid;}};
