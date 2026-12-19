@@ -189,7 +189,10 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
 .pw-ov{position:fixed;inset:0;z-index:50;background:rgba(20,32,74,.55);display:flex;align-items:center;justify-content:center;padding:20px}
 .pw-box{background:#fff;border-radius:24px;padding:22px;width:min(360px,100%);box-shadow:0 10px 0 rgba(0,0,0,.12)}
 .pw-in{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);padding:0 14px;font:600 18px var(--ui);margin:8px 0;box-sizing:border-box}
-.pw-msg{min-height:20px;color:#c84f40;font:700 14px var(--ui);margin:4px 0 10px}
+.pin-dots{display:flex;justify-content:center;gap:10px;margin:8px 0 2px;flex-wrap:wrap}.pin-dots i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--navy)}.pin-dots i.on{background:var(--navy)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pin-k{min-height:60px;border-radius:16px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--line-dark);font:700 24px var(--disp);color:var(--navy)}
+.pin-k:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line-dark)}.pin-fn{background:#f6eedd}.pin-ok{background:var(--gold,#ffb72b);border-color:#e09a12;box-shadow:0 3px 0 #c98a1a;font-size:20px}
+.pw-msg{text-align:center;min-height:20px;color:#c84f40;font:700 14px var(--ui);margin:4px 0 10px}
 .clock{font:700 40px var(--disp);text-align:center;margin-top:10px;color:var(--navy)}
 .done-card{text-align:center;margin-top:30px}.stamp svg{width:84px;height:84px;animation:stampIn .32s var(--ease)}
 .gain{display:flex;align-items:center;justify-content:center;gap:8px;font:700 26px var(--disp);color:#9a6500;margin:10px 0 0}.gain svg{width:30px;height:30px}

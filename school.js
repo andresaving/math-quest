@@ -442,27 +442,34 @@ function timed(k,s){
 }
 
 /* ---------- grown-ups ---------- */
-/* Parent password: chosen by Mom and Dad on first use, stored only as a salted SHA-256 hash on this device. */
+/* Parent PIN: chosen by Mom and Dad on first use, stored only as a salted SHA-256 hash on this device. */
 const PWK='oakSchool.pw';
 async function pwHash(pw,salt){const d=new TextEncoder().encode(salt+'|'+pw);const b=await crypto.subtle.digest('SHA-256',d);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
 function pwRec(){try{return JSON.parse(localStorage.getItem(PWK)||'null');}catch(e){return null;}}
-function pwSheet(title,fields,onOk){const ov=h('div',{class:'pw-ov',role:'dialog','aria-modal':'true','aria-label':title});
-  const msg=h('p',{class:'pw-msg','aria-live':'polite'});const ins=fields.map(f=>h('input',{type:'password',autocomplete:'off',placeholder:f,'aria-label':f,class:'pw-in'}));
-  let busy=false,doneOnce=false;const close=()=>ov.remove();const go=async()=>{if(busy||doneOnce)return;busy=true;let r=false;
-    try{if(!(window.crypto&&crypto.subtle))throw new Error('nocrypto');r=await onOk(ins.map(i=>i.value),m=>{msg.textContent=m;ins.forEach(i=>i.value='');ins[0].focus();});}
-    catch(e){msg.textContent='This browser cannot check passwords here. Open the school at its https address.';r=false;}
-    busy=false;if(r){doneOnce=true;close();}};
-  ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')go();}));
-  ov.append(h('div',{class:'pw-box'},h('p',{class:'q'},title),...ins,msg,h('button',{class:'big gold',on:{click:go}},'OK'),h('button',{class:'big ghost',style:'margin-top:8px',on:{click:close}},'Cancel')));
-  document.body.append(ov);setTimeout(()=>ins[0].focus(),50);}
-function setPw(then){pwSheet('Set the parent password',['New password','Type it again'],async([a,b],err)=>{
-  if(a.length<4){err('Use at least 4 characters.');return false;}if(a!==b){err('Those did not match. Try again.');return false;}
+/* PIN pad: 4-12 digits, on-screen keys only (no phone keyboard). */
+function pinPad(title,onOk){let pin='',busy=false,doneOnce=false,gone=false;const ov=h('div',{class:'pw-ov',role:'dialog','aria-modal':'true','aria-label':title});
+  const ttl=h('p',{class:'q'},title),dots=h('div',{class:'pin-dots','aria-live':'polite'}),msg=h('p',{class:'pw-msg','aria-live':'polite'});
+  const draw=()=>{dots.textContent='';for(let i=0;i<Math.max(4,pin.length);i++)dots.append(h('i',{class:i<pin.length?'on':''}));dots.setAttribute('aria-label',pin.length+' digits');};
+  const api={title:t=>{ttl.textContent=t;},err:m=>{msg.textContent=m;pin='';draw();},clear:()=>{msg.textContent='';pin='';draw();}};
+  const close=()=>{gone=true;ov.remove();document.removeEventListener('keydown',kd);};
+  const ok=async()=>{if(busy||doneOnce)return;if(pin.length<4){msg.textContent='Use 4 to 12 digits.';return;}busy=true;let r=false;
+    try{if(!(window.crypto&&crypto.subtle))throw new Error('nocrypto');r=await onOk(pin,api,()=>gone);}catch(e){msg.textContent='This browser cannot check PINs here. Open the school at its https address.';}
+    busy=false;if(r&&!gone){doneOnce=true;close();}};
+  const press=d=>{msg.textContent='';if(pin.length<12){pin+=d;draw();}};const back=()=>{pin=pin.slice(0,-1);draw();};
+  const kd=e=>{let hit=true;if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')back();else if(e.key==='Enter')ok();else if(e.key==='Escape')close();else hit=false;if(hit){e.preventDefault();e.stopPropagation();}};
+  document.addEventListener('keydown',kd);
+  const key=(lab,fn,cls='')=>h('button',{class:'pin-k '+cls,'aria-label':lab==='⌫'?'Delete':lab,on:{click:fn}},lab);
+  const pad=h('div',{class:'pin-pad'},...'123456789'.split('').map(d=>key(d,()=>press(d))),key('⌫',back,'pin-fn'),key('0',()=>press('0')),key('OK',ok,'pin-ok'));
+  draw();ov.append(h('div',{class:'pw-box'},ttl,dots,msg,pad,h('button',{class:'big ghost',style:'margin-top:10px',on:{click:close}},'Cancel')));document.body.append(ov);}
+function setPw(then){let first=null;pinPad('Choose a parent PIN (4 to 12 digits)',async(pin,ui,cancelled)=>{
+  if(first===null){first=pin;ui.clear();ui.title('Type the same PIN again');return false;}
+  if(pin!==first){first=null;ui.title('Choose a parent PIN (4 to 12 digits)');ui.err('Those did not match. Start again.');return false;}
   const salt=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,'0')).join('');
-  localStorage.setItem(PWK,JSON.stringify({salt,hash:await pwHash(a,salt)}));if(then)then();return true;});}
-function parentGate(fn,title){const rec=pwRec();if(!rec)return setPw(fn);
-  pwSheet(title||'Parent password',['Password'],async([a],err)=>{if(await pwHash(a,rec.salt)===rec.hash){fn();return true;}err('That is not the password.');return false;});}
+  const hash=await pwHash(pin,salt);if(cancelled())return false;localStorage.setItem(PWK,JSON.stringify({pin:1,salt,hash}));if(then)then();return true;});}
+function parentGate(fn,title){const rec=pwRec();if(!rec||!rec.pin)return setPw(fn); // records without pin:1 came from the short-lived letter password: ask for a PIN instead
+  pinPad(title||'Parent PIN',async(pin,ui,cancelled)=>{const hv=await pwHash(pin,rec.salt);if(cancelled())return false;if(hv===rec.hash){fn();return true;}ui.err('That is not the PIN.');return false;});}
 function pwBtn(label,fn,cls='big gold'){return h('button',{class:cls+' pw-btn',on:{click:()=>parentGate(fn,label)}},'🔒 '+label);}
-function changePw(){parentGate(()=>setPw(()=>alert('Password changed.')),'Current password');}
+function changePw(){const rec=pwRec();if(!rec||!rec.pin)return setPw(()=>alert('PIN saved.'));parentGate(()=>setPw(()=>alert('PIN changed.')),'Current PIN');}
 function settings(){
   clear();
   const f=(label,el)=>h('label',{class:'fld'},h('span',{},label),el);
@@ -476,7 +483,7 @@ function settings(){
     h('div',{class:'card'},h('h3',{},'Family Grove (weekly goal for all the kids together)'),f('Acorn goal',gg),f('Prize',gz),h('label',{class:'fld row'},mu,h('span',{},'Sounds on'))),
     h('div',{class:'card'},h('h3',{},'Memory verse this week'),f('Reference',vr),f('Text (any translation you like)',vt)),...per.map(p=>p.el),window.SCHOOL_APP.shopSettings?window.SCHOOL_APP.shopSettings():null,
     h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||300),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const st=OAK.load(),KK=OAK.kidOf(st,p.k);KK.prog=KK.prog||{};KK.prog.reading=Object.assign(KK.prog.reading||{},{b:+p.bk.value||0,c:Math.max(1,Math.round(+p.ch.value)||1)});KK.prog.science=Math.max(0,(Math.round(+p.sl.value)||1)-1);KK.prog.history=Math.max(0,(Math.round(+p.hl.value)||1)-1);KK.prog.worldview=Math.max(0,(Math.round(+p.wl.value)||1)-1);OAK.save(st);});per.forEach(p=>{const kc=KC(p.k);kc.learned=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));});saveC();picker();}}},'Save'),
-    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:changePw}},'Change parent password'),h('p',{class:'note'},'Math Quest and Psalter Piano keep their own progress; this page only sets the school day.'));
+    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:changePw}},'Change parent PIN'),h('p',{class:'note'},'Math Quest and Psalter Piano keep their own progress; this page only sets the school day.'));
 }
 
 window.SCHOOL_APP={pwBtn,changePw,picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};

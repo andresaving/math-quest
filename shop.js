@@ -107,7 +107,7 @@ function shop(k){
 function review(k,r,p){
   const K=kidK(k),bal=OAK.balance(K);frame(k,'Acorn Shop');
   const big=art(r.id,'r-big');
-  const ok=pwBtn('Parent: approve',()=>{
+  const ok=pwBtn('Parent PIN: approve',()=>{
     const K2=kidK(k);if(OAK.balance(K2)<p)return shop(k);
     const t=OAK.spend(k,r.id,p,r.n,r.cap);if(!t)return shop(k);
     fly(big,Math.min(3,Math.ceil(p/100)));tone(523,0,.15,'triangle',.08);tone(659,.08,.15,'triangle',.08);tone(784,.16,.3,'triangle',.08);
@@ -150,7 +150,7 @@ function tickets(k){
   const list=h('div',{class:'tix'});
   if(!open.length)list.append(h('div',{class:'card',style:'text-align:center'},h('p',{class:'hint'},'No tickets yet. Get a reward in the shop!')));
   open.forEach(t=>{const box=h('div',{class:'tix-item'},ticketEl(k,t),
-    pwBtn('Parent: use this ticket',()=>{const s=OAK.load(),KK=OAK.kidOf(s,k),b=(KK.bought||[]).find(x=>x.at===t.at&&x.id===t.id);if(!b||b.used)return tickets(k);b.used=true;b.usedAt=Date.now();OAK.save(s);
+    pwBtn('Parent PIN: use this ticket',()=>{const s=OAK.load(),KK=OAK.kidOf(s,k),b=(KK.bought||[]).find(x=>x.at===t.at&&x.id===t.id);if(!b||b.used)return tickets(k);b.used=true;b.usedAt=Date.now();OAK.save(s);
       box.replaceChildren(h('div',{class:'punch-wrap'},ticketEl(k,Object.assign({},t,{used:true,usedAt:Date.now()}),{punched:true}),reduce()?null:h('span',{class:'shop-punch-tool'})));
       tone(140,.11,.12,'triangle',.12);setTimeout(()=>tickets(k),1200);},'big ghost'));list.append(box);});
   app.append(header(k,K),tabs(k,'tix'),list);if(past.length)app.append(h('p',{class:'tag',style:'margin:20px 4px 8px;color:var(--soft)'},'USED'),...past.map(t=>ticketEl(k,t)));
@@ -185,7 +185,7 @@ function job(k,j){const p=jPrice(j),teach=j.id==='teach';frame(k,j.n);
   app.append(h('div',{class:'card buy'},art(j.art||j.id,'r-big'),h('p',{class:'q'},teach?'Be the teacher!':j.n),
     h('p',{class:'hint'},teach?(KIDS[k].pre?'Show your brother or sister something you learned.':'Teach a brother or sister something from today: a math fact, a catechism answer, a science idea or a history story.'):'Mom or Dad checks it first. Is it really done?'),
     h('p',{class:'gain'},h('span',{html:ACORN}),'+'+p),
-    pwBtn('Parent: approve +'+p,()=>{if(OAK.award(k,p,'job:'+j.id)){tone(659,0,.15,'triangle',.08);tone(988,.1,.3,'triangle',.08);say(k,'Great work! Plus '+p+' acorns.');}jobs(k);},'big gold'),
+    pwBtn('Parent PIN: approve +'+p,()=>{if(OAK.award(k,p,'job:'+j.id)){tone(659,0,.15,'triangle',.08);tone(988,.1,.3,'triangle',.08);say(k,'Great work! Plus '+p+' acorns.');}jobs(k);},'big gold'),
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>jobs(k)}},'Not yet')));
   say(k,teach?'Be the teacher! Teach your brother or sister something you learned today.':j.n+'. A grown-up checks it first.');}
 /* Give acorns to a sibling: any amount, from spendable only; the receiver can spend it, but it never grows their tree. */
@@ -198,7 +198,7 @@ function give(k){const bal=OAK.balance(kidK(k));frame(k,'Give acorns');let to=nu
   app.append(h('div',{class:'card buy'},art('give','r-big'),h('p',{class:'q'},'Who gets your acorns?'),pick,
     bal<1?null:h('div',{class:'give-amt'},h('button',{class:'stp','aria-label':'Less',on:{click:()=>step(-1)}},'−'),h('span',{html:ACORN}),num,h('button',{class:'stp','aria-label':'More',on:{click:()=>step(1)}},'+')),
     h('p',{class:'hint'},'You have '+bal+'. Mom or Dad sends them for you.'),
-    bal<1?h('p',{class:'hint'},'Earn some acorns first!'):pwBtn('Parent: send them',()=>{if(!to){say(k,'Pick who gets them first.');return give(k);}
+    bal<1?h('p',{class:'hint'},'Earn some acorns first!'):pwBtn('Parent PIN: send them',()=>{if(!to){say(k,'Pick who gets them first.');return give(k);}
       if(OAK.gift(k,to,n)){tone(784,0,.15,'triangle',.08);tone(1047,.1,.3,'triangle',.08);say(k,'You gave '+n+' acorns to '+KIDS[to].name+'. That was kind!');}shop(k);},'big gold'),
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Not now')));
   say(k,'Who gets your acorns?');}
