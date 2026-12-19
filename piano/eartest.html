@@ -1,6 +1,0 @@
-<!doctype html><meta charset=utf-8><script src="ear.js"></script><script>
-window.got=[];window.checks=[];window.E=new Ear();
-window.go=async(sets,exp)=>{await E.start();let i=0;E.onNote(e=>got.push([e.midi,+e.conf.toFixed(1)]));
- E.onStrike(st=>{(window.dbg=window.dbg||[]).push([Math.round(st.t),st.best,+st.conf.toFixed(2),st.echo?1:0,[60,62,64,65,67,69].map(m=>+((st.sc[m]||0)/st.top).toFixed(2)).join('/')]);if(sets)checks.push(sets.map(s=>E.check(s).each.map(x=>x?1:0).join('')).join('.'));
-  if(exp&&i<exp.length){let h=E.heard(st,exp[i]);if(h==='no'&&i>0&&exp[i]===exp[i-1]&&i+1<exp.length&&E.heard(st,exp[i+1])==='yes'){checks.push(exp[i]+':skip');i++;h='yes';}checks.push(exp[i]+':'+h+(h==='no'?'('+st.best+'@'+st.conf.toFixed(2)+')':''));if(h==='yes'||h==='oct')i++;}});};
-</script>
