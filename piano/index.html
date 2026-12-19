@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14204a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Psalter Piano</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6e3;--card:#fff;--ink:#18213d;--soft:#5d6785;--line:#ecdfc2;--navy:#14204a;--gold:#ffb72b;--gold-soft:#fff0cc;--coral:#ff6b4a;--teal:#17b3a1;--green:#17a34a;--red:#e0412b;--blue:#2563eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',ui-rounded,system-ui,-apple-system,sans-serif;font-weight:700}
+body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,.disp{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top .logo{width:42px;height:42px;border-radius:12px;background:var(--navy);display:grid;place-items:center;color:var(--gold);font-size:24px}
+.top h1{font-size:24px;flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:800}
+.icon-btn{width:44px;height:44px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font-size:20px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.kid{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:22px 14px;text-align:center;font-family:'Fredoka';font-size:26px}
+.kid .av{font-size:46px;display:block;margin-bottom:6px}
+.kid small{display:block;font-family:'Nunito';font-size:14px;color:var(--soft);margin-top:4px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border-radius:20px;background:var(--navy);color:#fff;font-family:'Fredoka';font-size:22px;box-shadow:0 5px 0 #0b1330}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #0b1330}
+.big.gold{background:var(--gold);color:var(--navy);box-shadow:0 5px 0 #c98a0a}
+.big.ghost{background:var(--card);color:var(--navy);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.row{display:flex;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ladder{display:grid;gap:10px;margin-top:14px}
+.unit{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;text-align:left;width:100%}
+.unit .n{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--gold-soft);font-family:'Fredoka';font-size:18px;flex:none}
+.unit.done .n{background:var(--teal);color:#fff}.unit.now{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.unit.lock{opacity:.55}.unit .t{flex:1}.unit .t b{display:block;font-family:'Fredoka';font-size:17px}.unit .t span{font-size:13px;color:var(--soft)}
+.unit .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.unit .bar i{display:block;height:100%;background:var(--teal)}
+.goal{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.goal span{font-size:12px;padding:5px 9px;border-radius:99px;background:var(--gold-soft);color:var(--navy)}
+.goal span.on{background:var(--teal);color:#fff}
+/* lesson */
+.lhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prog{flex:1;height:14px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--coral));transition:width .3s}
+.tag{font-size:13px;font-weight:900;letter-spacing:.02em;color:var(--soft)}
+.prompt{font-family:'Fredoka';font-size:clamp(22px,5.5vw,32px);text-align:center;margin:6px 0 10px;line-height:1.15}
+.sub{text-align:center;color:var(--soft);font-size:16px;margin:0 0 12px}
+.music{background:#fff;border:2px solid var(--line);border-radius:18px;padding:6px 4px;overflow:hidden}
+.music svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.kb{position:relative;height:120px;margin:12px 0 0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.kb .w,.kb .b{position:absolute;top:0;border-radius:0 0 8px 8px}
+.kb .w{background:#fff;border:2px solid #c9bfa6;height:100%}
+.kb .b{background:#1b1f2e;height:62%;z-index:2}
+.kb .lab{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:12px;color:var(--soft)}
+.kb .hl{background:var(--gold)!important}.kb .ok{background:#bdf0cf!important}.kb .bad{background:#ffc9bf!important}.kb .b.hl{background:#e09a00!important}
+.kb .dot{position:absolute;left:50%;bottom:24px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--coral)}
+.letters{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.letters button{height:58px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-family:'Fredoka';font-size:26px;box-shadow:0 4px 0 var(--line)}
+.letters button.ok{background:#bdf0cf;border-color:var(--green)}.letters button.bad{background:#ffc9bf;border-color:var(--red)}
+.ear{display:flex;align-items:center;gap:10px;justify-content:center;margin:12px 0 0;font-size:15px;color:var(--soft)}
+.meter{width:120px;height:10px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--teal);transition:width .08s}
+.fb{min-height:34px;text-align:center;font-family:'Fredoka';font-size:22px;margin-top:10px}
+.fb.ok{color:var(--green)}.fb.bad{color:var(--red)}
+.teach{display:grid;gap:12px}
+.teach p{font-size:18px;line-height:1.45;margin:0}
+.tap{width:100%;height:170px;border-radius:28px;background:var(--navy);color:#fff;font-family:'Fredoka';font-size:30px;box-shadow:0 7px 0 #0b1330;margin-top:12px}
+.tap:active,.tap.hit{transform:translateY(4px);box-shadow:0 3px 0 #0b1330;background:#20307a}
+.beats{display:flex;gap:8px;justify-content:center;margin-top:10px}.beats i{width:18px;height:18px;border-radius:50%;background:var(--line)}.beats i.on{background:var(--gold)}
+.foot{display:flex;gap:10px;margin-top:16px}
+.foot .big{flex:1}
+.done-card{text-align:center}.done-card .score{font-family:'Fredoka';font-size:64px;margin:6px 0}
+.stars{font-size:36px;letter-spacing:4px}
+.list{display:grid;gap:8px;margin-top:12px}
+.hymn{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;width:100%}
+.hymn .no{min-width:54px;font-family:'Fredoka';font-size:18px;color:var(--navy)}.hymn .tt{flex:1}.hymn .tt b{display:block;font-size:16px}.hymn .tt span{font-size:13px;color:var(--soft)}
+.lvl{font-size:12px;padding:4px 8px;border-radius:99px;background:var(--gold-soft)}
+input[type=search]{width:100%;font:inherit;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:17px}
+.seg{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:16px;margin:10px 0}.seg button{flex:1;padding:10px 6px;border-radius:12px;font-weight:900;font-size:14px}.seg button.on{background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.08)}.seg button:disabled{opacity:.4}
+.note{font-size:13px;color:var(--soft);text-align:center;margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(20,32,74,.5);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .card{max-width:440px;width:100%}
+@media (min-width:760px){.kb{height:150px}.prompt{font-size:34px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script src="vexflow.js"></script>
+<script src="staff.js"></script>
+<script src="ear.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
