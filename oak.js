@@ -62,7 +62,12 @@ function finish(k,sub,o={}){
   return out;
 }
 /* acorn shop: spending never touches K.acorns (lifetime, drives the tree) */
-function balance(K){return Math.max(0,(K.acorns||0)-(K.spent||0));}
+function balance(K){return Math.max(0,(K.acorns||0)+(K.got||0)-(K.spent||0));}  // got = gifts received (spendable, not tree)
+function gift(from,to,n){n=Math.floor(+n||0);const s=load(),A=kidOf(s,from),B=kidOf(s,to);if(n<1||from===to||balance(A)<n)return false;
+  A.spent=(A.spent||0)+n;B.got=(B.got||0)+n;const t={at:Date.now(),day:day(),from,to,n};(A.gifts=A.gifts||[]).push(t);(B.gifts=B.gifts||[]).push(t);save(s);return true;}
+function awardedToday(k,why){const K=kidOf(load(),k),d=day();return (K.awards||[]).some(a=>a.why===why&&a.day===d);}
+function award(k,n,why){const s=load(),K=kidOf(s,k),d=day();if((K.awards||[]).some(a=>a.why===why&&a.day===d))return false;
+  K.acorns=(K.acorns||0)+n;(K.awards=K.awards||[]).push({why,n,day:d,at:Date.now()});const D=K.days[d]=K.days[d]||{};D._bonus=(D._bonus||0)+n;save(s);return true;}
 function spend(k,id,cost,name,cap){const s=load(),K=kidOf(s,k),d=day();if(balance(K)<cost)return null;
   if(cap&&(K.bought||[]).filter(b=>b.id===id&&b.day===d).length>=cap)return null;
   const t={id,name,cost,at:Date.now(),day:d};K.spent=(K.spent||0)+cost;(K.bought=K.bought||[]).push(t);save(s);
@@ -72,5 +77,5 @@ function stage(a){let i=0;STAGES.forEach((s,j)=>{if(a>=s[0])i=j;});const nx=STAG
 function friends(a){return FRIENDS.filter(f=>a>=f[0]).map(f=>f[1]);}
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));return n;}
-window.OAK={balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();

@@ -6,6 +6,18 @@
 'use strict';
 const U=window.SCHOOL_APP,{h,clear,sheet,say,holdBtn,app,KIDS,ACORN,C,saveC}=U;
 const ART={ // flat icons in the tree's palette, 64x64
+ late:'<circle cx="30" cy="34" r="22" fill="#14204a"/><circle cx="30" cy="34" r="17" fill="#fff6e3"/><path d="M30 34V22M30 34l8 5" stroke="#14204a" stroke-width="4" stroke-linecap="round"/><path d="M48 6a9 9 0 1 0 10 11 7 7 0 0 1-10-11z" fill="#ffd25a"/><circle cx="12" cy="10" r="2" fill="#ffd25a"/>',
+ game:'<rect x="6" y="20" width="26" height="26" rx="6" fill="#fff" stroke="#ff6b4a" stroke-width="3" transform="rotate(-12 19 33)"/><circle cx="14" cy="28" r="2.6" fill="#ff6b4a"/><circle cx="24" cy="36" r="2.6" fill="#ff6b4a"/><circle cx="19" cy="32" r="2.6" fill="#ff6b4a"/><rect x="34" y="14" width="22" height="32" rx="4" fill="#2fb7e8"/><rect x="38" y="18" width="14" height="24" rx="2" fill="#fff"/><path d="M45 23l4 7-4 7-4-7z" fill="#e9523f"/>',
+ car:'<path d="M8 40l6-14h36l6 14v8H8z" fill="#e9523f"/><path d="M18 28h28l4 10H14z" fill="#cdeefe"/><circle cx="19" cy="48" r="6" fill="#14204a"/><circle cx="45" cy="48" r="6" fill="#14204a"/><path d="M40 6v14a4 4 0 1 1-2-3V9l12-3v11a4 4 0 1 1-2-3V6z" fill="#7c3aed"/>',
+ dinner:'<circle cx="32" cy="36" r="22" fill="#fff" stroke="#e3d3ad" stroke-width="3"/><circle cx="32" cy="36" r="14" fill="#ffd98a"/><circle cx="27" cy="33" r="5" fill="#fff"/><circle cx="27" cy="33" r="2.5" fill="#ffb72b"/><path d="M33 40c3-6 8-6 10-2" stroke="#e9523f" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M6 12v14M3 12v8a3 3 0 0 0 6 0v-8M58 12c-4 2-4 10 0 12v14" stroke="#995735" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+ bake:'<path d="M12 30h40l-4 24H16z" fill="#bc7642"/><path d="M12 30h40" stroke="#7a4325" stroke-width="3"/><path d="M14 30c0-12 8-16 18-16s18 4 18 16" fill="#df9b58"/><circle cx="24" cy="22" r="2.5" fill="#5b331a"/><circle cx="34" cy="19" r="2.5" fill="#5b331a"/><circle cx="41" cy="25" r="2.5" fill="#5b331a"/><path d="M26 4q4 4 0 8M36 4q4 4 0 8" stroke="#c9b8a0" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+ fort:'<path d="M4 56L32 12l28 44z" fill="#7c3aed"/><path d="M32 12L18 56h28z" fill="#9b67f2"/><path d="M24 56q8-14 16 0" fill="#14204a"/><path d="M12 44l8-3M44 41l8 3M18 32l6-2" stroke="#ffd25a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="10" r="3" fill="#ffd25a"/>',
+ bike:'<circle cx="16" cy="42" r="11" fill="none" stroke="#14204a" stroke-width="4"/><circle cx="48" cy="42" r="11" fill="none" stroke="#14204a" stroke-width="4"/><path d="M16 42l10-18h16l6 18M26 24l8 18 8-18M38 18h8" stroke="#2fb7e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M22 18h8" stroke="#14204a" stroke-width="4" stroke-linecap="round"/>',
+ stars:'<rect x="2" y="2" width="60" height="60" rx="14" fill="#14204a"/><path d="M20 12l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd25a"/><circle cx="44" cy="16" r="2" fill="#fff"/><circle cx="52" cy="30" r="1.6" fill="#fff"/><circle cx="36" cy="28" r="1.4" fill="#fff"/><path d="M8 52l14-10 10 6 10-12 14 16z" fill="#39845c"/><path d="M40 46l8-4 2 4-8 4z" fill="#995735"/>',
+ donut:'<circle cx="32" cy="34" r="22" fill="#df9b58"/><circle cx="32" cy="32" r="19" fill="#ff9fbf"/><circle cx="32" cy="32" r="7" fill="#fff6e3"/><path d="M20 22l3 2M40 20l-2 3M45 34l-3 1M22 40l2-3M34 46l-1-3M28 18l1 3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M42 26l2 2M18 30l3 0" stroke="#2fb7e8" stroke-width="2.5" stroke-linecap="round"/>',
+ camp:'<rect x="2" y="44" width="60" height="16" rx="4" fill="#61ae60"/><path d="M8 48L28 14l20 34z" fill="#ff6b4a"/><path d="M28 14l-6 34h12z" fill="#c84f40"/><path d="M50 48l4-8 4 8" fill="#ffb72b"/><path d="M52 44l2-4 2 4" fill="#ffe08a"/><circle cx="50" cy="10" r="5" fill="#ffd25a"/>',
+ give:'<path d="M32 54C14 42 6 32 6 22a12 12 0 0 1 26-6 12 12 0 0 1 26 6c0 10-8 20-26 32z" fill="#ff6b4a"/><g transform="translate(32 30) scale(.9)"><ellipse cx="0" cy="3" rx="8" ry="10" fill="#d9822b"/><path d="M-10-2Q0-13 10-2Q10 2 0 2Q-10 2-10-2z" fill="#57331a"/></g>',
+ teach:'<rect x="6" y="8" width="52" height="34" rx="4" fill="#39845c" stroke="#995735" stroke-width="4"/><path d="M14 20h18M14 28h26" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M42 18l4 4 7-8" stroke="#ffd25a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 42l-6 16M44 42l6 16" stroke="#995735" stroke-width="4" stroke-linecap="round"/>',
  switch:'<rect x="6" y="18" width="52" height="30" rx="10" fill="#14204a"/><rect x="6" y="18" width="13" height="30" rx="6" fill="#2fb7e8"/><rect x="45" y="18" width="13" height="30" rx="6" fill="#ff6b4a"/><rect x="21" y="22" width="22" height="22" rx="3" fill="#cdeefe"/><circle cx="12.5" cy="27" r="2.5" fill="#14204a"/><circle cx="51.5" cy="38" r="2.5" fill="#14204a"/><path d="M28 30l7 3-7 3z" fill="#14204a"/>',
  backyard:'<rect x="4" y="44" width="56" height="14" rx="4" fill="#61ae60"/><circle cx="48" cy="14" r="7" fill="#ffd25a"/><path d="M22 44V30" stroke="#995735" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="22" r="13" fill="#39845c"/><circle cx="16" cy="18" r="6" fill="#61ae60"/><circle cx="44" cy="41" r="7" fill="#ff6b4a"/><path d="M38 41h12M44 35v12" stroke="#fff" stroke-width="1.6" opacity=".7"/>',
  nochores:'<rect x="14" y="40" width="30" height="16" rx="5" fill="#2fb7e8"/><path d="M24 40l6-30" stroke="#bc7642" stroke-width="4" stroke-linecap="round"/><path d="M14 46h30" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="46" cy="18" r="13" fill="#fff" stroke="#ff6b4a" stroke-width="4"/><path d="M37 27l18-18" stroke="#ff6b4a" stroke-width="4"/>',
@@ -16,18 +28,28 @@ const ART={ // flat icons in the tree's palette, 64x64
  offering:'<path d="M12 28L32 10l20 18v28H12z" fill="#fff6e3"/><path d="M12 28L32 10l20 18" fill="none" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/><path d="M32 2v12M27 6h10" stroke="#b45309" stroke-width="3" stroke-linecap="round"/><path d="M27 56V44a5 5 0 0 1 10 0v12" fill="#b45309"/><rect x="18" y="32" width="6" height="8" rx="3" fill="#2fb7e8"/><rect x="40" y="32" width="6" height="8" rx="3" fill="#2fb7e8"/>'
 };
 const art=(id,cls='')=>h('span',{class:'r-art '+cls,html:`<svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]||ART.backyard}</svg>`});
-const REWARDS=[
- {id:'switch',n:'Nintendo Switch',d:'15 minutes',p:25,cap:4},
- {id:'backyard',n:'Backyard playtime',d:'30 minutes outside',p:20},
- {id:'nochores',n:'No chores today',d:'A day off from your chores',p:120,cap:1},
- {id:'friday',n:'Pick the Friday movie',d:'From the grown-up list',p:150},
- {id:'movie',n:'Movie night',d:'Extra movie night, with popcorn',p:250},
- {id:'icecream',n:'Ice cream station date',d:'Toppings bar with Mom or Dad',p:300},
- {id:'froyo',n:'Frozen yogurt date',d:'Out for froyo, the fancy date',p:450},
- {id:'offering',n:'Acorns to the offering',d:'100 acorns become $1 for church',p:100}
+const REWARDS=[ // Andres's picks, 2026-12-19 (KEEP list; car music = maybe, starts hidden)
+ {id:'switch',g:1,n:'Nintendo Switch',d:'15 minutes',p:25,cap:4},
+ {id:'backyard',g:1,n:'Backyard playtime',d:'30 minutes outside',p:20},
+ {id:'late',g:1,n:'Stay up 15 minutes late',d:'Once a night',p:30,cap:1},
+ {id:'game',g:1,n:'Pick the family game',d:'Tonight\'s board or card game',p:30},
+ {id:'car',g:1,n:'Pick the car music',d:'DJ for the next drive',p:10,maybe:1},
+ {id:'nochores',g:2,n:'No chores today',d:'A day off from your chores',p:120,cap:1},
+ {id:'friday',g:2,n:'Pick the Friday movie',d:'From the grown-up list',p:150},
+ {id:'dinner',g:2,n:'Pick dinner',d:'Or breakfast for dinner!',p:120},
+ {id:'bake',g:2,n:'Bake with Mom',d:'Cookies, muffins, you pick',p:100},
+ {id:'fort',g:2,n:'Blanket fort night',d:'Build it and sleep in it',p:150},
+ {id:'bike',g:2,n:'Bike ride or park with Dad',d:'Just you and Dad',p:120},
+ {id:'movie',g:3,n:'Movie night',d:'Extra movie night, with popcorn',p:250},
+ {id:'icecream',g:3,n:'Ice cream station date',d:'Toppings bar with Mom or Dad',p:300},
+ {id:'stars',g:3,n:'Stargazing with Dad',d:'Up late under the stars',p:300},
+ {id:'donut',g:3,n:'Donut or breakfast date',d:'Out with Mom or Dad',p:300},
+ {id:'camp',g:3,n:'Backyard campout',d:'Tent, flashlights, sleep outside',p:350},
+ {id:'froyo',g:3,n:'Frozen yogurt date',d:'Out for froyo, the fancy date',p:450}
 ];
+const GROUPS={1:'Today',2:'This week',3:'Big dates'};
 const price=r=>{const o=(C.shop||{})[r.id];return o!=null&&o>=0?o:r.p;};
-const hidden=r=>!!((C.shopOff||{})[r.id]);
+const hidden=r=>{const o=(C.shopOff||{})[r.id];return o==null?!!r.maybe:!!o;};
 const live=()=>REWARDS.filter(r=>!hidden(r));
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const kidK=k=>OAK.kidOf(OAK.load(),k);
@@ -58,8 +80,8 @@ function shopBtn(k){
 
 function shop(k){
   const K=kidK(k),bal=OAK.balance(K);frame(k,'Acorn Shop');
-  const grid=h('div',{class:'shop-grid'});
-  live().forEach((r,i)=>{const p=price(r),used=r.cap?OAK.boughtToday(k,r.id):0,capped=r.cap&&used>=r.cap,can=bal>=p&&!capped;
+  const wrap=h('div');let grid=null,lastG=0;
+  live().forEach((r,i)=>{if(r.g!==lastG){lastG=r.g;wrap.append(h('p',{class:'shop-h'},GROUPS[r.g]));grid=h('div',{class:'shop-grid'});wrap.append(grid);}const p=price(r),used=r.cap?OAK.boughtToday(k,r.id):0,capped=r.cap&&used>=r.cap,can=bal>=p&&!capped;
     const card=h('div',{class:'reward'+(can?'':capped?' capped':' saving'),style:'--i:'+i},art(r.id),
       h('div',{class:'r-tx'},h('b',{},r.n),h('span',{},r.d)),
       r.cap>1?h('div',{class:'blocks','aria-label':(r.cap-used)+' of '+r.cap+' left today'},...Array.from({length:r.cap},(_,j)=>h('i',{class:j<used?'got':''}))):null,
@@ -68,7 +90,7 @@ function shop(k){
         h('button',{class:'get'+(can?'':' off'),'aria-disabled':can?null:'true',on:{click:()=>can?review(k,r,p):(say(k,capped?'All used up today. More tomorrow!':'Keep saving! '+(p-bal)+' more acorns.'),tone(330,0,.12,'sine',.05))}},
           capped?'Done today':can?'Get it':(p-bal)+' to go')));
     grid.append(card);});
-  app.append(header(k,K),tabs(k,'shop'),grid,h('p',{class:'note'},'Spending acorns never shrinks your tree.'));
+  app.append(header(k,K),tabs(k,'shop'),h('div',{class:'shop-extra'},teachCard(k),giveCard(k,bal)),wrap,h('p',{class:'note'},'Spending acorns never shrinks your tree.'));
   say(k,'Acorn shop! You have '+bal+' acorns to spend.');
 }
 
@@ -124,6 +146,32 @@ function tickets(k){
   app.append(header(k,K),tabs(k,'tix'),list);if(past.length)app.append(h('p',{class:'tag',style:'margin:20px 4px 8px;color:var(--soft)'},'USED'),...past.map(t=>ticketEl(k,t)));
   say(k,open.length?'You have '+open.length+' ticket'+(open.length>1?'s':'')+'.':'No tickets yet.');
 }
+/* Be the teacher: a kid teaches a sibling and EARNS 50 (lifetime, grows the tree). Once a day. */
+const TEACH=50;
+function teachCard(k){const did=OAK.awardedToday(k,'teach');
+  return h('button',{class:'extra teach'+(did?' off':''),on:{click:()=>did?say(k,'You were the teacher today. Great job!'):teach(k)}},art('teach'),
+    h('span',{class:'tx'},h('b',{},'Be the teacher'),h('span',{},did?'Done today. Great job!':'Teach a brother or sister')),h('span',{class:'earn'},'+'+TEACH));}
+function teach(k){frame(k,'Be the teacher');
+  app.append(h('div',{class:'card buy'},art('teach','r-big'),h('p',{class:'q'},'Be the teacher!'),
+    h('p',{class:'hint'},KIDS[k].pre?'Show your brother or sister something you learned.':'Teach a brother or sister something from today: a math fact, a catechism answer, a science idea or a history story.'),
+    h('p',{class:'gain'},h('span',{html:ACORN}),'+'+TEACH),
+    holdBtn('Grown-up: hold when they taught it',1500,()=>{if(OAK.award(k,TEACH,'teach')){tone(659,0,.15,'triangle',.08);tone(988,.1,.3,'triangle',.08);}shop(k);},'big gold'),
+    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Not now')));
+  say(k,'Be the teacher! Teach your brother or sister something you learned today.');}
+/* Give acorns to a sibling: any amount, from spendable only; the receiver can spend it, but it never grows their tree. */
+function giveCard(k,bal){return h('button',{class:'extra give',on:{click:()=>give(k)}},art('give'),
+    h('span',{class:'tx'},h('b',{},'Give acorns'),h('span',{},'To a brother or sister')),h('span',{class:'earn'},'♥'));}
+function give(k){const bal=OAK.balance(kidK(k));frame(k,'Give acorns');let to=null,n=Math.min(10,bal);
+  const sibs=Object.keys(KIDS).filter(x=>x!==k),num=h('b',{class:'give-n'},String(n));
+  const pick=h('div',{class:'give-to'},...sibs.map(x=>h('button',{class:'sib',on:{click:e=>{to=x;pick.querySelectorAll('.sib').forEach(b=>b.classList.remove('on'));e.currentTarget.classList.add('on');}}},KIDS[x].name)));
+  const step=d=>{if(bal<1)return;n=Math.max(1,Math.min(bal,n+d));num.textContent=String(n);};
+  app.append(h('div',{class:'card buy'},art('give','r-big'),h('p',{class:'q'},'Who gets your acorns?'),pick,
+    bal<1?null:h('div',{class:'give-amt'},h('button',{class:'stp','aria-label':'Less',on:{click:()=>step(-1)}},'−'),h('span',{html:ACORN}),num,h('button',{class:'stp','aria-label':'More',on:{click:()=>step(1)}},'+')),
+    h('p',{class:'hint'},'You have '+bal+'. A grown-up holds the button to send them.'),
+    bal<1?h('p',{class:'hint'},'Earn some acorns first!'):holdBtn('Grown-up: hold to send',1500,()=>{if(!to){say(k,'Pick who gets them first.');return give(k);}
+      if(OAK.gift(k,to,n)){tone(784,0,.15,'triangle',.08);tone(1047,.1,.3,'triangle',.08);say(k,'You gave '+n+' acorns to '+KIDS[to].name+'. That was kind!');}shop(k);},'big gold'),
+    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Not now')));
+  say(k,'Who gets your acorns?');}
 /* grown-up prices: Settings calls this */
 function shopSettings(){
   const box=h('div',{class:'card'},h('h3',{},'Acorn Shop prices'));
