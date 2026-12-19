@@ -53,7 +53,155 @@ const SLOTS=[[[96,176],[118,190],[140,194],[162,190],[184,176],[140,160]],   // 
              [[96,98],[184,98],[140,58],[116,124],[164,124],[140,92]],        // young oak
              [[78,96],[202,96],[140,44],[108,120],[172,120],[140,82]]];       // mighty oak
 function nut(x,y,c='#d9822b',r=1){return`<g transform="translate(${x} ${y}) scale(${r})"><ellipse cx="0" cy="3" rx="6" ry="7.5" fill="${c}"/><ellipse cx="-2" cy="1" rx="1.8" ry="3" fill="#ffcb69" opacity=".6"/><path d="M-7 -1.5 Q0 -9 7 -1.5 Q7 1 0 1 Q-7 1 -7 -1.5z" fill="#57331a"/><path d="M0 -7v-3" stroke="#57331a" stroke-width="2" stroke-linecap="round"/></g>`;}
-function scene(k,acorns,doneToday=0,opt={}){
+function scene(k,acorns,doneToday=0,opt={}){const el=sceneArt(k,acorns,doneToday,opt);el.className='scene tree-scene'+(opt.cls?' '+opt.cls:'');return el;}
+/* tree art by ChatGPT (Astra), 2026-12-19 */
+function sceneArt(k,acorns,doneToday,opt) {
+  opt=opt||{};
+  const uid='astra'+Math.random().toString(36).slice(2);
+  const kid=KIDS[k]||{}, name=kid.name||String(k);
+  const n=Math.max(0,+acorns||0), cuts=[0,50,250,750,1750];
+  const s=cuts.reduce((a,v,i)=>n>=v?i:a,0);
+  const p=Math.min(1,(n-cuts[s])/((cuts[s+1]||4500)-cuts[s]));
+  const stage=['Acorn','Sprout','Sapling','Young Oak','Mighty Oak'][s];
+  const count=Math.min(6,Math.max(0,Array.isArray(doneToday)?doneToday.length:+doneToday||0));
+  const season=opt.season||['winter','spring','summer','fall'][Math.floor((new Date().getMonth()+1)%12/3)];
+  const winter=season==='winter', fall=season==='fall'||season==='autumn';
+  const spring=season==='spring';
+  const sky=winter?'#dcebf8':fall?'#ffe4bc':spring?'#d8f2ed':'#cdeefe';
+  const grass=winter?'#edf6fc':fall?'#d7d98b':'#b9de8b';
+  const green=winter?['#35786b','#559b7c','#91c5a1']:fall?['#ba6337','#e88b39','#ffc452']:['#39845c','#61ae60','#a0d765'];
+  const [dark,mid,light]=green, ink='#14204a', cream='#fff6e3', gold='#ffb72b';
+  const bark='#995735', wood='#bc7642', honey='#df9b58';
+  const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const E=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+  const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+  const L=(d,c,w=1.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const G=(x,y,z,v,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})">${v}</g>`;
+  const R=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+  const many=(a,f)=>a.map(f).join('');
+  const leaf=(x,y,z,r,f)=>G(x,y,z,P('M0 0Q-15-3-13-17Q2-18 0 0',f)+L('M0 0L-8-11',dark,1),r);
+  const cloud=(x,y,z)=>G(x,y,z,C(-12,0,8,'white')+C(0,-5,12,'white')+C(13,0,8,'white')+R(-15,0,31,8,4,'white'));
+  const sparkle=(x,y,z,f)=>G(x,y,z,P('M0-6Q1-1 5 0Q1 1 0 6Q-1 1-5 0Q-1-1 0-6',f));
+  const nut=(x,y,z,on)=>G(x,y,z,
+    L('M0-6Q-1-11 3-12',on?'#a65e28':'#9ba875',2.3)+
+    P('M-8-3Q-9 7 0 11Q9 7 8-3Z',on?gold:'#f1edcb')+
+    P('M-10-3Q-10-9 0-9Q10-9 10-3Q10 0 7 0H-7Q-10 0-10-3',on?'#a9602e':'#b2bd8a')+
+    (on?L('M-5 2Q-5 5-2 6','#ffe89c',2)+L('M-5-6L-3-4M0-6L2-4','#e6a454',1.3):''));
+  const tuft=(x,y,z)=>G(x,y,z,P('M-7 0Q-9-7-2-3Q-3-12 1-5Q8-10 6 0',winter?'#b3cfd4':'#76b75d'));
+  const bird=(x,y,z,red)=>G(x,y,z,`<g class="astra-bird">`+
+    P('M-5 3L-15 8L-9-2',red?'#ae3f36':'#427db0')+
+    E(0,0,9,7,red?'#e9523f':'#65afd2')+
+    C(4,-5,6,red?'#f05d40':'#75bde2')+
+    (red?P('M0-9L2-15L8-9','#e9523f'):'')+
+    P('M9-6L15-3L9-2',gold)+C(6,-6,1.5,ink)+
+    E(-3,1,5,3.5,red?'#be4235':'#397dae')+
+    L('M0 6V8M4 5V8',bark,1.3)+'</g>');
+  const cluster=(x,y,z,i)=>G(x,y,z,
+    E(0,5,27,18,dark)+C(-17,1,12,dark)+C(16,1,13,dark)+
+    C(-15,-5,13,mid)+C(3,-10,17,mid)+C(17,-4,12,mid)+E(0,1,23,13,mid)+
+    C(8,-17,9,light)+C(19,-10,7,light)+E(-5,-15,7,4,light)+
+    L('M-19 2q4 4 8 0M1 5q4 4 8 0',dark,1.7)+
+    (spring?C(-11,-8,2.1,'#ffe8cc')+C(13,0,1.8,'#fff3da'):'')+
+    (winter?P('M-16-14Q-5-29 8-25Q20-24 24-13Q17-10 12-15Q7-10 2-15Q-6-10-16-14','#f8fcff'):''),
+    i%2?5:-5);
+  let art=`<defs><clipPath id="${uid}">${R(0,0,280,220,18,'white')}</clipPath></defs><g clip-path="url(#${uid})">`;
+  art+=R(0,0,280,220,0,sky)+C(236,32,24,'#fff0bd')+C(236,32,17,'#ffd566');
+  art+=`<g opacity=".79">${cloud(40,34,.92)}${cloud(192,22,.55)}${cloud(259,77,.68)}</g>`;
+  art+=P('M0 149Q48 112 111 146Q199 107 280 144V220H0',winter?'#c6e0eb':'#a4ce85');
+  art+=P('M0 154Q79 133 145 153Q227 131 280 151V220H0',grass);
+  art+=P('M0 178Q77 162 144 174Q219 162 280 176V220H0',winter?'#fff9ee':'#d4e8a2');
+  art+=many([[17,162,1],[43,176,.8],[235,169,1],[261,157,.8],[79,161,.65],[203,182,.7]],a=>tuft(...a));
+  art+=`<g opacity=".13">${E(135,174,38+s*10,8,ink)}${E(138,174,24+s*6,5,ink)}</g>`;
+  const height=[0,32,61,87,105][s]+p*[0,20,19,13,7][s];
+  const top=171-height, w=[0,2.5,5,10,15][s]+p*2;
+  if(!s){
+    art+=G(140,153,1.65+p*.3,
+      L('M0-5Q-5-14 3-16',bark,2.4)+
+      P('M-11-4Q-13 9 0 14Q13 9 11-4',wood)+
+      P('M1-4Q8 3 0 13Q12 9 11-4',honey)+
+      P('M-14-4Q-14-12 0-12Q14-12 14-4Q14 0 10 0H-10Q-14 0-14-4',bark)+
+      L('M-9-7l3 3 3-3 3 3 3-3 3 3 3-3',honey,1.4)+
+      C(-4,4,1,ink)+C(4,4,1,ink)+L('M-2 7q2 2 4 0',ink,1),-10);
+    if(p>.12) art+=leaf(141,128,.45+p*.65,65,mid);
+    if(p>.55) art+=leaf(139,128,p*.8,-12,light);
+    art+=sparkle(110,133,.9,gold)+sparkle(168,141,.7,cream);
+  }else{
+    if(s>=2){
+      const span=[0,0,30,54,67][s]+p*5;
+      art+=L(`M140 145Q133 ${top+31} ${140-span} ${top+17}M140 137Q154 ${top+24} ${140+span} ${top+12}`,bark,w*1.12);
+      art+=L(`M142 139Q155 ${top+23} ${140+span} ${top+11}`,honey,w*.35);
+      art+=L(`M138 133Q120 ${top+22} 125 ${top-1}`,wood,w*.65);
+    }
+    art+=P(`M${140-w*1.8} 175Q${140-w*.6} 162 ${140-w} 138L${140-w*.42} ${top}H${140+w*.42}Q${140+w*.4} 149 ${140+w*1.8} 175Z`,s===1?dark:bark);
+    art+=P(`M140 173Q${140+w*.45} 147 140 ${top}H${140+w*.36}Q${140+w*.45} 150 ${140+w*1.25} 173`,s===1?mid:wood);
+    if(s>=2){
+      art+=L(`M${140+w*.4} 163q-3-13 0-25M${140-w*.5} 151l1-12`,honey,1.6);
+      art+=L(`M138 170q-3-7-1-12M143 131l-1-9`,'#79472e',1.4);
+      art+=E(139,148,w*.28,w*.48,bark)+E(139,148,w*.13,w*.27,honey);
+    }
+    art+='<g class="astra-leaves">';
+    if(s===1){
+      art+=leaf(140,top+10,1.75+p*.35,-16,dark)+leaf(140,top+10,1.58+p*.35,81,mid);
+      art+=leaf(140,top+5,1.25+p*.5,27,light);
+      for(let i=0;i<Math.floor(p*5);i++) art+=leaf(140,top+16+i*4,.8,i%2?83:-21,i%2?light:mid);
+    }else{
+      const layout=s===2?[[-26,12,.77],[25,8,.82],[0,-7,.96],[0,18,.68]]:
+        s===3?[[-49,15,1.02],[48,14,1.05],[-25,-5,1.1],[25,-8,1.1],[0,-20,1.07],[0,13,1.06]]:
+        [[-69,20,1.12],[69,19,1.1],[-49,-2,1.24],[48,-3,1.24],[0,-22,1.32],[-23,16,1.24],[24,15,1.25],[0,0,1.18]];
+      art+=many(layout,([x,y,z],i)=>cluster(140+x*(1+p*.09),top+y,z*(1+p*.11),i));
+      for(let i=0;i<Math.floor(p*8);i++){
+        const a=layout[i%layout.length];
+        art+=leaf(140+a[0]+(i%2?13:-13),top+a[1]-11,.68,i%2?70:5,light);
+      }
+    }
+    art+='</g>';
+  }
+  if(n>=1000){
+    art+=L('M179 102Q195 109 211 102',bark,5);
+    art+=L('M196 105V143M202 105V143','#ad7844',1.8);
+    art+=`<circle cx="199" cy="151" r="12" fill="none" stroke="#34425b" stroke-width="7"/>`;
+    art+=L('M190 144Q194 138 201 140','#77839a',2.2);
+  }
+  if(n>=2500){
+    art+=G(111,90,1,R(-19,-15,38,28,3,'#e6a45c')+L('M-17-6H17M-17 3H17',wood,1.5)+
+      P('M-25-14L0-34L25-14L21-10L0-26L-21-10','#c84f40')+
+      R(-12,-10,11,12,2,cream)+R(5,-6,9,19,3,bark)+C(11,4,1.2,gold)+
+      L('M-6-10V2M-12-4H-1',wood,1.3)+R(-23,12,46,5,2,bark));
+    art+=L('M101 107L94 158M113 107L106 158M100 118H111M98 129H110M97 140H108M95 151H107',wood,2.5);
+  }
+  if(n>=150) art+=bird(s===1?161:s===2?174:205,s===1?top+5:s===2?top-7:top-8,.93,true);
+  if(n>=500) art+=G(73,159,1,
+    P('M-3 12C-32 13-32-22-15-21C0-20-4-5-13-8Q-19-4-6 1','#b95f32')+
+    L('M-12 6C-23 1-23-13-15-14','#f2b169',4)+E(0,5,9,12,'#cb723a')+
+    E(3,7,5,8,'#ffe0ae')+P('M-6-8L-5-19L2-11','#b95f32')+
+    C(2,-7,9,'#db8444')+E(8,-4,5,3,cream)+C(5,-9,1.6,ink)+C(12,-5,1.5,ink)+
+    nut(11,6,.49,true)+L('M1 2L7 5','#ad5529',3));
+  if(n>=4000) art+=many([[29,103],[55,126],[225,123],[249,96],[169,163]],([x,y])=>
+    `<g opacity=".4">${C(x,y,7,'#fff9a8')}</g>`+C(x,y,2.7,'#fff9ae')+sparkle(x,y,.7,'#fff'));
+  const who=name.toLowerCase();
+  if(who.includes('ada')) art+=bird(35,151,1.05,false);
+  else if(who.includes('soren')||who.includes('søren')) art+=G(34,157,1,
+    P('M-8 5L-21-2Q-23 10-8 12',dark)+E(0,6,12,9,mid)+
+    P('M-9 0L-6-8L-1-2L4-10L8-1',dark)+R(5,-13,8,21,4,mid)+
+    R(5,-17,18,12,6,mid)+C(16,-13,1.5,ink)+L('M16-8q3 1 5-1',ink,1.1)+
+    R(-7,9,5,8,2,dark)+R(5,9,5,8,2,dark)+C(-3,4,2,light));
+  else art+=G(35,151,1,P('M0-15L5-5L16-4L8 4L10 15L0 10L-10 15L-8 4L-16-4L-5-5',gold)+
+    C(-4,0,1.4,ink)+C(4,0,1.4,ink)+L('M-2 4Q0 6 2 4',ink,1.3)+sparkle(14,-13,.65,cream));
+  art+=R(29,184,222,31,15,cream);
+  for(let i=0;i<6;i++){
+    const x=50+i*36;
+    art+=C(x,199,13.2,i<count?'#ffebaf':'#efefd7')+nut(x,200,.91,i<count);
+    if(i<count) art+=sparkle(x+9,191,.57,'#e89818');
+  }
+  art+='</g>';
+  const label=`${name}'s ${stage}, ${n} acorns, ${count} of 6 subjects done today`;
+  const el=h('div',{class:'tree-scene'});
+  el.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 220" width="100%" role="img" aria-label="" style="display:block">${art}</svg>`;
+  el.firstElementChild.setAttribute('aria-label',label);
+  return el;
+}
+
+function sceneOld(k,acorns,doneToday=0,opt={}){
   const st=OAK.stage(acorns).i,fr=OAK.friends(acorns),m=new Date().getMonth(),id='s'+Math.random().toString(36).slice(2,7);
   const season=m===11||m<=1?'winter':m<=4?'spring':m<=7?'summer':'fall';
   const L=season==='fall'?['#c2671c','#e8942a','#f2b450']:['#1e6640','#2f8f5b','#4eb878'];
@@ -104,10 +252,11 @@ const ICON={
  writing:'<rect x="7" y="8" width="28" height="34" rx="4" fill="#fff" stroke="#ecdfc2" stroke-width="2.5" transform="rotate(-6 21 25)"/><path d="M12 18h18M12 25h18M12 32h11" stroke="#ecdfc2" stroke-width="2" stroke-linecap="round" transform="rotate(-6 21 25)"/><g transform="rotate(40 33 26)"><rect x="29" y="6" width="8" height="28" rx="2" fill="#ff6b4a"/><rect x="29" y="6" width="8" height="5" fill="#ffb72b"/><path d="M29 34 L33 42 L37 34Z" fill="#f7d8b5"/><path d="M32 40 L33 42 L34 40Z" fill="#14204a"/></g>',
  bible:'<path d="M5 15 Q14 11 24 16 V40 Q14 36 5 40Z" fill="#7c3aed"/><path d="M43 15 Q34 11 24 16 V40 Q34 36 43 40Z" fill="#9b67f2"/><path d="M24 4v18M18 10h12" stroke="#ffb72b" stroke-width="3.4" stroke-linecap="round"/><path d="M14 6l2 3M34 6l-2 3" stroke="#ffb72b" stroke-width="2" stroke-linecap="round"/>',
  science:'<path d="M20 6 C10 10 8 20 11 30 C14 36 20 38 22 38 C30 34 34 24 30 14 C28 10 24 7 20 6Z" fill="#17a34a"/><path d="M21 9 V36" stroke="#4eb878" stroke-width="2.2" stroke-linecap="round"/><circle cx="31" cy="30" r="8" fill="#eaf5ff" stroke="#14204a" stroke-width="3"/><path d="M37 36 L43 42" stroke="#14204a" stroke-width="4" stroke-linecap="round"/>',
+ history:'<path d="M8 40V16l5 4 5-8 6 8 6-8 5 8 5-4v24Z" fill="#b45309"/><path d="M8 40V16l5 4 5-8 6 8 6-8 5 8 5-4v24Z" fill="none" stroke="#7c3a0a" stroke-width="2" stroke-linejoin="round"/><path d="M20 40v-9a4 4 0 0 1 8 0v9" fill="#fff6e3"/><rect x="13" y="24" width="4" height="5" rx="1" fill="#fff6e3"/><rect x="31" y="24" width="4" height="5" rx="1" fill="#fff6e3"/><path d="M24 12V4l6 2-6 2" fill="#ffb72b" stroke="#7c3a0a" stroke-width="1.5"/>',
  piano:'<rect x="4" y="18" width="34" height="24" rx="4" fill="#fff" stroke="#14204a" stroke-width="2.5"/><path d="M12.5 18v24M21 18v24M29.5 18v24" stroke="#14204a" stroke-width="2"/><rect x="9.5" y="18" width="6" height="13" rx="1.5" fill="#14204a"/><rect x="26.5" y="18" width="6" height="13" rx="1.5" fill="#14204a"/><path d="M40 4 V16" stroke="#ffb72b" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="37" cy="16.5" rx="4" ry="3" fill="#ffb72b"/><path d="M40 4 q5 2 4 7" stroke="#ffb72b" stroke-width="2.6" fill="none" stroke-linecap="round"/>'};
-const SUBCOL={math:['#2563eb','#eaf2ff'],reading:['#17b3a1','#e6f9f6'],writing:['#ff6b4a','#fff0ec'],bible:['#7c3aed','#f3ecff'],science:['#17a34a','#e8f8ee'],piano:['#14204a','#eef1f8']};
-const BLURB={math:'Math Quest',reading:'Read and tell back',writing:'Print your worksheet',bible:'Verse and catechism',science:'Explore God\'s world',piano:'Psalter Piano'};
-const SAY={math:'Math! Tap to play.',reading:'Reading time!',writing:'Writing! Print your worksheet.',bible:'Bible and catechism!',science:'Science! Let\'s explore.',piano:'Piano! Let\'s play.'};
+const SUBCOL={math:['#2563eb','#eaf2ff'],reading:['#17b3a1','#e6f9f6'],writing:['#ff6b4a','#fff0ec'],bible:['#7c3aed','#f3ecff'],science:['#17a34a','#e8f8ee'],history:['#b45309','#fdf0e1'],piano:['#14204a','#eef1f8']};
+const BLURB={math:'Math Quest',reading:'Read and tell back',writing:'Print your worksheet',bible:'Verse and catechism',science:'Explore God\'s world',history:'Long ago and far away',piano:'Psalter Piano'};
+const SAY={math:'Math! Tap to play.',reading:'Reading time!',writing:'Writing! Print your worksheet.',bible:'Bible and catechism!',science:'Science! Let\'s explore.',history:'History! Let\'s go back in time.',piano:'Piano! Let\'s play.'};
 
 /* ---------- screens ---------- */
 function greeting(){const h_=new Date().getHours();return h_<12?'Good morning':h_<17?'Good afternoon':'Good evening';}
@@ -122,7 +271,7 @@ function picker(){
       return h('button',{class:'kid',style:'--kc:'+v.color,on:{click:()=>school(k)},'aria-label':v.name+', '+done+' of '+plan.length+' done today'},
         scene(k,OAK.grown(k,K),done),
         h('span',{class:'kname'},v.name),
-        h('span',{class:'kmeta'},acornPill(K.acorns),streakPill(OAK.streak(k)),h('span',{class:'stage'},st.name)),
+        h('span',{class:'kmeta'},acornPill(OAK.balance(K)),streakPill(OAK.streak(k)),h('span',{class:'stage'},st.name)),
         h('span',{class:'seg'},...plan.map(s=>h('i',{class:D[s]&&D[s].done?'on':''}))));})),
     h('section',{class:'grove'},h('div',{class:'grove-top'},h('b',{},'Family Grove'),h('span',{},wk+' / '+g.goal+' acorns this week')),
       h('div',{class:'bar'},h('i',{style:'width:'+gp+'%'})),h('p',{},wk>=g.goal?'🎉 You did it together: '+g.prize+'!':'Together toward: '+g.prize)),
@@ -142,7 +291,7 @@ function school(k){
   tr.addEventListener('click',()=>{tr.classList.remove('shake');void tr.offsetWidth;tr.classList.add('shake');chirp(k);});
   app.className=v.pre?'pre-reader':'';
   app.append(
-    h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:picker}},'←'),h('h1',{},v.name+'\'s School'),acornPill(K.acorns),streakPill(OAK.streak(k))),
+    h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:picker}},'←'),h('h1',{},v.name+'\'s School'),acornPill(OAK.balance(K)),streakPill(OAK.streak(k))),
     h('section',{class:'hero',style:'--kc:'+v.color},tr,h('div',{class:'hero-tx'},
       h('p',{class:'hello'},hello),
       h('p',{class:'sub'},st.next?(st.next-OAK.grown(k,K))+' acorns until your tree becomes a '+st.nextName:'Your oak is fully grown!'),
@@ -159,6 +308,7 @@ function school(k){
       if(v.pre){const sp=h('span',{class:'speak',role:'button','aria-label':'Hear '+OAK.SUBJ[s].name,html:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'});
         sp.addEventListener('click',e=>{e.stopPropagation();say(k,SAY[s]);});tile.append(sp);}
       return tile;})),
+    window.SCHOOL_APP&&window.SCHOOL_APP.shopBtn?window.SCHOOL_APP.shopBtn(k):null,
     h('p',{class:'note'},'Finish = +'+OAK.PAY.done+' · Done well = +'+OAK.PAY.pass+' · Right the first time, on time = +'+OAK.PAY.prompt+' · Everything = +'+OAK.PAY.allDone+'. Weekends never break a streak.'));
   // acorns earned since this screen was last shown (math and piano finish on their own pages)
   const prev=lastSeen[k];lastSeen[k]=K.acorns;try{sessionStorage.setItem('oakSeen',JSON.stringify(lastSeen));}catch(e){}
@@ -192,7 +342,7 @@ function open(k,s){
   OAK.start(k,s);
   if(s==='math')return location.href='math.html?kid='+k;
   if(s==='piano')return location.href='piano/?kid='+k;
-  ({bible,writing,reading:timed,science:timed})[s](k,s);
+  const X=window.SCHOOL_APP;({bible,writing,reading:X.reading||timed,science:X.lesson||timed,history:X.lesson||timed})[s](k,s);
 }
 function sheet(k){return h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back to school',on:{click:()=>school(k)}},'←'),h('h1',{},''));}
 function finished(k,s,o){
@@ -297,17 +447,19 @@ function settings(){
   const f=(label,el)=>h('label',{class:'fld'},h('span',{},label),el);
   const gg=h('input',{type:'number',min:50,value:C.grove.goal}),gz=h('input',{value:C.grove.prize}),mu=h('input',{type:'checkbox'});mu.checked=!C.mute;
   const vr=h('input',{value:C.verse.ref}),vt=h('textarea',{rows:3},C.verse.text);
-  const per=Object.entries(KIDS).map(([k,v])=>{const kc=KC(k);const ln=h('input',{type:'number',min:1,max:WSC.length,value:kc.learned}),rd=h('textarea',{rows:2,placeholder:'Leave blank for the default'},kc.reading),sc=h('textarea',{rows:2,placeholder:'Leave blank for the default'},kc.science);
-    return{k,ln,rd,sc,el:h('div',{class:'card'},h('h3',{},v.name),f('Catechism learned through question #',ln),f('Today\'s reading assignment',rd),f('Today\'s science assignment',sc))};});
+  const per=Object.entries(KIDS).map(([k,v])=>{const kc=KC(k);const ln=h('input',{type:'number',min:1,max:WSC.length,value:kc.learned}),X=window.SCHOOL_APP,P=(OAK.kidOf(OAK.load(),k).prog)||{},PR=P.reading||{b:0,c:1},books=(X.READING&&X.READING[k].books)||[],L=window.LESSONS||{};
+    const bk=h('select',{},...books.map((b,i)=>{const o=h('option',{value:String(i)},b.t);if(i===PR.b)o.selected=true;return o;})),ch=h('input',{type:'number',min:1,value:PR.c||1}),
+      sl=h('input',{type:'number',min:1,max:(L.science||[]).length||1,value:(P.science||0)+1}),hl=h('input',{type:'number',min:1,max:(L.history||[]).length||1,value:(P.history||0)+1});
+    return{k,ln,bk,ch,sl,hl,el:h('div',{class:'card'},h('h3',{},v.name),f('Catechism learned through question #',ln),f('Reading book',bk),f('Chapter',ch),f('Science lesson #',sl),f('History lesson #',hl))};});
   app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:picker}},'←'),h('h1',{},'For Mom & Dad')),
     h('div',{class:'card'},h('h3',{},'Family Grove (weekly goal for all the kids together)'),f('Acorn goal',gg),f('Prize',gz),h('label',{class:'fld row'},mu,h('span',{},'Sounds on'))),
-    h('div',{class:'card'},h('h3',{},'Memory verse this week'),f('Reference',vr),f('Text (any translation you like)',vt)),...per.map(p=>p.el),
-    h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||300),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const kc=KC(p.k);kc.learned=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));kc.reading=p.rd.value.trim();kc.science=p.sc.value.trim();});saveC();picker();}}},'Save'),
+    h('div',{class:'card'},h('h3',{},'Memory verse this week'),f('Reference',vr),f('Text (any translation you like)',vt)),...per.map(p=>p.el),window.SCHOOL_APP.shopSettings?window.SCHOOL_APP.shopSettings():null,
+    h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||300),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const st=OAK.load(),KK=OAK.kidOf(st,p.k);KK.prog=KK.prog||{};KK.prog.reading=Object.assign(KK.prog.reading||{},{b:+p.bk.value||0,c:Math.max(1,Math.round(+p.ch.value)||1)});KK.prog.science=Math.max(0,(Math.round(+p.sl.value)||1)-1);KK.prog.history=Math.max(0,(Math.round(+p.hl.value)||1)-1);OAK.save(st);});per.forEach(p=>{const kc=KC(p.k);kc.learned=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));});saveC();picker();}}},'Save'),
     h('p',{class:'note'},'Math Quest and Psalter Piano keep their own progress; this page only sets the school day.'));
 }
 
-window.SCHOOL_APP={picker,school,open,KIDS,WSC,C};
+window.SCHOOL_APP={picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};
 const qk=new URLSearchParams(location.search).get('kid');
-if(qk&&KIDS[qk])school(qk);else picker();
+const boot=()=>{if(qk&&KIDS[qk])school(qk);else picker();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.addEventListener('pageshow',e=>{if(e.persisted){const k=new URLSearchParams(location.search).get('kid');if(k&&KIDS[k])school(k);}});
 })();

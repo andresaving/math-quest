@@ -13,6 +13,7 @@ const SUBJ={            // [floor, target] minutes per kid
   writing:{name:'Writing',          t:{cady:[8,20],ada:[5,15],soren:[3,10]}},
   bible:  {name:'Bible & Catechism',t:{cady:[3,8],ada:[3,8],soren:[2,8]}},
   science:{name:'Science',          t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
+  history:{name:'History',          t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
   piano:  {name:'Piano',            t:{cady:[8,20],ada:[5,15],soren:[3,10]}}
 };
 const PAY={done:5,pass:3,prompt:2,allDone:15,streak3:5,streak5:10};
@@ -60,9 +61,16 @@ function finish(k,sub,o={}){
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}
   return out;
 }
+/* acorn shop: spending never touches K.acorns (lifetime, drives the tree) */
+function balance(K){return Math.max(0,(K.acorns||0)-(K.spent||0));}
+function spend(k,id,cost,name,cap){const s=load(),K=kidOf(s,k),d=day();if(balance(K)<cost)return null;
+  if(cap&&(K.bought||[]).filter(b=>b.id===id&&b.day===d).length>=cap)return null;
+  const t={id,name,cost,at:Date.now(),day:d};K.spent=(K.spent||0)+cost;(K.bought=K.bought||[]).push(t);save(s);
+  try{const chk=kidOf(load(),k);if(!(chk.bought||[]).some(b=>b.at===t.at&&b.id===id))return null;}catch(e){return null;}return t;}
+function boughtToday(k,id){const K=kidOf(load(),k),d=day();return (K.bought||[]).filter(b=>b.id===id&&b.day===d).length;}
 function stage(a){let i=0;STAGES.forEach((s,j)=>{if(a>=s[0])i=j;});const nx=STAGES[i+1];return{i,name:STAGES[i][1],from:STAGES[i][0],next:nx?nx[0]:null,nextName:nx?nx[1]:null};}
 function friends(a){return FRIENDS.filter(f=>a>=f[0]).map(f=>f[1]);}
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));return n;}
-window.OAK={HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();

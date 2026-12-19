@@ -1,0 +1,138 @@
+/* OAK TREE acorn shop. Design + motion: ChatGPT (Astra) spec "astra_shop_motion.md", 2026-12-19.
+   A grown-up approves each buy; approval prints a paper ticket; a grown-up punches it when it's used.
+   Spending lowers "to spend" only. The tree grows from lifetime acorns and never reacts to spending.
+   Rewards are Andres's picks. Grown-ups change prices / hide rewards in Settings. */
+(function(){
+'use strict';
+const U=window.SCHOOL_APP,{h,clear,sheet,say,holdBtn,app,KIDS,ACORN,C,saveC}=U;
+const ART={ // flat icons in the tree's palette, 64x64
+ switch:'<rect x="6" y="18" width="52" height="30" rx="10" fill="#14204a"/><rect x="6" y="18" width="13" height="30" rx="6" fill="#2fb7e8"/><rect x="45" y="18" width="13" height="30" rx="6" fill="#ff6b4a"/><rect x="21" y="22" width="22" height="22" rx="3" fill="#cdeefe"/><circle cx="12.5" cy="27" r="2.5" fill="#14204a"/><circle cx="51.5" cy="38" r="2.5" fill="#14204a"/><path d="M28 30l7 3-7 3z" fill="#14204a"/>',
+ backyard:'<rect x="4" y="44" width="56" height="14" rx="4" fill="#61ae60"/><circle cx="48" cy="14" r="7" fill="#ffd25a"/><path d="M22 44V30" stroke="#995735" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="22" r="13" fill="#39845c"/><circle cx="16" cy="18" r="6" fill="#61ae60"/><circle cx="44" cy="41" r="7" fill="#ff6b4a"/><path d="M38 41h12M44 35v12" stroke="#fff" stroke-width="1.6" opacity=".7"/>',
+ nochores:'<rect x="14" y="40" width="30" height="16" rx="5" fill="#2fb7e8"/><path d="M24 40l6-30" stroke="#bc7642" stroke-width="4" stroke-linecap="round"/><path d="M14 46h30" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="46" cy="18" r="13" fill="#fff" stroke="#ff6b4a" stroke-width="4"/><path d="M37 27l18-18" stroke="#ff6b4a" stroke-width="4"/>',
+ friday:'<rect x="8" y="16" width="48" height="34" rx="6" fill="#14204a"/><rect x="13" y="21" width="38" height="24" rx="3" fill="#7c3aed"/><path d="M28 27l10 6-10 6z" fill="#ffd25a"/><path d="M20 56h24" stroke="#14204a" stroke-width="4" stroke-linecap="round"/><path d="M8 16l8-8h8l-8 8M24 16l8-8h8l-8 8M40 16l8-8h8" fill="#ffd25a"/>',
+ movie:'<path d="M14 26h36l-5 32H19z" fill="#fff"/><path d="M14 26h36l-5 32H19z" fill="none" stroke="#ff6b4a" stroke-width="3"/><path d="M23 26l2 32M32 26v32M41 26l-2 32" stroke="#ff6b4a" stroke-width="4"/><circle cx="20" cy="22" r="7" fill="#fff6e3"/><circle cx="31" cy="18" r="8" fill="#fff6e3"/><circle cx="42" cy="21" r="7" fill="#fff6e3"/><circle cx="26" cy="13" r="5" fill="#ffe08a"/><circle cx="37" cy="12" r="5" fill="#fff6e3"/>',
+ icecream:'<path d="M20 30h24l-12 28z" fill="#df9b58"/><path d="M24 34l14 8M40 34l-14 10" stroke="#bc7642" stroke-width="1.6"/><circle cx="25" cy="24" r="9" fill="#ff9fbf"/><circle cx="39" cy="24" r="9" fill="#fff6e3"/><circle cx="32" cy="15" r="9" fill="#8a5a3c"/><circle cx="32" cy="6" r="3.5" fill="#ff3b4a"/><path d="M22 20l2 1M38 19l2 2M29 13l2 1" stroke="#ffd25a" stroke-width="2" stroke-linecap="round"/>',
+ froyo:'<path d="M16 34h32l-4 24H20z" fill="#2fb7e8"/><path d="M16 34h32" stroke="#14204a" stroke-width="2"/><path d="M18 34c0-8 6-10 10-10 0-6 4-10 8-10 1 4 6 5 6 11 4 0 6 4 5 9z" fill="#fff"/><path d="M20 34c2-4 8-5 12-4" stroke="#e6e1f5" stroke-width="2" fill="none"/><circle cx="26" cy="27" r="2.5" fill="#ff3b4a"/><circle cx="38" cy="25" r="2.5" fill="#61ae60"/><circle cx="33" cy="20" r="2.5" fill="#ffb72b"/><path d="M30 44h4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+ offering:'<path d="M12 28L32 10l20 18v28H12z" fill="#fff6e3"/><path d="M12 28L32 10l20 18" fill="none" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/><path d="M32 2v12M27 6h10" stroke="#b45309" stroke-width="3" stroke-linecap="round"/><path d="M27 56V44a5 5 0 0 1 10 0v12" fill="#b45309"/><rect x="18" y="32" width="6" height="8" rx="3" fill="#2fb7e8"/><rect x="40" y="32" width="6" height="8" rx="3" fill="#2fb7e8"/>'
+};
+const art=(id,cls='')=>h('span',{class:'r-art '+cls,html:`<svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]||ART.backyard}</svg>`});
+const REWARDS=[
+ {id:'switch',n:'Nintendo Switch',d:'15 minutes',p:25,cap:4},
+ {id:'backyard',n:'Backyard playtime',d:'30 minutes outside',p:20},
+ {id:'nochores',n:'No chores today',d:'A day off from your chores',p:120,cap:1},
+ {id:'friday',n:'Pick the Friday movie',d:'From the grown-up list',p:150},
+ {id:'movie',n:'Movie night',d:'Extra movie night, with popcorn',p:250},
+ {id:'icecream',n:'Ice cream station date',d:'Toppings bar with Mom or Dad',p:300},
+ {id:'froyo',n:'Frozen yogurt date',d:'Out for froyo, the fancy date',p:450},
+ {id:'offering',n:'Acorns to the offering',d:'100 acorns become $1 for church',p:100}
+];
+const price=r=>{const o=(C.shop||{})[r.id];return o!=null&&o>=0?o:r.p;};
+const hidden=r=>!!((C.shopOff||{})[r.id]);
+const live=()=>REWARDS.filter(r=>!hidden(r));
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const kidK=k=>OAK.kidOf(OAK.load(),k);
+const unused=K=>(K.bought||[]).filter(b=>!b.used);
+const tone=(...a)=>{try{U.tone&&U.tone(...a);}catch(e){}};
+const acornN=n=>h('span',{class:'r-p'},h('span',{html:ACORN}),String(n));
+
+function header(k,K){
+  return h('div',{class:'shop-bal'},
+    h('div',{class:'bal-spend'},h('span',{class:'lbl'},'To spend'),h('b',{class:'shop-balance'},h('span',{html:ACORN}),String(OAK.balance(K)))),
+    h('div',{class:'bal-life'},h('span',{class:'lbl'},'Your tree'),h('b',{},OAK.stage(OAK.grown(k,K)).name)));
+}
+function tabs(k,on){
+  const n=unused(kidK(k)).length;
+  return h('div',{class:'shop-tabs',role:'tablist'},
+    h('button',{class:on==='shop'?'on':'',role:'tab','aria-selected':String(on==='shop'),on:{click:()=>shop(k)}},'Shop'),
+    h('button',{class:on==='tix'?'on':'',role:'tab','aria-selected':String(on==='tix'),on:{click:()=>tickets(k)}},'My tickets',n?h('span',{class:'tix-n'},String(n)):null));
+}
+function frame(k,title){clear();const top=sheet(k);top.querySelector('h1').textContent=title;app.classList.add('shop');app.append(top);return top;}
+
+function shopBtn(k){
+  const K=kidK(k),bal=OAK.balance(K),cheap=Math.min(...live().map(price)),n=unused(K).length;
+  return h('button',{class:'shop-btn',on:{click:()=>shop(k)}},
+    h('span',{class:'shop-ic',html:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20h36l-3 22H9z" fill="#bc7642"/><path d="M4 12h40l-2 8H6z" fill="#ff6b4a"/><path d="M4 12h8l-1 8H6zM20 12h8v8h-8zM36 12h8l-2 8h-5z" fill="#fff6e3"/><rect x="19" y="27" width="10" height="15" rx="2" fill="#7a4325"/><rect x="11" y="26" width="6" height="6" rx="1.5" fill="#cdeefe"/><rect x="31" y="26" width="6" height="6" rx="1.5" fill="#cdeefe"/></svg>'}),
+    h('span',{class:'tx'},h('b',{},'Acorn Shop'),h('span',{class:'blurb'},n?n+' ticket'+(n>1?'s':'')+' to use':bal>=cheap?'You can get a reward!':'Save up for a reward')),
+    acornN(bal));
+}
+
+function shop(k){
+  const K=kidK(k),bal=OAK.balance(K);frame(k,'Acorn Shop');
+  const grid=h('div',{class:'shop-grid'});
+  live().forEach((r,i)=>{const p=price(r),used=r.cap?OAK.boughtToday(k,r.id):0,capped=r.cap&&used>=r.cap,can=bal>=p&&!capped;
+    const card=h('div',{class:'reward'+(can?'':capped?' capped':' saving'),style:'--i:'+i},art(r.id),
+      h('div',{class:'r-tx'},h('b',{},r.n),h('span',{},r.d)),
+      r.cap>1?h('div',{class:'blocks','aria-label':(r.cap-used)+' of '+r.cap+' left today'},...Array.from({length:r.cap},(_,j)=>h('i',{class:j<used?'got':''}))):null,
+      !can&&!capped?h('div',{class:'jar'},h('i',{style:'width:'+Math.round(bal/p*100)+'%'}),h('span',{},bal+' of '+p+' saved')):null,
+      h('div',{class:'r-foot'},acornN(p),
+        h('button',{class:'get'+(can?'':' off'),'aria-disabled':can?null:'true',on:{click:()=>can?review(k,r,p):(say(k,capped?'All used up today. More tomorrow!':'Keep saving! '+(p-bal)+' more acorns.'),tone(330,0,.12,'sine',.05))}},
+          capped?'Done today':can?'Get it':(p-bal)+' to go')));
+    grid.append(card);});
+  app.append(header(k,K),tabs(k,'shop'),grid,h('p',{class:'note'},'Spending acorns never shrinks your tree.'));
+  say(k,'Acorn shop! You have '+bal+' acorns to spend.');
+}
+
+function review(k,r,p){
+  const K=kidK(k),bal=OAK.balance(K);frame(k,'Acorn Shop');
+  const big=art(r.id,'r-big');
+  const ok=holdBtn('Grown-up: hold to approve',1500,()=>{
+    const K2=kidK(k);if(OAK.balance(K2)<p)return shop(k);
+    const t=OAK.spend(k,r.id,p,r.n,r.cap);if(!t)return shop(k);
+    fly(big,Math.min(3,Math.ceil(p/100)));tone(523,0,.15,'triangle',.08);tone(659,.08,.15,'triangle',.08);tone(784,.16,.3,'triangle',.08);
+    setTimeout(()=>printed(k,r,t),reduce()?0:560);
+  },'big gold');
+  app.append(h('div',{class:'card buy'},big,h('p',{class:'q'},r.n),h('p',{class:'hint'},r.d),
+    h('div',{class:'math'},h('span',{},'You have'),acornN(bal),h('span',{},'It costs'),acornN(p),h('span',{},'You\'ll have'),acornN(bal-p)),
+    h('p',{class:'hint'},KIDS[k].pre?'Show Mom or Dad!':'Show Mom or Dad. A grown-up holds the button to say yes.'),ok,
+    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Not now')));
+  say(k,r.n+'. It costs '+p+' acorns. Ask Mom or Dad to hold the button.');
+}
+function fly(target,n){
+  if(reduce())return;const from=document.querySelector('.top')||document.body,a=from.getBoundingClientRect(),b=target.getBoundingClientRect();
+  const fx=h('div',{class:'shop-fx'});document.body.append(fx);
+  for(let i=0;i<n;i++){const e=h('span',{class:'shop-flying-acorn',html:ACORN});const sx=a.right-40,sy=a.top+a.height/2,dx=b.left+b.width/2-sx,dy=b.top+b.height/2-sy;
+    e.style.cssText=`left:${sx}px;top:${sy}px;--mx:${dx*.4}px;--my:${dy*.4-60}px;--dx:${dx}px;--dy:${dy}px;--delay:${i*60}ms`;fx.append(e);}
+  setTimeout(()=>fx.remove(),800);
+}
+function ticketEl(k,t,{printing=false,punched=false}={}){
+  const d=new Date(t.at);
+  return h('div',{class:'ticket-slot'+(printing?' printing':'')},
+    h('div',{class:'ticket'+(t.used?' used':'')+(printing&&!reduce()?' is-printing':'')},
+      h('div',{class:'t-left'},art(t.id)),
+      h('div',{class:'t-mid'},h('span',{class:'t-k'},'ADMIT ONE · '+KIDS[k].name.toUpperCase()),h('b',{},t.name),
+        h('span',{class:'t-s'},t.used?'Used '+new Date(t.usedAt).toLocaleDateString():'Approved '+d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))),
+      t.used?h('span',{class:'hole'+(punched?' is-new':'')}):null));
+}
+function printed(k,r,t){
+  frame(k,'Your ticket');
+  app.append(h('div',{class:'printer'},h('div',{class:'slot-wood'}),ticketEl(k,t,{printing:true})),
+    h('p',{class:'q',style:'text-align:center;margin-top:18px'},'Enjoy it, '+KIDS[k].name+'!'),
+    h('p',{class:'hint',style:'text-align:center'},'Your ticket is saved in My tickets. Show it when it\'s time.'),
+    h('button',{class:'big',style:'margin-top:16px',on:{click:()=>tickets(k)}},'My tickets'),
+    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Back to the shop'));
+  if(!reduce()){tone(1400,.2,.03,'square',.03);tone(1400,.32,.03,'square',.03);}
+  say(k,'Here is your ticket. Enjoy it, '+KIDS[k].name+'!');
+}
+function tickets(k){
+  const K=kidK(k),open=unused(K).slice().reverse(),past=(K.bought||[]).filter(b=>b.used).slice(-6).reverse();frame(k,'Acorn Shop');
+  const list=h('div',{class:'tix'});
+  if(!open.length)list.append(h('div',{class:'card',style:'text-align:center'},h('p',{class:'hint'},'No tickets yet. Get a reward in the shop!')));
+  open.forEach(t=>{const box=h('div',{class:'tix-item'},ticketEl(k,t),
+    holdBtn('Grown-up: hold to use this ticket',1500,()=>{const s=OAK.load(),KK=OAK.kidOf(s,k),b=(KK.bought||[]).find(x=>x.at===t.at&&x.id===t.id);if(!b||b.used)return tickets(k);b.used=true;b.usedAt=Date.now();OAK.save(s);
+      box.replaceChildren(h('div',{class:'punch-wrap'},ticketEl(k,Object.assign({},t,{used:true,usedAt:Date.now()}),{punched:true}),reduce()?null:h('span',{class:'shop-punch-tool'})));
+      tone(140,.11,.12,'triangle',.12);setTimeout(()=>tickets(k),1200);},'big ghost'));list.append(box);});
+  app.append(header(k,K),tabs(k,'tix'),list);if(past.length)app.append(h('p',{class:'tag',style:'margin:20px 4px 8px;color:var(--soft)'},'USED'),...past.map(t=>ticketEl(k,t)));
+  say(k,open.length?'You have '+open.length+' ticket'+(open.length>1?'s':'')+'.':'No tickets yet.');
+}
+/* grown-up prices: Settings calls this */
+function shopSettings(){
+  const box=h('div',{class:'card'},h('h3',{},'Acorn Shop prices'));
+  REWARDS.forEach(r=>{const inp=h('input',{type:'number',min:'0',step:'5',value:String(price(r)),style:'width:90px','aria-label':r.n+' price'});
+    const chk=h('input',{type:'checkbox','aria-label':'Show '+r.n});chk.checked=!hidden(r);
+    inp.addEventListener('change',()=>{C.shop=C.shop||{};C.shop[r.id]=Math.max(0,Math.round(+inp.value||0));saveC();});
+    chk.addEventListener('change',()=>{C.shopOff=C.shopOff||{};C.shopOff[r.id]=!chk.checked;saveC();});
+    box.append(h('label',{class:'shop-row'},chk,h('span',{},r.n),inp));});
+  return box;
+}
+U.shopBtn=shopBtn;U.shop=shop;U.shopSettings=shopSettings;U.REWARDS=REWARDS;
+})();
