@@ -13,6 +13,7 @@ const ART={ // flat icons in the tree's palette, 64x64
  vacuum:'<path d="M40 6l-8 38" stroke="#14204a" stroke-width="5" stroke-linecap="round"/><rect x="34" y="4" width="14" height="8" rx="4" fill="#e9523f"/><rect x="20" y="36" width="22" height="16" rx="6" fill="#e9523f"/><rect x="10" y="50" width="30" height="7" rx="3" fill="#14204a"/><path d="M50 52h4M48 46h6M50 40h4" stroke="#c9b8a0" stroke-width="3" stroke-linecap="round"/>',
  broom:'<path d="M46 4L28 36" stroke="#995735" stroke-width="5" stroke-linecap="round"/><path d="M22 32l14 8-6 18-22-12z" fill="#ffb72b"/><path d="M14 46l12 7M18 40l12 7" stroke="#c98a1a" stroke-width="2.5"/><circle cx="48" cy="54" r="2.5" fill="#c9b8a0"/><circle cx="56" cy="48" r="2" fill="#c9b8a0"/>',
  laundry:'<path d="M8 26h48l-6 30H14z" fill="#bc7642"/><path d="M10 34h44M12 44h40" stroke="#995735" stroke-width="2"/><path d="M14 26c2-10 8-14 14-12 2-6 12-6 14 0 6-2 10 4 8 12" fill="#cdeefe"/><path d="M24 20h10" stroke="#2fb7e8" stroke-width="3" stroke-linecap="round"/>',
+ tub:'<path d="M14 30V14a6 6 0 0 1 12 0" stroke="#9aa4b8" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="4" y="30" width="56" height="7" rx="3" fill="#dfe6f2"/><path d="M8 37h48l-4 14a6 6 0 0 1-6 4H18a6 6 0 0 1-6-4z" fill="#fff" stroke="#c9d3e3" stroke-width="2"/><circle cx="40" cy="22" r="4" fill="#bfe3f7"/><circle cx="48" cy="16" r="3" fill="#bfe3f7"/><circle cx="34" cy="14" r="2.5" fill="#bfe3f7"/><path d="M18 55l-3 5M46 55l3 5" stroke="#9aa4b8" stroke-width="3" stroke-linecap="round"/>',
  drawers:'<rect x="8" y="8" width="48" height="50" rx="5" fill="#bc7642"/><rect x="13" y="13" width="38" height="12" rx="3" fill="#df9b58"/><rect x="13" y="28" width="38" height="12" rx="3" fill="#df9b58"/><rect x="13" y="43" width="38" height="11" rx="3" fill="#df9b58"/><circle cx="32" cy="19" r="2.5" fill="#5b331a"/><circle cx="32" cy="34" r="2.5" fill="#5b331a"/><circle cx="32" cy="48.5" r="2.5" fill="#5b331a"/><path d="M18 13c2-6 8-6 10 0" fill="#ff9fbf"/>',
  earn:'<circle cx="32" cy="32" r="26" fill="#61ae60"/><g transform="translate(32 34) scale(1.3)"><ellipse cx="0" cy="3" rx="8" ry="10" fill="#d9822b"/><path d="M-10-2Q0-13 10-2Q10 2 0 2Q-10 2-10-2z" fill="#57331a"/></g><path d="M48 12v12M42 18h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
  late:'<circle cx="30" cy="34" r="22" fill="#14204a"/><circle cx="30" cy="34" r="17" fill="#fff6e3"/><path d="M30 34V22M30 34l8 5" stroke="#14204a" stroke-width="4" stroke-linecap="round"/><path d="M48 6a9 9 0 1 0 10 11 7 7 0 0 1-10-11z" fill="#ffd25a"/><circle cx="12" cy="10" r="2" fill="#ffd25a"/>',
@@ -167,7 +168,9 @@ const JOBS=[ // Andres's list 2026-12-19 (amounts are starting guesses, set in F
  {id:'vacup',n:'Vacuum upstairs',d:'Every room upstairs',p:20,art:'vacuum'},
  {id:'sweep',n:'Sweep downstairs',d:'Kitchen and hard floors',p:15,art:'broom'},
  {id:'fold',n:'Fold laundry',d:'One basket, neatly folded',p:15,art:'laundry'},
- {id:'putaway',n:'Put away laundry',d:'Into the right drawers',p:10,art:'drawers'}];
+ {id:'putaway',n:'Put away laundry',d:'Into the right drawers',p:10,art:'drawers'},
+ {id:'bathup',n:'Clean the upstairs bathroom',d:'Sink, mirror, toilet, floor',p:25,art:'tub'},
+ {id:'bathdown',n:'Clean the downstairs bathroom',d:'Sink, mirror, toilet, floor',p:25,art:'tub'}];
 const jPrice=j=>{const o=(C.jobs||{})[j.id];return o!=null&&o>=0?o:j.p;};
 const jOff=j=>!!((C.jobsOff||{})[j.id]);
 const jDone=(k,j)=>OAK.awardedToday(k,'job:'+j.id)||(j.id==='teach'&&OAK.awardedToday(k,'teach'));
