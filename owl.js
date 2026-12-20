@@ -75,7 +75,7 @@ function add(who,text,k){
 function talk(on){face.src=on?'art/owl_talk.svg':'art/owl.svg';}
 function openP(k){
   const tp=topic();
-  if(tp!==lastTopic){hist=[];log.textContent='';lastTopic=tp;
+  if(tp!==lastTopic){session++;busy=false;send.disabled=false;hist=[];log.textContent='';lastTopic=tp;
     const hi=PRE[k]?'Hoo! Hello, Soren. What do you want to know about this lesson?':'Hoo! Hello, '+NAMES[k]+'. Stuck on something? Ask me about this lesson.';
     add('owl',hi,k);if(PRE[k]){talk(true);speak(hi);setTimeout(()=>talk(false),2500);}}
   panel.classList.add('on');root.style.display='none';
