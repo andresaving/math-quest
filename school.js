@@ -388,7 +388,7 @@ function school(k){
   tr.addEventListener('click',()=>{tr.classList.remove('shake');void tr.offsetWidth;tr.classList.add('shake');chirp(k);});
   app.className=v.pre?'pre-reader':'';
   appendAll(
-    h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:picker}},ico('back')),h('h1',{},v.name+'\'s day'),h('button',{class:'bal-btn','aria-label':'Acorn shop',on:{click:()=>SCHOOL_APP.shop&&SCHOOL_APP.shop(k)}},acornPill(OAK.balance(K))),streakPill(OAK.streak(k))),
+    h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:picker}},ico('back')),h('h1',{},v.name+'\'s day'),h('button',{class:'bal-btn',on:{click:()=>SCHOOL_APP.shop&&SCHOOL_APP.shop(k)}},acornPill(OAK.balance(K)),h('span',{class:'sr-only'},' acorns, open the shop')),streakPill(OAK.streak(k))),
     h('section',{class:'hero',style:'--kc:'+v.color},tr,h('div',{class:'hero-tx'},
       h('p',{class:'hello'},hello.replace(/!$/,''),v.pre?h('button',{class:'hello-say','aria-label':'Hear it again',on:{click:()=>say(k,hello+(next?' Next up: '+OAK.SUBJ[next].name+'.':''))}},ico('spk')):null),
       h('p',{class:'sub'},st.next?(st.next-OAK.grown(k,K))+' acorns until your tree becomes a '+st.nextName:'Your oak is fully grown'),

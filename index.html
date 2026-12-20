@@ -6,11 +6,13 @@
 <meta name="theme-color" content="#fff6e3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="The Ortiz family homeschool: math, reading, writing, Bible and catechism, science and piano.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Ortiz Academy of Knowledge">
+<meta property="og:description" content="The Ortiz family homeschool, one oak tree at a time.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Ortiz Academy of Knowledge</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&text=0123456789&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-cbb41f.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{--bg:#fff6e3;--bg-deep:#f7ebd0;--card:#fff;--ink:#18213d;--soft:#5d6785;--line:#ecdfc2;--line-dark:#d9c7a3;
 --navy:#14204a;--navy-lip:#0b1330;--gold:#ffb72b;--gold-lip:#c98a0a;--gold-soft:#fff0cc;--green:#17a34a;--leaf:#2f8f5b;--coral:#ff6b4a;
@@ -257,18 +259,21 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
 }
 .chq{border:2px solid #f5b301;background:#fffaf0}.chq .tag{color:#b7791f}.lvrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eee}.lvrow span{flex:1}.lvrow .stp{width:44px;height:44px;border-radius:12px;border:1px solid #ccd;background:#fff;font-size:22px}.day2{border:2px dashed #f5b301;text-align:center}
 </style>
-<link rel="stylesheet" href="ui.css?v=9">
+<link rel="stylesheet" href="ui.css?v=10">
 <script src="voice.js?v=2"></script>
 </head>
 <body class="oak">
-<main id="app" aria-live="polite"></main>
+<a class="skip" href="#app">Skip to lessons</a>
+<h1 id="seoh1" class="sr-only">Ortiz Academy of Knowledge</h1>
+<main id="app" tabindex="-1" aria-live="polite"></main>
 <script src="oak.js"></script>
-<script src="school.js?v=10"></script>
+<script src="school.js?v=11"></script>
 <script src="lessons.js"></script>
 <script src="lessons_more.js"></script>
 <script src="pic.js?v=3"></script>
 <script src="curriculum.js?v=8"></script>
 <script src="shop.js"></script>
-<script src="owl.js?v=6"></script>
+<script>(function(){function c(){var s=document.getElementById("seoh1");if(s&&document.querySelector("#app h1")){s.remove();o.disconnect();}}var o=new MutationObserver(c);o.observe(document.getElementById("app"),{childList:true,subtree:true});c();})();</script>
+<script src="owl.js?v=7"></script>
 </body>
 </html>

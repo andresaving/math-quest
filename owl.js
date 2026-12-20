@@ -96,6 +96,7 @@ const CSS=`
 .owl-row.owl div{background:#eef4ee;border-bottom-left-radius:6px}
 .owl-row.kid div{background:#f6ead2;border-bottom-right-radius:6px}
 .owl-empty{color:#5b6b64;padding:28px 4px;text-align:center}
+@media (hover:hover) and (pointer:fine){.owl-fab:not(.drag):hover{transform:translateY(-3px) rotate(-4deg);box-shadow:0 10px 22px rgba(30,35,32,.22)}}
 @media (prefers-reduced-motion:reduce){.owl-fab,.owl-b{transition:none}.owl-b.new,.owl-sheet{animation:none}.owl-dots i{animation:none;opacity:.7}}`;
 
 let ac=null,focusT=0,fab,img,stage,stack,input,send,dlg,histBox,K=null,hist=[],lastTopic='',busy=false,session=0,pos=null;

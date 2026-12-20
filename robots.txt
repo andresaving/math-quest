@@ -1,3 +1,2 @@
 User-agent: *
-Allow: /
-Sitemap: https://andresaving.github.io/math-quest/sitemap.xml
+Disallow: /

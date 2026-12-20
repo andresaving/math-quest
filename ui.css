@@ -4,7 +4,7 @@
    Signature: the notebook margin rule beside every reading passage. */
 :root{
   --paper:#f6f5f1;--surface:#fff;--sunk:#efede7;
-  --t1:#1e2320;--t2:#535d57;--t3:#7f8782;
+  --t1:#1e2320;--t2:#535d57;--t3:#646c67;
   --hair:rgba(30,35,32,.10);--hair2:rgba(30,35,32,.18);
   --accent:#2e6b47;--accent-ink:#245a3b;--accent-soft:#e6efe9;
   --acorn:#82552a;--acorn-soft:#f3ebe1;--margin:#c98478;
@@ -356,4 +356,20 @@ body.oak,body.mq{font:400 17px/1.45 var(--sans);-webkit-font-smoothing:antialias
 @media(min-width:700px){
   .oak .kids .kid .tree-scene{margin-left:-8px;margin-right:-8px}
   .oak .kids .kid .tree-scene svg{transform:scale(1.08);transform-origin:50% 50%}
+}
+
+/* ---------- hover, skip link (jury r3) ---------- */
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;padding:10px 16px;border-radius:10px;background:var(--t1);color:#fff;font:600 16px var(--sans);text-decoration:none;transition:top .15s var(--ease)}
+.skip:focus{top:12px}
+body.owl-on #app{padding-bottom:96px}
+@media (hover:hover) and (pointer:fine){
+  .oak .kid,.oak .shop-btn{transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease),box-shadow .15s var(--ease)}
+  .oak .kid:hover,.oak .shop-btn:hover{transform:translateY(-2px);border-color:var(--hair2);box-shadow:0 6px 16px rgba(30,35,32,.08)}
+  .oak .kid:hover img,.oak .kid:hover svg{transform:rotate(-1.5deg);transition:transform .3s var(--ease)}
+  .oak .subj:hover{background:#f3f6f2}
+  .oak .subj:hover .subj-go,.oak .subj:hover .go{transform:translateX(3px)}
+  .oak :is(.icon-btn,.bal-btn,.chip,.sib,.extra,.listen,.gear):hover{background:#f1efe8;border-color:var(--hair2)}
+  .oak .big:hover{background:#2c332f}
+  .oak .parent-link:hover,.oak a:hover{text-decoration:underline}
 }

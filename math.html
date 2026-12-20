@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Math Quest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Math Quest</title>
 <meta name="description" content="Math Quest: one short math lesson a day for each kid, with hints, a boss battle and a Car Drill for the road.">
 <link rel="canonical" href="https://andresaving.github.io/math-quest/">
@@ -17,10 +19,8 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&text=0123456789&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-cbb41f.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{
   --bg:#f7f3ea; --card:#fffdf8; --ink:#1f2a3d; --soft:#5b6578; --line:#e6dfd0;
@@ -400,7 +400,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 @media (prefers-reduced-motion:reduce){.wrap>.card,.hello,.lead,.part.today{animation:none!important}.qhead+.bar i,.phead .bar i{transition:none}}
 @media print{.qhead+.bar i::after{display:none}}
 </style>
-<link rel="stylesheet" href="ui.css?v=9">
+<link rel="stylesheet" href="ui.css?v=10">
 <style>
 .mq .pcard .lvbadge small,.mq .pcard .flame small,.mq .pcard .pmeta,.mq .pcard .pmeta span,.mq .pcard .pmeta b,.mq .pcard .pmeta .muted,.mq .pcard .shelf summary,.mq .qhead,.mq .qhead .hs,.mq .phead .hs{font-size:14px}
 .mq .pcard .lvbadge{min-width:60px;min-height:60px}
@@ -1499,6 +1499,6 @@ function holdAll(){if(typeof app!=='undefined')app.querySelectorAll(HOLD_SEL).fo
 for(const n of ['show','showPre']){const f=window[n];if(typeof f==='function')window[n]=function(){const r=f.apply(this,arguments);try{holdAll();}catch(e){}return r;};}
 
 </script>
-<script src="owl.js?v=6"></script>
+<script src="owl.js?v=7"></script>
 </body>
 </html>
