@@ -400,6 +400,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 @media print{.qhead+.bar i::after{display:none}}
 </style>
 <link rel="stylesheet" href="ui.css?v=2">
+<script src="voice.js?v=2"></script>
 </head>
 <body class="mq">
 <main class="wrap" id="app"></main>
@@ -910,7 +911,7 @@ function sayable(t){return String(t==null?'':t).replace(/\bAda\b/g,'Aid uh').rep
   .replace(/\[\s*\]|_{2,}|\?(?=\s*[=+\-x×÷])/g,' what number ').replace(/(\d|number)\s*[x×]\s*(?=\d|what)/g,'$1 times ').replace(/÷/g,' divided by ')
   .replace(/(\d)\s*-\s*(?=\d|what)/g,'$1 minus ').replace(/\+/g,' plus ').replace(/=\s*\?/g,' equals what number?').replace(/=/g,' equals ')
   .replace(/(\d+)\s*\/\s*(\d+)/g,(m,n,d)=>{const nm={2:'half',3:'third',4:'fourth',5:'fifth',6:'sixth',8:'eighth',10:'tenth'}[d];return nm?`${n} ${nm}${+n>1?'s':''}`:`${n} over ${d}`;}).replace(/(\d)\s*¢/g,'$1 cents').replace(/<|>/g,' ').replace(/\s+/g,' ').trim();}
-function say(t){if(!voiceOn())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayable(t));u.rate=.92;u.pitch=1.05;u.lang='en-US';if(VOICE)u.voice=VOICE;speechSynthesis.speak(u);}catch(e){}}
+function say(t){if(!voiceOn())return;try{OAKVOICE.speak(sayable(t));}catch(e){}}
 function screenSpeech(){const s=L.sc[L.i],l=L.l;
   if(s.t==='intro')return `${dayName(L.d)}. ${l.title}. ${l.goal||''}. Tap Let's go when you're ready.`;
   if(s.t==='explain')return `${(l.explain&&l.explain.script)||''} ${l.explain&&l.explain.visual?'Now draw this: '+l.explain.visual:''}`;
@@ -1239,7 +1240,7 @@ function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
   $('#trainCamp').onclick=()=>{location.href='train.html?kid='+k;};
   $('#mute').onclick=()=>{S.mute=!S.mute;save();homePre(k);};
   $('#switch').onclick=()=>{location.href='./';};$('#toParent').onclick=parent;window.scrollTo(0,0);}
-function sayK(k,t){if(!(KIDS[k]&&KIDS[k].voice&&window.speechSynthesis))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayable(t));u.rate=.92;u.pitch=1.05;u.lang='en-US';if(VOICE)u.voice=VOICE;speechSynthesis.speak(u);}catch(e){}}
+function sayK(k,t){if(!(KIDS[k]&&KIDS[k].voice&&window.speechSynthesis))return;try{OAKVOICE.speak(sayable(t));}catch(e){}}
 
 /* ---------- who's doing math ---------- */
 function home(){

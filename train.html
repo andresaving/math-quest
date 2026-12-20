@@ -191,6 +191,7 @@ button.twb{padding:3px;border-radius:8px}
 /* keypad keys: the car.html phone rule */
 @media (max-width:500px){.pad button{min-height:clamp(44px,7.4vh,76px);font-size:28px}}
 </style>
+<script src="voice.js?v=2"></script>
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
@@ -228,7 +229,7 @@ addEventListener('online',flush);setInterval(flush,30000);flush();
 
 /* ---------- voice + sounds ---------- */
 const sayable=t=>String(t).replace(/\bAda\b/g,'Aid uh').replace(/×/g,' times ').replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/=\s*\?/g,'').replace(/=/g,' equals ').replace(/\?/g,'?').replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,'');
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayable(t));u.rate=.92;u.lang='en-US';speechSynthesis.speak(u);}catch(e){}}
+function say(t){try{window.OAKVOICE?OAKVOICE.speak(sayable(t)):0;}catch(e){}}
 let AC=null;function tone(fs,d=.09){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;for(const f of fs){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d;}}catch(e){}}
 function floatUp(t){const d=document.createElement('div');d.className='float';d.setAttribute('aria-hidden','true');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1400);}
 
