@@ -39,6 +39,7 @@ const PROMPTS=['Tell about your favorite animal and why God made it special.','W
 /* ---------- tiny DOM helper ---------- */
 function h(tag,a={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(a)){if(k==='on')Object.entries(v).forEach(([ev,fn])=>e.addEventListener(ev,fn));else if(k==='html')e.innerHTML=v;else if(v!==false&&v!=null)e.setAttribute(k,v);}kids.flat().forEach(c=>{if(c==null||c===false)return;e.append(typeof c==='string'?document.createTextNode(c):c);});return e;}
 const svg=(w,hh,inner,cls='')=>h('span',{class:'svgw '+cls,html:`<svg viewBox="0 0 ${w} ${hh}" aria-hidden="true">${inner}</svg>`});
+function appendAll(...k){app.append(...k.flat().filter(c=>c!=null&&c!==false));}
 let GEN=0,cleanup=[];function clear(){GEN++;app.className='';cleanup.forEach(f=>{try{f();}catch(e){}});cleanup=[];app.innerHTML='';window.scrollTo(0,0);}
 function say(k,t){if(!KIDS[k]||!KIDS[k].pre||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\bAda\b/g,'Aid uh'));u.rate=.92;speechSynthesis.speak(u);}catch(e){}}
 function holdBtn(label,ms,fn,cls='big ghost'){ // press-and-hold (grown-up confirmations)
@@ -292,7 +293,7 @@ function school(k){
   const tr=scene(k,OAK.grown(k,K),done,{cls:'hero-scene'});
   tr.addEventListener('click',()=>{tr.classList.remove('shake');void tr.offsetWidth;tr.classList.add('shake');chirp(k);});
   app.className=v.pre?'pre-reader':'';
-  app.append(
+  appendAll(
     h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:picker}},'←'),h('h1',{},v.name+'\'s School'),acornPill(OAK.balance(K)),streakPill(OAK.streak(k))),
     h('section',{class:'hero',style:'--kc:'+v.color},tr,h('div',{class:'hero-tx'},
       h('p',{class:'hello'},hello),
@@ -389,7 +390,7 @@ function bible(k){
       const line=h('p',{class:'verse'}),chips=h('div',{class:'chips'});
       const draw=()=>{line.innerHTML='';words.forEach((w,i)=>{line.append(blanks.includes(i)?h('span',{class:'blank'+(filled[i]?' ok':'')},filled[i]?w:'____'):w,' ');});
         if(blanks.every(i=>filled[i]))setTimeout(()=>{if(!miss)knew++;idx++;step();},900);};
-      blanks.slice().sort(()=>Math.random()-.5).forEach(i=>chips.append(h('button',{class:'chip',on:{click:e=>{const nx=blanks.filter(j=>!filled[j]).sort((a,b)=>a-b)[0];const norm=x=>words[x].replace(/[^\w']/g,'').toLowerCase();if(nx!=null&&norm(nx)===norm(i)){filled[nx]=1;e.target.disabled=true;e.target.classList.add('ok');draw();}else{miss++;e.target.classList.add('bad');setTimeout(()=>e.target.classList.remove('bad'),400);}}}},words[i].replace(/[^\w']/g,''))));
+      (()=>{const ord=blanks.slice().sort((a,b)=>a-b);let sh=blanks.slice();for(let t=0;t<8&&sh.length>1&&sh.every((v,j)=>v===ord[j]);t++)sh.sort(()=>Math.random()-.5);if(sh.length>1&&sh.every((v,j)=>v===ord[j]))sh.reverse();return sh;})().forEach(i=>chips.append(h('button',{class:'chip',on:{click:e=>{const nx=blanks.filter(j=>!filled[j]).sort((a,b)=>a-b)[0];const norm=x=>words[x].replace(/[^\w']/g,'').toLowerCase();if(nx!=null&&norm(nx)===norm(i)){filled[nx]=1;e.target.disabled=true;e.target.classList.add('ok');draw();}else{miss++;e.target.classList.add('bad');setTimeout(()=>e.target.classList.remove('bad'),400);}}}},words[i].replace(/[^\w']/g,''))));
       body.append(prog,h('div',{class:'card qa'},h('p',{class:'tag'},'MEMORY VERSE · '+C.verse.ref),h('p',{class:'q'},'Tap the missing words in order.'),line,chips));draw();return;}
     const[q,a]=WSC[it.i];let shown=false;
     const ans=h('p',{class:'a hidden'},a);
