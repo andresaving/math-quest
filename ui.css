@@ -300,3 +300,12 @@ body.oak,body.mq{font:400 17px/1.45 var(--sans);-webkit-font-smoothing:antialias
 
 .mq .supply{margin:12px 0;padding:10px 14px;border-radius:10px;background:var(--acorn-soft);color:var(--acorn);font:500 16px/1.4 var(--sans)}
 .mq .supply.sm{font-size:14px;padding:6px 12px;margin:0 0 10px;display:inline-block}
+.oak .subj .ic.art{position:relative;overflow:visible;background:none}
+.oak .subj .ic.art img{width:100%;height:100%;border-radius:12px;object-fit:cover;display:block}
+.oak .pre-reader .subj .ic.art{width:72px;height:72px}
+.oak .opt-shape{width:36px;height:36px;flex:none;display:grid;place-items:center}.oak .opt-shape svg{width:32px;height:32px}
+.oak .opts.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.oak .opts.pics .opt-row{flex-direction:column;align-items:stretch}
+.oak .opts.pics .opt{flex-direction:column;justify-content:center;gap:8px;min-height:150px;text-align:center}
+.oak .opt-pic{font-size:64px;line-height:1}
+.oak .opts.pics .opt-say{align-self:center}

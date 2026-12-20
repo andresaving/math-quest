@@ -37,6 +37,7 @@ const ageOf=k=>KIDS[k].age;
 const YEARS=[476,530,432,529,622,800,793,878,1066,1100,1150,1095,1215,1271,1347,1429,1380,1415,1450,1492,1517,1526,1541,1554];
 const UNITS=[['Creation',6,'#ffb72b'],['Plants',3,'#61ae60'],['Bugs',3,'#e9523f'],['Oceans',3,'#2fb7e8'],['Earth',3,'#b45309'],['Space',3,'#7c3aed'],['How things work',3,'#14204a']];
 const ART_SCI={Creation:'creation',Plants:'plants',Bugs:'insects',Oceans:'oceans'},ART_WV={Introduction:'wvintro',Theology:'theology',Philosophy:'philosophy',Ethics:'ethics',Biology:'biology',Psychology:'psychology',Sociology:'sociology',Law:'law'};
+const SHAPES=[{name:'Blue square',svg:'<svg viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="4" fill="#3b7dd8"/></svg>'},{name:'Orange circle',svg:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#e8833a"/></svg>'},{name:'Green triangle',svg:'<svg viewBox="0 0 32 32"><path d="M16 4l13 23H3z" fill="#3f9b5a" stroke-linejoin="round"/></svg>'},{name:'Purple star',svg:'<svg viewBox="0 0 32 32"><path d="M16 3l3.9 8.4 9.1 1-6.8 6.2 1.9 9-8.1-4.6-8.1 4.6 1.9-9L3 12.4l9.1-1z" fill="#8b5cc4"/></svg>'}];
 function artFor(s,i,les){if(s==='science'){const u=unitOf(i);return u?ART_SCI[u.name]||null:null;}if(s==='history')return i<8?'middleages':i<16?'castles':null;if(s==='worldview')return ART_WV[les.area]||null;return null;}
 function unitOf(i){let n=0;for(const u of UNITS){if(i<n+u[1])return{name:u[0],c:u[2],at:i-n+1,of:u[1]};n+=u[1];}return null;}
 const ERAS=[[400,1600,'Middle Ages'],[1500,1800,'Reformation to Revolution'],[1750,2030,'Modern times']];
@@ -139,15 +140,15 @@ function lesson(k,s){
           if(msg==='up')alert('Level up! '+KIDS[k].name+' moves to grade '+GRADE[TIERS[TIERS.indexOf(tier)+1]]+' '+OAK.SUBJ[s].name+'.');
           finished(k,s,{pass,pct:coreN?first/coreN:0});})));
       say(k,lv.tell);body.scrollIntoView({behavior:'smooth',block:'start'});return;}
-    const it=qs[qi];let tried=false,locked=false;
-    const opts=h('div',{class:'opts'},...it.opts.map((o,oi)=>h('div',{class:'opt-row'},h('button',{class:'opt',on:{click:e=>{
+    const it=qs[qi];let tried=false,locked=false;const PRE_K=!!KIDS[k].pre,pp=PRE_K&&typeof picFor==='function'?it.opts.map(picFor):[],PICS=pp.length&&pp.every(Boolean)&&new Set(pp).size===pp.length?pp:null;const optSay=(oi,o)=>PICS||!PRE_K?o:SHAPES[oi%4].name+': '+o;const readAll=()=>it.q+' '+(PRE_K?it.opts.map((o,oi)=>optSay(oi,o)).join('. '):it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));
+    const opts=h('div',{class:'opts'+(PICS?' pics':PRE_K?' shapes':'')},...it.opts.map((o,oi)=>h('div',{class:'opt-row'},h('button',{class:'opt',on:{click:e=>{
       if(locked)return;if(o===it.right){locked=true;if(!tried){if(it.kind==='core')first++;else if(it.kind==='ch')firstCh++;}
         if(it.kind==='rev'&&!tried)setProg(k,p=>{const st=lvState(p,s,k);st.miss=st.miss.filter(m=>m.q!==it.q);});e.currentTarget.classList.add('ok');tone(880,0,.1,'triangle',.08);setTimeout(()=>{qi++;quiz();},650);}
       else{if(!tried&&it.kind!=='rev')setProg(k,p=>{const st=lvState(p,s,k);if(!st.miss.some(m=>m.q===it.q))st.miss.push({id:les.id,q:it.src.q,a:it.src.a});st.miss=st.miss.slice(-12);});
-        tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);}}}},h('span',{class:'opt-n'},String(oi+1)),h('span',{},o)),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear '+o,on:{click:()=>say(k,(oi+1)+'. '+o)}},ico('spk')):null)));
+        tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);}}}},...(PRE_K?(PICS?[h('span',{class:'opt-pic','aria-hidden':'true'},PICS[oi])]:[h('span',{class:'opt-shape','aria-hidden':'true',html:SHAPES[oi%4].svg})]):[h('span',{class:'opt-n'},String(oi+1))]),h('span',{},o)),PRE_K?h('button',{class:'opt-say','aria-label':'Hear '+o,on:{click:()=>say(k,optSay(oi,o))}},ico('spk')):null)));
     const tagT=it.kind==='ch'?'Challenge, grade '+(g+1):it.kind==='rev'?'Review':null;
-    body.append(h('div',{class:'card qa'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+((qi+1)/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('div',{class:'q-row'},h('p',{class:'q sm'},it.q),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,it.q+' '+it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '))}},ico('spk')):null),opts));
-    say(k,it.q+' '+it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));body.scrollIntoView({behavior:'smooth',block:'start'});
+    body.append(h('div',{class:'card qa'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+((qi+1)/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('div',{class:'q-row'},h('p',{class:'q sm'},it.q),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,readAll())}},ico('spk')):null),opts));
+    say(k,readAll());body.scrollIntoView({behavior:'smooth',block:'start'});
   }
 }
 function levelSettings(){const box=h('div',{class:'card'},h('p',{class:'q sm'},'Levels'),h('p',{class:'hint'},'Each subject moves up after 3 strong lessons in a row and down after 2 failed lessons in a row. Tap to set it yourself.'));

@@ -156,7 +156,7 @@ function sceneArt(k,acorns,doneToday,opt) {
   const s=cuts.reduce((a,v,i)=>n>=v?i:a,0);
   const p=Math.min(1,(n-cuts[s])/((cuts[s+1]||4500)-cuts[s]));
   const stage=['Acorn','Sprout','Sapling','Young Oak','Mighty Oak'][s];
-  const count=Math.min(6,Math.max(0,Array.isArray(doneToday)?doneToday.length:+doneToday||0));
+  const slots=Math.max(1,Math.min(10,opt.total||6)),count=Math.min(slots,Math.max(0,Array.isArray(doneToday)?doneToday.length:+doneToday||0));
   const season=opt.season||['winter','spring','summer','fall'][Math.floor((new Date().getMonth()+1)%12/3)];
   const winter=season==='winter', fall=season==='fall'||season==='autumn';
   const spring=season==='spring';
@@ -281,13 +281,14 @@ function sceneArt(k,acorns,doneToday,opt) {
   else art+=G(35,151,1,P('M0-15L5-5L16-4L8 4L10 15L0 10L-10 15L-8 4L-16-4L-5-5',gold)+
     C(-4,0,1.4,ink)+C(4,0,1.4,ink)+L('M-2 4Q0 6 2 4',ink,1.3)+sparkle(14,-13,.65,cream));
   art+=R(29,184,222,31,15,cream);
-  for(let i=0;i<6;i++){
-    const x=50+i*36;
-    art+=C(x,199,13.2,i<count?'#ffebaf':'#efefd7')+nut(x,200,.91,i<count);
-    if(i<count) art+=sparkle(x+9,191,.57,'#e89818');
+  const gap=slots>1?180/(slots-1):0,sz=Math.min(1,6.5/slots);
+  for(let i=0;i<slots;i++){
+    const x=slots>1?50+i*gap:140;
+    art+=C(x,199,13.2*sz,i<count?'#ffebaf':'#efefd7')+nut(x,200,.91*sz,i<count);
+    if(i<count) art+=sparkle(x+9*sz,191,.57*sz,'#e89818');
   }
   art+='</g>';
-  const label=`${name}'s ${stage}, ${n} acorns, ${count} of 6 subjects done today`;
+  const label=`${name}'s ${stage}, ${n} acorns, ${count} of ${slots} subjects done today`;
   const el=h('div',{class:'tree-scene'});
   el.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 220" width="100%" role="img" aria-label="" style="display:block">${art}</svg>`;
   el.firstElementChild.setAttribute('aria-label',label);
@@ -348,6 +349,7 @@ const ICON={
  worldview:'<circle cx="14" cy="28" r="9" fill="#cdeefe" stroke="#0e7490" stroke-width="3.5"/><circle cx="34" cy="28" r="9" fill="#cdeefe" stroke="#0e7490" stroke-width="3.5"/><path d="M23 27q1-3 2 0M5 26l-3-6M43 26l3-6" stroke="#0e7490" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M10 25l3-3M30 25l3-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M24 4v10M19 9h10" stroke="#ffb72b" stroke-width="3.5" stroke-linecap="round"/>',
  history:'<path d="M8 40V16l5 4 5-8 6 8 6-8 5 8 5-4v24Z" fill="#b45309"/><path d="M8 40V16l5 4 5-8 6 8 6-8 5 8 5-4v24Z" fill="none" stroke="#7c3a0a" stroke-width="2" stroke-linejoin="round"/><path d="M20 40v-9a4 4 0 0 1 8 0v9" fill="#fff6e3"/><rect x="13" y="24" width="4" height="5" rx="1" fill="#fff6e3"/><rect x="31" y="24" width="4" height="5" rx="1" fill="#fff6e3"/><path d="M24 12V4l6 2-6 2" fill="#ffb72b" stroke="#7c3a0a" stroke-width="1.5"/>',
  piano:'<rect x="4" y="18" width="34" height="24" rx="4" fill="#fff" stroke="#14204a" stroke-width="2.5"/><path d="M12.5 18v24M21 18v24M29.5 18v24" stroke="#14204a" stroke-width="2"/><rect x="9.5" y="18" width="6" height="13" rx="1.5" fill="#14204a"/><rect x="26.5" y="18" width="6" height="13" rx="1.5" fill="#14204a"/><path d="M40 4 V16" stroke="#ffb72b" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="37" cy="16.5" rx="4" ry="3" fill="#ffb72b"/><path d="M40 4 q5 2 4 7" stroke="#ffb72b" stroke-width="2.6" fill="none" stroke-linecap="round"/>'};
+const SUBART={math:'svg',writing:'svg',reading:'jpg',bible:'jpg',worldview:'jpg',science:'jpg',history:'jpg'};const CHECK=()=>h('span',{class:'check',html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#17a34a"/><path d="M6.5 12.5l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'});
 const SUBCOL={math:['#2563eb','#eaf2ff'],reading:['#17b3a1','#e6f9f6'],writing:['#ff6b4a','#fff0ec'],bible:['#7c3aed','#f3ecff'],worldview:['#0e7490','#e3f4f8'],science:['#17a34a','#e8f8ee'],history:['#b45309','#fdf0e1'],piano:['#14204a','#eef1f8']};
 const BLURB={math:'Math Quest',reading:'Read and tell back',writing:'Print your worksheet',bible:'Verse and catechism',worldview:'Seeing life through God\'s Word',science:'Explore God\'s world',history:'Long ago and far away',piano:'Psalter Piano'};
 const SAY={math:'Math! Tap to play.',reading:'Reading time!',writing:'Writing! Print your worksheet.',bible:'Bible and catechism!',worldview:'Worldview! Let\'s see the world through God\'s Word.',science:'Science! Let\'s explore.',history:'History! Let\'s go back in time.',piano:'Piano! Let\'s play.'};
@@ -382,7 +384,7 @@ function school(k){
   document.title=v.name+'\'s School';
   const R2=(D._round||1)>1,X=R2?2:1;
   const hello=left===0?(R2?'Second day done, '+v.name+'!':'School\'s done, '+v.name+'!'):R2&&!done?'Second day, double acorns!':done?'Keep going, '+v.name+'!':greeting()+', '+v.name+'!';
-  const tr=scene(k,OAK.grown(k,K),done,{cls:'hero-scene'});
+  const tr=scene(k,OAK.grown(k,K),done,{cls:'hero-scene',total:plan.length});
   tr.addEventListener('click',()=>{tr.classList.remove('shake');void tr.offsetWidth;tr.classList.add('shake');chirp(k);});
   app.className=v.pre?'pre-reader':'';
   appendAll(
@@ -391,7 +393,6 @@ function school(k){
       h('p',{class:'hello'},hello.replace(/!$/,''),v.pre?h('button',{class:'hello-say','aria-label':'Hear it again',on:{click:()=>say(k,hello+(next?' Next up: '+OAK.SUBJ[next].name+'.':''))}},ico('spk')):null),
       h('p',{class:'sub'},st.next?(st.next-OAK.grown(k,K))+' acorns until your tree becomes a '+st.nextName:'Your oak is fully grown'),
       h('div',{class:'grow','aria-label':'Tree growth'},h('i',{style:'width:'+pct+'%'})),
-      h('div',{class:'seg lg'},...plan.map(s=>h('i',{class:D[s]&&D[s].done?'on':''}))),
       h('p',{class:'today'},h('span',{},done+' of '+plan.length+' done'),h('span',{class:'dot'},'·'),h('span',{html:ACORN}),h('b',{},'+'+todayA+(R2?' on day 2':' today')),
         R2?h('span',{class:'pill gold-soft'},'×2 acorns'):null,left===1?h('span',{class:'pill gold-soft'},'1 left for +'+OAK.PAY.allDone*X+'!'):null))),
     OAK.canNextRound(k)?h('div',{class:'card day2'},h('p',{class:'q sm'},'Want to keep going?'),h('p',{class:'hint'},'Do a whole second day of school today and every acorn counts double.'),
@@ -399,7 +400,7 @@ function school(k){
     h('div',{class:'subjects'},...plan.map(s=>{const r=D[s]||{},fin=!!r.done,[col,tint]=SUBCOL[s],t=OAK.tgt(k,s);
       const tile=h('button',{class:'subj'+(fin?' done':'')+(s===next?' next':''),style:`--sc:${col};--st:${tint}`,on:{click:()=>open(k,s)}},
         s===next?h('span',{class:'nextup'},'Next'):null,
-        h('span',{class:'ic',html:`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[s]}</svg>`},fin?h('span',{class:'check',html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#17a34a"/><path d="M6.5 12.5l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}):null),
+        (SUBART[s]?h('span',{class:'ic art'},h('img',{src:'art/sub_'+s+'.'+SUBART[s],alt:'',width:'56',height:'56',decoding:'async'}),fin?CHECK():null):h('span',{class:'ic',html:`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[s]}</svg>`},fin?h('span',{class:'check',html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#17a34a"/><path d="M6.5 12.5l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}):null)),
         h('span',{class:'tx'},h('b',{},OAK.SUBJ[s].name),h('span',{class:'blurb'},fin?(r.passed?'Done'+(r.prompt?' · right on time':''):'Done · try again for +'+OAK.PAY.pass*X):BLURB[s]+' · about '+t.target+' min')),
         h('span',{class:'pay'+(fin?' got':'')},fin?'✓ +'+(r.acorns||0):'+'+(OAK.PAY.done+OAK.PAY.pass+OAK.PAY.prompt)*X));
       if(v.pre){const sp=h('span',{class:'speak',role:'button','aria-label':'Hear '+OAK.SUBJ[s].name,html:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'});
