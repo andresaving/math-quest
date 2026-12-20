@@ -4,6 +4,8 @@
    Per subject per day:  Complete +5 (any genuine finish) · Pass +3 (≥80% or grown-up approval, retries allowed)
                          · Prompt +2 (first attempt passed, between the floor and the target minutes).
    Day: All done +15 · 3rd day in a row +5 · 5th day in a row +10. Weekends never break a streak.
+   Second day: once every subject is done, a kid may start a second school day the same date; it pays
+   double (all acorns ×2, all-done bonus ×2) and never touches the streak. Day 1 is kept under 'YYYY-MM-DD~1'.
    Acorns are never taken away. Stored in localStorage 'oakSchool.v1'; Math Quest's own stats are untouched. */
 (function(){
 const KEY='oakSchool.v1';
@@ -40,7 +42,7 @@ function streak(k){const K=kidOf(load(),k);if(!K.lastAll)return 0;const n=new Da
   return(K.lastAll===day()||K.lastAll===prevSchoolDay())?K.streak:0;}
 function finish(k,sub,o={}){
   const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk]=K.days[dk]||{},r=D[sub]=D[sub]||{};
-  const pass=o.pass!==false,now=Date.now(),before=K.acorns;let got=0;const out={pass};
+  const pass=o.pass!==false,now=Date.now(),before=K.acorns,mult=(D._round||1)>1?2:1;let got=0;const out={pass,mult};
   if(!r.start)r.start=now-tgt(k,sub).target*60e3-60e3;          // opened directly, not from the school: no prompt bonus
   const mins=(now-r.start)/6e4;
   r.tries=(r.tries||0)+1;
@@ -48,11 +50,12 @@ function finish(k,sub,o={}){
   if(pass&&!r.passed){r.passed=now;got+=PAY.pass;out.passed=1;
     const t=tgt(k,sub);if(r.tries===1&&mins>=t.floor&&mins<=t.target&&o.prompt!==false){r.prompt=1;got+=PAY.prompt;out.prompt=1;}}
   if(o.pct!=null)r.pct=Math.max(r.pct||0,Math.round(o.pct*100));
-  r.acorns=(r.acorns||0)+got;
+  got*=mult;r.acorns=(r.acorns||0)+got;
   const plan=subjectsFor(k);
   if(!D._all&&plan.every(x=>D[x]&&D[x].done)){
     D._all=1;let b=PAY.allDone;const wd=new Date().getDay();
-    if(wd!==0&&wd!==6){K.streak=(K.lastAll===prevSchoolDay())?K.streak+1:1;K.lastAll=dk;K.best=Math.max(K.best||0,K.streak);   // weekend work earns the bonus but never touches the weekday streak
+    if(mult>1)b*=mult;
+    else if(wd!==0&&wd!==6){K.streak=(K.lastAll===prevSchoolDay())?K.streak+1:1;K.lastAll=dk;K.best=Math.max(K.best||0,K.streak);   // weekend work earns the bonus but never touches the weekday streak
       const cyc=((K.streak-1)%5)+1;if(cyc===3)b+=PAY.streak3;if(cyc===5)b+=PAY.streak5;}
     D._bonus=(D._bonus||0)+b;D._allB=b;got+=b;out.allDone=b;out.streak=K.streak;}
   K.acorns+=got;save(s);
@@ -62,6 +65,11 @@ function finish(k,sub,o={}){
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}
   return out;
 }
+/* second school day: only after the whole first day is done; one extra day per date */
+function round(k){return today(k)._round||1;}
+function canNextRound(k){const D=today(k);return !!D._all&&(D._round||1)<2;}
+function nextRound(k){const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk];if(!D||!D._all||(D._round||1)>=2)return false;
+  K.days[dk+'~1']=D;K.days[dk]={_round:2,_seen:0};save(s);return true;}
 /* acorn shop: spending never touches K.acorns (lifetime, drives the tree) */
 function balance(K){return Math.max(0,(K.acorns||0)+(K.got||0)-(K.spent||0));}  // got = gifts received (spendable, not tree)
 function gift(from,to,n){n=Math.floor(+n||0);const s=load(),A=kidOf(s,from),B=kidOf(s,to);if(n<1||from===to||balance(A)<n)return false;
@@ -77,6 +85,6 @@ function boughtToday(k,id){const K=kidOf(load(),k),d=day();return (K.bought||[])
 function stage(a){let i=0;STAGES.forEach((s,j)=>{if(a>=s[0])i=j;});const nx=STAGES[i+1];return{i,name:STAGES[i][1],from:STAGES[i][0],next:nx?nx[0]:null,nextName:nx?nx[1]:null};}
 function friends(a){return FRIENDS.filter(f=>a>=f[0]).map(f=>f[1]);}
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
-  Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));return n;}
-window.OAK={gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+  Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.slice(0,10).split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));return n;}
+window.OAK={round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();
