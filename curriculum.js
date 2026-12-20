@@ -179,5 +179,10 @@ function levelSettings(){const box=h('div',{class:'card'},h('p',{class:'q sm'},'
     const set=d=>setProg(k,p=>{const x=lvState(p,s,k);x.t=Math.max(0,Math.min(2,x.t+d));x.h=[];lab.textContent=KIDS[k].name+' · '+OAK.SUBJ[s].name+': grade '+GRADE[TIERS[x.t]];});
     box.append(h('div',{class:'lvrow'},lab,h('button',{class:'stp','aria-label':'Lower',on:{click:()=>set(-1)}},'−'),h('button',{class:'stp','aria-label':'Raise',on:{click:()=>set(1)}},'+')));}
   return box;}
-U.reading=reading;U.lesson=lesson;U.READING=READING;U.levelSettings=levelSettings;U.levelOf=levelOf;
+function lazyLesson(k,s){
+  if(OAK_SUBJECTS.has(s))return lesson(k,s);
+  clear();
+  OAK_DATA.show(app,()=>OAK_SUBJECTS.ensure(s),()=>lesson(k,s),()=>U.school(k));
+}
+U.reading=reading;U.lesson=lazyLesson;U.READING=READING;U.levelSettings=levelSettings;U.levelOf=levelOf;
 })();
