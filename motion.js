@@ -243,7 +243,60 @@
     if(reduced.matches&&active)active.skipTransition();
   });
 
+  // Opening: plays once, on the first screen after a page load.
+  // Text only moves (never starts invisible) so it still paints at once.
+  const GROW='cubic-bezier(.3,1.35,.5,1)';
+  function anim(el,frames,opt){
+    if(el&&el.animate)el.animate(frames,Object.assign({easing:ease(),fill:'backwards'},opt));
+  }
+  function growTree(svg,delay,acorns=true){
+    if(!svg)return;
+    const leaves=svg.querySelector('.astra-leaves');
+    if(leaves){
+      leaves.style.transformBox='fill-box';leaves.style.transformOrigin='50% 100%';
+      anim(leaves,[{transform:'scale(.25)',opacity:0},{transform:'scale(1)',opacity:1}],
+        {duration:720,delay,easing:GROW});
+    }
+    if(acorns)svg.querySelectorAll('.slot-ac').forEach((a,i)=>{
+      a.style.transformBox='fill-box';a.style.transformOrigin='center';
+      anim(a,[{transform:'scale(0)'},{transform:'scale(1)'}],
+        {duration:380,delay:delay+420+i*60,easing:GROW});
+    });
+    svg.querySelectorAll('.astra-bird').forEach((b,i)=>{
+      anim(b,[{transform:'translateY(-14px)',opacity:0},{transform:'none',opacity:1}],
+        {duration:420,delay:delay+560+i*90});
+    });
+  }
+  let opened=false;
+  function intro(){
+    if(opened)return;opened=true;
+    const a=app();
+    if(!a||reduced.matches||!a.animate)return;
+    // home
+    anim(a.querySelector('.brand .badge'),
+      [{transform:'scale(.4) rotate(-20deg)',opacity:0},{transform:'none',opacity:1}],
+      {duration:520,easing:GROW});
+    a.querySelectorAll('.brand h1,.brand p,.who').forEach((el,i)=>
+      anim(el,[{transform:'translateY(10px)'},{transform:'none'}],{duration:420,delay:60+i*50}));
+    a.querySelectorAll('.kids>.kid').forEach((card,i)=>{
+      const d=160+i*90;
+      anim(card,[{transform:'translateY(24px)'},{transform:'none'}],{duration:460,delay:d});
+      growTree(card.querySelector('.scene'),d+120);
+      card.querySelectorAll('.seg i.on').forEach((s,j)=>
+        anim(s,[{transform:'scaleX(0)'},{transform:'none'}],{duration:300,delay:d+500+j*40}));
+    });
+    const bar=a.querySelector('.grove .bar>i');
+    if(bar&&bar.style.width)anim(bar,[{width:'0%'},{width:bar.style.width}],{duration:700,delay:520});
+    // a child's day opened straight from a link
+    const hero=a.querySelector('.hero-scene');
+    if(hero){
+      // the hero's acorns already pop in from ui.css
+      growTree(hero,80,false);
+      anim(a.querySelector('.hero-tx'),[{transform:'translateY(10px)'},{transform:'none'}],{duration:420,delay:120});
+    }
+  }
+
   window.OakMotion={
-    run,soft,wrap,rows,feedback,close,progress,widths,counter
+    run,soft,wrap,rows,feedback,close,progress,widths,counter,intro
   };
 })();
