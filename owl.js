@@ -59,9 +59,9 @@ const CSS=`
 .owl-b.kid{background:#f6ead2;border:1px solid rgba(120,90,40,.12)}
 .owl-stage.r .owl-b.kid{margin-right:36px}.owl-stage.l .owl-b.kid{margin-left:36px}
 .owl-stage.r .owl-b.owl{border-bottom-right-radius:6px}.owl-stage.l .owl-b.owl{border-bottom-left-radius:6px}
-.owl-b.age1,.owl-b.age2{max-height:5.6em;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)}
-.owl-b.age1{filter:blur(.8px);opacity:.7;transform:scale(.97)}
-.owl-b.age2{filter:blur(2.4px);opacity:.28;transform:scale(.93)}
+.owl-b.age1{max-height:5.6em;overflow:hidden}
+.owl-b.age1{transform:scale(.97)}
+.owl-b.age2{display:none}
 .owl-b.age1 .owl-hear,.owl-b.age2 .owl-hear{display:none}
 .owl-b.gone{display:none}
 .owl-b.new{animation:owlPop .26s ease-out}
@@ -183,7 +183,7 @@ function wire(){
 /* ---- bubbles ---- */
 function ageBubbles(){
   const bs=[...stack.children].reverse();
-  bs.forEach((b,i)=>{b.classList.toggle('age1',i===1);b.classList.toggle('age2',i===2);b.classList.toggle('gone',i>=SHOW);});
+  bs.forEach((b,i)=>{b.classList.toggle('age1',i===1);b.classList.toggle('age2',i===2);b.classList.toggle('gone',i>=2);});
   while(stack.children.length>8)stack.firstChild.remove();
 }
 function bubble(who,text,k){

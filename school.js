@@ -128,7 +128,7 @@ const PROMPTS=['Tell about your favorite animal and why God made it special.','W
 
 /* ---------- tiny DOM helper ---------- */
 function h(tag,a={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(a)){if(k==='on')Object.entries(v).forEach(([ev,fn])=>e.addEventListener(ev,fn));else if(k==='html')e.innerHTML=v;else if(v!==false&&v!=null)e.setAttribute(k,v);}kids.flat().forEach(c=>{if(c==null||c===false)return;e.append(typeof c==='string'?document.createTextNode(c):c);});return e;}
-const ICO={spk:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',print:'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',bag:'<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.1 6h17.8"/><path d="M3.4 5.5 5.5 2.9A2 2 0 0 1 7.1 2h9.8a2 2 0 0 1 1.6.9l2.1 2.6a2 2 0 0 1 .4 1.2V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6.7a2 2 0 0 1 .4-1.2z"/>'};
+const ICO={next:'<path d="M5 12h14M13 6l6 6-6 6"/>',spk:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',print:'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',bag:'<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.1 6h17.8"/><path d="M3.4 5.5 5.5 2.9A2 2 0 0 1 7.1 2h9.8a2 2 0 0 1 1.6.9l2.1 2.6a2 2 0 0 1 .4 1.2V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6.7a2 2 0 0 1 .4-1.2z"/>'};
 const ico=n=>h('span',{class:'ico',html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[n]+'</svg>'});
 const svg=(w,hh,inner,cls='')=>h('span',{class:'svgw '+cls,html:`<svg viewBox="0 0 ${w} ${hh}" aria-hidden="true">${inner}</svg>`});
 function appendAll(...k){app.append(...k.flat().filter(c=>c!=null&&c!==false));}
@@ -364,7 +364,7 @@ function picker(){
       h('div',{},h('h1',{},SCHOOL_MARK),h('p',{},SCHOOL))),
     h('p',{class:'who'},greeting()+'. Who\'s at school today?'),
     h('div',{class:'kids'},...Object.entries(KIDS).map(([k,v])=>{const K=OAK.kidOf(OAK.load(),k),st=OAK.stage(OAK.grown(k,K)),D=OAK.today(k),plan=OAK.subjectsFor(k),done=plan.filter(s=>D[s]&&D[s].done).length;
-      return h('button',{class:'kid',style:'--kc:'+v.color,on:{click:()=>school(k)},'aria-label':v.name+', '+done+' of '+plan.length+' done today'},
+      return h('button',{class:'kid',style:'--kc:'+v.color,on:{click:()=>school(k)}},h('span',{class:'sr-only'},done+' of '+plan.length+' done today, '),
         scene(k,OAK.grown(k,K),done),
         h('span',{class:'kname'},v.name),
         h('span',{class:'kmeta'},acornPill(OAK.balance(K)),streakPill(OAK.streak(k)),h('span',{class:'stage'},st.name)),
@@ -392,9 +392,10 @@ function school(k){
     h('section',{class:'hero',style:'--kc:'+v.color},tr,h('div',{class:'hero-tx'},
       h('p',{class:'hello'},hello.replace(/!$/,''),v.pre?h('button',{class:'hello-say','aria-label':'Hear it again',on:{click:()=>say(k,hello+(next?' Next up: '+OAK.SUBJ[next].name+'.':''))}},ico('spk')):null),
       h('p',{class:'sub'},st.next?(st.next-OAK.grown(k,K))+' acorns until your tree becomes a '+st.nextName:'Your oak is fully grown'),
-      h('div',{class:'grow','aria-label':'Tree growth'},h('i',{style:'width:'+pct+'%'})),
+      h('div',{class:'grow',role:'progressbar','aria-label':'Tree growth','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(Math.round(pct))},h('i',{style:'width:'+pct+'%'})),
       h('p',{class:'today'},h('span',{},done+' of '+plan.length+' done'),h('span',{class:'dot'},'·'),h('span',{html:ACORN}),h('b',{},'+'+todayA+(R2?' on day 2':' today')),
-        R2?h('span',{class:'pill gold-soft'},'×2 acorns'):null,left===1?h('span',{class:'pill gold-soft'},'1 left for +'+OAK.PAY.allDone*X+'!'):null))),
+        R2?h('span',{class:'pill gold-soft'},'×2 acorns'):null,left===1?h('span',{class:'pill gold-soft'},'1 left for +'+OAK.PAY.allDone*X+'!'):null),
+      next?h('button',{class:'big hero-go',on:{click:()=>open(k,next)}},'Start '+OAK.SUBJ[next].name,ico('next')):null)),
     OAK.canNextRound(k)?h('div',{class:'card day2'},h('p',{class:'q sm'},'Want to keep going?'),h('p',{class:'hint'},'Do a whole second day of school today and every acorn counts double.'),
       h('button',{class:'big gold',on:{click:()=>{if(OAK.nextRound(k)){say(k,'Second day! Every acorn counts double.');school(k);}}}},'Start Day 2: double acorns')):null,
     h('div',{class:'subjects'},...plan.map(s=>{const r=D[s]||{},fin=!!r.done,[col,tint]=SUBCOL[s],t=OAK.tgt(k,s);

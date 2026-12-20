@@ -367,9 +367,12 @@ body.owl-on #app{padding-bottom:96px}
   .oak .kid,.oak .shop-btn{transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease),box-shadow .15s var(--ease)}
   .oak .kid:hover,.oak .shop-btn:hover{transform:translateY(-2px);border-color:var(--hair2);box-shadow:0 6px 16px rgba(30,35,32,.08)}
   .oak .kid:hover img,.oak .kid:hover svg{transform:rotate(-1.5deg);transition:transform .3s var(--ease)}
-  .oak .subj:hover{background:#f3f6f2}
+  .oak .subj{position:relative;transition:background-color .15s var(--ease),box-shadow .15s var(--ease),transform .15s var(--ease)}
+  .oak .subj:hover{background:#f3f6f2;transform:translateY(-1px);box-shadow:0 6px 14px rgba(30,35,32,.08);z-index:1}
+  .oak .hero-go:hover{background:#2c332f}
   .oak .subj:hover .subj-go,.oak .subj:hover .go{transform:translateX(3px)}
   .oak :is(.icon-btn,.bal-btn,.chip,.sib,.extra,.listen,.gear):hover{background:#f1efe8;border-color:var(--hair2)}
   .oak .big:hover{background:#2c332f}
   .oak .parent-link:hover,.oak a:hover{text-decoration:underline}
 }
+.oak .hero-go{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:48px;padding:0 20px;margin-top:16px;font-size:17px}
