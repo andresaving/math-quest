@@ -59,17 +59,17 @@ const shuffle=a=>a.map(x=>[Math.random(),x]).sort((m,n)=>m[0]-n[0]).map(x=>x[1])
 /* ---------- Reading ---------- */
 const SPINE=['#2e6b47','#82552a','#3d5a80','#9a3b3b','#5b4b8a','#2f6f73','#a0672a','#4a5a3a'];
 function shelf(plan,bi,done){const books=plan.books;return h('div',{class:'card shelf-card'},h('p',{class:'tag'},'Your shelf this year'),
-  h('div',{class:'shelf',role:'list'},...books.map((b,i)=>{const fin=done.includes(b.t)||i<bi,cur=i===bi;let hsh=0;for(const ch of b.t)hsh=(hsh*31+ch.charCodeAt(0))>>>0;
+  h('div',{class:'shelf',role:'list'},...books.map((b,i)=>{const fin=done.includes(b.t)||i<bi,cur=i===bi&&!fin;let hsh=0;for(const ch of b.t)hsh=(hsh*31+ch.charCodeAt(0))>>>0;
     return h('span',{class:'spine'+(cur?' cur':'')+(fin?' fin':''),role:'listitem',title:b.t,style:'--c:'+SPINE[hsh%SPINE.length]+';height:'+(84+hsh%5*8)+'px','aria-label':b.t+(cur?', reading now':fin?', finished':'')},h('span',{class:'sp-t'},b.t));})),
-  h('p',{class:'hint'},(done.length||bi)+' of '+books.length+' books read'));}
+  h('p',{class:'hint'},books.filter((b,i)=>done.includes(b.t)||i<bi).length+' of '+books.length+' books read'));}
 function reading(k){
   clear();const plan=READING[k],{p}=prog(k),bi=Math.min(p.reading.b,plan.books.length-1),bk=plan.books[bi],c=p.reading.c;
   const tgt=OAK.tgt(k,'reading').target,unit=bk.unit||'chapter';
   const what=bk.ch?(unit==='reading'?'Reading '+c+' of '+bk.ch:'Chapter '+c+' of '+bk.ch):(unit==='poem'?'A few poems':unit==='fable'?'Two fables':'Chapter '+c);
   const how=plan.mode==='self'?'Read it on your own. About '+tgt+' minutes.':KIDS[k].pre?'Snuggle up. Mom or Dad reads it to you.':'Mom or Dad reads it with you. You read a page too!';
-  const r=OAK.today(k).reading||{},t0=r.start||Date.now();
+  const r=OAK.today(k).reading||{};let t0=r.start||Date.now(),paused=0;
   const clock=h('div',{class:'clock'},'0:00'),ring=h('span',{class:'ring',html:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="rt"/><circle cx="32" cy="32" r="28" class="rf" pathLength="100" stroke-dasharray="0 100"/></svg>'}),bar={firstChild:{style:{}}};
-  const tick=()=>{const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');const pc=Math.min(100,sec/60/tgt*100);ring.querySelector('.rf').setAttribute('stroke-dasharray',pc.toFixed(1)+' 100');ring.classList.toggle('met',pc>=100);};
+  const tick=()=>{if(paused)return;const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');const pc=Math.min(100,sec/60/tgt*100);ring.querySelector('.rf').setAttribute('stroke-dasharray',pc.toFixed(1)+' 100');ring.classList.toggle('met',pc>=100);};
   const iv=setInterval(tick,1000);U.onClean(()=>clearInterval(iv));tick();
   const pr=NARRATE[ageOf(k)],day=OAK.dayNum(),qs=[0,1,2].map(i=>pr[(day+i*2)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
   const tell=h('div',{class:'card qa hidden-tell'},h('p',{class:'tag'},'Tell it back'),...qs.map(q=>h('p',{class:'q sm'},q)),
@@ -84,7 +84,7 @@ function reading(k){
   const ready=h('button',{class:'big gold',on:{click:()=>{ready.remove();tell.style.display='';tell.scrollIntoView({behavior:'smooth',block:'start'});say(k,qs.join(' '));}}},KIDS[k].pre?'We read it':'I read it, now tell it back');
   app.append(sheet(k),
     h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
-      h('p',{class:'chap'},what),h('p',{class:'hint'},how),h('div',{class:'clock-row'},h('span',{class:'ring-wrap'},ring,clock),h('span',{class:'clock-l'},h('b',{},'Reading time'),h('span',{},'Goal '+tgt+' minutes. The ring fills as you read.')))),
+      h('p',{class:'chap'},what),h('p',{class:'hint'},how),h('div',{class:'clock-row'},h('span',{class:'ring-wrap'},ring,clock),h('span',{class:'clock-l'},h('b',{},'Reading time'),(()=>{const b=h('button',{class:'pause-btn'},'Pause');b.addEventListener('click',()=>{if(paused){t0+=Date.now()-paused;paused=0;b.textContent='Pause';tick();}else{paused=Date.now();b.textContent='Resume';}});return b;})(),h('span',{},'Goal '+tgt+' minutes. The ring fills as you read.')))),
     shelf(plan,bi,p.reading.done||[]),
     ready,tell,
     h('p',{class:'note'},'Book '+(bi+1)+' of '+plan.books.length+(p.reading.done&&p.reading.done.length?' · finished: '+p.reading.done.length:'')));
@@ -104,7 +104,7 @@ function lesson(k,s){
   const qs=[...rev,...lv.q.map(x=>mk(x,'core')),...(lv.ch||[]).map(x=>mk(x,'ch'))];
   const coreN=lv.q.length,chN=(lv.ch||[]).length;let qi=0,first=0,firstCh=0;const body=h('div');
   const pre=KIDS[k].pre,pages=paras(lv.read,pre?2:3);let pg=0;
-  const termP=t=>{const p=h('p',{});const re=/\b(called|named)\s+([A-Za-z][a-z]+)/g;let last=0,m;while((m=re.exec(t))){p.append(t.slice(last,m.index+m[1].length+1),h('b',{class:'term'},m[2]));last=m.index+m[0].length;}p.append(t.slice(last));return p;};
+  const termP=t=>{const p=h('p',{});const re=/\b(called|named)\s+([A-Za-z][A-Za-z]+)/g,STOP=/^(the|a|an|it|him|her|them|us|me|out|up|after|for|on|to|in|this|that|his|its|their|our|by|back|together|upon)$/i;let last=0,m;while((m=re.exec(t))){if(STOP.test(m[2]))continue;p.append(t.slice(last,m.index+m[1].length+1),h('b',{class:'term'},m[2]));last=m.index+m[0].length;}p.append(t.slice(last));return p;};
   const read=h('div',{class:'read'}),dots=h('span',{class:'pg-dots','aria-hidden':'true'},...pages.map(()=>h('i'))),live=h('span',{class:'sr','aria-live':'polite'});
   const back=h('button',{class:'pg-btn','aria-label':'Previous page',on:{click:()=>show(pg-1)}},ico('back'));
   const next=h('button',{class:'big gold pg-next',on:{click:()=>pg<pages.length-1?show(pg+1):startQuiz()}},'Next');
@@ -112,7 +112,7 @@ function lesson(k,s){
     les.book?h('p',{class:'parent-note'},'For Mom and Dad: '+les.book.replace(/\s*\(for Mom and Dad\)/i,'')):null);
   const pager=h('div',{class:'pager'},back,dots,live,next);
   const card=h('div',{class:'card lesson'},
-    h('div',{class:'les-head'},h('span',{class:'les-art',style:'background:'+(U.SUBCOL&&U.SUBCOL[s]?U.SUBCOL[s][1]:'#eef2ee'),html:'<svg viewBox="0 0 48 48" aria-hidden="true">'+(U.ICON?U.ICON[s]:'')+'</svg>'}),
+    h('div',{class:'les-head'},h('span',{class:'les-art',style:'background:'+(U.SUBCOL&&U.SUBCOL[s]?U.SUBCOL[s][1]:'#eef2ee'),html:'<svg viewBox="0 0 48 48" aria-hidden="true">'+((U.ICON&&U.ICON[s])||'')+'</svg>'}),
       h('div',{},h('p',{class:'tag'},'Lesson '+(i+1)+' of '+L.length+', grade '+g+(st.t>home?', above grade':'')),h('h2',{class:'les-title'},les.title))),
     s==='history'?timeline(i,les):s==='worldview'?areaChip(les,i,L):unitChip(i,les,L),
     pre?h('button',{class:'listen',on:{click:()=>say(k,pages[pg])}},ico('spk'),'Read to me'):null,
@@ -124,7 +124,7 @@ function lesson(k,s){
     back.style.visibility=pg?'visible':'hidden';const lastPg=pg===pages.length-1;next.textContent=lastPg?'I\'m ready for questions':'Next';extras.style.display=lastPg?'':'none';
     if(pages.length<2)dots.style.display='none';
     say(k,(pg===0?les.title+'. ':'')+pages[pg]);}
-  function startQuiz(){document.removeEventListener('keydown',key);pager.remove();quiz();}
+  function startQuiz(){document.removeEventListener('keydown',key);pager.remove();card.style.display='none';const again=h('button',{class:'big ghost again'},ico('back'),'Read it again');again.addEventListener('click',()=>{card.style.display='';again.remove();read.innerHTML='';pages.forEach(t=>read.append(termP(t)));card.scrollIntoView({block:'start'});});card.after(again);quiz();window.scrollTo(0,0);}
   app.append(card,body);show(0);
   function quiz(){body.innerHTML='';
     if(qi>=qs.length){const pass=first>=Math.ceil(coreN*2/3),bonus=firstCh*2*(OAK.round(k)>1?2:1);

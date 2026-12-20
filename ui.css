@@ -289,3 +289,7 @@ body.oak,body.mq{font:400 17px/1.45 var(--sans);-webkit-font-smoothing:antialias
 .oak .pg-next{flex:1;margin:0!important}
 .oak .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .oak .les-extra{margin-top:8px}
+.oak .verse .blank.cur{background:#e3eee7;border-color:var(--accent);border-radius:4px 4px 0 0}
+.oak .pause-btn{align-self:flex-start;margin-top:6px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--hair2);background:#fff;color:var(--ink);font:500 15px var(--sans);cursor:pointer}
+.oak .again{margin-bottom:12px}
+.oak .steps .st:not(.now) span{display:none}
