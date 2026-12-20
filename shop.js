@@ -69,7 +69,7 @@ const acornN=n=>h('span',{class:'r-p'},h('span',{html:ACORN}),String(n));
 
 function header(k,K){
   return h('div',{class:'shop-bal'},
-    h('div',{class:'bal-spend'},h('span',{class:'lbl'},'To spend'),h('b',{class:'shop-balance'},h('span',{html:ACORN}),String(OAK.balance(K)))),
+    h('div',{class:'bal-spend'},h('span',{class:'lbl'},'To spend'),h('b',{class:'shop-balance'},h('span',{html:ACORN}),(()=>{const n=OAK.balance(K),el=h('span',{},String(n));queueMicrotask(()=>{if(el.isConnected)OakMotion.counter(k,n,el);});return el;})())),
     h('div',{class:'bal-life'},h('span',{class:'lbl'},'Your tree'),h('b',{},OAK.stage(OAK.grown(k,K)).name)));
 }
 function tabs(k,on){
@@ -142,7 +142,7 @@ function printed(k,r,t){
     h('p',{class:'q',style:'text-align:center;margin-top:18px'},'Enjoy it, '+KIDS[k].name+'!'),
     h('p',{class:'hint',style:'text-align:center'},'Your ticket is saved in My tickets. Show it when it\'s time.'),
     h('button',{class:'big',style:'margin-top:16px',on:{click:()=>tickets(k)}},'My tickets'),
-    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Back to the shop'));
+    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>OakMotion.run(()=>shop(k),true)}},'Back to the shop'));
   if(!reduce()){tone(1400,.2,.03,'square',.03);tone(1400,.32,.03,'square',.03);}
   say(k,'Here is your ticket. Enjoy it, '+KIDS[k].name+'!');
 }
@@ -221,5 +221,6 @@ function shopSettings(){
     box.append(h('label',{class:'shop-row'},chk,h('span',{},j.n),inp));});
   return box;
 }
+shop=OakMotion.wrap(shop);review=OakMotion.wrap(review);printed=OakMotion.wrap(printed);tickets=OakMotion.wrap(tickets);jobs=OakMotion.wrap(jobs);job=OakMotion.wrap(job);give=OakMotion.wrap(give);
 U.shopBtn=shopBtn;U.shop=shop;U.shopSettings=shopSettings;U.REWARDS=REWARDS;
 })();

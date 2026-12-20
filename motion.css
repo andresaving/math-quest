@@ -1,0 +1,154 @@
+/* OAK TREE — motion */
+:root{
+  --motion-fast:160ms;
+  --motion-enter:280ms;
+  --motion-y:7px;
+}
+
+@keyframes oak-in{
+  from{opacity:0;transform:translateY(var(--motion-y))}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes oak-out{
+  from{opacity:1;transform:translateY(0)}
+  to{opacity:0;transform:translateY(calc(-1 * var(--motion-y)))}
+}
+@keyframes oak-fade-out{
+  from{opacity:1}
+  to{opacity:0}
+}
+@keyframes oak-fade{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes oak-pop{
+  0%,100%{transform:scale(1)}
+  48%{transform:scale(1.035)}
+}
+@keyframes oak-wrong{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-4px)}
+  55%{transform:translateX(4px)}
+  80%{transform:translateX(-2px)}
+}
+@keyframes oak-draw{
+  from{transform:scaleX(0)}
+  to{transform:scaleX(1)}
+}
+
+@media(prefers-reduced-motion:no-preference){
+
+  /* Screen navigation */
+  :root[data-oak-dir="back"]{--motion-y:-7px}
+
+  ::view-transition-old(root){
+    animation:oak-out var(--motion-fast) var(--ease,cubic-bezier(.2,.7,.2,1)) both;
+    mix-blend-mode:normal;
+  }
+  ::view-transition-new(root){
+    animation:oak-in var(--motion-enter) var(--ease,cubic-bezier(.2,.7,.2,1)) both;
+    mix-blend-mode:normal;
+  }
+  ::view-transition-group(kidtree){
+    animation-duration:var(--motion-enter);
+    animation-timing-function:var(--ease,cubic-bezier(.2,.7,.2,1));
+  }
+
+  /* Same-origin document navigation where supported */
+  @view-transition{navigation:auto}
+
+  /* Day page */
+  .oak .subjects>.subj.oak-arrive{
+    animation:oak-in var(--motion-enter) var(--ease,cubic-bezier(.2,.7,.2,1))
+      var(--row-delay,0ms) backwards;
+  }
+
+  /* Answers */
+  #app :is(.opt,.chip).ok,
+  #app .oak-right{
+    position:relative;
+    animation:oak-pop var(--motion-fast) var(--ease,cubic-bezier(.2,.7,.2,1));
+  }
+  #app :is(.opt,.chip).bad,
+  #app .oak-wrong,
+  #app .qcard.shake{
+    animation:oak-wrong var(--motion-fast) var(--ease,cubic-bezier(.2,.7,.2,1));
+  }
+
+  /* Independent strokes avoid animating SVG paint properties. */
+  .oak-tick{
+    position:absolute;
+    top:8px;
+    right:10px;
+    width:18px;
+    height:18px;
+    pointer-events:none;
+    color:#187548;
+    z-index:2;
+    transform:rotate(-45deg);
+  }
+  .oak-tick::before,.oak-tick::after{
+    content:"";
+    position:absolute;
+    height:3px;
+    border-radius:2px;
+    background:currentColor;
+    transform-origin:left;
+    animation:oak-draw var(--motion-fast) var(--ease,cubic-bezier(.2,.7,.2,1)) both;
+  }
+  .oak-tick::before{
+    width:7px;
+    left:3px;
+    top:4px;
+    rotate:90deg;
+  }
+  .oak-tick::after{
+    width:14px;
+    left:3px;
+    top:10px;
+    animation-delay:40ms;
+  }
+
+  /* Progress */
+  #app :is(.bar,.grow,.prog,.jar)>i{
+    transition:width var(--motion-enter) var(--ease,cubic-bezier(.2,.7,.2,1));
+  }
+
+  /* PIN and end-of-day overlays */
+  .oak :is(.pw-ov,.modal){
+    animation:oak-fade var(--motion-fast) var(--ease,cubic-bezier(.2,.7,.2,1)) both;
+  }
+  .oak :is(.pw-box,.cele){
+    animation:oak-in var(--motion-enter) var(--ease,cubic-bezier(.2,.7,.2,1)) both;
+  }
+  .oak :is(.pw-ov,.modal).oak-leaving{
+    pointer-events:none;
+    animation:oak-fade-out var(--motion-fast) var(--ease,cubic-bezier(.2,.7,.2,1)) both;
+  }
+  .oak .oak-leaving :is(.pw-box,.cele){
+    animation:oak-out var(--motion-fast) var(--ease,cubic-bezier(.2,.7,.2,1)) both;
+    --motion-y:-7px;
+  }
+
+  /* Retire existing ambient loops. */
+  #app :is(.astra-leaves,.astra-bob,.fly,.subj.next,
+    .bossbig,.pacts .pb.go,.part.today,.hero .sky i,
+    .part .num.pk){
+    animation-iteration-count:1!important;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  #app,#app *,#app *::before,#app *::after,
+  .pw-ov,.pw-ov *,.modal,.modal *{
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*){
+    animation:none!important;
+  }
+  .oak-tick{display:none}
+}

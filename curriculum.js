@@ -37,7 +37,7 @@ const ageOf=k=>KIDS[k].age;
 const YEARS=[476,530,432,529,622,800,793,878,1066,1100,1150,1095,1215,1271,1347,1429,1380,1415,1450,1492,1517,1526,1541,1554];
 const UNITS=[['Creation',6,'#ffb72b'],['Plants',3,'#61ae60'],['Bugs',3,'#e9523f'],['Oceans',3,'#2fb7e8'],['Earth',3,'#b45309'],['Space',3,'#7c3aed'],['How things work',3,'#14204a']];
 const ART_SCI={Creation:'creation',Plants:'plants',Bugs:'insects',Oceans:'oceans'},ART_WV={Introduction:'wvintro',Theology:'theology',Philosophy:'philosophy',Ethics:'ethics',Biology:'biology',Psychology:'psychology',Sociology:'sociology',Law:'law'};
-const SHAPES=[{name:'Acorn',svg:'<svg viewBox="0 0 32 32"><path d="M16 3v4" stroke="#7a4a2c" stroke-width="2.4" stroke-linecap="round"/><path d="M5 13q0-6 11-6t11 6q0 3-2 3H7q-2 0-2-3z" fill="#946246"/><path d="M7 16h18q0 12-9 13Q7 28 7 16z" fill="#edb953"/></svg>'},{name:'Leaf',svg:'<svg viewBox="0 0 32 32"><path d="M6 26Q3 7 27 5q2 21-21 21z" fill="#4f8a5e"/><path d="M5 28Q13 17 22 11" stroke="#a6c58a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'},{name:'Apple',svg:'<svg viewBox="0 0 32 32"><path d="M16 9q-1-4 2-6" stroke="#7a4a2c" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M16 10q-5-3-9 0-4 4-2 11 3 8 8 7 2-1 3-1t3 1q5 1 8-7 2-7-2-11-4-3-9 0z" fill="#d76d63"/><path d="M18 7q4-2 6 1-3 2-6-1z" fill="#65966a"/></svg>'},{name:'Star',svg:'<svg viewBox="0 0 32 32"><path d="M16 3q1.5 0 4 8.4l8.6.8q1.6.8-5 6.4l2 8.6q-.4 1.6-9.6-4.2-9.2 5.8-9.6 4.2l2-8.6q-6.6-5.6-5-6.4l8.6-.8Q14.5 3 16 3z" fill="#6499b6"/></svg>'}];
+const SHAPES=[{name:'Blue square',svg:'<svg viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" rx="5" fill="#6499b6"/></svg>'},{name:'Orange circle',svg:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#e0a43a"/></svg>'},{name:'Green triangle',svg:'<svg viewBox="0 0 32 32"><path d="M16 5q1.6 0 2.6 1.8l9 15.6q1 2.6-1.8 2.6H6.2q-2.8 0-1.8-2.6l9-15.6Q14.4 5 16 5z" fill="#65966a"/></svg>'},{name:'Red star',svg:'<svg viewBox="0 0 32 32"><path d="M16 3q1.5 0 4 8.4l8.6.8q1.6.8-5 6.4l2 8.6q-.4 1.6-9.6-4.2-9.2 5.8-9.6 4.2l2-8.6q-6.6-5.6-5-6.4l8.6-.8Q14.5 3 16 3z" fill="#d76d63"/></svg>'}];
 function artFor(s,i,les){if(s==='science'){const u=unitOf(i);return u?ART_SCI[u.name]||null:null;}if(s==='history')return i<8?'middleages':i<16?'castles':null;if(s==='worldview')return ART_WV[les.area]||null;return null;}
 function unitOf(i){let n=0;for(const u of UNITS){if(i<n+u[1])return{name:u[0],c:u[2],at:i-n+1,of:u[1]};n+=u[1];}return null;}
 const ERAS=[[400,1600,'Middle Ages'],[1500,1800,'Reformation to Revolution'],[1750,2030,'Modern times']];
@@ -122,27 +122,30 @@ function lesson(k,s){
     read,extras,pager);
   const key=e=>{if(e.key==='ArrowRight'&&pg<pages.length-1)show(pg+1);else if(e.key==='ArrowLeft'&&pg>0)show(pg-1);};
   document.addEventListener('keydown',key);U.onClean(()=>document.removeEventListener('keydown',key));
-  function show(n){pg=Math.max(0,Math.min(pages.length-1,n));read.innerHTML='';const p=termP(pages[pg]);p.className='pg-in';read.append(p);
+  function show(n){if(!read.firstChild)return drawPage(n);return OakMotion.soft(()=>drawPage(n),read,n<pg);}
+  function drawPage(n){pg=Math.max(0,Math.min(pages.length-1,n));read.innerHTML='';const p=termP(pages[pg]);p.className='pg-in';read.append(p);
     [...dots.children].forEach((d,j)=>d.className=j===pg?'on':j<pg?'past':'');live.textContent='Page '+(pg+1)+' of '+pages.length;
     back.style.visibility=pg?'visible':'hidden';const lastPg=pg===pages.length-1;next.textContent=lastPg?'I\'m ready for questions':'Next';extras.style.display=lastPg?'':'none';
     if(pages.length<2)dots.style.display='none';
     say(k,(pg===0?les.title+'. ':'')+pages[pg]);}
   let quizStarted=false;
-  function startQuiz(){
+  function startQuiz(){return OakMotion.soft(drawQuizStart,body);}
+  function drawQuizStart(){
     document.removeEventListener('keydown',key);pager.remove();card.style.display='none';body.style.display='';
     const again=h('button',{class:'big ghost again'},ico('back'),'Read it again');
-    again.addEventListener('click',()=>{
+    again.addEventListener('click',()=>OakMotion.soft(()=>{
       card.style.display='';again.remove();
       if(pre){body.style.display='none';card.append(pager);document.addEventListener('keydown',key);show(0);}
       else{read.innerHTML='';pages.forEach(t=>read.append(termP(t)));}
       card.scrollIntoView({block:'start'});
-    });
+    },card,true));
     body.after(again);
     if(!quizStarted){quizStarted=true;quiz();}else{const hear=body.querySelector('.q-row .opt-say');if(hear)hear.click();}
     window.scrollTo(0,0);
   }
   app.append(card,body);show(0);
-  function quiz(){body.innerHTML='';
+  function quiz(){const previous=OakMotion.widths(body);const render=()=>{if(!body.isConnected)return;drawQuiz();OakMotion.progress(previous,body);};return body.childElementCount?OakMotion.soft(render,body):render();}
+  function drawQuiz(){body.innerHTML='';
     if(qi>=qs.length){const pass=first>=Math.ceil(coreN*2/3),bonus=firstCh*2*(OAK.round(k)>1?2:1);
       body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},first+' of '+coreN+' right on the first try.'+(chN?' Challenge: '+firstCh+' of '+chN+(bonus?' (+'+bonus+' acorns)':'')+'.':'')),
         pwBtn('Parent PIN: finish',()=>{let msg='';setProg(k,p=>{if(pass)p[s]=(p[s]||0)+1;const st=lvState(p,s,k);
@@ -152,9 +155,9 @@ function lesson(k,s){
           if(bonus)OAK.award(k,bonus,'ch:'+s+':'+OAK.round(k));
           if(msg==='up')alert('Level up! '+KIDS[k].name+' moves to grade '+GRADE[TIERS[TIERS.indexOf(tier)+1]]+' '+OAK.SUBJ[s].name+'.');
           finished(k,s,{pass,pct:coreN?first/coreN:0});})));
-      say(k,lv.tell);body.scrollIntoView({behavior:'smooth',block:'start'});return;}
+      say(k,lv.tell);body.scrollIntoView({behavior:'instant',block:'start'});return;}
     const it=qs[qi];let tried=false,locked=false,heard=null;const PRE_K=!!KIDS[k].pre,pp=PRE_K&&typeof picSvg==='function'?it.opts.map(picSvg):[],PICS=pp.length&&pp.every(Boolean)&&new Set(pp).size===pp.length?pp:null;const optSay=(oi,o)=>PICS||!PRE_K?o:SHAPES[oi%4].name+': '+o;const readAll=()=>it.q+' '+(PRE_K?it.opts.map((o,oi)=>optSay(oi,o)).join('. '):it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));
-    const opts=h('div',{class:'opts'+(PICS?' pics':PRE_K?' shapes':'')},...it.opts.map((o,oi)=>h('div',{class:'opt-row'},h('button',{class:'opt',style:PRE_K&&!PICS?'--marker:'+['59,125,216','232,131,58','63,155,90','139,92,196'][oi%4]:null,'aria-pressed':PRE_K?'false':null,'aria-label':PRE_K?optSay(oi,o):null,on:{click:e=>{
+    const opts=h('div',{class:'opts'+(PICS?' pics':PRE_K?' shapes':'')},...it.opts.map((o,oi)=>h('div',{class:'opt-row'},h('button',{class:'opt',style:PRE_K&&!PICS?'--marker:'+['100,153,182','224,164,58','101,150,106','215,109,99'][oi%4]:null,'aria-pressed':PRE_K?'false':null,'aria-label':PRE_K?optSay(oi,o):null,on:{click:e=>{
       if(locked)return;
       if(PRE_K){
         const btn=e.currentTarget;
@@ -170,7 +173,7 @@ function lesson(k,s){
         tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);}}}},...(PRE_K?(PICS?[h('span',{class:'opt-pic','aria-hidden':'true',html:PICS[oi]})]:[h('span',{class:'opt-shape','aria-hidden':'true',html:SHAPES[oi%4].svg})]):[h('span',{class:'opt-n'},String(oi+1))]),h('span',{class:'opt-label'},o)))));
     const tagT=it.kind==='ch'?'Challenge, grade '+(g+1):it.kind==='rev'?'Review':null;
     body.append(h('div',{class:'card qa lesson-quiz'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+((qi+1)/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('div',{class:'q-row'},h('p',{class:'q sm'},it.q),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,readAll())}},ico('spk')):null),opts));
-    say(k,readAll());body.scrollIntoView({behavior:'smooth',block:'start'});
+    say(k,readAll());body.scrollIntoView({behavior:'instant',block:'start'});
   }
 }
 function levelSettings(){const box=h('div',{class:'card'},h('p',{class:'q sm'},'Levels'),h('p',{class:'hint'},'Each subject moves up after 3 strong lessons in a row and down after 2 failed lessons in a row. Tap to set it yourself.'));
@@ -182,7 +185,7 @@ function levelSettings(){const box=h('div',{class:'card'},h('p',{class:'q sm'},'
 function lazyLesson(k,s){
   if(OAK_SUBJECTS.has(s))return lesson(k,s);
   clear();
-  OAK_DATA.show(app,()=>OAK_SUBJECTS.ensure(s),()=>lesson(k,s),()=>U.school(k));
+  OAK_DATA.show(app,()=>OAK_SUBJECTS.ensure(s),()=>OakMotion.run(()=>lesson(k,s)),()=>U.school(k));
 }
 U.reading=reading;U.lesson=lazyLesson;U.READING=READING;U.levelSettings=levelSettings;U.levelOf=levelOf;
 })();
