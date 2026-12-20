@@ -36,6 +36,8 @@ const NARRATE={
 const ageOf=k=>KIDS[k].age;
 const YEARS=[476,530,432,529,622,800,793,878,1066,1100,1150,1095,1215,1271,1347,1429,1380,1415,1450,1492,1517,1526,1541,1554];
 const UNITS=[['Creation',6,'#ffb72b'],['Plants',3,'#61ae60'],['Bugs',3,'#e9523f'],['Oceans',3,'#2fb7e8'],['Earth',3,'#b45309'],['Space',3,'#7c3aed'],['How things work',3,'#14204a']];
+const ART_SCI={Creation:'creation',Plants:'plants',Bugs:'insects',Oceans:'oceans'},ART_WV={Introduction:'wvintro',Theology:'theology',Philosophy:'philosophy',Ethics:'ethics',Biology:'biology',Psychology:'psychology',Sociology:'sociology',Law:'law'};
+function artFor(s,i,les){if(s==='science'){const u=unitOf(i);return u?ART_SCI[u.name]||null:null;}if(s==='history')return i<8?'middleages':i<16?'castles':null;if(s==='worldview')return ART_WV[les.area]||null;return null;}
 function unitOf(i){let n=0;for(const u of UNITS){if(i<n+u[1])return{name:u[0],c:u[2],at:i-n+1,of:u[1]};n+=u[1];}return null;}
 const ERAS=[[400,1600,'Middle Ages'],[1500,1800,'Reformation to Revolution'],[1750,2030,'Modern times']];
 function timeline(i,les){const y=(les&&les.year)||YEARS[i];if(!y)return null;const e=ERAS.find(e=>y>=e[0]&&y<e[1])||ERAS[ERAS.length-1];const pos=Math.max(0,Math.min(100,(y-e[0])/(e[1]-e[0])*100));
@@ -112,7 +114,7 @@ function lesson(k,s){
     les.book?h('p',{class:'parent-note'},'For Mom and Dad: '+les.book.replace(/\s*\(for Mom and Dad\)/i,'')):null);
   const pager=h('div',{class:'pager'},back,dots,live,next);
   const card=h('div',{class:'card lesson'},
-    h('div',{class:'les-head'},h('span',{class:'les-art',style:'background:'+(U.SUBCOL&&U.SUBCOL[s]?U.SUBCOL[s][1]:'#eef2ee'),html:'<svg viewBox="0 0 48 48" aria-hidden="true">'+((U.ICON&&U.ICON[s])||'')+'</svg>'}),
+    h('div',{class:'les-head'},(art=>art?h('span',{class:'les-art has-img'},h('img',{src:'art/'+art+'.jpg',alt:'',width:'112',height:'112',decoding:'async'})):h('span',{class:'les-art',style:'background:'+(U.SUBCOL&&U.SUBCOL[s]?U.SUBCOL[s][1]:'#eef2ee'),html:'<svg viewBox="0 0 48 48" aria-hidden="true">'+((U.ICON&&U.ICON[s])||'')+'</svg>'}))(artFor(s,i,les)),
       h('div',{},h('p',{class:'tag'},'Lesson '+(i+1)+' of '+L.length+', grade '+g+(st.t>home?', above grade':'')),h('h2',{class:'les-title'},les.title))),
     s==='history'?timeline(i,les):s==='worldview'?areaChip(les,i,L):unitChip(i,les,L),
     pre?h('button',{class:'listen',on:{click:()=>say(k,pages[pg])}},ico('spk'),'Read to me'):null,
