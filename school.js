@@ -420,7 +420,7 @@ function writing(k){
         h('h3',{},'Write 3 to 5 sentences'),h('p',{class:'src'},prompt),lines(8)]);
   app.append(sheet(k),h('div',{class:'card'},h('p',{class:'q'},KIDS[k].pre?'Ask Mom or Dad to print your sheet.':'Print your writing sheet, write on it, then show Mom or Dad.'),
       h('button',{class:'big gold',on:{click:()=>window.print()}},'🖨 Print my sheet'),
-      h('div',{style:'height:10px'}),holdBtn('Grown-up: hold to mark it done',2000,()=>finished(k,'writing',{pass:true})),
+      h('div',{style:'height:10px'}),pwBtn('Parent PIN: mark it done',()=>finished(k,'writing',{pass:true})),
       h('p',{class:'note'},'Neat and complete counts. If it needs redoing, don\'t mark it yet.')),
     h('div',{class:'preview'},page));
   app.querySelector('.top h1').textContent='Writing';say(k,'Ask Mom or Dad to print your writing sheet.');
@@ -437,7 +437,7 @@ function timed(k,s){
   const tick=()=>{const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');bar.firstChild.style.width=Math.min(100,sec/60/tgt*100)+'%';};
   const iv=setInterval(tick,1000);cleanup.push(()=>clearInterval(iv));tick();
   app.append(sheet(k),h('div',{class:'card'},h('p',{class:'tag'},'TODAY\'S '+s.toUpperCase()),h('p',{class:'q'},task),clock,bar,h('p',{class:'note'},'Goal: about '+tgt+' minutes.'),
-    holdBtn('Grown-up: hold when it\'s done',2000,()=>finished(k,s,{pass:true}))));
+    pwBtn('Parent PIN: it\'s done',()=>finished(k,s,{pass:true}))));
   app.querySelector('.top h1').textContent=OAK.SUBJ[s].name;say(k,task);
 }
 

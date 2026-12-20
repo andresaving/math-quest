@@ -3,7 +3,7 @@
    only titles, authors and chapter counts. ch:0 = count not set; a grown-up marks the book finished. */
 (function(){
 'use strict';
-const U=window.SCHOOL_APP,{h,clear,sheet,say,holdBtn,finished,tone,app,KIDS}=U;
+const U=window.SCHOOL_APP,{h,clear,sheet,say,holdBtn,pwBtn,finished,tone,app,KIDS}=U;
 const READING={
  cady:{mode:'self',books:[
   {t:'On the Edge of the Dark Sea of Darkness',a:'Andrew Peterson',ch:0},
@@ -60,12 +60,12 @@ function reading(k){
   const pr=NARRATE[ageOf(k)],day=OAK.dayNum(),qs=[0,1,2].map(i=>pr[(day+i*2)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
   const tell=h('div',{class:'card qa hidden-tell'},h('p',{class:'tag'},'TELL IT BACK'),...qs.map(q=>h('p',{class:'q sm'},q)),
     h('p',{class:'hint'},'Answer out loud to Mom or Dad.'),
-    holdBtn('Grown-up: hold to finish',2000,()=>{
+    pwBtn('Parent PIN: finish',()=>{
       setProg(k,p=>{const b=READING[k].books[Math.min(p.reading.b,READING[k].books.length-1)];
         const last=p.reading.b>=READING[k].books.length-1;p.reading.done=p.reading.done||[];
         if(b.ch&&p.reading.c>=b.ch){if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(last)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}}else p.reading.c++;});
       finished(k,'reading',{pass:true});}),
-    bk.ch?null:holdBtn('Grown-up: we finished this book',2000,()=>{setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});finished(k,'reading',{pass:true});},'big ghost'));
+    bk.ch?null:pwBtn('Parent PIN: we finished this book',()=>{setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});finished(k,'reading',{pass:true});},'big ghost'));
   tell.style.display='none';
   const ready=h('button',{class:'big gold',on:{click:()=>{ready.remove();tell.style.display='';tell.scrollIntoView({behavior:'smooth',block:'start'});say(k,qs.join(' '));}}},KIDS[k].pre?'We read it!':'I read it!');
   app.append(sheet(k),
@@ -81,7 +81,7 @@ function reading(k){
 function lesson(k,s){
   clear();const L=(window.LESSONS||{})[s]||[];const{p}=prog(k);
   app.append(sheet(k));app.querySelector('.top h1').textContent=OAK.SUBJ[s].name;
-  if(!L.length){app.append(h('div',{class:'card'},h('p',{class:'q'},'Lessons are on their way.'),holdBtn('Grown-up: hold when it\'s done',2000,()=>finished(k,s,{pass:true}))));return;}
+  if(!L.length){app.append(h('div',{class:'card'},h('p',{class:'q'},'Lessons are on their way.'),pwBtn('Parent PIN: it\'s done',()=>finished(k,s,{pass:true}))));return;}
   const i=p[s]%L.length,les=L[i],lv=les[ageOf(k)]||les.mid,qs=lv.q.map(x=>({q:x.q,right:x.a[0],opts:shuffle(x.a)}));
   let qi=0,first=0;const body=h('div');
   const card=h('div',{class:'card lesson'},h('p',{class:'tag',style:'color:'+({science:'#17a34a',history:'#b45309',worldview:'#0e7490'})[s]},s.toUpperCase()+' · LESSON '+(i+1)+' OF '+L.length),
@@ -93,7 +93,7 @@ function lesson(k,s){
   function quiz(){body.innerHTML='';
     if(qi>=qs.length){const pass=first>=Math.ceil(qs.length*2/3);
       body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'TELL IT BACK'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},first+' of '+qs.length+' right on the first try.'),
-        holdBtn('Grown-up: hold to finish',2000,()=>{if(pass)setProg(k,p=>{p[s]=(p[s]||0)+1;});finished(k,s,{pass,pct:first/qs.length});})));
+        pwBtn('Parent PIN: finish',()=>{if(pass)setProg(k,p=>{p[s]=(p[s]||0)+1;});finished(k,s,{pass,pct:first/qs.length});})));
       say(k,lv.tell);body.scrollIntoView({behavior:'smooth',block:'start'});return;}
     const it=qs[qi];let tried=false,locked=false;
     const opts=h('div',{class:'opts'},...it.opts.map(o=>h('button',{class:'opt',on:{click:e=>{
