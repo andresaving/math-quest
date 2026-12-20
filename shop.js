@@ -96,12 +96,12 @@ function shop(k){
     const card=h('div',{class:'reward'+(can?'':capped?' capped':' saving'),style:'--i:'+i},art(r.id),
       h('div',{class:'r-tx'},h('b',{},r.n),h('span',{},r.d)),
       r.cap>1?h('div',{class:'blocks','aria-label':(r.cap-used)+' of '+r.cap+' left today'},...Array.from({length:r.cap},(_,j)=>h('i',{class:j<used?'got':''}))):null,
-      !can&&!capped?h('div',{class:'jar'},h('i',{style:'width:'+Math.round(bal/p*100)+'%'}),h('span',{},bal+' of '+p+' saved')):null,
+      !can&&!capped?h('div',{class:'jar'},h('i',{style:'width:'+Math.round(bal/p*100)+'%'})):null,
       h('div',{class:'r-foot'},acornN(p),
         h('button',{class:'get'+(can?'':' off'),'aria-disabled':can?null:'true',on:{click:()=>can?review(k,r,p):(say(k,capped?'All used up today. More tomorrow!':'Keep saving! '+(p-bal)+' more acorns.'),tone(330,0,.12,'sine',.05))}},
           capped?'Done today':can?'Get it':(p-bal)+' to go')));
     grid.append(card);});
-  app.append(header(k,K),tabs(k,'shop'),h('div',{class:'shop-extra'},teachCard(k),giveCard(k,bal)),wrap,h('p',{class:'note'},'Spending acorns never shrinks your tree.'));
+  app.append(header(k,K),tabs(k,'shop'),h('div',{class:'shop-extra one'},giveCard(k,bal)),wrap,h('p',{class:'note'},'Spending acorns never shrinks your tree.'));
   say(k,'Acorn shop! You have '+bal+' acorns to spend.');
 }
 

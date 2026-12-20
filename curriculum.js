@@ -3,7 +3,7 @@
    only titles, authors and chapter counts. ch:0 = count not set; a grown-up marks the book finished. */
 (function(){
 'use strict';
-const U=window.SCHOOL_APP,{h,clear,sheet,say,holdBtn,pwBtn,finished,tone,app,KIDS}=U;
+const U=window.SCHOOL_APP,{ico,h,clear,sheet,say,holdBtn,pwBtn,finished,tone,app,KIDS}=U;
 const READING={
  cady:{mode:'self',books:[
   {t:'On the Edge of the Dark Sea of Darkness',a:'Andrew Peterson',ch:0},
@@ -67,7 +67,7 @@ function reading(k){
   const tick=()=>{const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');bar.firstChild.style.width=Math.min(100,sec/60/tgt*100)+'%';};
   const iv=setInterval(tick,1000);U.onClean(()=>clearInterval(iv));tick();
   const pr=NARRATE[ageOf(k)],day=OAK.dayNum(),qs=[0,1,2].map(i=>pr[(day+i*2)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
-  const tell=h('div',{class:'card qa hidden-tell'},h('p',{class:'tag'},'TELL IT BACK'),...qs.map(q=>h('p',{class:'q sm'},q)),
+  const tell=h('div',{class:'card qa hidden-tell'},h('p',{class:'tag'},'Tell it back'),...qs.map(q=>h('p',{class:'q sm'},q)),
     h('p',{class:'hint'},'Answer out loud to Mom or Dad.'),
     pwBtn('Parent PIN: finish',()=>{
       setProg(k,p=>{const b=READING[k].books[Math.min(p.reading.b,READING[k].books.length-1)];
@@ -76,10 +76,10 @@ function reading(k){
       finished(k,'reading',{pass:true});}),
     bk.ch?null:pwBtn('Parent PIN: we finished this book',()=>{setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});finished(k,'reading',{pass:true});},'big ghost'));
   tell.style.display='none';
-  const ready=h('button',{class:'big gold',on:{click:()=>{ready.remove();tell.style.display='';tell.scrollIntoView({behavior:'smooth',block:'start'});say(k,qs.join(' '));}}},KIDS[k].pre?'We read it!':'I read it!');
+  const ready=h('button',{class:'big gold',on:{click:()=>{ready.remove();tell.style.display='';tell.scrollIntoView({behavior:'smooth',block:'start'});say(k,qs.join(' '));}}},KIDS[k].pre?'We read it':'I read it, now tell it back');
   app.append(sheet(k),
-    h('div',{class:'card book'},h('p',{class:'tag',style:'color:#0f8f80'},'TODAY\'S BOOK'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
-      h('p',{class:'chap'},what),h('p',{class:'hint'},how),clock,bar),
+    h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
+      h('p',{class:'chap'},what),h('p',{class:'hint'},how),h('div',{class:'clock-row'},clock,h('span',{class:'clock-l'},'reading time, goal '+tgt+' min')),bar),
     ready,tell,
     h('p',{class:'note'},'Book '+(bi+1)+' of '+plan.books.length+(p.reading.done&&p.reading.done.length?' · finished: '+p.reading.done.length:'')));
   app.querySelector('.top h1').textContent='Reading';
@@ -87,6 +87,7 @@ function reading(k){
 }
 
 /* ---------- Science and History lessons ---------- */
+function paras(t,n){const ss=String(t).match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[t],out=[];for(let i=0;i<ss.length;i+=n)out.push(ss.slice(i,i+n).join('').trim());return out.filter(Boolean);}
 function lesson(k,s){
   clear();const L=(window.LESSONS||{})[s]||[];const{p}=prog(k);
   app.append(sheet(k));app.querySelector('.top h1').textContent=OAK.SUBJ[s].name;
@@ -96,15 +97,15 @@ function lesson(k,s){
   const rev=st.miss.filter(m=>m.id!==les.id).slice(0,2).map(m=>mk(m,'rev'));
   const qs=[...rev,...lv.q.map(x=>mk(x,'core')),...(lv.ch||[]).map(x=>mk(x,'ch'))];
   const coreN=lv.q.length,chN=(lv.ch||[]).length;let qi=0,first=0,firstCh=0;const body=h('div');
-  const card=h('div',{class:'card lesson'},h('p',{class:'tag',style:'color:'+({science:'#17a34a',history:'#b45309',worldview:'#0e7490'})[s]},s.toUpperCase()+' · LESSON '+(i+1)+' OF '+L.length+' · GRADE '+g+(st.t>home?' ▲':'')),
-    s==='history'?timeline(i,les):s==='worldview'?areaChip(les,i,L):unitChip(i,les,L),h('p',{class:'q'},les.title),les.book?h('p',{class:'hint'},'Open: '+les.book):null,
-    h('p',{class:'read'},lv.read),s==='worldview'&&les.verse?h('p',{class:'wv-verse'},les.verse):null,KIDS[k].pre?h('button',{class:'big ghost',on:{click:()=>say(k,lv.read)}},'🔊 Hear it again'):null,
-    lv.do?h('details',{class:'do'},h('summary',{},'Try it'),h('p',{},lv.do)):null);
+  const card=h('div',{class:'card lesson'},h('p',{class:'tag'},'Lesson '+(i+1)+' of '+L.length+', grade '+g+(st.t>home?', above grade':'')),
+    s==='history'?timeline(i,les):s==='worldview'?areaChip(les,i,L):unitChip(i,les,L),h('h2',{class:'les-title'},les.title),KIDS[k].pre?h('button',{class:'listen',on:{click:()=>say(k,lv.read)}},ico('spk'),'Read to me'):null,
+    h('div',{class:'read'},...paras(lv.read,KIDS[k].pre?2:3).map(t=>h('p',{},t))),s==='worldview'&&les.verse?h('p',{class:'wv-verse'},les.verse):null,lv.do?h('details',{class:'do'},h('summary',{},'Try it'),h('p',{},lv.do)):null,
+    les.book?h('p',{class:'parent-note'},'For Mom and Dad: '+les.book.replace(/\s*\(for Mom and Dad\)/i,'')):null);
   const go=h('button',{class:'big gold',on:{click:()=>{go.remove();quiz();}}},'I\'m ready for questions');
   app.append(card,go,body);say(k,les.title+'. '+lv.read);
   function quiz(){body.innerHTML='';
     if(qi>=qs.length){const pass=first>=Math.ceil(coreN*2/3),bonus=firstCh*2*(OAK.round(k)>1?2:1);
-      body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'TELL IT BACK'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},first+' of '+coreN+' right on the first try.'+(chN?' Challenge: '+firstCh+' of '+chN+(bonus?' (+'+bonus+' acorns)':'')+'.':'')),
+      body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},first+' of '+coreN+' right on the first try.'+(chN?' Challenge: '+firstCh+' of '+chN+(bonus?' (+'+bonus+' acorns)':'')+'.':'')),
         pwBtn('Parent PIN: finish',()=>{let msg='';setProg(k,p=>{if(pass)p[s]=(p[s]||0)+1;const st=lvState(p,s,k);
             st.h.push({c:coreN?first/coreN:0,x:chN?firstCh/chN:null,pass});st.h=st.h.slice(-6);const last=st.h.slice(-3),l2=st.h.slice(-2);
             if(st.t<2&&last.length===3&&last.every(e=>e.c===1&&e.x!=null&&e.x>=.5)){st.t++;st.h=[];msg='up';}
@@ -114,15 +115,14 @@ function lesson(k,s){
           finished(k,s,{pass,pct:coreN?first/coreN:0});})));
       say(k,lv.tell);body.scrollIntoView({behavior:'smooth',block:'start'});return;}
     const it=qs[qi];let tried=false,locked=false;
-    const opts=h('div',{class:'opts'},...it.opts.map(o=>h('button',{class:'opt',on:{click:e=>{
+    const opts=h('div',{class:'opts'},...it.opts.map((o,oi)=>h('div',{class:'opt-row'},h('button',{class:'opt',on:{click:e=>{
       if(locked)return;if(o===it.right){locked=true;if(!tried){if(it.kind==='core')first++;else if(it.kind==='ch')firstCh++;}
         if(it.kind==='rev'&&!tried)setProg(k,p=>{const st=lvState(p,s,k);st.miss=st.miss.filter(m=>m.q!==it.q);});e.currentTarget.classList.add('ok');tone(880,0,.1,'triangle',.08);setTimeout(()=>{qi++;quiz();},650);}
       else{if(!tried&&it.kind!=='rev')setProg(k,p=>{const st=lvState(p,s,k);if(!st.miss.some(m=>m.q===it.q))st.miss.push({id:les.id,q:it.src.q,a:it.src.a});st.miss=st.miss.slice(-12);});
-        tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);}}}},o)));
-    const tagT=it.kind==='ch'?'⭐ CHALLENGE · GRADE '+(g+1):it.kind==='rev'?'↺ REVIEW':null;
-    body.append(h('div',{class:'card qa'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+(qi/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('p',{class:'q sm'},it.q),opts,
-      KIDS[k].pre?h('button',{class:'big ghost',on:{click:()=>say(k,it.q+' '+it.opts.join(', or '))}},'🔊 Hear it'):null));
-    say(k,it.q+' '+it.opts.join(', or '));body.scrollIntoView({behavior:'smooth',block:'start'});
+        tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);}}}},h('span',{class:'opt-n'},String(oi+1)),h('span',{},o)),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear '+o,on:{click:()=>say(k,(oi+1)+'. '+o)}},ico('spk')):null)));
+    const tagT=it.kind==='ch'?'Challenge, grade '+(g+1):it.kind==='rev'?'Review':null;
+    body.append(h('div',{class:'card qa'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+(qi/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('div',{class:'q-row'},h('p',{class:'q sm'},it.q),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,it.q+' '+it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '))}},ico('spk')):null),opts));
+    say(k,it.q+' '+it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));body.scrollIntoView({behavior:'smooth',block:'start'});
   }
 }
 function levelSettings(){const box=h('div',{class:'card'},h('p',{class:'q sm'},'Levels'),h('p',{class:'hint'},'Each subject moves up after 3 strong lessons in a row and down after 2 failed lessons in a row. Tap to set it yourself.'));

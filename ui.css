@@ -1,0 +1,247 @@
+/* OAK TREE interface, Dec 20 2026.
+   Direction: a home school day for three kids. Sturdy, bookish, kind. World: the schoolroom table,
+   paper, graphite and oak. Moments: the painted trees, and lessons set like a page in a real book.
+   Signature: the notebook margin rule beside every reading passage. */
+:root{
+  --paper:#f6f5f1;--surface:#fff;--sunk:#efede7;
+  --t1:#1e2320;--t2:#535d57;--t3:#7f8782;
+  --hair:rgba(30,35,32,.10);--hair2:rgba(30,35,32,.18);
+  --accent:#2e6b47;--accent-ink:#245a3b;--accent-soft:#e6efe9;
+  --acorn:#82552a;--acorn-soft:#f3ebe1;--margin:#c98478;
+  --sans:'Atkinson Hyperlegible Next',system-ui,-apple-system,sans-serif;
+  --book:'Literata',Georgia,serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+  /* old tokens, remapped so leftover rules fall in line */
+  --bg:var(--paper);--card:#fff;--ink:var(--t1);--soft:var(--t2);--line:var(--hair2);--line-dark:transparent;
+  --navy:var(--t1);--navy-lip:transparent;--gold:var(--accent);--gold-lip:transparent;--gold-soft:var(--accent-soft);
+  --green:var(--accent);--leaf:var(--accent);--disp:var(--sans);--ui:var(--sans)}
+html,body{background:var(--paper);color:var(--t1)}
+body.oak,body.mq{font:400 17px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+.ico{display:inline-grid;place-items:center;width:20px;height:20px;flex:none}.ico svg{width:100%;height:100%;display:block}
+:is(.oak,.mq) :focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+
+/* ---------- shared surfaces ---------- */
+.oak :is(.kid,.grove,.hero,.card,.reward,.shop-btn,.subjects){background:var(--surface);border:1px solid var(--hair);border-radius:16px;box-shadow:none}
+.oak :is(.kid,.subj,.big,.chip,.opt,.icon-btn,.get,.sib,.stp,.pin-k,.shop-btn,.extra,.listen,.opt-say,.bal-btn){transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.oak :is(.kid,.subj,.big,.chip,.opt,.icon-btn,.get,.sib,.stp,.pin-k,.shop-btn,.extra,.listen,.opt-say):active{transform:scale(.98);box-shadow:none}
+.oak h1,.oak h2,.oak h3{font-family:var(--book);font-weight:600;letter-spacing:0}
+
+/* ---------- picker ---------- */
+.oak .brand h1{font:600 22px/1.15 var(--book);color:var(--t1);letter-spacing:0}
+.oak .brand p{font:400 13px var(--sans);color:var(--t3)}
+.oak .who{font:500 26px/1.2 var(--book);margin:12px 0 16px}
+.oak .kids{gap:12px}
+.oak .kid{padding:12px}
+.oak .kid .scene{box-shadow:none;border-radius:12px}
+.oak .kname{font:600 28px/1.1 var(--book);color:var(--t1)}
+.oak .stage{font:500 14px var(--sans);color:var(--t2)}
+.oak .seg i{background:var(--sunk);height:6px;border-radius:3px}.oak .seg i.on{background:var(--accent)}
+.oak .grove{padding:16px 20px;margin-top:16px}
+.oak .grove-top b{font:600 18px var(--book)}.oak .grove-top span{font:400 14px var(--sans);color:var(--t2);font-variant-numeric:tabular-nums}
+.oak :is(.bar,.grow){height:8px;background:var(--sunk);border-radius:4px}.oak :is(.bar,.grow) i{background:var(--accent);border-radius:4px}
+.oak .verse-foot{font:400 15px/1.5 var(--book);color:var(--t2)}
+.oak .gear{display:flex;width:max-content;align-items:center;gap:8px;margin:16px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--hair2);border-radius:10px;background:var(--surface);color:var(--t2);font:500 15px var(--sans);text-decoration:none}
+
+/* ---------- pills become quiet counts ---------- */
+.oak .pill{height:36px;padding:0 10px;gap:6px;border-radius:10px;background:var(--surface);border:1px solid var(--hair2);font:600 16px var(--sans);color:var(--t1);font-variant-numeric:tabular-nums}
+.oak .pill.acorns{background:var(--surface);border-color:var(--hair2);color:var(--acorn)}
+.oak .pill.gold-soft{height:26px;padding:0 8px;border:0;border-radius:6px;background:var(--acorn-soft);color:var(--acorn);font:600 13px var(--sans)}
+.oak .bal-btn{display:flex;padding:0;border-radius:10px}
+.oak .bal-btn .pill::after{content:'Shop';margin-left:2px;padding-left:8px;border-left:1px solid var(--hair2);color:var(--t2);font-weight:500;font-size:14px}
+.oak .float{color:var(--acorn);font-family:var(--sans);font-weight:600}
+
+/* ---------- top bar ---------- */
+.oak .top{gap:8px;margin:4px 0 16px}
+.oak .top h1{font:600 22px/1.15 var(--book)}
+.oak .icon-btn{display:grid;place-items:center;border:1px solid var(--hair2);border-radius:10px;background:var(--surface);box-shadow:none;color:var(--t1)}
+
+/* ---------- day hero: the tree carries the color ---------- */
+.oak .hero{padding:12px;gap:12px}
+.oak .hero .scene{border-radius:12px}
+.oak .hello{font:500 24px/1.2 var(--book);margin:4px 0 0}
+.oak .sub{font:400 15px var(--sans);color:var(--t2);font-variant-numeric:tabular-nums}
+.oak .today{font:400 15px var(--sans);color:var(--t2);gap:6px}.oak .today b{color:var(--acorn);font-weight:600}.oak .today .dot{color:var(--t3)}
+
+/* ---------- subjects: one ruled list ---------- */
+.oak .subjects{gap:0;overflow:hidden;margin-top:16px}
+.oak .subj{min-height:80px;gap:14px;padding:12px 16px;border:0;border-radius:0;border-top:1px solid var(--hair);background:var(--surface);box-shadow:none;animation:none}
+.oak .subj:first-child{border-top:0}
+.oak .subj.next{background:#fbfcfa;box-shadow:inset 3px 0 0 var(--accent);border-color:var(--hair);animation:none}
+.oak .nextup{position:static;order:3;background:none;color:var(--accent-ink);font:600 13px var(--sans);letter-spacing:0;padding:0;border-radius:0;align-self:center}
+.oak .subj.done{background:var(--surface);border-color:var(--hair);box-shadow:none}
+.oak .subj.done .tx b{color:var(--t2)}
+.oak .subj .ic{width:56px;height:56px;border-radius:12px;background:none}
+.oak .subj .ic>svg{width:48px;height:48px}
+.oak .subj .tx b{font:600 18px/1.2 var(--sans)}
+.oak .blurb{font:400 14px var(--sans);color:var(--t2)}
+.oak .pay{order:4;align-self:center;height:auto;padding:0;background:none;border-radius:0;color:var(--acorn);font:600 15px var(--sans);font-variant-numeric:tabular-nums}
+.oak .pay.got{background:none;color:var(--accent-ink)}
+.oak .speak{position:static;order:5;align-self:center;width:48px;height:48px;border-radius:10px;background:var(--sunk);color:var(--t1);flex:none}
+.oak .speak svg{width:24px;height:24px}
+.oak .pre-reader .subj{min-height:104px}
+.oak .pre-reader .subj .ic{width:72px;height:72px}.oak .pre-reader .subj .ic>svg{width:64px;height:64px}
+.oak .pre-reader .subj .tx b{font-size:21px}
+.oak .note{font:400 14px/1.45 var(--sans);color:var(--t2)}
+.oak .shop-btn{padding:12px 16px;margin-top:16px}
+.oak .shop-btn b{font:600 18px var(--sans)}.oak .shop-btn .pay,.oak .shop-btn .r-p{color:var(--acorn)}
+
+/* ---------- buttons ---------- */
+.oak .big{gap:10px;min-height:56px;border-radius:12px;font:600 18px var(--sans);background:var(--t1);color:#fff;box-shadow:none;border:0}
+.oak .big.gold{background:var(--accent);color:#fff}
+.oak .big.ghost{background:var(--surface);color:var(--t1);border:1px solid var(--hair2)}
+.oak .big .ico{width:22px;height:22px}
+.oak .hold .fill{background:var(--accent-soft)}
+.oak .row2{gap:8px}
+
+/* ---------- lesson page: set like a book ---------- */
+.oak .card{padding:20px;margin-bottom:16px}
+.oak :is(.tag,.qa .tag){font:500 14px var(--sans)!important;letter-spacing:0!important;text-transform:none;color:var(--t3)!important;margin:0 0 8px}
+.oak .les-title{font:600 26px/1.2 var(--book);margin:4px 0 12px;color:var(--t1)}
+.oak .read{font:400 19px/1.65 var(--book);color:var(--t1);margin:16px 0;padding-left:16px;border-left:2px solid var(--margin);max-width:62ch}
+.oak .read p{margin:0 0 14px}.oak .read p:last-child{margin:0}
+.oak .pre-reader .read,.oak .read.pre{font-size:21px}
+.oak .listen{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--hair2);background:var(--surface);font:600 16px var(--sans);color:var(--t1)}
+.oak .listen .ico{width:22px;height:22px}
+.oak .parent-note{font:400 14px var(--sans);color:var(--t3);margin:16px 0 0;padding-top:12px;border-top:1px solid var(--hair)}
+.oak .wv-verse{font:400 17px/1.55 var(--book);font-style:normal;color:var(--t1);background:var(--sunk);border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px}
+.oak .do{background:var(--sunk);border-radius:10px;padding:8px 16px}.oak .do summary{font:600 16px var(--sans);min-height:40px;display:flex;align-items:center}
+.oak .unit{background:var(--sunk);border-radius:10px;padding:8px 12px}
+.oak .unit b{font:600 15px var(--sans);color:var(--t1)}.oak .unit span{font:400 13px var(--sans);color:var(--t2)}
+.oak .unit .dots i{background:var(--hair2)}.oak .unit .dots i.on{background:var(--accent)}
+.oak .tl-bar{background:var(--sunk);height:6px}
+.oak .tl-bar i{background:var(--t1);border:3px solid #fff;box-shadow:0 0 0 1px var(--hair2)}
+.oak .tl-bar b{background:var(--t1);font:600 12px var(--sans);border-radius:6px}
+.oak .tl-ends{font:400 12px var(--sans);letter-spacing:0;color:var(--t3);font-variant-numeric:tabular-nums}
+
+/* ---------- questions ---------- */
+.oak .q{font:600 21px/1.3 var(--book);margin:0 0 8px}.oak .q.sm{font-size:20px}
+.oak .hint{font:400 15px var(--sans);color:var(--t2)}
+.oak .a{font:400 18px/1.5 var(--book);background:var(--sunk);border-radius:10px}
+.oak .prog{height:6px;background:var(--sunk);border-radius:3px;margin-bottom:16px}.oak .prog i{background:var(--accent)}
+.oak .q-row{display:flex;gap:12px;align-items:flex-start}.oak .q-row .q{flex:1}
+.oak .opts{gap:8px;margin-top:12px}
+.oak .opt-row{display:flex;gap:8px}
+.oak .opt{flex:1;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;text-align:left;border-radius:12px;background:var(--surface);border:1px solid var(--hair2);box-shadow:none;font:500 19px/1.3 var(--sans);color:var(--t1)}
+.oak .opt-n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--sunk);color:var(--t2);font:600 16px var(--sans);font-variant-numeric:tabular-nums}
+.oak .opt.ok{background:var(--accent-soft);border-color:var(--accent)}.oak .opt.ok .opt-n{background:var(--accent);color:#fff}
+.oak .opt.bad{opacity:.45}
+.oak .opt-say{flex:none;display:grid;place-items:center;width:60px;min-height:60px;border-radius:12px;background:var(--sunk);color:var(--t1)}
+.oak .q-row .opt-say{width:48px;min-height:48px;border-radius:10px}
+.oak .opt-say .ico{width:24px;height:24px}
+.oak .chq{border:1px solid rgba(130,85,42,.35);background:var(--surface)}.oak .chq .tag{color:var(--acorn)!important}
+.oak .verse{font:500 22px/1.7 var(--book)}
+.oak .blank{min-width:72px;border-bottom:2px solid var(--t3);color:var(--t3)}.oak .blank.ok{color:var(--accent-ink);border-color:var(--accent)}
+.oak .chips{gap:8px;margin-top:16px}
+.oak .chip{min-height:52px;padding:0 18px;border-radius:10px;background:var(--surface);border:1px solid var(--hair2);box-shadow:none;font:600 19px var(--sans);color:var(--t1)}
+.oak .chip.ok{opacity:.3}
+
+/* ---------- reading ---------- */
+.oak .chap{font:600 24px/1.2 var(--book);color:var(--t1);margin:12px 0 4px}
+.oak .clock-row{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:16px}
+.oak .clock{font:600 40px/1 var(--sans);color:var(--t1);margin:0;font-variant-numeric:tabular-nums}
+.oak .clock-l{font:400 14px var(--sans);color:var(--t3)}
+
+/* ---------- writing ---------- */
+.oak .preview{background:var(--sunk);border-radius:12px;padding:16px}
+.oak .preview::before{content:'Worksheet preview';display:block;font:500 14px var(--sans);color:var(--t3);margin:0 0 12px}
+.oak .ws{box-shadow:0 1px 3px rgba(0,0,0,.10)}
+
+/* ---------- shop ---------- */
+.oak .shop-bal{gap:8px;margin-bottom:16px}
+.oak .shop-bal>div{border-radius:12px;padding:12px 16px;box-shadow:none}
+.oak .bal-spend{background:var(--surface);color:var(--acorn);border:1px solid var(--hair)}
+.oak .bal-life{background:var(--accent-soft);color:var(--accent-ink)}
+.oak .shop-bal .lbl{font:500 13px var(--sans);letter-spacing:0;text-transform:none;opacity:1;color:var(--t2)}
+.oak .shop-bal b{font:600 28px/1.1 var(--sans);font-variant-numeric:tabular-nums}.oak .bal-life b{font:600 20px/34px var(--book)}
+.oak .shop-tabs{background:var(--sunk);border-radius:12px;padding:4px;gap:4px}
+.oak .shop-tabs button{border-radius:8px;font:600 16px var(--sans);color:var(--t2)}
+.oak .shop-tabs .on{background:var(--surface);color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.oak .tix-n{background:var(--t1);font:600 12px/22px var(--sans)}
+.oak .shop-extra.one{grid-template-columns:1fr}
+.oak .extra{border-radius:12px;box-shadow:none;background:var(--surface);border:1px solid var(--hair)}
+.oak .extra b{font:600 16px var(--sans)}.oak .extra .tx span{font:400 13px var(--sans)}
+.oak .give .earn,.oak .teach .earn{color:var(--acorn)}
+.oak .shop-h{font:600 15px var(--sans);letter-spacing:0;text-transform:none;color:var(--t2);margin:24px 4px 8px}
+.oak .shop-grid{gap:8px}
+.oak .reward{padding:12px;gap:8px;color:var(--t1)}
+.oak .r-tx b{font:600 16px/1.25 var(--sans)}.oak .r-tx span{font:400 14px var(--sans);color:var(--t2)}
+.oak .r-p{font:600 17px var(--sans);color:var(--acorn);font-variant-numeric:tabular-nums}
+.oak .jar{height:6px;background:var(--sunk);border-radius:3px}.oak .jar i{background:#c9a272;border-radius:3px}
+.oak .blocks i{border:1px solid var(--hair2);border-radius:3px;height:10px}.oak .blocks i.got{background:var(--accent);border-color:var(--accent)}
+.oak .get{min-height:44px;border-radius:10px;background:var(--accent);color:#fff;font:600 15px var(--sans);box-shadow:none}
+.oak .get.off{background:var(--sunk);color:var(--t2);box-shadow:none}
+.oak .sib,.oak .stp{border:1px solid var(--hair2);border-radius:10px;box-shadow:none;font-family:var(--sans);font-weight:600}
+.oak .sib.on{background:var(--t1);border-color:var(--t1)}
+.oak .give-n,.oak .gain{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums}.oak .gain{color:var(--acorn)}
+.oak .gain-s{font:600 16px var(--sans);color:var(--accent-ink);background:var(--accent-soft);border-radius:8px}
+.oak .t-mid b{font:600 18px/1.2 var(--book);color:var(--t1)}
+
+/* ---------- parent PIN ---------- */
+.oak .pw-ov{background:rgba(30,35,32,.5)}
+.oak .pw-box{border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.oak .pin-dots i{border:2px solid var(--t1)}.oak .pin-dots i.on{background:var(--t1)}
+.oak .pin-k{min-height:60px;border-radius:12px;border:1px solid var(--hair2);box-shadow:none;font:500 24px var(--sans);font-variant-numeric:tabular-nums}
+.oak .pin-fn{background:var(--sunk)}.oak .pin-ok{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none;font-size:18px}
+.oak .pw-msg{color:#a8473a;font:500 14px var(--sans)}
+.oak .fld input,.oak .fld textarea{font:400 16px var(--sans);border:1px solid var(--hair2);border-radius:10px;background:#fff}
+
+/* ---------- finish ---------- */
+.oak .modal{background:rgba(30,35,32,.6);-webkit-backdrop-filter:none;backdrop-filter:none}
+.oak .cele{border:1px solid var(--hair);border-radius:20px}
+.oak .cele .scene{box-shadow:none;border-radius:12px}
+.oak .cele h2{font:600 28px var(--book);color:var(--t1)}
+.oak .tally div{background:var(--paper);border-radius:8px;font:400 15px var(--sans)}.oak .tally b{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums}
+.oak .tally .sum{background:var(--accent-soft);font:600 18px var(--sans);color:var(--t1)}
+.oak .ribbon{background:var(--sunk);color:var(--t2);font:500 14px var(--sans)}
+.oak .grew{font:500 18px var(--book);color:var(--accent-ink)}
+.oak .streakline{font:600 16px var(--sans)}
+
+@media (min-width:700px){
+  .oak .brand h1{font-size:26px}.oak .who{font-size:30px}.oak .top h1{font-size:26px}.oak .hello{font-size:30px}
+  .oak .subjects{grid-template-columns:1fr}
+  .oak .les-title{font-size:30px}.oak .read{font-size:20px}
+}
+
+/* ================= Math Quest, same table ================= */
+.mq{--bg:var(--paper);--card:#fff;--ink:var(--t1);--soft:var(--t2);--line:var(--hair2);--navy:var(--t1);--gold:var(--accent);--gold-soft:var(--accent-soft);--coral:var(--acorn)}
+.mq h1,.mq h2,.mq h3,.mq .hello{font-family:var(--book);font-weight:600;letter-spacing:0}
+.mq :is(.lvn,.pname,.part .go,.btn,.nk,.part .num){font-family:var(--sans)}
+.mq header.top{gap:12px}
+.mq .back-btn{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--hair2);background:#fff;color:var(--t1)}
+.mq .back-btn svg{width:20px;height:20px}
+.mq header.top h1.brand{flex:1;font:600 22px var(--book);letter-spacing:0;gap:10px}
+.mq h1.brand svg{width:32px;height:32px;border-radius:8px;box-shadow:none}
+.mq h1.brand i{color:var(--t1)}
+.mq .link{font:500 15px var(--sans);color:var(--t2);text-decoration:none;border:1px solid var(--hair2);border-radius:10px;min-height:44px;padding:0 14px;background:#fff}
+.mq .card{border:1px solid var(--hair);border-radius:16px;box-shadow:none;background:#fff;animation:none}
+.mq .pcard{background:#fff;color:var(--t1);border:1px solid var(--hair);border-radius:16px;box-shadow:none;animation:none}
+.mq .pcard .muted{color:var(--t3)}
+.mq .lvbadge{background:var(--accent-soft)!important;color:var(--accent-ink)!important;box-shadow:none!important;font-family:var(--sans)}
+.mq .lvbadge small{letter-spacing:0;text-transform:none}
+.mq .pname{font:600 18px var(--sans)}
+.mq .xpbar{background:var(--sunk)!important}.mq .xpbar i{background:var(--accent)!important;animation:none}
+.mq .part{border:1px solid var(--hair2);border-radius:16px;box-shadow:none;background:#fff;animation:none!important}
+.mq .part:active{transform:scale(.98);box-shadow:none}
+.mq .part .num{border-radius:10px;background:var(--sunk);color:var(--t1);animation:none!important}
+.mq .part .go{color:var(--accent-ink)}
+.mq .part.today{border-color:var(--accent);background:#fff;box-shadow:inset 3px 0 0 var(--accent);animation:none}
+.mq .part.today .num{background:var(--accent);color:#fff}
+.mq .part.today .go{background:var(--accent);color:#fff;box-shadow:none;border-radius:10px}
+.mq .part.car{background:#fff;border-color:var(--hair2);box-shadow:none}
+.mq .part .desc,.mq .part p{display:block;overflow:visible;-webkit-line-clamp:unset;white-space:normal}
+.mq .btn{border-radius:12px;box-shadow:none;font-weight:600}
+.mq .btn.gold{background:var(--accent);color:#fff;box-shadow:none}
+.mq .btn:active{transform:scale(.98);box-shadow:none}
+.mq .pad button,.mq .nk{border:1px solid var(--hair2);border-radius:12px;box-shadow:none;font-family:var(--sans);font-weight:600}
+.mq .nk{background:var(--t1)}
+.mq .bar i{background:var(--accent)}
+.mq .dots i.on{background:var(--accent)}
+.mq .answer{border:1px solid var(--hair2);border-radius:12px;font-family:var(--sans);font-weight:600}
+.mq .hero{background:var(--t1);border-radius:0 0 20px 20px}
+.mq .hero .sky i{animation:none}
+.mq .hero .wm,.mq .hero .who{font-family:var(--book)}
+.mq .hero .wm i{color:#d9c08a}
+.mq .go{background:var(--accent)!important;color:#fff!important;box-shadow:none!important;border-radius:10px!important;font-family:var(--sans)}
+.mq header.top h1.brand{font-size:20px;white-space:nowrap}
+.mq .pstart{background:var(--accent);border-radius:16px;box-shadow:none}
+.mq .pcar{background:#fff;border:1px solid var(--hair2);border-radius:16px;box-shadow:none}
