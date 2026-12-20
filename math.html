@@ -400,7 +400,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 @media (prefers-reduced-motion:reduce){.wrap>.card,.hello,.lead,.part.today{animation:none!important}.qhead+.bar i,.phead .bar i{transition:none}}
 @media print{.qhead+.bar i::after{display:none}}
 </style>
-<link rel="stylesheet" href="ui.css?v=11">
+<link rel="stylesheet" href="ui.css?v=12">
 <style>
 .mq .pcard .lvbadge small,.mq .pcard .flame small,.mq .pcard .pmeta,.mq .pcard .pmeta span,.mq .pcard .pmeta b,.mq .pcard .pmeta .muted,.mq .pcard .shelf summary,.mq .qhead,.mq .qhead .hs,.mq .phead .hs{font-size:14px}
 .mq .pcard .lvbadge{min-width:60px;min-height:60px}
@@ -1208,7 +1208,7 @@ function tryBit(sh){if(!tryOn(sh))return'';const tr=L.tr;if(!tr)return pad();
   return tr.ok?`<div class="pok pop">✅</div>`:`<div class="scr" id="scr"><div class="scl" data-say="It's ${esc(String(solveShow(sh)))}."><div class="pno"><span>❌</span><b>${mt(String(solveShow(sh)))}</b></div></div></div>`;}
 function tryActs(sh){return tryOn(sh)&&!L.tr?preBtns(BN.hear):preBtns(BN.hear,BN.next);}
 function showPre(){const s=L.sc[L.i],l=L.l,r=L.reveal=L.reveal||0;let h='',acts='';
-  const head=`<div class="phead"><span class="pav">${AV[L.k]||'⭐'}</span><div class="bar"><i style="width:${Math.round(100*L.i/(L.sc.length-1))}%"></i></div><span class="hs">⭐ ${L.g.stars}</span>${L.g.combo>=2?`<span class="hc">🔥 ${L.g.combo}</span>`:''}</div>${s.part==='exit'||s.t==='boss'?bossBar():''}`;
+  const head=`<div class="phead"><span class="pav">${AV[L.k]||'⭐'}</span><div class="bar"><i style="width:${Math.round(100*L.i/(L.sc.length-1))}%"></i></div><span class="hs"><svg class="ic-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#edb953"/></svg>${L.g.stars}<span class="sr-only"> stars</span></span>${L.g.combo>=2?`<span class="hc"><svg class="ic-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#e07a5f"/></svg>${L.g.combo}<span class="sr-only"> in a row</span></span>`:''}</div>${s.part==='exit'||s.t==='boss'?bossBar():''}`;
   if(s.t==='intro'){h=`<div class="pbig">${esc(l.icon||'🦖')}</div><div class="pshow">${Number.isInteger(+L.d)?`<span class="daybadge">${L.d}</span>`:'🔁'}</div>`;acts=preBtns(BN.hear,BN.next);}
   else if(s.t==='explain'){const st=explainSteps(l),x=st[r]||{};h=`<div class="ptag">🎧</div>${preStage(x.show,x.pic)}${!x.show&&!x.pic?'<div class="pbig">👂</div>':''}${tryBit(x.show)}<div class="dots">${st.map((_,i)=>`<i class="${i<=r?'on':''}"></i>`).join('')}</div>`;acts=tryActs(x.show);}
   else if(s.t==='example'){const st=exSteps(s.e),x=r===0?{show:s.e.show||preShow({q:s.e.problem}),pic:s.e.pic}:r<=st.length?st[r-1]:{show:String(s.e.answer)};
@@ -1252,9 +1252,9 @@ function showPre(){const s=L.sc[L.i],l=L.l,r=L.reveal=L.reveal||0;let h='',acts=
     if(!L.g.cele){L.g.cele=1;savePos();sfx.fanfare();confetti(220);}}
   window.scrollTo(0,0);}
 function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
-  app.innerHTML=`<header class="top"><a class="back-btn" href="./?kid=${encodeURIComponent(S.kid||'')}" aria-label="Back to school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><h1 class="brand">${LOGO}<span>Math <i>Quest</i></span></h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
+  app.innerHTML=`<header class="top"><a class="back-btn" href="./?kid=${encodeURIComponent(S.kid||'')}" aria-label="Back to school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><h1 class="brand"><img src="art/sub_math.svg" alt="" width="32" height="32"><span>Math <i>Quest</i></span></h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
    <div class="phome"><div class="pav big">${AV[k]||'⭐'}</div>
-   <div class="pstat"><span>⭐ ${g.stars.toLocaleString()}</span><span>🔥 ${streak(g)}</span><span>🏅 ${levelOf(g.stars)+1}</span></div>
+   <div class="pstat"><span><svg class="ic-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#edb953"/></svg>${g.stars.toLocaleString()}<span class="sr-only"> stars</span></span><span><svg class="ic-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#e07a5f"/></svg>${streak(g)}<span class="sr-only"> days in a row</span></span><span><svg class="ic-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h3l1 5-3 1zM16 2h-3l-1 5 3 1z" fill="#6499b6"/><circle cx="12" cy="15" r="6.5" fill="#edb953"/><circle cx="12" cy="15" r="3.5" fill="#f6d27a"/></svg>${levelOf(g.stars)+1}<span class="sr-only"> level</span></span></div>
    ${today?`<button class="pstart" id="today" aria-label="Start"><span class="pi">${esc(today.icon||'▶️')}</span><span class="pd">${Number.isInteger(nd)?nd:'🔁'}</span><span class="pg">${ART.play}</span></button>`:`<div class="pbig">🎉</div>`}
    <div class="pdays">${days(k).map(d=>`<span class="${doneOf(k,d)?'on':d===nd?'now':''}">${doneOf(k,d)?'✅':d}</span>`).join('')}</div>
    <button class="pcar" id="carDrill" aria-label="Car Drill">${ART.car}</button>
@@ -1283,7 +1283,7 @@ function home(){
   const list=ds.map(d=>{const l=lessonOf(k,d),dn=doneOf(k,d),lk=!dn&&d!==nd;return`<button class="rowbtn ${dn?'done':''}${lk?' locked':''}" data-day="${d}"${lk?' disabled title="Finish the day before first"':''}><span class="dn">${dn?'✓':lk?'🔒':Number.isInteger(d)?d:'R'}</span><span class="tt">${mt(l.title)}</span>${dn&&dn.exit?`<span class="muted">${dn.exit.right}/${dn.exit.of}</span>`:''}</button>`;}).join('');
   const map=k==='cady'?`<h2 class="sec">Check-ups</h2><div class="parts">${PARTS.map(p=>{const done=partDone(p);
     return`<button class="part small ${done?'done':''}" data-part="${p.n}"><div class="num">${done?'✓':p.n}</div><div><h3>${p.title}</h3><p>${p.blurb}</p></div><div class="go">${done?'Done!':'Start →'}</div></button>`;}).join('')}</div>`:'';
-  app.innerHTML=`<header class="top"><a class="back-btn" href="./?kid=${encodeURIComponent(S.kid||'')}" aria-label="Back to school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><h1 class="brand">${LOGO}<span>Math <i>Quest</i></span></h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
+  app.innerHTML=`<header class="top"><a class="back-btn" href="./?kid=${encodeURIComponent(S.kid||'')}" aria-label="Back to school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><h1 class="brand"><img src="art/sub_math.svg" alt="" width="32" height="32"><span>Math <i>Quest</i></span></h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
    <div class="hello">Hi ${nm}</div>
    ${playerCard(k)}
    <p class="lead">Today's lesson is ready. You can do it on your own.</p>
@@ -1356,7 +1356,7 @@ function mathIntroHeader(){
 }
 new MutationObserver(()=>{app.classList.toggle('math-intro',!!app.querySelector('.intro-top'));}).observe(app,{childList:true});
 function lhead(label){const pct=Math.round(100*L.i/(L.sc.length-1));
-  return`<div class="qhead"><span>${esc(kidName(L.k))} · ${dayName(L.d)}${label?` · ${esc(label)}`:''}</span><span class="hud"><span class="hs">⭐ ${L.g.stars}</span>${L.g.combo>=2?`<span class="hc">🔥 ${L.g.combo}</span>`:''}</span></div><div class="bar"><i style="width:${pct}%"></i></div>${L.sc[L.i].part==='exit'||L.sc[L.i].t==='boss'?bossBar():''}`;}
+  return`<div class="qhead"><span>${esc(kidName(L.k))} · ${dayName(L.d)}${label?` · ${esc(label)}`:''}</span><span class="hud"><span class="hs"><svg class="ic-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#edb953"/></svg>${L.g.stars}<span class="sr-only"> stars</span></span>${L.g.combo>=2?`<span class="hc"><svg class="ic-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#e07a5f"/></svg>${L.g.combo}<span class="sr-only"> in a row</span></span>`:''}</span></div><div class="bar"><i style="width:${pct}%"></i></div>${L.sc[L.i].part==='exit'||L.sc[L.i].t==='boss'?bossBar():''}`;}
 function bossBar(){const [e,n]=boss(L.d),hp=L.g.boss,max=(L.l.exitTicket||[]).length;return`<div class="bossbar ${hp?'':'dead'}"><span class="be">${e}</span>${PRE(L.k)?"":`<b>${esc(n)}</b>`}<span class="hearts">${'❤️'.repeat(hp)}${'🖤'.repeat(max-hp)}</span></div>`;}
 const navBack=`<div class="actions noprint"><button class="link" id="lquit">Take a break (it remembers where you are)</button></div>`;
 const SUP_G=/\b(graph|coordinates?|grid|columns?|line (them |it )?up|long division|regroup\w*|borrow\w*|carry\w*|stack\w*|multi-digit|plot\w*)\b/i,SUP_D=/\b(draw|sketch|show your work|on your paper|write it)\b/i,SUP_BIG=/\d{3,}\s*[-+x×÷]\s*\d{2,}|\d{2,}\s*[x×÷]\s*\d{2,}/;
@@ -1366,7 +1366,7 @@ function show(){
   if(PRE(L.k))return showPre();
   const s=L.sc[L.i],l=L.l;let h='';
   if(s.t==='intro'){
-    h=`${mathIntroHeader()}${lhead('')}<div class="card"><p class="qsub">${dayName(L.d)}</p><h2 class="lt">${mt(l.title)}</h2><p class="lead">${mt(l.goal)}</p>${supplies(l)?`<p class="supply">✏️ ${supplies(l)}</p>`:''}<p class="muted">About ${l.minutes||60} minutes. You can take a break any time.</p>
+    h=`${mathIntroHeader()}${lhead('')}<div class="card"><p class="qsub">${dayName(L.d)}</p><h2 class="lt">${mt(l.title)}</h2><p class="lead">${mt(l.goal)}</p>${supplies(l)?`<p class="supply"><svg class="ic-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="#edb953"/><path d="M16 5l3 3 1.5-1.5a1.5 1.5 0 0 0 0-2.1l-.9-.9a1.5 1.5 0 0 0-2.1 0z" fill="#e07a5f"/></svg>${supplies(l)}</p>`:''}<p class="muted">About ${l.minutes||60} minutes. You can take a break any time.</p>
       ${l.parentNote?`<details class="pn"><summary>For the grown-up (read first)</summary>${paras(l.parentNote)}</details>`:''}
       <div class="actions"><button class="btn gold" id="next">Let's go →</button></div></div>`;
   }else if(s.t==='explain'){
@@ -1520,6 +1520,6 @@ function holdAll(){if(typeof app!=='undefined')app.querySelectorAll(HOLD_SEL).fo
 for(const n of ['show','showPre']){const f=window[n];if(typeof f==='function')window[n]=function(){const r=f.apply(this,arguments);try{holdAll();}catch(e){}return r;};}
 
 </script>
-<script src="owl.js?v=8"></script>
+<script src="owl.js?v=9"></script>
 </body>
 </html>

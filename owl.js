@@ -43,22 +43,23 @@ const SPK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="c
 
 const CLK='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg>';
 const CSS=`
-.owl-fab{position:fixed;z-index:62;width:${FAB}px;height:${FAB}px;border-radius:50%;border:1px solid rgba(38,59,52,.12);background:#fffaf0;box-shadow:0 4px 14px rgba(38,59,52,.18);padding:3px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s ease,left .22s ease,right .22s ease}
+.owl-fab{position:fixed;z-index:62;width:${FAB}px;height:${FAB}px;border-radius:50%;border:1px solid rgba(38,59,52,.12);background:#fffaf0;box-shadow:0 4px 14px rgba(38,59,52,.18);padding:3px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s ease,left .22s ease,right .22s ease,translate .25s ease,opacity .25s ease}
+.owl-fab.tuck{opacity:.55;translate:calc(var(--tx,1) * 62%) 0}.owl-fab.tuck.l{--tx:-1}
 .owl-fab.drag{cursor:grabbing;transition:none;transform:scale(1.06);box-shadow:0 10px 24px rgba(38,59,52,.24)}
 .owl-fab:active:not(.drag){transform:scale(.94)}
 .owl-fab img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
 .owl-fab:focus-visible,.owl-stage button:focus-visible,.owl-dlg button:focus-visible{outline:3px solid #397653;outline-offset:2px}
-.owl-stage{position:fixed;z-index:61;width:min(330px,calc(100vw - 24px));display:none;flex-direction:column;gap:8px;font:17px/1.45 Figtree,system-ui,sans-serif;color:#263b34}
+.owl-stage{position:fixed;z-index:63;left:0;right:0;bottom:0;margin:0 auto;width:min(560px,100vw);max-height:min(72vh,600px);display:none;flex-direction:column;background:#fffdf8;border-radius:22px 22px 0 0;box-shadow:0 -8px 40px rgba(38,59,52,.22);padding:0 0 calc(12px + env(safe-area-inset-bottom));font:17px/1.45 Figtree,system-ui,sans-serif;color:#263b34;animation:owlUp .24s cubic-bezier(.2,.7,.2,1)}
 .owl-stage.on{display:flex}
-.owl-stage,.owl-stack{pointer-events:none}.owl-stage>*:not(.owl-stack),.owl-b{pointer-events:auto}
-.owl-stage.r{align-items:flex-end}.owl-stage.l{align-items:flex-start}
-.owl-stack{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;width:100%;flex:1 1 auto;min-height:0;overflow:hidden;padding:6px 8px 12px;margin:0 -8px}
-.owl-stage.r .owl-stack{align-items:flex-end}.owl-stage.l .owl-stack{align-items:flex-start}
+@media (min-width:700px){.owl-stage{bottom:16px;border-radius:22px}}
+body.owl-open .owl-fab{opacity:0;pointer-events:none;transform:scale(.8);visibility:hidden}
+.owl-stack{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 16px}.owl-stack>:first-child{margin-top:auto}.owl-stage .owl-b{flex-shrink:0}
+.owl-stage .owl-sh{flex:none}
+.owl-stage .owl-ask{margin:0 12px;width:auto}
 .owl-b{position:relative;max-width:92%;overflow-wrap:anywhere;padding:11px 14px;border-radius:18px;box-shadow:0 4px 16px rgba(38,59,52,.14);transition:filter .3s ease,opacity .3s ease,transform .3s ease,translate .3s ease;transform-origin:bottom}
 .owl-b.owl{background:#fffdf8;border:1px solid rgba(38,59,52,.1)}
 .owl-b.kid{background:#f6ead2;border:1px solid rgba(120,90,40,.12)}
-.owl-stage.r .owl-b.kid{margin-right:36px}.owl-stage.l .owl-b.kid{margin-left:36px}
-.owl-stage.r .owl-b.owl{border-bottom-right-radius:6px}.owl-stage.l .owl-b.owl{border-bottom-left-radius:6px}
+.owl-b{box-shadow:none}.owl-b.owl{align-self:flex-start;background:#eef4ee;border:0;border-bottom-left-radius:6px}.owl-b.kid{align-self:flex-end;border:0;border-bottom-right-radius:6px}
 .owl-b.age1{max-height:5.6em;overflow:hidden}
 .owl-b.age1{transform:scale(.97)}
 .owl-b.age2{display:none}
@@ -97,7 +98,7 @@ const CSS=`
 .owl-row.kid div{background:#f6ead2;border-bottom-right-radius:6px}
 .owl-empty{color:#5b6b64;padding:28px 4px;text-align:center}
 @media (hover:hover) and (pointer:fine){.owl-fab:not(.drag):hover{transform:translateY(-3px) rotate(-4deg);box-shadow:0 10px 22px rgba(30,35,32,.22)}}
-@media (prefers-reduced-motion:reduce){.owl-fab,.owl-b{transition:none}.owl-b.new,.owl-sheet{animation:none}.owl-dots i{animation:none;opacity:.7}}`;
+@media (prefers-reduced-motion:reduce){.owl-fab,.owl-b{transition:none}.owl-fab.tuck{translate:none}.owl-b.new,.owl-sheet,.owl-stage{animation:none}.owl-dots i{animation:none;opacity:.7}}`;
 
 let ac=null,focusT=0,fab,img,stage,stack,input,send,dlg,histBox,K=null,hist=[],lastTopic='',busy=false,session=0,pos=null;
 
@@ -110,15 +111,9 @@ function place(){
   const maxB=Math.max(14,innerHeight-FAB-14), b=Math.min(maxB,Math.max(minBottom(),pos.b));
   const edge='max(12px, env(safe-area-inset-'+(pos.side==='r'?'right':'left')+'))';
   fab.style.top='';fab.style.bottom='max('+b+'px, calc(14px + env(safe-area-inset-bottom)))';
-  fab.style.left=pos.side==='l'?edge:'';fab.style.right=pos.side==='r'?edge:'';
-  stage.classList.toggle('r',pos.side==='r');stage.classList.toggle('l',pos.side==='l');
-  stage.style.left=pos.side==='l'?edge:'';stage.style.right=pos.side==='r'?edge:'';
-  // iPhone keyboard: lift the bubbles above it (visualViewport shrinks, fixed elements do not)
-  const vv=window.visualViewport, kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0, top0=vv?vv.offsetTop:0;
-  const above=Math.max(b+FAB+10,kb+12), room=innerHeight-above-12-top0;
-  if(room>=220){stage.style.bottom=above+'px';stage.style.top='';stage.style.maxHeight=room+'px';}
-  else{const t=Math.max(top0+12,innerHeight-b+10);   // owl dragged near the top: bubbles open below him
-    stage.style.top=t+'px';stage.style.bottom='';stage.style.maxHeight=Math.max(200,innerHeight-kb-t-12)+'px';}
+  fab.style.left=pos.side==='l'?edge:'';fab.style.right=pos.side==='r'?edge:'';fab.classList.toggle('l',pos.side==='l');
+  const vv=window.visualViewport, kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
+  stage.style.bottom=kb>0?kb+'px':'';stage.style.maxHeight=kb>0?Math.max(220,(vv.height-16))+'px':'';
 }
 
 function build(k){
@@ -135,7 +130,7 @@ function build(k){
   input.placeholder=PRE[k]?'Type Soren’s question':'Ask about your lesson';input.setAttribute('aria-label','Your question');
   send=el('button',null,'Ask');send.type='submit';f.append(past,input,send);
   f.onsubmit=e=>{e.preventDefault();ask(k);};
-  stage.append(stack,f);
+  const sh2=el('div','owl-sh'),si=el('img');si.src='art/owl.svg';si.alt='';const st2=el('div');st2.append(el('b',null,'Professor Hoot'),el('span',null,'Ask about this lesson'));const x2=el('button','owl-x','×');x2.type='button';x2.setAttribute('aria-label','Close');x2.onclick=()=>{hideStage();fab.focus();};sh2.append(si,st2,x2);stage.append(sh2,stack,f);
   dlg=el('div','owl-dlg');dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-label','Past chats with Professor Hoot');
   const sh=el('div','owl-sheet'),hd=el('div','owl-sh'),fi=el('img');fi.src='art/owl.svg';fi.alt='';
   const tt=el('div');tt.append(el('b',null,'Past chats'),el('span',null,'Your questions from the last two weeks'));
@@ -150,6 +145,8 @@ function build(k){
 function wire(){
   let down=null,drag=false,timer=0;
   ac=new AbortController();const sig={signal:ac.signal};
+  // owl lane: tuck to the edge while the page scrolls so he never sits on a row being read
+  let tuckT=0;const untuck=()=>{clearTimeout(tuckT);if(fab)fab.classList.remove('tuck');};ac.signal.addEventListener('abort',()=>clearTimeout(tuckT));fab.addEventListener('pointerdown',untuck,sig);addEventListener('scroll',()=>{if(!fab||fab.classList.contains('drag')||(stage&&stage.classList.contains('on')))return;fab.classList.add('tuck');clearTimeout(tuckT);tuckT=setTimeout(()=>fab&&fab.classList.remove('tuck'),900);},{passive:true,signal:ac.signal});
   fab.addEventListener('pointerdown',e=>{if(e.button||down)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};drag=false;fab.setPointerCapture(e.pointerId);});
   fab.addEventListener('pointermove',e=>{
     if(!down||e.pointerId!==down.id)return;
@@ -204,12 +201,12 @@ function showStage(){
   const k=K,tp=topic();
   if(tp!==lastTopic){session++;busy=false;send.disabled=false;hist=[];stack.textContent='';lastTopic=tp;
     const hi=PRE[k]?'Hoo! Hello, Soren. What do you want to know about this lesson?':'Hoo! Hello, '+NAMES[k]+'. Stuck on something? Ask me about this lesson.';
-    stage.classList.add('on');place();bubble('owl',hi,k);
+    fab.classList.remove('tuck');stage.classList.add('on');document.body.classList.add('owl-open');place();bubble('owl',hi,k);
     if(PRE[k]){talk(true);speak(hi);setTimeout(()=>talk(false),2500);}}
-  else{stage.classList.add('on');place();}
+  else{fab.classList.remove('tuck');stage.classList.add('on');document.body.classList.add('owl-open');place();}
   if(!PRE[k]||matchMedia('(pointer:fine)').matches){clearTimeout(focusT);focusT=setTimeout(()=>{if(stage&&stage.classList.contains('on'))input.focus();},50);}
 }
-function hideStage(){clearTimeout(focusT);if(!stage||!stage.classList.contains('on'))return;stage.classList.remove('on');if(window.speechSynthesis)speechSynthesis.cancel();talk(false);}
+function hideStage(){clearTimeout(focusT);if(!stage||!stage.classList.contains('on'))return;stage.classList.remove('on');document.body.classList.remove('owl-open');if(window.speechSynthesis)speechSynthesis.cancel();talk(false);}
 
 /* ---- history box ---- */
 function dayLabel(ts){
@@ -259,7 +256,7 @@ function boot(){
   const k=kid();
   if(k!==built){
     if(fab){if(ac)ac.abort();fab.remove();stage.remove();dlg.remove();fab=stage=dlg=stack=null;hist=[];lastTopic='';busy=false;session++;
-      if(window.speechSynthesis)speechSynthesis.cancel();document.body.classList.remove('owl-on');}
+      if(window.speechSynthesis)speechSynthesis.cancel();document.body.classList.remove('owl-on','owl-open');}
     if(k)build(k);built=k;lastMin=null;
   }
   if(fab){const m=minBottom();if(m!==lastMin){lastMin=m;place();}}   // lift above the lesson pager when one appears

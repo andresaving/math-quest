@@ -284,8 +284,8 @@ function sceneArt(k,acorns,doneToday,opt) {
   const gap=slots>1?180/(slots-1):0,sz=Math.min(1,6.5/slots);
   for(let i=0;i<slots;i++){
     const x=slots>1?50+i*gap:140;
-    art+=C(x,199,13.2*sz,i<count?'#ffebaf':'#efefd7')+nut(x,200,.91*sz,i<count);
-    if(i<count) art+=sparkle(x+9*sz,191,.57*sz,'#e89818');
+    const slot=C(x,199,13.2*sz,i<count?'#ffebaf':'#efefd7')+nut(x,200,.91*sz,i<count)+(i<count?sparkle(x+9*sz,191,.57*sz,'#e89818'):'');
+    art+=i<count?`<g class="slot-ac" style="--i:${i}">${slot}</g>`:slot;
   }
   art+='</g>';
   const label=`${name}'s ${stage}, ${n} acorns, ${count} of ${slots} subjects done today`;
@@ -349,13 +349,18 @@ const ICON={
  worldview:'<circle cx="14" cy="28" r="9" fill="#cdeefe" stroke="#0e7490" stroke-width="3.5"/><circle cx="34" cy="28" r="9" fill="#cdeefe" stroke="#0e7490" stroke-width="3.5"/><path d="M23 27q1-3 2 0M5 26l-3-6M43 26l3-6" stroke="#0e7490" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M10 25l3-3M30 25l3-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M24 4v10M19 9h10" stroke="#ffb72b" stroke-width="3.5" stroke-linecap="round"/>',
  history:'<path d="M8 40V16l5 4 5-8 6 8 6-8 5 8 5-4v24Z" fill="#b45309"/><path d="M8 40V16l5 4 5-8 6 8 6-8 5 8 5-4v24Z" fill="none" stroke="#7c3a0a" stroke-width="2" stroke-linejoin="round"/><path d="M20 40v-9a4 4 0 0 1 8 0v9" fill="#fff6e3"/><rect x="13" y="24" width="4" height="5" rx="1" fill="#fff6e3"/><rect x="31" y="24" width="4" height="5" rx="1" fill="#fff6e3"/><path d="M24 12V4l6 2-6 2" fill="#ffb72b" stroke="#7c3a0a" stroke-width="1.5"/>',
  piano:'<rect x="4" y="18" width="34" height="24" rx="4" fill="#fff" stroke="#14204a" stroke-width="2.5"/><path d="M12.5 18v24M21 18v24M29.5 18v24" stroke="#14204a" stroke-width="2"/><rect x="9.5" y="18" width="6" height="13" rx="1.5" fill="#14204a"/><rect x="26.5" y="18" width="6" height="13" rx="1.5" fill="#14204a"/><path d="M40 4 V16" stroke="#ffb72b" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="37" cy="16.5" rx="4" ry="3" fill="#ffb72b"/><path d="M40 4 q5 2 4 7" stroke="#ffb72b" stroke-width="2.6" fill="none" stroke-linecap="round"/>'};
-const SUBART={math:'svg',writing:'svg',reading:'jpg',bible:'jpg',worldview:'jpg',science:'jpg',history:'jpg'};const CHECK=()=>h('span',{class:'check',html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#17a34a"/><path d="M6.5 12.5l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'});
+const SUBART={math:'svg',piano:'svg',writing:'svg',reading:'jpg',bible:'jpg',worldview:'jpg',science:'jpg',history:'jpg'};const CHECK=()=>h('span',{class:'check',html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#17a34a"/><path d="M6.5 12.5l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'});
 const SUBCOL={math:['#2563eb','#eaf2ff'],reading:['#17b3a1','#e6f9f6'],writing:['#ff6b4a','#fff0ec'],bible:['#7c3aed','#f3ecff'],worldview:['#0e7490','#e3f4f8'],science:['#17a34a','#e8f8ee'],history:['#b45309','#fdf0e1'],piano:['#14204a','#eef1f8']};
 const BLURB={math:'Math Quest',reading:'Read and tell back',writing:'Print your worksheet',bible:'Verse and catechism',worldview:'Seeing life through God\'s Word',science:'Explore God\'s world',history:'Long ago and far away',piano:'Psalter Piano'};
 const SAY={math:'Math! Tap to play.',reading:'Reading time!',writing:'Writing! Print your worksheet.',bible:'Bible and catechism!',worldview:'Worldview! Let\'s see the world through God\'s Word.',science:'Science! Let\'s explore.',history:'History! Let\'s go back in time.',piano:'Piano! Let\'s play.'};
 
 /* ---------- screens ---------- */
 function greeting(){const h_=new Date().getHours();return h_<12?'Good morning':h_<17?'Good afternoon':'Good evening';}
+let vtN=0;function vt(fn,from,toSel){const D=document;if(!D.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return fn();
+  D.querySelectorAll('.scene').forEach(e=>{e.style.viewTransitionName='';});const n=++vtN;let to=null;
+  if(from)from.style.viewTransitionName='kidtree';
+  const t=D.startViewTransition(()=>{if(from)from.style.viewTransitionName='';fn();to=D.querySelector(toSel);if(to)to.style.viewTransitionName='kidtree';});
+  const clean=()=>{if(n===vtN&&to)to.style.viewTransitionName='';};t.finished.then(clean,clean);}
 function picker(){
   clear();history.replaceState(null,'',location.pathname);document.title=SCHOOL;
   const wk=OAK.weekAcorns(),g=C.grove,gp=Math.min(100,Math.round(wk/g.goal*100));
@@ -364,7 +369,7 @@ function picker(){
       h('div',{},h('h1',{},SCHOOL_MARK),h('p',{},SCHOOL))),
     h('p',{class:'who'},greeting()+'. Who\'s at school today?'),
     h('div',{class:'kids'},...Object.entries(KIDS).map(([k,v])=>{const K=OAK.kidOf(OAK.load(),k),st=OAK.stage(OAK.grown(k,K)),D=OAK.today(k),plan=OAK.subjectsFor(k),done=plan.filter(s=>D[s]&&D[s].done).length;
-      return h('button',{class:'kid',style:'--kc:'+v.color,on:{click:()=>school(k)}},h('span',{class:'sr-only'},done+' of '+plan.length+' done today, '),
+      return h('button',{class:'kid','data-k':k,style:'--kc:'+v.color,on:{click:e=>vt(()=>school(k),e.currentTarget.querySelector('.scene'),'.hero-scene')}},h('span',{class:'sr-only'},done+' of '+plan.length+' done today, '),
         scene(k,OAK.grown(k,K),done),
         h('span',{class:'kname'},v.name),
         h('span',{class:'kmeta'},acornPill(OAK.balance(K)),streakPill(OAK.streak(k)),h('span',{class:'stage'},st.name)),
@@ -388,7 +393,7 @@ function school(k){
   tr.addEventListener('click',()=>{tr.classList.remove('shake');void tr.offsetWidth;tr.classList.add('shake');chirp(k);});
   app.className=v.pre?'pre-reader':'';
   appendAll(
-    h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:picker}},ico('back')),h('h1',{},v.name+'\'s day'),h('button',{class:'bal-btn',on:{click:()=>SCHOOL_APP.shop&&SCHOOL_APP.shop(k)}},acornPill(OAK.balance(K)),h('span',{class:'sr-only'},' acorns, open the shop')),streakPill(OAK.streak(k))),
+    h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:()=>vt(picker,document.querySelector('.hero-scene'),'.kid[data-k="'+k+'"] .scene')}},ico('back')),h('h1',{},v.name+'\'s day'),h('button',{class:'bal-btn',on:{click:()=>SCHOOL_APP.shop&&SCHOOL_APP.shop(k)}},acornPill(OAK.balance(K)),h('span',{class:'sr-only'},' acorns, open the shop')),streakPill(OAK.streak(k))),
     h('section',{class:'hero',style:'--kc:'+v.color},tr,h('div',{class:'hero-tx'},
       h('p',{class:'hello'},hello.replace(/!$/,''),v.pre?h('button',{class:'hello-say','aria-label':'Hear it again',on:{click:()=>say(k,hello+(next?' Next up: '+OAK.SUBJ[next].name+'.':''))}},ico('spk')):null),
       h('p',{class:'sub'},st.next?(st.next-OAK.grown(k,K))+' acorns until your tree becomes a '+st.nextName:'Your oak is fully grown'),
@@ -412,6 +417,7 @@ function school(k){
   // acorns earned since this screen was last shown (math and piano finish on their own pages)
   const prev=lastSeen[k];lastSeen[k]=K.acorns;try{sessionStorage.setItem('oakSeen',JSON.stringify(lastSeen));}catch(e){}
   if(prev!=null&&K.acorns>prev)setTimeout(()=>floatGain(K.acorns-prev),350);
+  if(prev!=null&&K.acorns>prev&&done){tr.classList.add('grew');const sa=tr.querySelectorAll('.slot-ac');if(sa.length)sa[sa.length-1].classList.add('land');}
   if(left===0&&!D._seen){const s=OAK.load(),dd=OAK.kidOf(s,k).days[OAK.day()];dd._seen=1;OAK.save(s);setTimeout(()=>celebrate(k),prev!=null&&K.acorns>prev?900:250);}
   say(k,hello+(next?' Next up: '+OAK.SUBJ[next].name+'.':''));
 }
