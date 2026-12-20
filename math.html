@@ -19,6 +19,7 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&text=0123456789&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -399,7 +400,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 @media (prefers-reduced-motion:reduce){.wrap>.card,.hello,.lead,.part.today{animation:none!important}.qhead+.bar i,.phead .bar i{transition:none}}
 @media print{.qhead+.bar i::after{display:none}}
 </style>
-<link rel="stylesheet" href="ui.css?v=4">
+<link rel="stylesheet" href="ui.css?v=6">
 <script src="voice.js?v=2"></script>
 </head>
 <body class="mq">
@@ -913,7 +914,7 @@ function sayable(t){return String(t==null?'':t).replace(/\bAda\b/g,'Aid uh').rep
   .replace(/(\d+)\s*\/\s*(\d+)/g,(m,n,d)=>{const nm={2:'half',3:'third',4:'fourth',5:'fifth',6:'sixth',8:'eighth',10:'tenth'}[d];return nm?`${n} ${nm}${+n>1?'s':''}`:`${n} over ${d}`;}).replace(/(\d)\s*¢/g,'$1 cents').replace(/<|>/g,' ').replace(/\s+/g,' ').trim();}
 function say(t){if(!voiceOn())return;try{OAKVOICE.speak(sayable(t));}catch(e){}}
 function screenSpeech(){const s=L.sc[L.i],l=L.l;
-  if(s.t==='intro')return `${dayName(L.d)}. ${l.title}. ${l.goal||''}. Tap Let's go when you're ready.`;
+  if(s.t==='intro')return `${dayName(L.d)}. ${l.title}. ${l.goal||''}. ${supplies(l)} Tap Let's go when you're ready.`;
   if(s.t==='explain')return `${(l.explain&&l.explain.script)||''} ${l.explain&&l.explain.visual?'Now draw this: '+l.explain.visual:''}`;
   if(s.t==='example'){const st=exSteps(s.e).map(x=>x.say);return L.reveal?(L.reveal>=st.length?`${st[st.length-1]}. The answer is ${s.e.answer}.`:st[L.reveal-1]):`Watch how it's done. ${s.e.problem}`;}
   if(s.t==='watch')return `Watch this short video. ${s.v.why||''} Tap the big play button. When it's over, tap Next.`;
@@ -1324,11 +1325,14 @@ function lhead(label){const pct=Math.round(100*L.i/(L.sc.length-1));
   return`<div class="qhead"><span>${esc(kidName(L.k))} · ${dayName(L.d)}${label?` · ${esc(label)}`:''}</span><span class="hud"><span class="hs">⭐ ${L.g.stars}</span>${L.g.combo>=2?`<span class="hc">🔥 ${L.g.combo}</span>`:''}</span></div><div class="bar"><i style="width:${pct}%"></i></div>${L.sc[L.i].part==='exit'||L.sc[L.i].t==='boss'?bossBar():''}`;}
 function bossBar(){const [e,n]=boss(L.d),hp=L.g.boss,max=(L.l.exitTicket||[]).length;return`<div class="bossbar ${hp?'':'dead'}"><span class="be">${e}</span>${PRE(L.k)?"":`<b>${esc(n)}</b>`}<span class="hearts">${'❤️'.repeat(hp)}${'🖤'.repeat(max-hp)}</span></div>`;}
 const navBack=`<div class="actions noprint"><button class="link" id="lquit">Take a break (it remembers where you are)</button></div>`;
+const SUP_G=/\b(graph|coordinates?|grid|columns?|line (them |it )?up|long division|regroup\w*|borrow\w*|carry\w*|stack\w*|multi-digit|plot\w*)\b/i,SUP_D=/\b(draw|sketch|show your work|on your paper|write it)\b/i,SUP_BIG=/\d{3,}\s*[-+x×÷]\s*\d{2,}|\d{2,}\s*[x×÷]\s*\d{2,}/;
+function supplies(l){if(PRE(L.k))return'';const t=[l.title,l.goal,l.explain&&l.explain.script,l.explain&&l.explain.visual,...['guided','practice','wordProblems','exitTicket'].flatMap(f=>(l[f]||[]).map(p=>p.q))].join(' ');return SUP_G.test(t)?"Don't forget to grab your graphing paper, a sharpened pencil, and an eraser!":"Don't forget to grab some paper, a sharpened pencil, and an eraser!";}
+function qSupply(p){const t=String(p.q||'')+' '+String(p.hint||'');if(SUP_G.test(t)||SUP_BIG.test(String(p.q)))return'Work this one on your graphing paper.';if(SUP_D.test(t))return'Grab your pencil and paper for this one.';return'';}
 function show(){
   if(PRE(L.k))return showPre();
   const s=L.sc[L.i],l=L.l;let h='';
   if(s.t==='intro'){
-    h=`${lhead('')}<div class="card"><p class="qsub">${dayName(L.d)}</p><h2 class="lt">${mt(l.title)}</h2><p class="lead">${mt(l.goal)}</p><p class="muted">About ${l.minutes||60} minutes. You can take a break any time.</p>
+    h=`${lhead('')}<div class="card"><p class="qsub">${dayName(L.d)}</p><h2 class="lt">${mt(l.title)}</h2><p class="lead">${mt(l.goal)}</p>${supplies(l)?`<p class="supply">✏️ ${supplies(l)}</p>`:''}<p class="muted">About ${l.minutes||60} minutes. You can take a break any time.</p>
       ${l.parentNote?`<details class="pn"><summary>For the grown-up (read first)</summary>${paras(l.parentNote)}</details>`:''}
       <div class="actions"><button class="btn gold" id="next">Let's go →</button></div></div>`;
   }else if(s.t==='explain'){
@@ -1358,7 +1362,7 @@ function show(){
   }else if(s.t==='q'){
     const p=s.p,fb=L.fb;
     h=`${lhead(`${s.label} ${s.i+1} of ${s.n}`)}<div class="card qcard">
-      ${s.part==='bonus'?'<div class="bonustag">🍕 Bonus · doesn\'t count, just for fun</div>':''}<div class="qmain ${s.words||String(p.q).length>40?'words':''}">${mt(p.q)}</div>${p.pic?`<div class="ppic">${pic(fb&&p.pic.t==='pizza'?{...p.pic,show:1}:p.pic)}</div>`:''}
+      ${s.part==='bonus'?'<div class="bonustag">🍕 Bonus · doesn\'t count, just for fun</div>':''}${qSupply(p)?`<p class="supply sm">✏️ ${qSupply(p)}</p>`:''}<div class="qmain ${s.words||String(p.q).length>40?'words':''}">${mt(p.q)}</div>${p.pic?`<div class="ppic">${pic(fb&&p.pic.t==='pizza'?{...p.pic,show:1}:p.pic)}</div>`:''}
       ${fb?(fb.ok?`<div class="banner good pop"><b>${fb.self?'Great!':s.part==='exit'?'Hit! 💥':'Yes! ✓'}</b> ${fb.self?'':`<span class="gm">${L.g.last&&L.g.last.pts?`+${L.g.last.pts} ⭐ `:''}${esc(L.g.last&&L.g.last.msg||'')}</span>`} ${fb.self?'':''}${p.sol?`<br><span class="muted">${mt(p.sol)}</span>`:''}</div>`
           :`<div class="banner warn">Not quite. Your answer: <b>${esc(fb.ans)}</b>${L.g.last&&L.g.last.msg?` <span class="gm">${esc(L.g.last.msg)}</span>`:''}<div class="scr" id="scr"><div class="scl" data-say="The answer is ${esc(String(p.a))}.">The answer is <b>${mt(ansShow(p))}</b>.</div>${sents(p.sol).map(t=>`<div class="scl muted" data-say="${esc(t)}">${mt(t)}</div>`).join('')}</div></div>`)
         :`<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="${KIDS[L.k]&&KIDS[L.k].pad&&!p.spell?'numeric':'text'}" placeholder="${p.spell?'Type it in words':p.pic&&p.pic.t==='pizza'?'Type like 3/8':'Type your answer'}">${p.spell?`<p class="spellnote${L.nudge?' warn':''}">⌨️ ${L.nudge?'Use letters, not digits. Like <b>sixty-four</b>, not 64.':'Spell the number in words, like <b>sixty-four</b>.'}</p>`:''}

@@ -8,7 +8,7 @@
   --hair:rgba(30,35,32,.10);--hair2:rgba(30,35,32,.18);
   --accent:#2e6b47;--accent-ink:#245a3b;--accent-soft:#e6efe9;
   --acorn:#82552a;--acorn-soft:#f3ebe1;--margin:#c98478;
-  --sans:'Atkinson Hyperlegible Next',system-ui,-apple-system,sans-serif;
+  --sans:'Figtree','Atkinson Hyperlegible Next',system-ui,-apple-system,sans-serif;
   --book:'Literata',Georgia,serif;
   --ease:cubic-bezier(.22,1,.36,1);
   /* old tokens, remapped so leftover rules fall in line */
@@ -274,8 +274,10 @@ body.oak,body.mq{font:400 17px/1.45 var(--sans);-webkit-font-smoothing:antialias
 .oak .les-head{display:flex;align-items:center;gap:16px;margin-bottom:12px}
 .oak .les-art{flex:none;width:88px;height:88px;border-radius:16px;display:grid;place-items:center}
 .oak .les-art svg{width:64px;height:64px}
-.oak .les-art.has-img{width:112px;height:112px;overflow:hidden;background:#f3efe6}
-.oak .les-art.has-img img{width:100%;height:100%;object-fit:cover;display:block}
+.oak .les-head:has(.has-img){flex-direction:column;align-items:stretch;gap:12px}
+.oak .les-art.has-img{width:100%;height:200px;overflow:hidden;background:#f6f1e7;border-radius:14px}
+.oak .les-art.has-img img{width:200px;height:200px;object-fit:contain;display:block}
+.oak .lesson .pager{position:sticky;bottom:0;z-index:2;background:var(--card,#fff);margin:20px -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--hair);border-radius:0 0 16px 16px}
 .oak .les-head .tag{margin:0 0 4px}.oak .les-head .les-title{margin:0}
 .oak .lesson .read{min-height:9.5em}
 .oak .lesson .read p{font-size:21px;line-height:1.6}
@@ -295,3 +297,6 @@ body.oak,body.mq{font:400 17px/1.45 var(--sans);-webkit-font-smoothing:antialias
 .oak .pause-btn{align-self:flex-start;margin-top:6px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--hair2);background:#fff;color:var(--ink);font:500 15px var(--sans);cursor:pointer}
 .oak .again{margin-bottom:12px}
 .oak .steps .st:not(.now) span{display:none}
+
+.mq .supply{margin:12px 0;padding:10px 14px;border-radius:10px;background:var(--acorn-soft);color:var(--acorn);font:500 16px/1.4 var(--sans)}
+.mq .supply.sm{font-size:14px;padding:6px 12px;margin:0 0 10px;display:inline-block}
