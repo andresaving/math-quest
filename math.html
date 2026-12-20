@@ -1499,6 +1499,6 @@ function holdAll(){if(typeof app!=='undefined')app.querySelectorAll(HOLD_SEL).fo
 for(const n of ['show','showPre']){const f=window[n];if(typeof f==='function')window[n]=function(){const r=f.apply(this,arguments);try{holdAll();}catch(e){}return r;};}
 
 </script>
-<script src="owl.js?v=5"></script>
+<script src="owl.js?v=6"></script>
 </body>
 </html>
