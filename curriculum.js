@@ -106,9 +106,9 @@ function lesson(k,s){
   const rev=st.miss.filter(m=>m.id!==les.id).slice(0,2).map(m=>mk(m,'rev'));
   const qs=[...rev,...lv.q.map(x=>mk(x,'core')),...(lv.ch||[]).map(x=>mk(x,'ch'))];
   const coreN=lv.q.length,chN=(lv.ch||[]).length;let qi=0,first=0,firstCh=0;const body=h('div');
-  const pre=KIDS[k].pre,pages=paras(lv.read,pre?2:3);let pg=0;
+  const pre=KIDS[k].pre,pages=paras(lv.read,pre?1:3);let pg=0;
   const termP=t=>{const p=h('p',{});const re=/\b(called|named)\s+([A-Za-z][A-Za-z]+)/g,STOP=/^(the|a|an|it|him|her|them|us|me|out|up|after|for|on|to|in|this|that|his|its|their|our|by|back|together|upon)$/i;let last=0,m;while((m=re.exec(t))){if(STOP.test(m[2]))continue;p.append(t.slice(last,m.index+m[1].length+1),h('b',{class:'term'},m[2]));last=m.index+m[0].length;}p.append(t.slice(last));return p;};
-  const read=h('div',{class:'read'}),dots=h('span',{class:'pg-dots','aria-hidden':'true'},...pages.map(()=>h('i'))),live=h('span',{class:'sr','aria-live':'polite'});
+  const read=h('div',{class:'read'+(pre?' pre-read':'')}),dots=h('span',{class:'pg-dots','aria-hidden':'true'},...pages.map(()=>h('i'))),live=h('span',{class:'sr','aria-live':'polite'});
   const back=h('button',{class:'pg-btn','aria-label':'Previous page',on:{click:()=>show(pg-1)}},ico('back'));
   const next=h('button',{class:'big gold pg-next',on:{click:()=>pg<pages.length-1?show(pg+1):startQuiz()}},'Next');
   const extras=h('div',{class:'les-extra'},s==='worldview'&&les.verse?h('p',{class:'wv-verse'},les.verse):null,lv.do?h('details',{class:'do'},h('summary',{},'Try it'),h('p',{},lv.do)):null,
@@ -127,7 +127,20 @@ function lesson(k,s){
     back.style.visibility=pg?'visible':'hidden';const lastPg=pg===pages.length-1;next.textContent=lastPg?'I\'m ready for questions':'Next';extras.style.display=lastPg?'':'none';
     if(pages.length<2)dots.style.display='none';
     say(k,(pg===0?les.title+'. ':'')+pages[pg]);}
-  function startQuiz(){document.removeEventListener('keydown',key);pager.remove();card.style.display='none';const again=h('button',{class:'big ghost again'},ico('back'),'Read it again');again.addEventListener('click',()=>{card.style.display='';again.remove();read.innerHTML='';pages.forEach(t=>read.append(termP(t)));card.scrollIntoView({block:'start'});});card.after(again);quiz();window.scrollTo(0,0);}
+  let quizStarted=false;
+  function startQuiz(){
+    document.removeEventListener('keydown',key);pager.remove();card.style.display='none';body.style.display='';
+    const again=h('button',{class:'big ghost again'},ico('back'),'Read it again');
+    again.addEventListener('click',()=>{
+      card.style.display='';again.remove();
+      if(pre){body.style.display='none';card.append(pager);document.addEventListener('keydown',key);show(0);}
+      else{read.innerHTML='';pages.forEach(t=>read.append(termP(t)));}
+      card.scrollIntoView({block:'start'});
+    });
+    body.after(again);
+    if(!quizStarted){quizStarted=true;quiz();}else{const hear=body.querySelector('.q-row .opt-say');if(hear)hear.click();}
+    window.scrollTo(0,0);
+  }
   app.append(card,body);show(0);
   function quiz(){body.innerHTML='';
     if(qi>=qs.length){const pass=first>=Math.ceil(coreN*2/3),bonus=firstCh*2*(OAK.round(k)>1?2:1);
@@ -140,14 +153,23 @@ function lesson(k,s){
           if(msg==='up')alert('Level up! '+KIDS[k].name+' moves to grade '+GRADE[TIERS[TIERS.indexOf(tier)+1]]+' '+OAK.SUBJ[s].name+'.');
           finished(k,s,{pass,pct:coreN?first/coreN:0});})));
       say(k,lv.tell);body.scrollIntoView({behavior:'smooth',block:'start'});return;}
-    const it=qs[qi];let tried=false,locked=false;const PRE_K=!!KIDS[k].pre,pp=PRE_K&&typeof picFor==='function'?it.opts.map(picFor):[],PICS=pp.length&&pp.every(Boolean)&&new Set(pp).size===pp.length?pp:null;const optSay=(oi,o)=>PICS||!PRE_K?o:SHAPES[oi%4].name+': '+o;const readAll=()=>it.q+' '+(PRE_K?it.opts.map((o,oi)=>optSay(oi,o)).join('. '):it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));
-    const opts=h('div',{class:'opts'+(PICS?' pics':PRE_K?' shapes':'')},...it.opts.map((o,oi)=>h('div',{class:'opt-row'},h('button',{class:'opt',on:{click:e=>{
-      if(locked)return;if(o===it.right){locked=true;if(!tried){if(it.kind==='core')first++;else if(it.kind==='ch')firstCh++;}
+    const it=qs[qi];let tried=false,locked=false,heard=null;const PRE_K=!!KIDS[k].pre,pp=PRE_K&&typeof picSvg==='function'?it.opts.map(picSvg):[],PICS=pp.length&&pp.every(Boolean)&&new Set(pp).size===pp.length?pp:null;const optSay=(oi,o)=>PICS||!PRE_K?o:SHAPES[oi%4].name+': '+o;const readAll=()=>it.q+' '+(PRE_K?it.opts.map((o,oi)=>optSay(oi,o)).join('. '):it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));
+    const opts=h('div',{class:'opts'+(PICS?' pics':PRE_K?' shapes':'')},...it.opts.map((o,oi)=>h('div',{class:'opt-row'},h('button',{class:'opt',style:PRE_K&&!PICS?'--marker:'+['59,125,216','232,131,58','63,155,90','139,92,196'][oi%4]:null,'aria-pressed':PRE_K?'false':null,'aria-label':PRE_K?optSay(oi,o):null,on:{click:e=>{
+      if(locked)return;
+      if(PRE_K){
+        const btn=e.currentTarget;
+        if(heard!==btn){
+          if(heard){heard.classList.remove('heard');heard.setAttribute('aria-pressed','false');}
+          heard=btn;btn.classList.add('heard');btn.setAttribute('aria-pressed','true');say(k,optSay(oi,o));return;
+        }
+        btn.classList.remove('heard');btn.setAttribute('aria-pressed','false');heard=null;
+      }
+      if(o===it.right){locked=true;if(!tried){if(it.kind==='core')first++;else if(it.kind==='ch')firstCh++;}
         if(it.kind==='rev'&&!tried)setProg(k,p=>{const st=lvState(p,s,k);st.miss=st.miss.filter(m=>m.q!==it.q);});e.currentTarget.classList.add('ok');tone(880,0,.1,'triangle',.08);setTimeout(()=>{qi++;quiz();},650);}
       else{if(!tried&&it.kind!=='rev')setProg(k,p=>{const st=lvState(p,s,k);if(!st.miss.some(m=>m.q===it.q))st.miss.push({id:les.id,q:it.src.q,a:it.src.a});st.miss=st.miss.slice(-12);});
-        tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);}}}},...(PRE_K?(PICS?[h('span',{class:'opt-pic','aria-hidden':'true'},PICS[oi])]:[h('span',{class:'opt-shape','aria-hidden':'true',html:SHAPES[oi%4].svg})]):[h('span',{class:'opt-n'},String(oi+1))]),h('span',{},o)),PRE_K?h('button',{class:'opt-say','aria-label':'Hear '+o,on:{click:()=>say(k,optSay(oi,o))}},ico('spk')):null)));
+        tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);}}}},...(PRE_K?(PICS?[h('span',{class:'opt-pic','aria-hidden':'true',html:PICS[oi]})]:[h('span',{class:'opt-shape','aria-hidden':'true',html:SHAPES[oi%4].svg})]):[h('span',{class:'opt-n'},String(oi+1))]),h('span',{class:'opt-label'},o)))));
     const tagT=it.kind==='ch'?'Challenge, grade '+(g+1):it.kind==='rev'?'Review':null;
-    body.append(h('div',{class:'card qa'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+((qi+1)/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('div',{class:'q-row'},h('p',{class:'q sm'},it.q),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,readAll())}},ico('spk')):null),opts));
+    body.append(h('div',{class:'card qa lesson-quiz'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+((qi+1)/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('div',{class:'q-row'},h('p',{class:'q sm'},it.q),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,readAll())}},ico('spk')):null),opts));
     say(k,readAll());body.scrollIntoView({behavior:'smooth',block:'start'});
   }
 }

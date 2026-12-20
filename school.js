@@ -399,10 +399,10 @@ function school(k){
       h('button',{class:'big gold',on:{click:()=>{if(OAK.nextRound(k)){say(k,'Second day! Every acorn counts double.');school(k);}}}},'Start Day 2: double acorns')):null,
     h('div',{class:'subjects'},...plan.map(s=>{const r=D[s]||{},fin=!!r.done,[col,tint]=SUBCOL[s],t=OAK.tgt(k,s);
       const tile=h('button',{class:'subj'+(fin?' done':'')+(s===next?' next':''),style:`--sc:${col};--st:${tint}`,on:{click:()=>open(k,s)}},
-        s===next?h('span',{class:'nextup'},'Next'):null,
+        !v.pre&&s===next?h('span',{class:'nextup'},'Next'):null,
         (SUBART[s]?h('span',{class:'ic art'},h('img',{src:'art/sub_'+s+'.'+SUBART[s],alt:'',width:'56',height:'56',decoding:'async'}),fin?CHECK():null):h('span',{class:'ic',html:`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[s]}</svg>`},fin?h('span',{class:'check',html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#17a34a"/><path d="M6.5 12.5l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}):null)),
         h('span',{class:'tx'},h('b',{},OAK.SUBJ[s].name),h('span',{class:'blurb'},fin?(r.passed?'Done'+(r.prompt?' · right on time':''):'Done · try again for +'+OAK.PAY.pass*X):BLURB[s]+' · about '+t.target+' min')),
-        h('span',{class:'pay'+(fin?' got':'')},fin?'✓ +'+(r.acorns||0):'+'+(OAK.PAY.done+OAK.PAY.pass+OAK.PAY.prompt)*X));
+        v.pre?null:h('span',{class:'pay'+(fin?' got':'')},fin?'✓ +'+(r.acorns||0):'+'+(OAK.PAY.done+OAK.PAY.pass+OAK.PAY.prompt)*X));
       if(v.pre){const sp=h('span',{class:'speak',role:'button','aria-label':'Hear '+OAK.SUBJ[s].name,html:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'});
         sp.addEventListener('click',e=>{e.stopPropagation();say(k,SAY[s]);});tile.append(sp);}
       return tile;})),
@@ -565,7 +565,7 @@ function setPw(then){let first=null;pinPad('Choose a parent PIN (4 to 12 digits)
   const hash=await pwHash(pin,salt);if(cancelled())return false;localStorage.setItem(PWK,JSON.stringify({pin:1,salt,hash}));if(then)then();return true;});}
 function parentGate(fn,title){const rec=pwRec();if(!rec||!rec.pin)return setPw(fn); // records without pin:1 came from the short-lived letter password: ask for a PIN instead
   pinPad(title||'Parent PIN',async(pin,ui,cancelled)=>{const hv=await pwHash(pin,rec.salt);if(cancelled())return false;if(hv===rec.hash){fn();return true;}ui.err('That is not the PIN.');return false;});}
-function pwBtn(label,fn,cls='big gold'){return h('button',{class:cls+' pw-btn',on:{click:()=>parentGate(fn,label)}},ico('lock'),label);}
+function pwBtn(label,fn,cls='big gold'){return h('button',{class:cls+' pw-btn',on:{click:()=>parentGate(fn,label)}},ico('lock'),label.startsWith('Parent PIN')?'Ask Mom or Dad':label);}
 function changePw(){const rec=pwRec();if(!rec||!rec.pin)return setPw(()=>alert('PIN saved.'));parentGate(()=>setPw(()=>alert('PIN changed.')),'Current PIN');}
 function settings(){
   clear();

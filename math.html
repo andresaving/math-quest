@@ -400,7 +400,22 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 @media (prefers-reduced-motion:reduce){.wrap>.card,.hello,.lead,.part.today{animation:none!important}.qhead+.bar i,.phead .bar i{transition:none}}
 @media print{.qhead+.bar i::after{display:none}}
 </style>
-<link rel="stylesheet" href="ui.css?v=6">
+<link rel="stylesheet" href="ui.css?v=9">
+<style>
+.mq .pcard .lvbadge small,.mq .pcard .flame small,.mq .pcard .pmeta,.mq .pcard .pmeta span,.mq .pcard .pmeta b,.mq .pcard .pmeta .muted,.mq .pcard .shelf summary,.mq .qhead,.mq .qhead .hs,.mq .phead .hs{font-size:14px}
+.mq .pcard .lvbadge{min-width:60px;min-height:60px}
+.mq .pcard .pinfo{min-width:0;flex:1 1 120px}
+.mq .pcard .pmeta{flex-wrap:wrap;gap:3px 10px;line-height:1.35}
+.mq .parent-footer{display:flex;justify-content:center;margin:24px auto 0;padding-bottom:env(safe-area-inset-bottom)}
+.mq .parent-footer .link{position:static;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:none;border:0;box-shadow:none;color:var(--t3,#66736e);font:500 14px/1.4 var(--sans,system-ui);text-decoration:underline;text-underline-offset:3px}
+.mq .wrap.math-intro{box-sizing:border-box;width:100%;max-width:1100px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.mq .math-intro .card{box-sizing:border-box;width:100%;max-width:100%;padding:20px;margin:0 auto 16px}
+.mq .math-intro .intro-top{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:4px 0 16px}
+.mq .intro-top h1{font:600 22px/1.15 var(--book,Georgia,serif);margin:0;color:var(--t1,#263b34)}
+.mq .intro-top .back-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;text-decoration:none}
+.mq .intro-top .back-btn svg{width:24px;height:24px}
+@media(min-width:700px){.mq .wrap.math-intro{padding-left:24px;padding-right:24px}.mq .intro-top h1{font-size:26px}}
+</style>
 <script src="voice.js?v=2"></script>
 </head>
 <body class="mq">
@@ -1197,7 +1212,7 @@ function showPre(){const s=L.sc[L.i],l=L.l,r=L.reveal=L.reveal||0;let h='',acts=
     else{h+=pad();acts=preBtns(BN.hear,s.hint&&(p.hint||p.hintPic)?BN.hint:'',BN.stuck);}}
   else if(s.t==='done'){const g=L.g,won=(L.score.exit||{}).of&&g.boss===0,ns=(g.newSt||[]).map(stk).filter(Boolean);
     h=`<div class="pbig">${won?'🏆':'⭐️'}</div><div class="earn"><div class="en" data-to="${g.stars}">0</div></div>${ns.length?`<div class="pshow">${ns.map(x=>x[1]).join(' ')}</div>`:''}`;acts=preBtns(BN.hear,'<button class="pb go" id="fin" aria-label="Home">'+ART.home+'</button>');}
-  app.innerHTML=`${head}<div class="card pcardx ${s.t==='q'?'qcard':''} ${s.t==='done'?'celebrate':''}">${h}</div>${acts}${s.t==='done'?'':'<div class="pquit"><button class="pb sm" id="lquit" aria-label="Take a break">'+ART.home+'</button></div>'}`;
+  app.innerHTML=`${s.t==='intro'?mathIntroHeader():''}${head}<div class="card pcardx ${s.t==='q'?'qcard':''} ${s.t==='done'?'celebrate':''}">${h}</div>${acts}${s.t==='done'?'':'<div class="pquit"><button class="pb sm" id="lquit" aria-label="Take a break">'+ART.home+'</button></div>'}`;
   say(preSpeech());
   const q=x=>$(x);
   q('#phear')&&(q('#phear').onclick=()=>say(preSpeech()));
@@ -1240,7 +1255,7 @@ function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
   $('#carDrill').onclick=()=>{location.href='car.html?kid='+k;};
   $('#trainCamp').onclick=()=>{location.href='train.html?kid='+k;};
   $('#mute').onclick=()=>{S.mute=!S.mute;save();homePre(k);};
-  $('#switch').onclick=()=>{location.href='./';};$('#toParent').onclick=parent;window.scrollTo(0,0);}
+  $('#switch').onclick=()=>{location.href='./';};moveParentLink();window.scrollTo(0,0);}
 function sayK(k,t){if(!(KIDS[k]&&KIDS[k].voice&&window.speechSynthesis))return;try{OAKVOICE.speak(sayable(t));}catch(e){}}
 
 /* ---------- who's doing math ---------- */
@@ -1275,7 +1290,7 @@ function home(){
   const bh=$('#blockHouses');if(bh)bh.onclick=()=>{location.href='blocks.html?kid='+k;};
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>startLesson(k,+b.dataset.day));
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{const p=PARTS[+b.dataset.part-1];startRun({title:`Part ${p.n}: ${p.title}`,ids:p.ids,stopRule:true});});
-  $('#toParent').onclick=parent;$('#switch').onclick=()=>{location.href='./';};
+  moveParentLink();$('#switch').onclick=()=>{location.href='./';};
   window.scrollTo(0,0);
 }
 const LOGO=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="mqN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4391"/><stop offset="1" stop-color="#14204a"/></linearGradient><linearGradient id="mqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd772"/><stop offset="1" stop-color="#ffa81a"/></linearGradient></defs><rect width="512" height="512" fill="url(#mqN)"/><circle cx="256" cy="256" r="186" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="10"/><path d="M256 46v26M256 440v26M46 256h26M440 256h26" stroke="#fff" stroke-opacity=".5" stroke-width="8" stroke-linecap="round"/><g class="needle"><g transform="rotate(45 256 256)" fill="#7f95d8"><rect x="232" y="112" width="48" height="288" rx="24"/><rect x="112" y="232" width="288" height="48" rx="24"/></g><path d="M256 78l46 132 132 46-132 46-46 132-46-132-132-46 132-46z" fill="url(#mqG)"/><path d="M256 78l46 132-46 46z" fill="#ff6b4a"/><path d="M256 78l-46 132 46 46z" fill="#ff8f73"/><circle cx="256" cy="256" r="26" fill="#14204a"/><circle cx="256" cy="256" r="11" fill="#fff"/></g></svg>`;
@@ -1321,6 +1336,14 @@ function startLesson(k,d){if(!doneOf(k,d)&&d!==nextDay(k))return home();
 const skey=s=>s?`${s.t}|${s.part||''}|${s.i==null?'':s.i}`:'';
 function savePos(){S.lpos[L.k]={day:L.d,rev:L.l.rev||0,v:L.v||0,i:L.i,key:skey(L.sc[L.i]),score:L.score,g:L.g};save();}
 function go(n){L.i=Math.max(0,Math.min(L.sc.length-1,L.i+n));savePos();show();}
+function moveParentLink(){
+  const button=$('#toParent'),footer=document.createElement('footer');
+  footer.className='parent-footer';button.onclick=parent;footer.append(button);app.append(footer);
+}
+function mathIntroHeader(){
+  return `<header class="top intro-top"><a class="back-btn" href="index.html?kid=${encodeURIComponent(L.k)}" aria-label="Back to school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg></a><h1>${esc(kidName(L.k))}’s Math</h1></header>`;
+}
+new MutationObserver(()=>{app.classList.toggle('math-intro',!!app.querySelector('.intro-top'));}).observe(app,{childList:true});
 function lhead(label){const pct=Math.round(100*L.i/(L.sc.length-1));
   return`<div class="qhead"><span>${esc(kidName(L.k))} · ${dayName(L.d)}${label?` · ${esc(label)}`:''}</span><span class="hud"><span class="hs">⭐ ${L.g.stars}</span>${L.g.combo>=2?`<span class="hc">🔥 ${L.g.combo}</span>`:''}</span></div><div class="bar"><i style="width:${pct}%"></i></div>${L.sc[L.i].part==='exit'||L.sc[L.i].t==='boss'?bossBar():''}`;}
 function bossBar(){const [e,n]=boss(L.d),hp=L.g.boss,max=(L.l.exitTicket||[]).length;return`<div class="bossbar ${hp?'':'dead'}"><span class="be">${e}</span>${PRE(L.k)?"":`<b>${esc(n)}</b>`}<span class="hearts">${'❤️'.repeat(hp)}${'🖤'.repeat(max-hp)}</span></div>`;}
@@ -1332,7 +1355,7 @@ function show(){
   if(PRE(L.k))return showPre();
   const s=L.sc[L.i],l=L.l;let h='';
   if(s.t==='intro'){
-    h=`${lhead('')}<div class="card"><p class="qsub">${dayName(L.d)}</p><h2 class="lt">${mt(l.title)}</h2><p class="lead">${mt(l.goal)}</p>${supplies(l)?`<p class="supply">✏️ ${supplies(l)}</p>`:''}<p class="muted">About ${l.minutes||60} minutes. You can take a break any time.</p>
+    h=`${mathIntroHeader()}${lhead('')}<div class="card"><p class="qsub">${dayName(L.d)}</p><h2 class="lt">${mt(l.title)}</h2><p class="lead">${mt(l.goal)}</p>${supplies(l)?`<p class="supply">✏️ ${supplies(l)}</p>`:''}<p class="muted">About ${l.minutes||60} minutes. You can take a break any time.</p>
       ${l.parentNote?`<details class="pn"><summary>For the grown-up (read first)</summary>${paras(l.parentNote)}</details>`:''}
       <div class="actions"><button class="btn gold" id="next">Let's go →</button></div></div>`;
   }else if(s.t==='explain'){
@@ -1476,5 +1499,6 @@ function holdAll(){if(typeof app!=='undefined')app.querySelectorAll(HOLD_SEL).fo
 for(const n of ['show','showPre']){const f=window[n];if(typeof f==='function')window[n]=function(){const r=f.apply(this,arguments);try{holdAll();}catch(e){}return r;};}
 
 </script>
+<script src="owl.js?v=3"></script>
 </body>
 </html>

@@ -309,3 +309,51 @@ body.oak,body.mq{font:400 17px/1.45 var(--sans);-webkit-font-smoothing:antialias
 .oak .opts.pics .opt{flex-direction:column;justify-content:center;gap:8px;min-height:150px;text-align:center}
 .oak .opt-pic{font-size:64px;line-height:1}
 .oak .opts.pics .opt-say{align-self:center}
+
+/* Storybook answer cards */
+.oak .lesson-quiz .opt-row{min-width:0}
+.oak .lesson-quiz .opt{position:relative;box-sizing:border-box;width:100%;min-width:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.oak .lesson-quiz .opt-label{min-width:0;overflow-wrap:anywhere}
+.oak .lesson-quiz .opt-pic{display:grid;place-items:center;width:84px;height:84px;flex:none;line-height:0}
+.oak .lesson-quiz .opt-pic svg{display:block;width:100%;height:100%}
+.oak .lesson-quiz .opts.pics .opt{min-height:156px;padding:12px 8px;gap:8px;background-color:#fffaf0}
+.oak .lesson-quiz .opts.shapes .opt:not(.bad):not(.ok){background-color:rgba(var(--marker),.055);border-color:rgba(var(--marker),.24)}
+.oak .lesson-quiz .opt-shape{width:58px;height:58px;border-radius:50%;background:rgba(var(--marker),.13);display:grid;place-items:center;flex:none}
+.oak .lesson-quiz .opt-shape svg{display:block;width:44px;height:44px}
+.oak .lesson-quiz .opts .opt.heard{border-color:var(--accent,#397653);box-shadow:inset 0 0 0 2px var(--accent,#397653),0 3px 8px rgba(40,82,59,.12)}
+.oak .lesson-quiz .opts .opt.heard::after{content:'';position:absolute;top:8px;right:8px;width:10px;height:10px;background:var(--accent,#397653);border:2px solid #fff;border-radius:50%}
+.oak .lesson-quiz .opts.pics .opt.ok{background-color:#e1f3e5}
+.oak .lesson-quiz .opts.pics .opt.bad{background-color:#fbe5df}
+.oak .lesson .pre-read p{font:600 clamp(28px,5vw,34px)/1.42 var(--book,Georgia,serif);overflow-wrap:anywhere}
+.oak .lesson .pager{box-sizing:border-box}
+.oak .lesson .pg-dots{flex:0 1 auto;min-width:0;max-width:30%;flex-wrap:wrap;justify-content:center;gap:5px}
+.oak .lesson .pg-next{min-width:0;white-space:normal;line-height:1.25}
+.oak .lesson .pg-btn{flex:none}
+@media(max-width:699px){
+  .oak .kids .kid{grid-template-columns:min(185px,48vw) minmax(0,1fr);column-gap:10px}
+  .oak .kids .kid .scene{width:100%;min-width:0;align-self:center}
+  .oak .kids .kid .kname,.oak .kids .kid .kmeta,.oak .kids .kid .seg{min-width:0}
+  .oak .kids .kid .kmeta{flex-wrap:wrap;gap:5px}
+  .oak .card.lesson,.oak .card.lesson-quiz{box-sizing:border-box;display:flex;flex-direction:column}
+  .oak .card.lesson{min-height:calc(100vh - 84px);min-height:calc(100dvh - 84px)}
+  .oak .card.lesson>.read{flex:1 0 auto}
+  .oak .card.lesson>.pager{position:sticky;bottom:0;flex:none;margin-top:20px}
+  .oak .card.lesson-quiz>.opts{margin-top:24px;flex:none}
+  .oak .card.lesson-quiz>.q-row{margin-bottom:0}
+  .oak .lesson-quiz .opts.shapes .opt{min-height:82px;padding:11px 12px}
+  .oak .lesson-quiz .opts.pics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .oak .lesson-quiz .opts.pics .opt-row:only-child{grid-column:1/-1}
+  .oak .lesson-quiz .opts.pics .opt{font-size:18px}
+  .oak .again{margin:0 0 16px}
+}
+@media(max-width:359px){
+  .oak .kids .kid{grid-template-columns:44vw minmax(0,1fr);column-gap:8px;padding:10px}
+  .oak .lesson-quiz .opt-pic{width:72px;height:72px}
+  .oak .lesson-quiz .opts.pics .opt{min-height:138px;font-size:16px}
+  .oak .lesson .pg-dots{max-width:22%;gap:4px}
+  .oak .lesson .pager{gap:8px}
+}
+@media(min-width:700px){
+  .oak .kids .kid .tree-scene{margin-left:-8px;margin-right:-8px}
+  .oak .kids .kid .tree-scene svg{transform:scale(1.08);transform-origin:50% 50%}
+}
