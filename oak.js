@@ -54,7 +54,7 @@ function finish(k,sub,o={}){
     D._all=1;let b=PAY.allDone;const wd=new Date().getDay();
     if(wd!==0&&wd!==6){K.streak=(K.lastAll===prevSchoolDay())?K.streak+1:1;K.lastAll=dk;K.best=Math.max(K.best||0,K.streak);   // weekend work earns the bonus but never touches the weekday streak
       const cyc=((K.streak-1)%5)+1;if(cyc===3)b+=PAY.streak3;if(cyc===5)b+=PAY.streak5;}
-    D._bonus=b;got+=b;out.allDone=b;out.streak=K.streak;}
+    D._bonus=(D._bonus||0)+b;D._all=b;got+=b;out.allDone=b;out.streak=K.streak;}
   K.acorns+=got;save(s);
   out.acorns=got;out.total=K.acorns;const h=HEAD[k]||0;out.grew=stage(K.acorns+h).i>stage(before+h).i?stage(K.acorns+h):null;
   out.friend=FRIENDS.find(f=>before+h<f[0]&&K.acorns+h>=f[0])||null;
