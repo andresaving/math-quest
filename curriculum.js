@@ -57,14 +57,19 @@ function levelOf(k,s){const{p}=prog(k);return TIERS[lvState(p,s,k).t];}
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((m,n)=>m[0]-n[0]).map(x=>x[1]);
 
 /* ---------- Reading ---------- */
+const SPINE=['#2e6b47','#82552a','#3d5a80','#9a3b3b','#5b4b8a','#2f6f73','#a0672a','#4a5a3a'];
+function shelf(plan,bi,done){const books=plan.books;return h('div',{class:'card shelf-card'},h('p',{class:'tag'},'Your shelf this year'),
+  h('div',{class:'shelf',role:'list'},...books.map((b,i)=>{const fin=done.includes(b.t)||i<bi,cur=i===bi;let hsh=0;for(const ch of b.t)hsh=(hsh*31+ch.charCodeAt(0))>>>0;
+    return h('span',{class:'spine'+(cur?' cur':'')+(fin?' fin':''),role:'listitem',title:b.t,style:'--c:'+SPINE[hsh%SPINE.length]+';height:'+(84+hsh%5*8)+'px','aria-label':b.t+(cur?', reading now':fin?', finished':'')},h('span',{class:'sp-t'},b.t));})),
+  h('p',{class:'hint'},(done.length||bi)+' of '+books.length+' books read'));}
 function reading(k){
   clear();const plan=READING[k],{p}=prog(k),bi=Math.min(p.reading.b,plan.books.length-1),bk=plan.books[bi],c=p.reading.c;
   const tgt=OAK.tgt(k,'reading').target,unit=bk.unit||'chapter';
   const what=bk.ch?(unit==='reading'?'Reading '+c+' of '+bk.ch:'Chapter '+c+' of '+bk.ch):(unit==='poem'?'A few poems':unit==='fable'?'Two fables':'Chapter '+c);
   const how=plan.mode==='self'?'Read it on your own. About '+tgt+' minutes.':KIDS[k].pre?'Snuggle up. Mom or Dad reads it to you.':'Mom or Dad reads it with you. You read a page too!';
   const r=OAK.today(k).reading||{},t0=r.start||Date.now();
-  const clock=h('div',{class:'clock'},'0:00'),bar=h('div',{class:'grow'},h('i'));
-  const tick=()=>{const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');bar.firstChild.style.width=Math.min(100,sec/60/tgt*100)+'%';};
+  const clock=h('div',{class:'clock'},'0:00'),ring=h('span',{class:'ring',html:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="rt"/><circle cx="32" cy="32" r="28" class="rf" pathLength="100" stroke-dasharray="0 100"/></svg>'}),bar={firstChild:{style:{}}};
+  const tick=()=>{const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');const pc=Math.min(100,sec/60/tgt*100);ring.querySelector('.rf').setAttribute('stroke-dasharray',pc.toFixed(1)+' 100');ring.classList.toggle('met',pc>=100);};
   const iv=setInterval(tick,1000);U.onClean(()=>clearInterval(iv));tick();
   const pr=NARRATE[ageOf(k)],day=OAK.dayNum(),qs=[0,1,2].map(i=>pr[(day+i*2)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
   const tell=h('div',{class:'card qa hidden-tell'},h('p',{class:'tag'},'Tell it back'),...qs.map(q=>h('p',{class:'q sm'},q)),
@@ -79,7 +84,8 @@ function reading(k){
   const ready=h('button',{class:'big gold',on:{click:()=>{ready.remove();tell.style.display='';tell.scrollIntoView({behavior:'smooth',block:'start'});say(k,qs.join(' '));}}},KIDS[k].pre?'We read it':'I read it, now tell it back');
   app.append(sheet(k),
     h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
-      h('p',{class:'chap'},what),h('p',{class:'hint'},how),h('div',{class:'clock-row'},clock,h('span',{class:'clock-l'},'reading time, goal '+tgt+' min')),bar),
+      h('p',{class:'chap'},what),h('p',{class:'hint'},how),h('div',{class:'clock-row'},h('span',{class:'ring-wrap'},ring,clock),h('span',{class:'clock-l'},h('b',{},'Reading time'),h('span',{},'Goal '+tgt+' minutes. The ring fills as you read.')))),
+    shelf(plan,bi,p.reading.done||[]),
     ready,tell,
     h('p',{class:'note'},'Book '+(bi+1)+' of '+plan.books.length+(p.reading.done&&p.reading.done.length?' · finished: '+p.reading.done.length:'')));
   app.querySelector('.top h1').textContent='Reading';
@@ -97,12 +103,29 @@ function lesson(k,s){
   const rev=st.miss.filter(m=>m.id!==les.id).slice(0,2).map(m=>mk(m,'rev'));
   const qs=[...rev,...lv.q.map(x=>mk(x,'core')),...(lv.ch||[]).map(x=>mk(x,'ch'))];
   const coreN=lv.q.length,chN=(lv.ch||[]).length;let qi=0,first=0,firstCh=0;const body=h('div');
-  const card=h('div',{class:'card lesson'},h('p',{class:'tag'},'Lesson '+(i+1)+' of '+L.length+', grade '+g+(st.t>home?', above grade':'')),
-    s==='history'?timeline(i,les):s==='worldview'?areaChip(les,i,L):unitChip(i,les,L),h('h2',{class:'les-title'},les.title),KIDS[k].pre?h('button',{class:'listen',on:{click:()=>say(k,lv.read)}},ico('spk'),'Read to me'):null,
-    h('div',{class:'read'},...paras(lv.read,KIDS[k].pre?2:3).map(t=>h('p',{},t))),s==='worldview'&&les.verse?h('p',{class:'wv-verse'},les.verse):null,lv.do?h('details',{class:'do'},h('summary',{},'Try it'),h('p',{},lv.do)):null,
+  const pre=KIDS[k].pre,pages=paras(lv.read,pre?2:3);let pg=0;
+  const termP=t=>{const p=h('p',{});const re=/\b(called|named)\s+([A-Za-z][a-z]+)/g;let last=0,m;while((m=re.exec(t))){p.append(t.slice(last,m.index+m[1].length+1),h('b',{class:'term'},m[2]));last=m.index+m[0].length;}p.append(t.slice(last));return p;};
+  const read=h('div',{class:'read'}),dots=h('span',{class:'pg-dots','aria-hidden':'true'},...pages.map(()=>h('i'))),live=h('span',{class:'sr','aria-live':'polite'});
+  const back=h('button',{class:'pg-btn','aria-label':'Previous page',on:{click:()=>show(pg-1)}},ico('back'));
+  const next=h('button',{class:'big gold pg-next',on:{click:()=>pg<pages.length-1?show(pg+1):startQuiz()}},'Next');
+  const extras=h('div',{class:'les-extra'},s==='worldview'&&les.verse?h('p',{class:'wv-verse'},les.verse):null,lv.do?h('details',{class:'do'},h('summary',{},'Try it'),h('p',{},lv.do)):null,
     les.book?h('p',{class:'parent-note'},'For Mom and Dad: '+les.book.replace(/\s*\(for Mom and Dad\)/i,'')):null);
-  const go=h('button',{class:'big gold',on:{click:()=>{go.remove();quiz();}}},'I\'m ready for questions');
-  app.append(card,go,body);say(k,les.title+'. '+lv.read);
+  const pager=h('div',{class:'pager'},back,dots,live,next);
+  const card=h('div',{class:'card lesson'},
+    h('div',{class:'les-head'},h('span',{class:'les-art',style:'background:'+(U.SUBCOL&&U.SUBCOL[s]?U.SUBCOL[s][1]:'#eef2ee'),html:'<svg viewBox="0 0 48 48" aria-hidden="true">'+(U.ICON?U.ICON[s]:'')+'</svg>'}),
+      h('div',{},h('p',{class:'tag'},'Lesson '+(i+1)+' of '+L.length+', grade '+g+(st.t>home?', above grade':'')),h('h2',{class:'les-title'},les.title))),
+    s==='history'?timeline(i,les):s==='worldview'?areaChip(les,i,L):unitChip(i,les,L),
+    pre?h('button',{class:'listen',on:{click:()=>say(k,pages[pg])}},ico('spk'),'Read to me'):null,
+    read,extras,pager);
+  const key=e=>{if(e.key==='ArrowRight'&&pg<pages.length-1)show(pg+1);else if(e.key==='ArrowLeft'&&pg>0)show(pg-1);};
+  document.addEventListener('keydown',key);U.onClean(()=>document.removeEventListener('keydown',key));
+  function show(n){pg=Math.max(0,Math.min(pages.length-1,n));read.innerHTML='';const p=termP(pages[pg]);p.className='pg-in';read.append(p);
+    [...dots.children].forEach((d,j)=>d.className=j===pg?'on':j<pg?'past':'');live.textContent='Page '+(pg+1)+' of '+pages.length;
+    back.style.visibility=pg?'visible':'hidden';const lastPg=pg===pages.length-1;next.textContent=lastPg?'I\'m ready for questions':'Next';extras.style.display=lastPg?'':'none';
+    if(pages.length<2)dots.style.display='none';
+    say(k,(pg===0?les.title+'. ':'')+pages[pg]);}
+  function startQuiz(){document.removeEventListener('keydown',key);pager.remove();quiz();}
+  app.append(card,body);show(0);
   function quiz(){body.innerHTML='';
     if(qi>=qs.length){const pass=first>=Math.ceil(coreN*2/3),bonus=firstCh*2*(OAK.round(k)>1?2:1);
       body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},first+' of '+coreN+' right on the first try.'+(chN?' Challenge: '+firstCh+' of '+chN+(bonus?' (+'+bonus+' acorns)':'')+'.':'')),

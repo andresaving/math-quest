@@ -298,7 +298,7 @@ function school(k){
   appendAll(
     h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:picker}},ico('back')),h('h1',{},v.name+'\'s day'),h('button',{class:'bal-btn','aria-label':'Acorn shop',on:{click:()=>SCHOOL_APP.shop&&SCHOOL_APP.shop(k)}},acornPill(OAK.balance(K))),streakPill(OAK.streak(k))),
     h('section',{class:'hero',style:'--kc:'+v.color},tr,h('div',{class:'hero-tx'},
-      h('p',{class:'hello'},hello.replace(/!$/,'')),
+      h('p',{class:'hello'},hello.replace(/!$/,''),v.pre?h('button',{class:'hello-say','aria-label':'Hear it again',on:{click:()=>say(k,hello+(next?' Next up: '+OAK.SUBJ[next].name+'.':''))}},ico('spk')):null),
       h('p',{class:'sub'},st.next?(st.next-OAK.grown(k,K))+' acorns until your tree becomes a '+st.nextName:'Your oak is fully grown'),
       h('div',{class:'grow','aria-label':'Tree growth'},h('i',{style:'width:'+pct+'%'})),
       h('div',{class:'seg lg'},...plan.map(s=>h('i',{class:D[s]&&D[s].done?'on':''}))),
@@ -379,7 +379,7 @@ function bible(k){
   let idx=0,knew=0;
   const body=h('div');app.append(sheet(k),body);app.querySelector('.top h1').textContent='Bible & Catechism';
   const step=()=>{body.innerHTML='';if(idx>=items.length){const pass=knew>=Math.ceil(items.length*0.8);body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'BIBLE & CATECHISM'),h('p',{class:'q sm'},knew+' of '+items.length+' ready. Say them for Mom or Dad.'),pwBtn('Parent PIN: finish',()=>{kc.box=box;saveC();finished(k,'bible',{pass});})));return;}
-    const it=items[idx];const prog=h('div',{class:'prog'},h('i',{style:'width:'+(idx/items.length*100)+'%'}));
+    const it=items[idx];const prog=h('div',{class:'steps'},...items.map((x,j)=>h('span',{class:'st'+(j<idx?' did':j===idx?' now':'')},h('i',{},j<idx?'\u2713':String(j+1)),h('span',{},x.t==='verse'?'Verse':'Q'+(x.i+1)))));
     if(it.t==='verse'){
       const words=C.verse.text.split(/\s+/);
       if(KIDS[k].pre||!words.some(w=>w.replace(/\W/g,'').length>3)){body.append(prog,h('div',{class:'card qa'},h('p',{class:'tag'},'Memory verse, '+C.verse.ref),h('p',{class:'q'},'Say the verse with Mom or Dad.'),
@@ -390,10 +390,10 @@ function bible(k){
       const blanks=[...words.keys()].filter(i=>words[i].replace(/\W/g,'').length>3).sort(()=>Math.random()-.5).slice(0,Math.min(k==='cady'?4:3,words.length));
       const filled={};let miss=0;
       const line=h('p',{class:'verse'}),chips=h('div',{class:'chips'});
-      const draw=()=>{line.innerHTML='';words.forEach((w,i)=>{line.append(blanks.includes(i)?h('span',{class:'blank'+(filled[i]?' ok':'')},filled[i]?w:'____'):w,' ');});
+      const draw=()=>{line.innerHTML='';words.forEach((w,i)=>{line.append(blanks.includes(i)?h('span',{class:'blank'+(filled[i]?' ok':'')},filled[i]?w:'\u00a0'):w,' ');});
         if(blanks.every(i=>filled[i]))setTimeout(()=>{if(!miss)knew++;idx++;step();},900);};
       (()=>{const W=x=>words[x].replace(/[^\w']/g,'').toLowerCase(),ord=blanks.slice().sort((a,b)=>a-b).map(W),same=a=>a.every((v,j)=>W(v)===ord[j]);let sh=blanks.slice().sort(()=>Math.random()-.5);for(let t=0;t<12&&sh.length>1&&same(sh);t++)sh.sort(()=>Math.random()-.5);if(sh.length>1&&same(sh)){const r=sh.slice().reverse();if(!same(r))sh=r;}return sh;})().forEach(i=>chips.append(h('button',{class:'chip',on:{click:e=>{const nx=blanks.filter(j=>!filled[j]).sort((a,b)=>a-b)[0];const norm=x=>words[x].replace(/[^\w']/g,'').toLowerCase();if(nx!=null&&norm(nx)===norm(i)){filled[nx]=1;e.target.disabled=true;e.target.classList.add('ok');draw();}else{miss++;e.target.classList.add('bad');setTimeout(()=>e.target.classList.remove('bad'),400);}}}},words[i].replace(/[^\w']/g,''))));
-      body.append(prog,h('div',{class:'card qa'},h('p',{class:'tag'},'Memory verse, '+C.verse.ref),h('p',{class:'q'},'Tap the missing words in order.'),line,chips));draw();return;}
+      body.append(prog,h('div',{class:'card qa'},h('p',{class:'tag'},'Memory verse, '+C.verse.ref),h('p',{class:'q'},'Tap the missing words in order.'),line,chips),h('button',{class:'big ghost',style:'margin-top:12px',on:{click:()=>window.OAKVOICE&&OAKVOICE.speak(C.verse.text+'. '+C.verse.ref)}},ico('spk'),'Hear the verse'));draw();return;}
     const[q,a]=WSC[it.i];let shown=false;
     const ans=h('p',{class:'a hidden'},a);
     const btns=h('div',{class:'row2'});
@@ -492,7 +492,7 @@ function settings(){
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:changePw}},'Change parent PIN'),h('p',{class:'note'},'Math Quest and Psalter Piano keep their own progress; this page only sets the school day.'));
 }
 
-window.SCHOOL_APP={ico,pwBtn,changePw,picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};
+window.SCHOOL_APP={ico,ICON,SUBCOL,pwBtn,changePw,picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};
 const qk=new URLSearchParams(location.search).get('kid');
 const boot=()=>{if(qk&&KIDS[qk])school(qk);else picker();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.addEventListener('pageshow',e=>{if(e.persisted){const k=new URLSearchParams(location.search).get('kid');if(k&&KIDS[k])school(k);}});
