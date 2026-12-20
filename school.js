@@ -325,7 +325,7 @@ function chirp(k){if(k==='ada'){tone(2200,0,.08,'sine',.06);tone(2700,.1,.1,'sin
 function marimba(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.12,.35,'triangle',.14));}
 function celebrate(k){
   const v=KIDS[k],K=OAK.kidOf(OAK.load(),k),D=OAK.today(k),plan=OAK.subjectsFor(k);
-  const rows=[['Subjects finished',plan.reduce((a,s)=>a+((D[s]&&D[s].done)?OAK.PAY.done:0),0)],['Done well',plan.reduce((a,s)=>a+((D[s]&&D[s].passed)?OAK.PAY.pass:0),0)],['Right on time',plan.reduce((a,s)=>a+((D[s]&&D[s].prompt)?OAK.PAY.prompt:0),0)],['All-done bonus',D._all||0],['Jobs done',(D._bonus||0)-(D._all||0)]].filter(r=>r[1]);
+  const rows=[['Subjects finished',plan.reduce((a,s)=>a+((D[s]&&D[s].done)?OAK.PAY.done:0),0)],['Done well',plan.reduce((a,s)=>a+((D[s]&&D[s].passed)?OAK.PAY.pass:0),0)],['Right on time',plan.reduce((a,s)=>a+((D[s]&&D[s].prompt)?OAK.PAY.prompt:0),0)],['All-done bonus',D._allB!=null?D._allB:(D._all?(D._bonus||0):0)],['Jobs done',D._allB!=null?(D._bonus||0)-D._allB:(D._all?0:(D._bonus||0))]].filter(r=>r[1]);
   const total=rows.reduce((a,r)=>a+r[1],0);
   const shower=h('div',{class:'shower','aria-hidden':'true'},...Array.from({length:18},(_,i)=>h('span',{style:`left:${(i*53)%100}%;animation-delay:${(i%6)*.12}s;animation-duration:${2+(i%4)*.3}s`,html:i%3?ACORN:'<svg viewBox="0 0 24 24"><path d="M12 2c-5 3-7 9-4 15 2 3 5 4 6 5 2-6 4-13-2-20z" fill="#4eb878"/></svg>'})));
   const close=()=>{m.remove();};
