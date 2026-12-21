@@ -27,9 +27,11 @@ const GOALAT=[7,14,16,19,22];
 /* ---------- state ---------- */
 const SK='pp1';
 let S;try{S=JSON.parse(localStorage.getItem(SK))||{};}catch(e){S={};}
-S.kids=S.kids||{};S.input=S.input||'mic';
+S.kids=S.kids||{};S.input='mic'; // real piano only: the app listens, there are no tap keys
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}};
-const K=k=>(S.kids[k]=S.kids[k]||{start:1,done:{},stars:0,streak:0,last:'',tries:{},hymns:{}});
+// default starting units
+const START={cady:6,ada:4};
+const K=k=>{const x=S.kids[k]=S.kids[k]||{start:START[k]||1,done:{},stars:0,streak:0,last:'',tries:{},hymns:{}};if(!x.placed&&!Object.keys(x.done||{}).length&&(x.start||1)===1&&(START[k]||1)>1){x.start=START[k];}x.placed=1;return x;};
 let kid=null;
 function nextLesson(k){const s=K(k);for(const[u,, ,days] of UNITS){if(u<(s.start||1))continue;if(u>READY)return{u,d:1,locked:true};for(let d=1;d<=days;d++)if(!(s.done[u+'.'+d]>=PASS))return{u,d};}return{u:22,d:20,locked:true};}
 function unitPct(k,u){const s=K(k),days=UNITS[u-1][3];if(u<(s.start||1))return 1;let n=0;for(let d=1;d<=days;d++)if(s.done[u+'.'+d]>=PASS)n++;return n/days;}
@@ -216,13 +218,15 @@ function buildDay(u,d){
 }
 
 /* ---------- screens ---------- */
-function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='on')Object.entries(v).forEach(([ev,fn])=>e.addEventListener(ev,fn));else if(k==='html')e.innerHTML=v;else if(v!==false&&v!=null)e.setAttribute(k,v);}kids.flat().forEach(c=>{if(c==null||c===false)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
+function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='on')Object.entries(v).forEach(([ev,fn])=>e.addEventListener(ev,fn));else if(k==='html')e.innerHTML=v;else if(v!==false&&v!=null)e.setAttribute(k,v);}kids.flat().forEach(c=>{if(c==null||c===false)return;e.appendChild(typeof c==='string'?document.createTextNode(c.replace(EMO,'')):c);});return e;}
+// Oak Tree style: no emoji in the interface (keeps music signs like ♯ ♭ and ✓)
+const EMO=/(?:[\u{1F300}-\u{1FAFF}]|[\u2699\u23F1\u2B50\u270C\u25B6\u2328\u23ED])\uFE0F?\s?/gu;
 let cleanup=[],GEN=0;function clear(){GEN++;hush();muteUntil=0;cleanup.forEach(f=>{try{f();}catch(e){}});cleanup=[];app.innerHTML='';window.scrollTo(0,0);}
 function later(fn,ms){const g=GEN;const id=setTimeout(()=>{if(g===GEN)fn();},ms);cleanup.push(()=>clearTimeout(id));return id;}
 
 function home(){
   clear();kid=null;if(ear.on)ear.stop();
-  app.append(h('div',{class:'top'},h('div',{class:'logo','aria-hidden':'true'},'🎹'),h('h1',{},'Psalter Piano'),h('button',{class:'icon-btn','aria-label':'Grown-up settings',on:{click:settings}},'⚙️')),
+  app.append(h('div',{class:'top'},h('h1',{},'Psalter Piano'),h('button',{class:'icon-btn','aria-label':'Grown-up settings',on:{click:settings},html:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'})),
     h('p',{class:'sub',style:'text-align:left;font-size:17px'},'Learn to play the Trinity Psalter Hymnal, one little step a day. Who is playing?'),
     h('div',{class:'kids'},...Object.entries(KIDS).map(([k,v])=>{const n=nextLesson(k);return h('button',{class:'kid',on:{click:()=>{kid=k;map();}}},h('span',{class:'av'},v.av),v.name,h('small',{},n.locked?'All ready lessons done!':'Unit '+n.u+' · Day '+n.d));})),
     h('p',{class:'note',style:'margin-top:16px'},'Pick a name to open lessons and the hymn library.'));
@@ -230,17 +234,17 @@ function home(){
 function map(){
   clear();const s=K(kid),n=nextLesson(kid),U=UNITS[n.u-1];
   const goalOn=GOALAT.map(u=>unitPct(kid,u)>=1);
-  app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:()=>{if(qk)location.href='../?kid='+kid;else home();}}},'←'),h('h1',{},KIDS[kid].name),h('span',{class:'pill'},'⭐ '+(s.stars||0)),h('span',{class:'pill'},'🔥 '+(s.streak||0))),
+  app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:()=>{if(qk)location.href='../?kid='+kid;else home();}}},'←'),h('h1',{},KIDS[kid].name),h('span',{class:'pill'},(s.stars||0)+' stars'),h('span',{class:'pill'},(s.streak||0)+'-day streak')),
     h('div',{class:'card'},
-      h('div',{class:'tag'},n.locked?'NEXT UP':'TODAY · UNIT '+n.u+' · DAY '+n.d),
-      h('h2',{style:'font-size:26px;margin:4px 0 2px'},n.locked?'More lessons are on the way':U[4]+' '+U[1]),
+      h('div',{class:'tag'},n.locked?'Next up':'Today: unit '+n.u+', day '+n.d),
+      h('h2',{style:'font-size:26px;margin:4px 0 2px'},n.locked?'More lessons are on the way':U[1]),
       h('p',{class:'sub',style:'text-align:left;margin:0 0 12px'},n.locked?'Practice psalter tunes in the Hymn library meanwhile.':U[2]),
       n.locked?h('button',{class:'big gold',on:{click:library}},'📖 Hymn library'):h('button',{class:'big gold',on:{click:()=>startLesson(n.u,n.d)}},'▶ Start today\'s lesson'),
       h('div',{class:'goal'},...GOALS.map((g,i)=>h('span',{class:goalOn[i]?'on':''},(goalOn[i]?'✓ ':'')+g)))),
     h('div',{class:'grid2',style:'margin-top:12px'},h('button',{class:'big ghost',on:{click:library}},'📖 Hymns'),h('button',{class:'big ghost',on:{click:()=>micCheck(map)}},'🎤 Mic check')),
     h('div',{class:'ladder'},...UNITS.map(([u,t,sub,days,ic])=>{const p=unitPct(kid,u),now=u===n.u&&!n.locked,lock=u>READY||(u>n.u);
       return h('button',{class:'unit'+(p>=1?' done':'')+(now?' now':'')+(lock?' lock':''),disabled:lock?'':false,'aria-label':'Unit '+u+' '+t,on:{click:()=>{if(!lock)unitDays(u);}}},
-        h('span',{class:'n'},p>=1?'✓':String(u)),h('span',{class:'t'},h('b',{},ic+' '+t),h('span',{},u>READY?'Coming soon · '+sub:sub+' · '+days+' days'),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(p*100)+'%'}))));})));
+        h('span',{class:'n'},p>=1?'✓':String(u)),h('span',{class:'t'},h('b',{},t),h('span',{},u>READY?'Coming soon: '+sub:sub+', '+days+' days'),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(p*100)+'%'}))));})));
 }
 function unitDays(u){
   clear();const U=UNITS[u-1],s=K(kid);
@@ -257,14 +261,14 @@ function settings(){
   m.append(h('div',{class:'card'},h('h2',{},'Grown-ups'),
     h('p',{class:'sub',style:'text-align:left'},'Placement: kids who already read music can skip ahead.'),kidSel,h('div',{style:'height:8px'}),unitSel,
     h('div',{style:'height:10px'}),h('button',{class:'big',on:{click:()=>{K(kidSel.value).start=+unitSel.value;save();close();kid?map():home();}}},'Save placement'),
-    h('div',{class:'seg'},h('button',{class:S.input==='mic'?'on':'',on:{click:()=>{S.input='mic';save();close();}}},'🎤 Listen to piano'),h('button',{class:S.input==='touch'?'on':'',on:{click:()=>{S.input='touch';save();if(ear.on)ear.stop();close();}}},'👆 Touch keys')),
+    h('p',{class:'note'},'Kids play on the real piano. The app listens through the microphone.'),
     h('div',{class:'seg'},h('button',{class:S.voice!==false?'on':'',on:{click:()=>{S.voice=true;save();close();}}},'🔊 Voice for Soren'),h('button',{class:S.voice===false?'on':'',on:{click:()=>{S.voice=false;save();close();}}},'🔇 No voice')),
     h('button',{class:'big ghost',on:{click:close}},'Close')));
   document.body.append(m);
 }
 async function ensureEar(){
   if(S.input!=='mic')return true;if(ear.on)return true;
-  try{await ear.start();return true;}catch(e){S.input='touch';save();alert('The microphone is off, so I switched to touch keys. A grown-up can allow the mic in Settings → Safari → Microphone.');return false;}
+  try{await ear.start();return true;}catch(e){alert('I need the microphone to hear your piano. A grown-up can allow it in Settings, Safari, Microphone.');return false;}
 }
 function micCheck(back){
   clear();
@@ -300,7 +304,7 @@ function step(){
   const result=(right,total,extra={})=>{if(scored){LS.right+=right;LS.total+=total;}post(Object.assign({kind:'piano',unit:LS.u,day:LS.d,part:sec,item:it.t,right,of:total},extra));};
   RUN[it.t](it,body,fb,{next,result,scored,sec});
 }
-function earBar(){const lv=h('i'),el=h('div',{class:'ear'},S.input==='mic'?'🎤 Listening':'👆 Tap the keys',S.input==='mic'?h('div',{class:'meter'},lv):null);
+function earBar(){const lv=h('i'),el=h('div',{class:'ear'},S.input==='mic'?'🎤 Listening':'🎤 Listening',S.input==='mic'?h('div',{class:'meter'},lv):null);
   if(S.input==='mic'){const iv=setInterval(()=>{lv.style.width=Math.min(100,ear.level*1500)+'%';},80);cleanup.push(()=>clearInterval(iv));}return el;}
 const RUN={
   teach(it,body,fb,{next}){
@@ -311,14 +315,14 @@ const RUN={
     body.append(c,h('div',{class:'foot'},h('button',{class:'big',on:{click:next}},'Got it →')));say(it.h+'. '+it.body);
   },
   key(it,body,fb,{next,result,scored}){
-    const kb=keyboard(48,84,{hl:it.hint||!scored?it.hl:null,touch:S.input==='touch'});
-    body.append(h('p',{class:'prompt'},it.prompt),h('div',{class:'card'},kb,earBar()));say(it.prompt);
+    const kb=keyboard(48,84,{hl:it.hint||!scored?it.hl:null});const showMap=it.hint||!scored;if(!showMap)kb.style.display='none';
+    body.append(h('p',{class:'prompt'},it.prompt),h('p',{class:'note'},'Play it on your piano.'),h('div',{class:'card'},kb,earBar()));say(it.prompt);
     let miss=0,done=false;
     const ok=st=>{const m=st.best,n=it.need;if(n.lo)return m<=55;if(n.hi)return m>=72;if(n.pc)return n.pc.includes(((m%12)+12)%12);if(n.midi)return n.midi.includes(m)||(!st.virtual&&n.midi.some(x=>heard(st,x)==='yes'));return false;};
     const off=onPlay(st=>{if(done)return;const good=ok(st);
       if(good&&(st.conf>=1.08||st.virtual)){done=true;kb.mark(st.best,'ok');fb.className='fb ok';fb.textContent=pick(['Yes! ','Got it! ','Nice! '])+'✓';result(miss?0:1,1);later(next,800);}
       else if(!good&&(st.virtual||(st.conf>=1.8&&!st.echo))){miss++;kb.mark(st.best,'bad');fb.className='fb bad';fb.textContent='Not that one, try again';
-        if(miss>=2&&it.hl){it.hl.forEach(m=>{const k=kb.querySelector('[data-m="'+m+'"]');if(k)k.classList.add('hl');});}}});
+        if(miss>=2&&it.hl){kb.style.display='';it.hl.forEach(m=>{const k=kb.querySelector('[data-m="'+m+'"]');if(k)k.classList.add('hl');});}}});
     cleanup.push(off);
   },
   name(it,body,fb,{next,result}){
@@ -336,9 +340,9 @@ const RUN={
     const marks={};let i=0,miss=0,right=0,firstTry=true,done=false;
     const m=h('div',{class:'music'});
     const all=parts.flatMap(p=>p.notes.map(n=>n[2])), lo=Math.min(...all), hi=Math.max(...all);
-    const kLo=lo-(lo%12)-(lo%12<2?0:0), kHi=Math.max(kLo+12,hi+((12-hi%12)%12)+(isBlack(hi)?1:0));const kb=keyboard(kLo,kHi,{touch:S.input==='touch',labels:it.hint?[kLo]:null});
+    const kLo=lo-(lo%12)-(lo%12<2?0:0), kHi=Math.max(kLo+12,hi+((12-hi%12)%12)+(isBlack(hi)?1:0));const kb=keyboard(kLo,kHi,{labels:it.hint?[kLo]:null}); // never shown: they read the staff and play the real piano
     const title=it.title?h('div',{class:'tag',style:'text-align:center;margin-bottom:6px'},it.title):null;
-    body.append(...[h('p',{class:'prompt'},it.hint?'Play along. The blue note is next.':'Read it and play it'),title,m,kb,earBar(),
+    body.append(...[h('p',{class:'prompt'},it.hint?'Play along. The blue note is next.':'Read it and play it'),title,m,earBar(),
       h('div',{class:'foot'},h('button',{class:'big ghost',on:{click:()=>playNotes(parts.flatMap(p=>p.notes).sort((a,b)=>a[0]-b[0]),76)}},'🔊 Listen'),h('button',{class:'big ghost',on:{click:()=>{if(!done){miss++;firstTry=false;advance(false);}}}},'Skip note ⏭'))].filter(Boolean));
     const render=()=>{ST.draw(m,{grand:it.grand,clef:it.clef||parts[0].clef,ks:it.ks||0,ts:it.ts||'4/4',pk:it.pk||0,parts,labels:it.labels||it.hint,width:Math.min(m.clientWidth||360,860),marks,cur:i<ev.length?{p:ev[i].ns[0].pi,i:ev[i].ns[0].ni}:null});
       kb.querySelectorAll('.hl').forEach(k=>k.classList.remove('hl'));if((it.hint||miss>=2)&&i<ev.length&&!firstTry||it.hint&&i<ev.length)ev[i].ns.forEach(n=>{const k=kb.querySelector('[data-m="'+n.m+'"]');if(k)k.classList.add('hl');});};
@@ -389,7 +393,7 @@ function finish(){
   if(s.last!==today()){const y=new Date(Date.now()-864e5);s.streak=s.last===(y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate())?(s.streak||0)+1:1;s.last=today();}
   try{if(window.OAK)OAK.finish(kid,'piano',{pass,pct});}catch(e){}
   save();post({kind:'pianoDone',unit:LS.u,day:LS.d,title:LS.title,right:LS.right,of:LS.total,pct:Math.round(pct*100),passed:pass,mins:Math.round((Date.now()-LS.t0)/6e4),tries:s.tries[key]});
-  app.append(h('div',{class:'card done-card'},h('div',{class:'tag'},'UNIT '+LS.u+' · DAY '+LS.d),h('h2',{style:'font-size:28px'},LS.title),
+  app.append(h('div',{class:'card done-card'},h('div',{class:'tag'},'Unit '+LS.u+', day '+LS.d),h('h2',{style:'font-size:28px'},LS.title),
     h('div',{class:'score'},Math.round(pct*100)+'%'),h('div',{class:'stars','aria-label':stars+' stars'},'★'.repeat(stars)+'☆'.repeat(3-stars)),
     h('p',{class:'sub'},pass?'You passed! Tomorrow: the next day.':'Almost! You need 80%. Try again: you\'ll get new music.'),
     h('div',{class:'foot'},pass?null:h('button',{class:'big gold',on:{click:()=>startLesson(LS.u,LS.d)}},'↻ Try again'),h('button',{class:'big'+(pass?' gold':' ghost'),on:{click:map}},pass?'Done ✓':'Later'))));
