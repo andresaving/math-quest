@@ -998,7 +998,7 @@ const passOf=(k,d,rec)=>rec&&(d<(GATE_FROM[k]||0)||pctOf(rec.score)>=PASS);
 /* Progress lives on each device, so a new phone or tablet would start a kid at Day 1 (Dec 12: the iPhone sent Cady back to Day 1).
    PASSED is every day each kid has passed in Dad's log (curriculum v2). Any device counts those days as done.
    Claude refreshes it from the log at each math assessment. */
-const PASSED={cady:13,ada:4,soren:10};
+const PASSED={cady:14,ada:4,soren:10};
 const doneOf=(k,d)=>{const r=triedOf(k,d);if(passOf(k,d,r))return r;return Number.isInteger(+d)&&+d<=(PASSED[k]||0)?{logged:1}:null;};
 const dayName=d=>Number.isInteger(+d)?`Day ${d}`:'Review';
 function nextDay(k){return days(k).find(d=>!doneOf(k,d))||null;}
@@ -1167,6 +1167,11 @@ function pizzaPic(p){const n=Math.max(2,Math.min(+p.n||8,12)),a=Math.min(+p.a||0
     return`<div class="pz">${L1}<b>${sign}</b>${L2}<b>=</b>${R1}</div>`;}
   if(op==='miss'){L1=pizzaSVG(n,F(a,'a'),fr(a));L2=sh?pizzaSVG(n,F(n-a,'b',a),fr(n-a),'seq'):pizzaSVG(n,F(n-a,'q',a),'?');R1=pizzaSVG(n,F(a,'a').map((v,i)=>v||'b'),`${fr(n)} = 1 whole`);
     return`<div class="pz">${L1}<b>+</b>${L2}<b>=</b>${R1}</div>`;}
+  /* Fractions week (Andres, Dec 21 2026): one pizza to name, two pizzas to compare, and same-amount pizzas for equivalents */
+  if(op==='one')return`<div class="pz">${pizzaSVG(n,F(a,'a'),sh||p.lab?fr(a):'?')}</div>`;
+  if(op==='cmp'||op==='eq'){const m=Math.max(2,Math.min(+p.m||n,12)),k=Math.min(+(op==='eq'?a*m/n:p.b)||0,m),fm=`${k}/${m}`;
+    const R=op==='eq'&&!sh?pizzaSVG(m,Array(m).fill('').map((_,i)=>i<k?'q':''),`?/${m}`):pizzaSVG(m,Array(m).fill('').map((_,i)=>i<k?'b':''),fm);
+    return`<div class="pz">${pizzaSVG(n,F(a,'a'),fr(a))}<b>${op==='eq'?'=':'or'}</b>${R}</div>`;}
   L1=pizzaSVG(n,F(a,'a'),fr(a));L2=pizzaSVG(n,F(b,'b'),fr(b));
   R1=sh?pizzaSVG(n,F(a,'a').map((v,i)=>v||(i<a+b?'b':'')),fr(a+b)+(a+b===n?' = 1 whole':''),'seq'):pizzaSVG(n,Array(n).fill(''),'?');
   return`<div class="pz">${L1}<b>+</b>${L2}<b>=</b>${R1}</div>`;}
@@ -1405,7 +1410,7 @@ function show(){
       ${s.part==='bonus'?'<div class="bonustag">🍕 Bonus · doesn\'t count, just for fun</div>':''}${qSupply(p)?`<p class="supply sm">✏️ ${qSupply(p)}</p>`:''}<div class="qmain ${s.words||String(p.q).length>40?'words':''}">${mt(p.q)}</div>${p.pic?`<div class="ppic">${pic(fb&&p.pic.t==='pizza'?{...p.pic,show:1}:p.pic)}</div>`:''}
       ${fb?(fb.ok?`<div class="banner good pop"><b>${fb.self?'Great!':s.part==='exit'?'Hit! 💥':'Yes! ✓'}</b> ${fb.self?'':`<span class="gm">${L.g.last&&L.g.last.pts?`+${L.g.last.pts} stars. `:''}${esc(L.g.last&&L.g.last.msg||'')}</span>`} ${fb.self?'':''}${p.sol?`<br><span class="muted">${mt(p.sol)}</span>`:''}</div>`
           :`<div class="banner warn">Not quite. Your answer: <b>${esc(fb.ans)}</b>${L.g.last&&L.g.last.msg?` <span class="gm">${esc(L.g.last.msg)}</span>`:''}<div class="scr" id="scr"><div class="scl" data-say="The answer is ${esc(String(p.a))}.">The answer is <b>${mt(ansShow(p))}</b>.</div>${sents(p.sol).map(t=>`<div class="scl muted" data-say="${esc(t)}">${mt(t)}</div>`).join('')}</div></div>`)
-        :`<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="${KIDS[L.k]&&KIDS[L.k].pad&&!p.spell?'numeric':'text'}" placeholder="${p.spell?'Type it in words':p.pic&&p.pic.t==='pizza'?'Type like 3/8':'Type your answer'}">${p.spell?`<p class="spellnote${L.nudge?' warn':''}">⌨️ ${L.nudge?'Use letters, not digits. Like <b>sixty-four</b>, not 64.':'Spell the number in words, like <b>sixty-four</b>.'}</p>`:''}
+        :`<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="${KIDS[L.k]&&KIDS[L.k].pad&&!p.spell?'numeric':'text'}" placeholder="${p.spell?'Type it in words':p.pic&&p.pic.t==='pizza'?(/\[\s*\]|more or less|yes or no/.test(p.q)?'Type your answer':'Type like 3/8'):'Type your answer'}">${p.spell?`<p class="spellnote${L.nudge?' warn':''}">⌨️ ${L.nudge?'Use letters, not digits. Like <b>sixty-four</b>, not 64.':'Spell the number in words, like <b>sixty-four</b>.'}</p>`:''}
           ${s.hint&&p.hint?`<details class="hint"><summary>Need a hint?</summary>${mt(p.hint)}</details>`:''}`}
       ${fb&&L.g.sec?`<div class="banner secb">🎯 ${esc(L.g.sec)}</div>`:''}<div class="actions">${fb?`<button class="btn" id="next">Next →</button>${!fb.ok&&s.part!=='bonus'&&fb.ans!=='(stuck)'&&!/^-?[\d,.]+$/.test(String(p.a).trim())?`<button class="btn ghost" id="mine">My answer means the same thing</button>`:''}`
         :`<button class="btn" id="check" disabled>Check</button><button class="btn ghost" id="skip">I'm stuck. Show me</button>`}</div></div>`;
