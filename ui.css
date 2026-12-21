@@ -430,3 +430,9 @@ body.owl-on #app{padding-bottom:96px}
 .oak .grade li.no .g-mark{background:#b8432f}
 .oak .grade li.no{border-color:#e6b9b0;background:#fdf3f1}
 .oak .grade .g-q small{display:block;margin-top:4px;font:400 15px/1.4 var(--sans);color:var(--t2)}
+/* History book hunt */
+.hunt{display:grid;gap:12px;margin-top:8px}
+.hunt .q{margin:0}
+.hunt-step{display:grid;gap:12px}
+.hunt-list{margin:0;padding-left:28px;display:grid;gap:8px;font-size:19px;line-height:1.4}
+.hunt-list li::marker{color:var(--muted,#6b675f);font-variant-numeric:tabular-nums}

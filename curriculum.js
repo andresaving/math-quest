@@ -152,10 +152,11 @@ function lesson(k,s){
   function startQuiz(){return OakMotion.soft(drawQuizStart,body);}
   function drawQuizStart(){
     document.removeEventListener('keydown',key);pager.remove();card.style.display='none';body.style.display='';
-    const again=h('button',{class:'big ghost again'},ico('back'),'Read it again');
+    const again=h('button',{class:'big ghost again'},ico('back'),useApp?'Read it again':'Back to the book');
     again.addEventListener('click',()=>OakMotion.soft(()=>{
       card.style.display='';again.remove();
-      if(pre){body.style.display='none';card.append(pager);document.addEventListener('keydown',key);show(0);}
+      if(!useApp){body.style.display='none';}
+      else if(pre){body.style.display='none';card.append(pager);document.addEventListener('keydown',key);show(0);}
       else{read.innerHTML='';pages.forEach(t=>read.append(termP(t)));}
       card.scrollIntoView({block:'start'});
     },card,true));
@@ -163,7 +164,27 @@ function lesson(k,s){
     if(!quizStarted){quizStarted=true;quiz();}else{const hear=body.querySelector('.q-row .opt-say');if(hear)hear.click();}
     window.scrollTo(0,0);
   }
-  app.append(card,body);show(0);
+  // History: the answers come from a real book, not the app. The app page is a parent-unlocked fallback.
+  let useApp=s!=='history';
+  if(!useApp){
+    const bookName=(les.book||'').replace(/\s*\(for Mom and Dad\)/i,'').trim();
+    read.style.display='none';pager.style.display='none';
+    const list=h('ol',{class:'hunt-list'},...qs.map(x=>h('li',{},x.q)));
+    const step2=h('div',{class:'hunt-step',style:'display:none'},
+      h('p',{class:'q sm',tabindex:'-1'},pre?'Mom or Dad reads the book with you. Listen for these answers.':'Read the pages and hunt for these answers. Keep the book open for the questions.'),
+      list,
+      h('button',{class:'big gold',on:{click:()=>startQuiz()}},'I read it. Ready for questions'));
+    const hunt=h('div',{class:'hunt'},
+      h('p',{class:'tag'},'Find it in a book'),
+      h('p',{class:'q'},bookName?'Get '+bookName+' from the shelf.':'Find a history book about this, at home or at the library.'),
+      h('p',{class:'hint'},'Look for "'+les.title+'" in the table of contents or the index.'+(bookName?' Any good book about it works too.':'')),
+      h('button',{class:'big gold',on:{click:e=>{e.currentTarget.remove();step2.style.display='';step2.firstChild.focus({preventScroll:true});step2.scrollIntoView({block:'start',behavior:'smooth'});say(k,'Hunt for these answers.');}}},pre?'We have the book':'I found the book'),
+      step2,
+      pwBtn('No book today? Parent PIN: read it in the app',()=>{useApp=true;hunt.remove();read.style.display='';pager.style.display='';show(0);},'ghost'));
+    card.insertBefore(hunt,read);
+    say(k,les.title+'. '+(bookName?'Get '+bookName+' from the shelf.':'Find a history book about this.'));
+  }
+  app.append(card,body);if(useApp)show(0);
   function quiz(){const previous=OakMotion.widths(body);const render=()=>{if(!body.isConnected)return;drawQuiz();OakMotion.progress(previous,body);};return body.childElementCount?OakMotion.soft(render,body):render();}
   function drawQuiz(){body.innerHTML='';
     if(qi>=qs.length){const rows=qs.map((x,j)=>marks[j]||{q:x.q,ok:false,note:'Answer: '+x.right}),nOk=rows.filter(r=>r.ok).length,pass=nOk>=Math.ceil(rows.length*.8),bonus=pass?firstCh*2*(OAK.round(k)>1?2:1):0;
