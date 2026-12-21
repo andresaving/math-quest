@@ -119,7 +119,7 @@ function lesson(k,s){
   clear();const L=(window.LESSONS||{})[s]||[];const{p}=prog(k);
   app.append(sheet(k));app.querySelector('.top h1').textContent=OAK.SUBJ[s].name;
   if(!L.length){app.append(h('div',{class:'card'},h('p',{class:'q'},'Lessons are on their way.'),pwBtn('Parent PIN: it\'s done',()=>finished(k,s,{pass:true}))));return;}
-  const i=p[s]%L.length,les=L[i],st=lvState(p,s,k),tier=TIERS[st.t],lv=les[tier]||les.mid,g=les.v2?{small:1,mid:4,big:6}[tier]:GRADE[tier],home=TIERS.indexOf(ageOf(k));
+  const i=p[s]%L.length,les=L[i],st=lvState(p,s,k),tier=TIERS[st.t],lv=les[tier]||les.mid,g=les.gr&&les.gr[tier]?les.gr[tier]:les.v2?{small:1,mid:4,big:6}[tier]:GRADE[tier],home=TIERS.indexOf(ageOf(k));
   const mk=(x,kind)=>({q:x.q,right:x.a[0],opts:shuffle(x.a),kind,src:x});
   const rev=st.miss.filter(m=>m.id!==les.id).slice(0,2).map(m=>mk(m,'rev'));
   const qs=[...rev,...lv.q.map(x=>mk(x,'core')),...(lv.ch||[]).map(x=>mk(x,'ch'))];
