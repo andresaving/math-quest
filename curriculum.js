@@ -71,7 +71,7 @@ function reading(k){
   const what=bk.ch?(unit==='reading'?'Reading '+c+' of '+bk.ch:'Chapter '+c+' of '+bk.ch):(unit==='poem'?'A few poems':unit==='fable'?'Two fables':'Chapter '+c);
   const how=plan.mode==='self'?'Read it on your own. About '+tgt+' minutes.':KIDS[k].pre?'Snuggle up. Mom or Dad reads it to you.':'Mom or Dad reads it with you. You read a page too!';
   // the clock waits for Start, so grabbing the book doesn't count as reading; survives a reload today
-  const RK='oakRead:'+k+':'+OAK.dayNum()+':'+bi+':'+c;let t0=+localStorage.getItem(RK)||0,paused=0;const started=()=>t0>0;
+  const RK='oakRead:'+k+':'+OAK.dayNum()+':'+bi+':'+c;let t0=(()=>{try{return +localStorage.getItem(RK)||0}catch(e){return 0}})(),paused=0;const started=()=>t0>0;
   const clock=h('div',{class:'clock'},'0:00'),ring=h('span',{class:'ring',html:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="rt"/><circle cx="32" cy="32" r="28" class="rf" pathLength="100" stroke-dasharray="0 100"/></svg>'}),bar={firstChild:{style:{}}};
   const tick=()=>{if(paused||!started())return;const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');const pc=Math.min(100,sec/60/tgt*100);ring.querySelector('.rf').setAttribute('stroke-dasharray',pc.toFixed(1)+' 100');ring.classList.toggle('met',pc>=100);};
   const iv=setInterval(tick,1000);U.onClean(()=>clearInterval(iv));tick();
@@ -103,7 +103,7 @@ function reading(k){
   const ready=h('button',{class:'big gold',style:started()?'':'display:none',on:{click:()=>{ready.remove();tell.style.display='';drawQ();tell.scrollIntoView({block:'start'});}}},KIDS[k].pre?'We read it':'I read it, now tell it back');
   app.append(sheet(k),
     h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
-      h('p',{class:'chap'},what),h('p',{class:'hint'},how),h('div',{class:'clock-row'},h('span',{class:'ring-wrap'},ring,clock),h('span',{class:'clock-l'},h('b',{},'Reading time'),(()=>{const b=h('button',{class:'pause-btn',style:started()?'':'display:none'},'Pause');b.addEventListener('click',()=>{if(paused){t0+=Date.now()-paused;paused=0;b.textContent='Pause';tick();}else{paused=Date.now();b.textContent='Resume';}});return b;})(),h('span',{},'Goal '+tgt+' minutes. The ring fills as you read.'))),
+      h('p',{class:'chap'},what),h('p',{class:'hint'},how),h('div',{class:'clock-row'},h('span',{class:'ring-wrap'},ring,clock),h('span',{class:'clock-l'},h('b',{},'Reading time'),(()=>{const b=h('button',{class:'pause-btn',style:started()?'':'display:none'},'Pause');b.addEventListener('click',()=>{if(paused){t0+=Date.now()-paused;paused=0;try{localStorage.setItem(RK,String(t0));}catch(e){}b.textContent='Pause';tick();}else{paused=Date.now();b.textContent='Resume';}});return b;})(),h('span',{},'Goal '+tgt+' minutes. The ring fills as you read.'))),
       started()?null:(()=>{const go=h('button',{class:'big gold start-read'},'Start reading');go.addEventListener('click',()=>{t0=Date.now();try{localStorage.setItem(RK,String(t0));}catch(e){}go.remove();const sh=app.querySelector('.start-hint');if(sh)sh.remove();const pb=app.querySelector('.pause-btn');if(pb)pb.style.display='';ready.style.display='';tick();say(k,'Reading time. Go!');});return go;})(),
       started()?null:h('p',{class:'hint start-hint'},'Get the book first. The clock starts when you tap Start.')),
     shelf(plan,bi,p.reading.done||[]),

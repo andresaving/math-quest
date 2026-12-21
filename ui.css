@@ -438,3 +438,13 @@ body.owl-on #app{padding-bottom:96px}
 .hunt-list li::marker{color:var(--muted,#6b675f);font-variant-numeric:tabular-nums}
 .start-read{margin-top:12px;width:100%}
 .start-hint{margin:8px 0 0;text-align:center}
+/* Science check-up */
+.diag-ok{background:#f1f5ef;border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.diag-ok p{margin:0;font-size:18px;line-height:1.45}
+.diag-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.07);overflow:hidden;margin:4px 0 12px}
+.diag-bar i{display:block;height:100%;background:var(--accent,#2f6b47);transition:width .3s}
+.diag-idk{margin-top:12px;width:100%}
+.diag-levels{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.diag-levels li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:#f4f3ef;font-size:17px}
+.big.ghost.diag-idk,.big.ghost.diag-idk:hover,.big.ghost.diag-idk:active{background:#fff;color:var(--ink,#1f1f1c);border:1px solid rgba(0,0,0,.14);box-shadow:none}
+.big.ghost.diag-idk:hover{background:#f4f3ef}

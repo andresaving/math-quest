@@ -9,7 +9,7 @@ let C;try{C=JSON.parse(localStorage.getItem(CFG_KEY))||{};}catch(e){C={};}
 C.verse=C.verse||{ref:'Psalm 119:105',text:'Thy word is a lamp unto my feet, and a light unto my path.'};
 C.kids=C.kids||{};C.grove=C.grove||{goal:300,prize:'Friday ice cream night'};
 const saveC=()=>{try{localStorage.setItem(CFG_KEY,JSON.stringify(C));}catch(e){}};
-const WSC_PLAN={ada:{base:53,from:'2026-12-21',per:5}}; // Ada knew Q1-53 on 2026-12-20; +5 a week from the week of Dec 21
+const WSC_PLAN={cady:{base:107,from:'2026-12-21',per:0},ada:{base:53,from:'2026-12-21',per:5}}; // Cady knows all 107 (Andres 12/20): she reviews, she isn't taught new ones // Ada knew Q1-53 on 2026-12-20; +5 a week from the week of Dec 21
 const monday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const planN=(p,now=new Date())=>{const[y,m,d]=p.from.split('-').map(Number),days=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(y,m-1,d))/864e5);return p.base+Math.max(0,Math.floor(days/7))*p.per;}; // calendar days, DST-safe
 const KC=k=>{const c=C.kids[k]=C.kids[k]||{learned:k==='soren'?3:k==='ada'?6:10,reading:'',science:'',box:{}};if(!c.plan&&WSC_PLAN[k])c.plan=WSC_PLAN[k];if(c.plan)c.learned=planN(c.plan);c.learned=Math.max(1,Math.min(WSC.length,Math.round(+c.learned)||1));c.box=c.box||{};return c;};
