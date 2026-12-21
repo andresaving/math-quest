@@ -39,24 +39,26 @@ const ART={ // flat icons in the tree's palette, 64x64
 };
 const art=(id,cls='')=>h('span',{class:'r-art '+cls,html:`<svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]||ART.backyard}</svg>`});
 const REWARDS=[ // Andres's picks, 2026-12-19 (KEEP list; car music = maybe, starts hidden)
- {id:'switch',g:1,n:'Nintendo Switch',d:'15 minutes',p:25,cap:4},
- {id:'backyard',g:1,n:'Backyard playtime',d:'30 minutes outside',p:20},
- {id:'late',g:1,n:'Stay up 15 minutes late',d:'Once a night',p:30,cap:1},
- {id:'game',g:1,n:'Pick the family game',d:'Tonight\'s board or card game',p:30},
- {id:'car',g:1,n:'Pick the car music',d:'DJ for the next drive',p:10,maybe:1},
- {id:'nochores',g:2,n:'No chores today',d:'A day off from your chores',p:120,cap:1},
- {id:'friday',g:2,n:'Pick the Friday movie',d:'From the grown-up list',p:150},
- {id:'dinner',g:2,n:'Pick dinner',d:'Or breakfast for dinner!',p:120},
- {id:'bake',g:2,n:'Bake with Mom',d:'Cookies, muffins, you pick',p:100},
- {id:'fort',g:2,n:'Blanket fort night',d:'Build it and sleep in it',p:150},
- {id:'bike',g:2,n:'Bike ride or park with Dad',d:'Just you and Dad',p:120},
- {id:'movie',g:3,n:'Movie night',d:'Extra movie night, with popcorn',p:250},
- {id:'icecream',g:3,n:'Ice cream station date',d:'Toppings bar with Mom or Dad',p:300},
- {id:'stars',g:3,n:'Stargazing with Dad',d:'Up late under the stars',p:300},
- {id:'donut',g:3,n:'Donut or breakfast date',d:'Out with Mom or Dad',p:300},
- {id:'camp',g:3,n:'Backyard campout',d:'Tent, flashlights, sleep outside',p:350},
- {id:'froyo',g:3,n:'Frozen yogurt date',d:'Out for froyo, the fancy date',p:450}
+ {id:'switch',g:1,n:'Nintendo Switch',d:'15 minutes',p:125,cap:4},
+ {id:'backyard',g:1,n:'Backyard playtime',d:'30 minutes outside',p:100},
+ {id:'late',g:1,n:'Stay up 15 minutes late',d:'Once a night',p:150,cap:1},
+ {id:'game',g:1,n:'Pick the family game',d:'Tonight\'s board or card game',p:150},
+ {id:'car',g:1,n:'Pick the car music',d:'DJ for the next drive',p:50,maybe:1},
+ {id:'nochores',g:2,n:'No chores today',d:'A day off from your chores',p:600,cap:1},
+ {id:'friday',g:2,n:'Pick the Friday movie',d:'From the grown-up list',p:750},
+ {id:'dinner',g:2,n:'Pick dinner',d:'Or breakfast for dinner!',p:600},
+ {id:'bake',g:2,n:'Bake with Mom',d:'Cookies, muffins, you pick',p:500},
+ {id:'fort',g:2,n:'Blanket fort night',d:'Build it and sleep in it',p:750},
+ {id:'bike',g:2,n:'Bike ride or park with Dad',d:'Just you and Dad',p:600},
+ {id:'movie',g:3,n:'Movie night',d:'Extra movie night, with popcorn',p:1250},
+ {id:'icecream',g:3,n:'Ice cream station date',d:'Toppings bar with Mom or Dad',p:1500},
+ {id:'stars',g:3,n:'Stargazing with Dad',d:'Up late under the stars',p:1500},
+ {id:'donut',g:3,n:'Donut or breakfast date',d:'Out with Mom or Dad',p:1500},
+ {id:'camp',g:3,n:'Backyard campout',d:'Tent, flashlights, sleep outside',p:1750},
+ {id:'froyo',g:3,n:'Frozen yogurt date',d:'Out for froyo, the fancy date',p:2250}
 ];
+// 2026-12-20 Andres: prices x5. Grown-up overrides saved before then scale once too.
+if(!C.shopX5){if(C.shop)for(const id in C.shop)C.shop[id]=Math.round(C.shop[id]*5);C.shopX5=1;saveC();}
 const GROUPS={1:'Today',2:'This week',3:'Big dates'};
 const price=r=>{const o=(C.shop||{})[r.id];return o!=null&&o>=0?o:r.p;};
 const hidden=r=>{const o=(C.shopOff||{})[r.id];return o==null?!!r.maybe:!!o;};
@@ -208,13 +210,13 @@ function give(k){const bal=OAK.balance(kidK(k));frame(k,'Give acorns');let to=nu
 /* grown-up prices: Settings calls this */
 function shopSettings(){
   const box=h('div',{class:'card'},h('h3',{},'Acorn Shop prices'));
-  REWARDS.forEach(r=>{const inp=h('input',{type:'number',min:'0',step:'5',value:String(price(r)),style:'width:90px','aria-label':r.n+' price'});
+  REWARDS.forEach(r=>{const inp=h('input',{type:'number',min:'0',step:'25',value:String(price(r)),style:'width:90px','aria-label':r.n+' price'});
     const chk=h('input',{type:'checkbox','aria-label':'Show '+r.n});chk.checked=!hidden(r);
     inp.addEventListener('change',()=>{C.shop=C.shop||{};C.shop[r.id]=Math.max(0,Math.round(+inp.value||0));saveC();});
     chk.addEventListener('change',()=>{C.shopOff=C.shopOff||{};C.shopOff[r.id]=!chk.checked;saveC();});
     box.append(h('label',{class:'shop-row'},chk,h('span',{},r.n),inp));});
   box.append(h('h3',{style:'margin-top:16px'},'Earn acorns (jobs)'));
-  JOBS.forEach(j=>{const inp=h('input',{type:'number',min:'0',step:'5',value:String(jPrice(j)),style:'width:90px','aria-label':j.n+' acorns'});
+  JOBS.forEach(j=>{const inp=h('input',{type:'number',min:'0',step:'25',value:String(jPrice(j)),style:'width:90px','aria-label':j.n+' acorns'});
     const chk=h('input',{type:'checkbox','aria-label':'Show '+j.n});chk.checked=!jOff(j);
     inp.addEventListener('change',()=>{C.jobs=C.jobs||{};C.jobs[j.id]=Math.max(0,Math.round(+inp.value||0));saveC();});
     chk.addEventListener('change',()=>{C.jobsOff=C.jobsOff||{};C.jobsOff[j.id]=!chk.checked;saveC();});
