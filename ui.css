@@ -497,6 +497,9 @@ body.owl-on #app{padding-bottom:96px}
 .sp-glyph{font-family:var(--book);font-size:clamp(72px,22vw,112px);line-height:1;display:flex;flex-direction:column;align-items:center;gap:8px;color:#1f1f1c}
 .sp-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:72px}.sp-dots i{width:9px;height:9px;border-radius:50%;background:#b8742f}
 .sp-intro,.sp-end{text-align:center}.sp-end .sp-pic{display:block;margin:0 auto 8px}
+.owl-fab .owl-badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#ff3b30;color:#fff;font:600 13px/22px system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px #fffaf0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.sp-tile.no{animation:none}.sp-bar i,.vm-bar i{transition:none}}
 .sp-tile svg{zoom:1.5}
 @media (min-width:700px){.sp-tiles{grid-template-columns:repeat(3,1fr)}.sp-tile{aspect-ratio:1;min-height:0}}
+.card-note.assign{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#eef4f0;border:1px solid rgba(46,107,71,.18)}
+.card-note.assign b{display:block;font-weight:600;font-size:15px;color:#2e6b47;margin-bottom:2px}.card-note.assign p{margin:0;font-size:16px;line-height:1.45}

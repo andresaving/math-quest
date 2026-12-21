@@ -9,7 +9,7 @@ let ALL=null;
 const base=(document.currentScript&&document.currentScript.src||location.href).replace(/[^/]*$/,'');
 const get=()=>ALL?Promise.resolve(ALL):fetch(base+'data/inbox.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(j=>(ALL=Array.isArray(j)?j:[])).catch(()=>[]);
 const heard=()=>{try{return JSON.parse(localStorage.getItem('oakInbox:heard')||'{}');}catch(e){return{};}};
-const mark=id=>{const x=heard();x[id]=1;try{localStorage.setItem('oakInbox:heard',JSON.stringify(x));}catch(e){}};
+const mark=id=>{const x=heard();if(x[id])return;x[id]=1;try{localStorage.setItem('oakInbox:heard',JSON.stringify(x));}catch(e){}const m=(ALL||[]).find(x=>x.id===id);if(fabN&&m&&m.kid===fabK){fabN--;if(!fabN)fabK=null;paint();}};
 const mine=k=>get().then(a=>a.filter(m=>m.kid===k).sort((a,b)=>b.date.localeCompare(a.date)));
 const fmt=s=>{const n=Math.round(s||0);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
 const when=d=>{const t=new Date(d+'T12:00:00'),n=new Date(),diff=Math.round((new Date(n.toDateString())-new Date(t.toDateString()))/864e5);
@@ -45,12 +45,24 @@ function inbox(k){stopAll();clear();app.append(sheet(k));app.querySelector('.top
     if(!ms.length){list.append(h('div',{class:'card'},h('p',{class:'q sm'},'No messages yet'),h('p',{class:'hint'},'When Professor Hoot looks over your work, he leaves you a voicemail here.')));return;}
     ms.forEach((m,i)=>list.append(row(m,false)));});}
 // the card on the kid's home page
-function card(k){const slot=h('div',{class:'vm-slot'});
-  mine(k).then(ms=>{if(!ms.length)return;const H=heard(),n=ms.filter(m=>!H[m.id]).length;
+function card(k){const slot=h('div',{class:'vm-slot'});badge(null,0);
+  mine(k).then(ms=>{if(!ms.length){badge(k,0);return;}const H=heard(),n=ms.filter(m=>!H[m.id]).length;
     slot.append(h('button',{class:'card vm-card'+(n?' has-new':''),on:{click:()=>inbox(k)}},
       h('img',{class:'vm-owl',src:base+'art/owl.svg',alt:''}),
-      h('span',{class:'vm-who'},h('b',{},n?(n===1?'New voicemail':n+' new voicemails'):'Voicemail'),h('span',{},n?'Professor Hoot left you a message':'Hear Professor Hoot\'s messages again')),
-      n?h('span',{class:'vm-count','aria-hidden':'true'},String(n)):null));});
+      h('span',{class:'vm-who'},h('b',{},n?(n===1?'New voicemail':n+' new voicemails'):'Voicemail'),h('span',{},n?(n===1?'Professor Hoot left you a message':'Professor Hoot left you messages'):'Hear Professor Hoot\'s messages again')),
+      n?h('span',{class:'vm-count','aria-hidden':'true'},String(n)):null));if(document.body.contains(slot))badge(k,n);});
   return slot;}
+// red badge on Hoot's own owl button while this kid has an unheard voicemail; tapping it opens the voicemail (Andres 12/21)
+let fabK=null,fabN=0;
+function paint(){const f=document.querySelector('.owl-fab');if(!f)return;let b=f.querySelector('.owl-badge');
+  if(f.dataset.lbl==null)f.dataset.lbl=f.getAttribute('aria-label')||'Professor Hoot';
+  if(!fabN){if(b)b.remove();f.setAttribute('aria-label',f.dataset.lbl);return;}
+  if(!b){b=document.createElement('span');b.className='owl-badge';b.setAttribute('aria-hidden','true');f.append(b);}
+  if(b.textContent!==String(fabN))b.textContent=String(fabN);f.setAttribute('aria-label','Professor Hoot, '+fabN+' new voicemail'+(fabN>1?'s':''));
+}
+// owl.js asks this before opening Hoot's chat: with a voicemail waiting, the tap plays the voicemail instead
+window.oakFabTap=()=>{if(fabK&&fabN&&!document.querySelector('.vm-list')){inbox(fabK);return true;}return false;};
+function badge(k,n){fabK=n?k:null;fabN=n;paint();}
+new MutationObserver(()=>{const f=document.querySelector('.owl-fab');if(f&&!!f.querySelector('.owl-badge')!==!!fabN)paint();}).observe(document.body,{childList:true,subtree:true});
 U.inbox=inbox;U.inboxCard=card;
 })();
