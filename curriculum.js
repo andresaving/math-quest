@@ -147,7 +147,7 @@ function lesson(k,s){
   clear();const L=(window.LESSONS||{})[s]||[];const{p}=prog(k);
   app.append(sheet(k));app.querySelector('.top h1').textContent=OAK.SUBJ[s].name;
   if(!L.length){app.append(h('div',{class:'card'},h('p',{class:'q'},'Lessons are on their way.'),pwBtn('Parent PIN: it\'s done',()=>finished(k,s,{pass:true}))));return;}
-  const i=p[s]%L.length,XL=((window.LESSONS_EXTRA||{})[s]||[]).find(x=>!(p.extraDone||{})[x.id]),les=XL||L[i],st=lvState(p,s,k),tier=TIERS[st.t],lv=les[tier]||les.mid,g=les.gr&&les.gr[tier]?les.gr[tier]:les.v2?{small:1,mid:4,big:6}[tier]:GRADE[tier],home=TIERS.indexOf(ageOf(k));
+  const i=p[s]%L.length,XL=((window.LESSONS_EXTRA||{})[s]||[]).find(x=>!(p.extraDone||{})[x.id]&&(!x.kids||x.kids.includes(k))),les=XL||L[i],st=lvState(p,s,k),tier=TIERS[st.t],lv=les[tier]||les.mid,g=les.gr&&les.gr[tier]?les.gr[tier]:les.v2?{small:1,mid:4,big:6}[tier]:GRADE[tier],home=TIERS.indexOf(ageOf(k));
   const mk=(x,kind)=>({q:x.q,right:x.a[0],opts:shuffle(x.a),kind,src:x});
   const rev=st.miss.filter(m=>m.id!==les.id).slice(0,2).map(m=>mk(m,'rev'));
   const qs=[...rev,...lv.q.map(x=>mk(x,'core')),...(lv.ch||[]).map(x=>mk(x,'ch'))];
@@ -167,7 +167,7 @@ function lesson(k,s){
   const pager=h('div',{class:'pager'},back,dots,live,next);
   const card=h('div',{class:'card lesson'},
     h('div',{class:'les-head'},(art=>art?h('span',{class:'les-art has-img'},h('img',{src:'art/'+art+'.jpg',alt:'',width:'112',height:'112',decoding:'async'})):h('span',{class:'les-art',style:'background:'+(U.SUBCOL&&U.SUBCOL[s]?U.SUBCOL[s][1]:'#eef2ee'),html:'<svg viewBox="0 0 48 48" aria-hidden="true">'+((U.ICON&&U.ICON[s])||'')+'</svg>'}))(artFor(s,i,les)),
-      h('div',{},h('p',{class:'tag'},(les.extra?'Extra lesson':'Lesson '+(i+1)+' of '+L.length)+', grade '+g+(st.t>home?', above grade':'')),h('h2',{class:'les-title'},les.title))),
+      h('div',{},h('p',{class:'tag'},(les.extra?(les.n?'Mystery of History, lesson '+les.n:'Extra lesson'):'Lesson '+(i+1)+' of '+L.length)+', grade '+g+(st.t>home?', above grade':'')),h('h2',{class:'les-title'},les.title))),
     les.extra?(les.assign?h('div',{class:'card-note assign'},h('b',{},'Read first'),h('p',{},les.assign)):null):s==='history'?timeline(i,les):s==='worldview'?areaChip(les,i,L):unitChip(i,les,L),
     pre?h('button',{class:'listen',on:{click:()=>say(k,pages[pg])}},ico('spk'),'Read to me'):null,
     read,extras,pager);
@@ -209,7 +209,7 @@ function lesson(k,s){
     const hunt=h('div',{class:'hunt'},
       h('p',{class:'tag'},'Find it in a book'),
       h('p',{class:'q'},bookName?'Get '+bookName+' from the shelf.':'Find a history book about this, at home or at the library.'),
-      h('p',{class:'hint'},'Look for "'+les.title+'" in the table of contents or the index.'+(bookName?' Any good book about it works too.':'')),
+      h('p',{class:'hint'},les.page?'Turn to Lesson '+les.n+' on page '+les.page+'.':'Look for "'+les.title+'" in the table of contents or the index.'+(bookName?' Any good book about it works too.':'')),
       h('button',{class:'big gold',on:{click:e=>{e.currentTarget.remove();step2.style.display='';step2.firstChild.focus({preventScroll:true});step2.scrollIntoView({block:'start',behavior:'smooth'});say(k,'Hunt for these answers.');}}},pre?'We have the book':'I found the book'),
       step2,
       pwBtn('No book today? Parent PIN: read it in the app',()=>{useApp=true;hunt.remove();body.style.display='none';card.style.display='';read.style.display='';pager.style.display='';if(!pager.isConnected)card.append(pager);document.removeEventListener('keydown',key);document.addEventListener('keydown',key);show(0);},'ghost'));
