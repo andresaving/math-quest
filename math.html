@@ -998,7 +998,7 @@ const passOf=(k,d,rec)=>rec&&(d<(GATE_FROM[k]||0)||pctOf(rec.score)>=PASS);
 /* Progress lives on each device, so a new phone or tablet would start a kid at Day 1 (Dec 12: the iPhone sent Cady back to Day 1).
    PASSED is every day each kid has passed in Dad's log (curriculum v2). Any device counts those days as done.
    Claude refreshes it from the log at each math assessment. */
-const PASSED={cady:10,ada:4,soren:10};
+const PASSED={cady:13,ada:4,soren:10};
 const doneOf=(k,d)=>{const r=triedOf(k,d);if(passOf(k,d,r))return r;return Number.isInteger(+d)&&+d<=(PASSED[k]||0)?{logged:1}:null;};
 const dayName=d=>Number.isInteger(+d)?`Day ${d}`:'Review';
 function nextDay(k){return days(k).find(d=>!doneOf(k,d))||null;}
@@ -1071,7 +1071,9 @@ function monster(c,d,horn,eyes){
   return svgA(H+'<path d="M8 40c0-14 10-24 24-24s24 10 24 24c0 6-2 12-4 18l-6-5-6 6-8-6-8 6-6-6-6 5c-2-6-4-12-4-18z" fill="'+c+'"/>'+E+'<path d="M20 44h24l-3 6-3-4-3 4-3-4-3 4-3-4-3 4z" fill="#fff"/><path d="M20 44h24" stroke="'+d+'" stroke-width="3" stroke-linecap="round"/>','mon');}
 const BOSSES=[[monster('#8e6bd9','#5b3fa8',0,2),'Grumble Goblin'],[monster('#3fae6a','#2a7d4a',2,2),'Dozy Dragon'],[monster('#e2463c','#a52c24',0,1),'Rumble-Rex'],[monster('#ff8f3d','#c4601c',1,3),'Captain Grump'],[monster('#7f95d8','#4b62ad',1,1),'Robo-Rattle'],[monster('#17b3a1','#0d7c70',2,3),'The Kraken'],[monster('#9c7a4d','#6b5231',0,3),'Bridge Troll'],[monster('#b9c2e6','#7f8cc0',1,2),'The Phantom'],[monster('#d9498f','#9c2c62',2,1),'Sneaky Scorpion'],[monster('#2f9bd6','#1f6f9c',0,2),'Octo-Grabber']];
 const boss=d=>BOSSES[Math.floor(d*2)%BOSSES.length];
-function G(k){const g=S.game[k]=S.game[k]||{stars:0,best:0,days:[],stickers:{},seen:0};
+/* STAR_FLOOR: each kid's stars from Dad's log (lessons + training, to 2026-12-20). A new device starts here, not at level 1: Cady 10, Ada 5, Soren 6. */
+const STAR_FLOOR={cady:24560,ada:5161,soren:7505};
+function G(k){const g=S.game[k]=S.game[k]||{stars:0,best:0,days:[],stickers:{},seen:0};if(g.stars<(STAR_FLOOR[k]||0)){g.stars=STAR_FLOOR[k];}
   if(!g.seeded){g.seeded=1;Object.entries(S.lessons[k]||{}).forEach(([d,x])=>{const r=Object.values(x.score||{}).reduce((a,s)=>a+(s.right||0),0);g.stars+=r*10;addDay(g,x.date);g.stickers.first=g.stickers.first||x.date;if(!Number.isInteger(+d))g.stickers.review=g.stickers.review||x.date;});}
   return g;}
 const levelOf=st=>{let i=0;LEVELS.forEach(([t],j)=>{if(st>=t)i=j;});return i;};
