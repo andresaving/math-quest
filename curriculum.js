@@ -78,7 +78,7 @@ function reading(k){
   const pr=NARRATE[ageOf(k)],day=OAK.dayNum();let qs=[...Array(10).keys()].map(i=>pr[(day*3+i)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
   const log=p.reading.log||[],prev=log[log.length-1];
   if(prev&&prev.day!==day)qs=[KIDS[k].pre?'What happened in the story last time?':'Before today: what happened in the last chapter you read?',...qs.slice(0,9)];
-  let qi=0;const tell=h('div',{class:'card qa'});tell.style.display='none';
+  let qi=0;const marks=[];const tell=h('div',{class:'card qa'});tell.style.display='none';
   const advance=()=>setProg(k,p=>{const b=READING[k].books[Math.min(p.reading.b,READING[k].books.length-1)];
     const last=p.reading.b>=READING[k].books.length-1;p.reading.done=p.reading.done||[];
     if(b.ch&&p.reading.c>=b.ch){if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(last)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}}else p.reading.c++;});
@@ -86,8 +86,8 @@ function reading(k){
     const logIt=n=>setProg(k,p=>{(p.reading.log=p.reading.log||[]).push({b:bi,c,day,got:n,of:qs.length});if(p.reading.log.length>60)p.reading.log.splice(0,p.reading.log.length-60);});
     const recent=log.slice(-5).map(x=>x.got+' of '+x.of);
     tell.append(U.gradeSheet({title:'Reading, '+KIDS[k].name+(recent.length?'. Last few: '+recent.join(', '):''),
-      editable:'Tap each answer '+KIDS[k].name+' got right, from the reading and in their own words.',
-      rows:qs.map(q=>({q,ok:false})),
+      editable:'These are the marks you made during the questions. Tap any answer to change it.',
+      rows:qs.map((q,i)=>({q,ok:!!marks[i]})),
       passLabel:bk.ch?'Finish':'Finish this '+(unit==='chapter'?'chapter':'reading'),
       onPass:rows=>{logIt(rows.filter(r=>r.ok).length);advance();finished(k,'reading',{pass:true});},
       onRetry:rows=>{logIt(rows.filter(r=>r.ok).length);reading(k);}}),
@@ -97,7 +97,7 @@ function reading(k){
   const drawQ=()=>{tell.innerHTML='';
     if(qi<qs.length){tell.append(h('p',{class:'tag'},'Tell it back, '+(qi+1)+' of '+qs.length),h('p',{class:'q'},qs[qi]),h('p',{class:'hint'},'Answer out loud to Mom or Dad.'),
       h('button',{class:'big ghost',on:{click:()=>say(k,qs[qi])}},ico('spk'),'Hear it'),
-      h('button',{class:'big gold',style:'margin-top:12px',on:{click:()=>{qi++;OakMotion.soft(drawQ,tell);}}},'I answered'));say(k,qs[qi]);return;}
+      h('p',{class:'hint'},'Mom or Dad: tap one after the answer.'),h('div',{class:'ph-row',style:'margin-top:12px'},h('button',{class:'big ghost',on:{click:()=>{marks[qi]=false;qi++;OakMotion.soft(drawQ,tell);}}},'Not quite'),h('button',{class:'big gold',on:{click:()=>{marks[qi]=true;qi++;OakMotion.soft(drawQ,tell);}}},'Got it')));say(k,qs[qi]);return;}
     tell.append(h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},'Now Mom or Dad marks your answers.'),pwBtn('Parent PIN: check',parentMark));};
   const ready=h('button',{class:'big gold',style:started()?'':'display:none',on:{click:()=>{ready.remove();tell.style.display='';drawQ();tell.scrollIntoView({block:'start'});}}},KIDS[k].pre?'We read it':'I read it, now tell it back');
   app.append(sheet(k),

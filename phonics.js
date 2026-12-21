@@ -103,13 +103,14 @@ function phonics(k){
       h('div',{class:'ph-big ph-'+c.t,translate:'no'},c.x),
       h('div',{class:'ph-row'},
         h('button',{class:'big ghost',on:{click:()=>say(k,hearIt(c))}},'Hear it'),
-        h('button',{class:'big gold',on:{click:()=>{ci++;OakMotion.soft(card,body);}}},'Next'))));
+        h('button',{class:'big ghost',on:{click:()=>{marks[ci]=false;ci++;OakMotion.soft(card,body);}}},'Needed help'),
+        h('button',{class:'big gold',on:{click:()=>{marks[ci]=true;ci++;OakMotion.soft(card,body);}}},'Read it right'))));
     say(k,SPEAK[c.t]);
   };
   const grade=()=>{body.innerHTML='';
     body.append(U.gradeSheet({title:'Learn to Read, '+KIDS[k].name+(isNew?(NEW.length>1?', sounds ':', sound ')+NEW.map(x=>x[0]).join(' '):''),
-      editable:'Tap each one '+KIDS[k].name+' read right on his own, without help.',
-      rows:cards.map(c=>({q:c.x,ok:false,note:LABEL[c.t]})),
+      editable:'These are the marks you made as he read. Tap any card to change it.',
+      rows:cards.map((c,i)=>({q:c.x,ok:!!marks[i],note:LABEL[c.t]})),
       onPass:rows=>{const got=rows.filter(r=>r.ok).length;log(got,true);store(k,{n:n+1,log:[...(st.log||[]),{n,got,of:rows.length,d:new Date().toISOString().slice(0,10)}].slice(-60)});finished(k,'phonics',{pass:true,pct:got/rows.length});},
       onRetry:rows=>{const got=rows.filter(r=>r.ok).length;log(got,false);store(k,{n,log:[...(st.log||[]),{n,got,of:rows.length,d:new Date().toISOString().slice(0,10)}].slice(-60)});phonics(k);}}));
   };
