@@ -74,17 +74,35 @@ function reading(k){
   const clock=h('div',{class:'clock'},'0:00'),ring=h('span',{class:'ring',html:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="rt"/><circle cx="32" cy="32" r="28" class="rf" pathLength="100" stroke-dasharray="0 100"/></svg>'}),bar={firstChild:{style:{}}};
   const tick=()=>{if(paused)return;const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');const pc=Math.min(100,sec/60/tgt*100);ring.querySelector('.rf').setAttribute('stroke-dasharray',pc.toFixed(1)+' 100');ring.classList.toggle('met',pc>=100);};
   const iv=setInterval(tick,1000);U.onClean(()=>clearInterval(iv));tick();
-  const pr=NARRATE[ageOf(k)],day=OAK.dayNum(),qs=[0,1,2].map(i=>pr[(day+i*2)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
-  const tell=h('div',{class:'card qa hidden-tell'},h('p',{class:'tag'},'Tell it back'),...qs.map(q=>h('p',{class:'q sm'},q)),
-    h('p',{class:'hint'},'Answer out loud to Mom or Dad.'),
-    pwBtn('Parent PIN: finish',()=>{
-      setProg(k,p=>{const b=READING[k].books[Math.min(p.reading.b,READING[k].books.length-1)];
-        const last=p.reading.b>=READING[k].books.length-1;p.reading.done=p.reading.done||[];
-        if(b.ch&&p.reading.c>=b.ch){if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(last)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}}else p.reading.c++;});
-      finished(k,'reading',{pass:true});}),
-    bk.ch?null:pwBtn('Parent PIN: we finished this book',()=>{setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});finished(k,'reading',{pass:true});},'big ghost'));
-  tell.style.display='none';
-  const ready=h('button',{class:'big gold',on:{click:()=>{ready.remove();tell.style.display='';tell.scrollIntoView({behavior:'smooth',block:'start'});say(k,qs.join(' '));}}},KIDS[k].pre?'We read it':'I read it, now tell it back');
+  // tell it back: one question at a time out loud, then a grown-up marks each answer; that mark is the record
+  const pr=NARRATE[ageOf(k)],day=OAK.dayNum();let qs=[0,1,2].map(i=>pr[(day+i*2)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
+  const log=p.reading.log||[],prev=log[log.length-1];
+  if(prev&&prev.day!==day)qs=[KIDS[k].pre?'What happened in the story last time?':'Before today: what happened in the last chapter you read?',...qs.slice(0,2)];
+  let qi=0;const tell=h('div',{class:'card qa'});tell.style.display='none';
+  const advance=()=>setProg(k,p=>{const b=READING[k].books[Math.min(p.reading.b,READING[k].books.length-1)];
+    const last=p.reading.b>=READING[k].books.length-1;p.reading.done=p.reading.done||[];
+    if(b.ch&&p.reading.c>=b.ch){if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(last)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}}else p.reading.c++;});
+  const parentMark=()=>{
+    const got=qs.map(()=>false);tell.innerHTML='';
+    const rows=qs.map((q,j)=>{const b=h('button',{class:'said-row'});const paint=()=>{b.setAttribute('aria-pressed',String(got[j]));b.innerHTML='';b.append(h('span',{class:'said-l'},q),h('span',{class:'said-m'},got[j]?'Got it':'Not yet'));};b.addEventListener('click',()=>{got[j]=!got[j];paint();});paint();return b;});
+    const recent=log.slice(-5).map(x=>x.got+'/'+x.of);
+    const save=(bookDone)=>{const n=got.filter(Boolean).length,pass=bookDone||n>=Math.ceil(qs.length*2/3);
+      setProg(k,p=>{(p.reading.log=p.reading.log||[]).push({b:bi,c,day,got:n,of:qs.length});if(p.reading.log.length>60)p.reading.log.splice(0,p.reading.log.length-60);});
+      if(bookDone)setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});
+      else if(pass)advance();
+      finished(k,'reading',{pass});};
+    tell.append(h('p',{class:'tag'},'For Mom or Dad'),h('p',{class:'q sm'},'Tap each answer '+KIDS[k].name+' got right, from the reading and in their own words.'),
+      h('div',{class:'said-list'},...rows),
+      h('p',{class:'hint'},'Two of three moves on to the next '+(unit==='chapter'?'chapter':'reading')+'. Fewer, and it stays here to read again.'+(recent.length?' Last few: '+recent.join(', ')+'.':'')),
+      h('button',{class:'big gold',style:'margin-top:12px',on:{click:()=>save(false)}},'Finish'),
+      bk.ch?null:h('button',{class:'big ghost',style:'margin-top:8px',on:{click:()=>save(true)}},'Finish, and we finished this book'));
+  };
+  const drawQ=()=>{tell.innerHTML='';
+    if(qi<qs.length){tell.append(h('p',{class:'tag'},'Tell it back, '+(qi+1)+' of '+qs.length),h('p',{class:'q'},qs[qi]),h('p',{class:'hint'},'Answer out loud to Mom or Dad.'),
+      h('button',{class:'big ghost',on:{click:()=>say(k,qs[qi])}},ico('spk'),'Hear it'),
+      h('button',{class:'big gold',style:'margin-top:12px',on:{click:()=>{qi++;OakMotion.soft(drawQ,tell);}}},'I answered'));say(k,qs[qi]);return;}
+    tell.append(h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},'Now Mom or Dad marks your answers.'),pwBtn('Parent PIN: check',parentMark));};
+  const ready=h('button',{class:'big gold',on:{click:()=>{ready.remove();tell.style.display='';drawQ();tell.scrollIntoView({block:'start'});}}},KIDS[k].pre?'We read it':'I read it, now tell it back');
   app.append(sheet(k),
     h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
       h('p',{class:'chap'},what),h('p',{class:'hint'},how),h('div',{class:'clock-row'},h('span',{class:'ring-wrap'},ring,clock),h('span',{class:'clock-l'},h('b',{},'Reading time'),(()=>{const b=h('button',{class:'pause-btn'},'Pause');b.addEventListener('click',()=>{if(paused){t0+=Date.now()-paused;paused=0;b.textContent='Pause';tick();}else{paused=Date.now();b.textContent='Resume';}});return b;})(),h('span',{},'Goal '+tgt+' minutes. The ring fills as you read.')))),
