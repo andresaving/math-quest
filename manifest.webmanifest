@@ -1,0 +1,14 @@
+{
+  "name": "Oak Tree",
+  "short_name": "Oak Tree",
+  "description": "The Ortiz family homeschool, one oak tree at a time.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff6e3",
+  "theme_color": "#fff6e3",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

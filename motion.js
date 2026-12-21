@@ -273,20 +273,48 @@
     const a=app();
     if(!a||reduced.matches||!a.animate)return;
     // home
-    anim(a.querySelector('.brand .badge'),
+    const badge=a.querySelector('.brand .badge');
+    anim(badge,
       [{transform:'scale(.4) rotate(-20deg)',opacity:0},{transform:'none',opacity:1}],
-      {duration:520,easing:GROW});
-    a.querySelectorAll('.brand h1,.brand p,.who').forEach((el,i)=>
-      anim(el,[{transform:'translateY(10px)'},{transform:'none'}],{duration:420,delay:60+i*50}));
+      {duration:560,easing:GROW});
+    // the badge's own little tree leafs out, then its acorn drops in
+    if(badge){
+      const circ=badge.querySelectorAll('svg > circle');
+      [...circ].slice(1).forEach((c,i)=>{
+        c.style.transformBox='fill-box';c.style.transformOrigin='50% 100%';
+        anim(c,[{transform:'scale(0)'},{transform:'none'}],{duration:420,delay:200+i*70,easing:GROW});
+      });
+    }
+    // OAK TREE sets letter by letter, the subtext wipes in under it
+    const h1=a.querySelector('.brand h1');
+    let tEnd=300;
+    if(h1&&!h1.dataset.split){
+      const word=h1.textContent;h1.dataset.split='1';h1.setAttribute('aria-label',word);
+      h1.textContent='';
+      [...word].forEach((ch,i)=>{
+        const s=document.createElement('span');s.setAttribute('aria-hidden','true');
+        s.textContent=ch;s.style.display='inline-block';
+        if(ch===' '){s.style.width='.3em';}
+        h1.appendChild(s);
+        if(ch!==' ')anim(s,[{transform:'translateY(.7em) rotate(8deg)',opacity:0},{transform:'none',opacity:1}],
+          {duration:460,delay:140+i*48,easing:GROW});
+      });
+      tEnd=140+word.length*48;
+    }
+    const sub=a.querySelector('.brand p');
+    anim(sub,[{clipPath:'inset(0 100% 0 0)',transform:'translateX(-6px)'},{clipPath:'inset(0 0 0 0)',transform:'none'}],
+      {duration:620,delay:tEnd+60});
+    anim(a.querySelector('.who'),[{transform:'translateY(10px)',opacity:0},{transform:'none',opacity:1}],
+      {duration:420,delay:tEnd+200});
     a.querySelectorAll('.kids>.kid').forEach((card,i)=>{
-      const d=160+i*90;
+      const d=tEnd+160+i*90;
       anim(card,[{transform:'translateY(24px)'},{transform:'none'}],{duration:460,delay:d});
       growTree(card.querySelector('.scene'),d+120);
       card.querySelectorAll('.seg i.on').forEach((s,j)=>
         anim(s,[{transform:'scaleX(0)'},{transform:'none'}],{duration:300,delay:d+500+j*40}));
     });
     const bar=a.querySelector('.grove .bar>i');
-    if(bar&&bar.style.width)anim(bar,[{width:'0%'},{width:bar.style.width}],{duration:700,delay:520});
+    if(bar&&bar.style.width)anim(bar,[{width:'0%'},{width:bar.style.width}],{duration:700,delay:tEnd+420});
     // a child's day opened straight from a link
     const hero=a.querySelector('.hero-scene');
     if(hero){

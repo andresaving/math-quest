@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe3a3"/>
+      <stop offset="1" stop-color="#fff3d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <!-- sun -->
+  <circle cx="800" cy="210" r="78" fill="#ffb72b"/>
+  <!-- hill -->
+  <path d="M-40 860 Q512 690 1064 860 L1064 1064 L-40 1064Z" fill="#2f8f5b"/>
+  <path d="M-40 930 Q512 800 1064 930 L1064 1064 L-40 1064Z" fill="#267a4c"/>
+  <!-- trunk with root flare and two branches -->
+  <path d="M470 812 C478 720 482 640 478 560 L456 500 L478 506 L496 548 L502 470 L522 470 L528 548 L548 504 L570 498 L548 562 C544 640 548 720 556 812 C590 820 610 832 620 842 L404 842 C414 832 434 820 470 812Z" fill="#8a5a36"/>
+  <path d="M512 520 L522 470 L528 548Z" fill="#6f4628"/>
+  <!-- canopy: back layer -->
+  <g fill="#2f8f5b">
+    <circle cx="330" cy="470" r="128"/>
+    <circle cx="694" cy="470" r="128"/>
+    <circle cx="420" cy="560" r="110"/>
+    <circle cx="604" cy="560" r="110"/>
+  </g>
+  <!-- canopy: front layer -->
+  <g fill="#4eb878">
+    <circle cx="512" cy="300" r="150"/>
+    <circle cx="380" cy="380" r="124"/>
+    <circle cx="644" cy="380" r="124"/>
+    <circle cx="512" cy="450" r="130"/>
+  </g>
+  <!-- acorns -->
+  <g>
+    <ellipse cx="414" cy="500" rx="30" ry="36" fill="#ffb72b"/>
+    <path d="M382 488 Q414 452 446 488Z" fill="#8a5a36"/>
+    <ellipse cx="624" cy="438" rx="30" ry="36" fill="#ffb72b"/>
+    <path d="M592 426 Q624 390 656 426Z" fill="#8a5a36"/>
+    <ellipse cx="520" cy="590" rx="30" ry="36" fill="#ffb72b"/>
+    <path d="M488 578 Q520 542 552 578Z" fill="#8a5a36"/>
+  </g>
+</svg>

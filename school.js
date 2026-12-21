@@ -358,7 +358,7 @@ const SAY={math:'Math! Tap to play.',reading:'Reading time!',writing:'Writing! P
 function greeting(){const h_=new Date().getHours();return h_<12?'Good morning':h_<17?'Good afternoon':'Good evening';}
 function vt(fn,from,toSel){return window.OakMotion?OakMotion.run(fn,fn===picker,from,toSel):fn();}
 function picker(){
-  clear();history.replaceState(null,'',location.pathname);document.title=SCHOOL;
+  clear();history.replaceState(null,'',location.pathname);document.title='Oak Tree';
   const wk=OAK.weekAcorns(),g=C.grove,gp=Math.min(100,Math.round(wk/g.goal*100));
   app.append(
     h('header',{class:'brand'},h('span',{class:'badge',html:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#14204a"/><path d="M22 40 L23 28 L25 28 L26 40Z" fill="#c98a5a"/><circle cx="17" cy="22" r="8" fill="#2f8f5b"/><circle cx="31" cy="22" r="8" fill="#2f8f5b"/><circle cx="24" cy="15" r="9" fill="#4eb878"/>'+nut(24,30,'#ffb72b',.8)+'</svg>'}),
