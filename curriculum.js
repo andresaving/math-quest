@@ -119,14 +119,14 @@ function lesson(k,s){
   clear();const L=(window.LESSONS||{})[s]||[];const{p}=prog(k);
   app.append(sheet(k));app.querySelector('.top h1').textContent=OAK.SUBJ[s].name;
   if(!L.length){app.append(h('div',{class:'card'},h('p',{class:'q'},'Lessons are on their way.'),pwBtn('Parent PIN: it\'s done',()=>finished(k,s,{pass:true}))));return;}
-  const i=p[s]%L.length,les=L[i],st=lvState(p,s,k),tier=TIERS[st.t],lv=les[tier]||les.mid,g=GRADE[tier],home=TIERS.indexOf(ageOf(k));
+  const i=p[s]%L.length,les=L[i],st=lvState(p,s,k),tier=TIERS[st.t],lv=les[tier]||les.mid,g=les.v2?{small:1,mid:4,big:6}[tier]:GRADE[tier],home=TIERS.indexOf(ageOf(k));
   const mk=(x,kind)=>({q:x.q,right:x.a[0],opts:shuffle(x.a),kind,src:x});
   const rev=st.miss.filter(m=>m.id!==les.id).slice(0,2).map(m=>mk(m,'rev'));
   const qs=[...rev,...lv.q.map(x=>mk(x,'core')),...(lv.ch||[]).map(x=>mk(x,'ch'))];
   // never fewer than 10: this lesson's other levels first, then earlier lessons as review
   {const seen=new Set(qs.map(x=>x.q)),add=(x,kind)=>{if(qs.length<10&&x&&x.q&&!seen.has(x.q)){seen.add(x.q);qs.push(mk(x,kind));}};
-   [tier,'mid','small','big'].forEach(t=>((les[t]||{}).q||[]).concat((les[t]||{}).ch||[]).forEach(x=>add(x,'more')));
-   for(const j of [...Array(L.length-1).keys()].map(x=>x+1).sort((a,b)=>((i-a<0)-(i-b<0))||0)){if(qs.length>=10)break;const o=L[(i-j+L.length)%L.length],ol=o[tier]||o.mid;(ol.q||[]).forEach(x=>add(x,'rev'));}}
+   (les.v2?[tier,tier==='big'?'mid':'big']:[tier,'mid','small','big']).forEach(t=>((les[t]||{}).q||[]).concat((les[t]||{}).ch||[]).forEach(x=>add(x,'more')));
+   for(const j of [...Array(L.length-1).keys()].map(x=>x+1).sort((a,b)=>((i-a<0)-(i-b<0))||0)){if(qs.length>=10)break;const o=L[(i-j+L.length)%L.length],ol=o[tier]||o.mid;if(les.v2&&!o.v2)continue;(ol.q||[]).forEach(x=>add(x,'rev'));}}
   const marks=[];
   const coreN=lv.q.length,chN=(lv.ch||[]).length;let qi=0,first=0,firstCh=0;const body=h('div');
   const pre=KIDS[k].pre,pages=paras(lv.read,pre?1:3);let pg=0;
