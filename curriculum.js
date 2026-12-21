@@ -14,7 +14,6 @@ const READING={
   {t:'The Secret Garden',a:'Frances Hodgson Burnett',ch:27},
   {t:'A Wrinkle in Time',a:'Madeleine L\'Engle',ch:12}]},
  ada:{mode:'aloud',books:[
-  {t:'Little House in the Big Woods',a:'Laura Ingalls Wilder',ch:13},
   {t:'Farmer Boy',a:'Laura Ingalls Wilder',ch:29},
   {t:'Little House on the Prairie',a:'Laura Ingalls Wilder',ch:26},
   {t:'Stuart Little',a:'E. B. White',ch:15},

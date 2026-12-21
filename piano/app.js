@@ -31,7 +31,7 @@ S.kids=S.kids||{};S.input='mic'; // real piano only: the app listens, there are 
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}};
 // default starting units
 const START={cady:6,ada:4};
-const K=k=>{const x=S.kids[k]=S.kids[k]||{start:START[k]||1,done:{},stars:0,streak:0,last:'',tries:{},hymns:{}};if(!x.placed&&!Object.keys(x.done||{}).length&&(x.start||1)===1&&(START[k]||1)>1){x.start=START[k];}x.placed=1;return x;};
+const K=k=>{const x=S.kids[k]=S.kids[k]||{start:START[k]||1,done:{},stars:0,streak:0,last:'',tries:{},hymns:{}};if((x.placed||0)<2&&Object.entries(x.done||{}).every(([d,v])=>!(v>=PASS)||+d.split('.')[0]<(START[k]||1))&&(x.start||1)===1&&(START[k]||1)>1){x.start=START[k];}x.placed=2;return x;};
 let kid=null;
 function nextLesson(k){const s=K(k);for(const[u,, ,days] of UNITS){if(u<(s.start||1))continue;if(u>READY)return{u,d:1,locked:true};for(let d=1;d<=days;d++)if(!(s.done[u+'.'+d]>=PASS))return{u,d};}return{u:22,d:20,locked:true};}
 function unitPct(k,u){const s=K(k),days=UNITS[u-1][3];if(u<(s.start||1))return 1;let n=0;for(let d=1;d<=days;d++)if(s.done[u+'.'+d]>=PASS)n++;return n/days;}
