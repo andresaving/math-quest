@@ -1,0 +1,6 @@
+{"date":"2026-12-22","order":["cady","ada","soren"],
+ "verse":{"ref":"Psalm 119:105","text":"Thy word is a lamp unto my feet, and a light unto my path."},
+ "kids":{
+  "cady":{"tier":"big","wsc":107,"readingBook":0,"subjects":[{"t":"math","days":[16,17]},{"t":"science","i":3},{"t":"reading"},{"t":"writing"},{"t":"history","n":86},{"t":"worldview","i":2},{"t":"bible"}]},
+  "ada":{"tier":"mid","wsc":53,"readingBook":0,"subjects":[{"t":"math","days":[5]},{"t":"science","i":1},{"t":"reading"},{"t":"writing"},{"t":"history","n":84},{"t":"worldview","extra":"wvx-marx"},{"t":"bible"}]},
+  "soren":{"wsc":3,"phonics":0,"subjects":[{"t":"phonics"},{"t":"math","days":[11]},{"t":"writing"},{"t":"bible"}]}}}

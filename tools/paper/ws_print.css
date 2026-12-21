@@ -1,0 +1,75 @@
+@page{size:Letter}
+html,body.paper{background:#fff!important;color:#1b1b1b;margin:0;padding:0}
+body.paper{font:13.5px/1.5 'Atkinson Hyperlegible Next',Helvetica,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.paper *{box-sizing:border-box;animation:none!important;transition:none!important}
+.sheet{break-before:page;padding:0}
+.sheet:first-child{break-before:auto}
+.sheet header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1.5px solid #1b1b1b;padding-bottom:8px;margin-bottom:12px}
+.sheet h1,.sheet h2{font-family:Literata,Georgia,serif;font-weight:500;margin:0;line-height:1.15}
+.sheet h1{font-size:40px}.sheet h2{font-size:24px}
+.sub{margin:0 0 2px;font-size:12px;color:#555}
+.lede{margin:4px 0 0;color:#333;font-size:13px;max-width:56ch}
+.code{font:600 11px/1 ui-monospace,Menlo,monospace;border:1.5px solid #1b1b1b;border-radius:4px;padding:6px 8px;white-space:nowrap}
+.owl{width:84px;height:84px}
+h3.part{font-family:Literata,Georgia,serif;font-weight:500;font-size:16px;margin:16px 0 6px;break-after:avoid}
+h3.part small{font:12px 'Atkinson Hyperlegible Next',sans-serif;color:#666;margin-left:6px}
+.learn{border:1px solid #bbb;border-radius:8px;padding:10px 12px;margin:8px 0;break-inside:avoid}
+.learn h3{margin:0 0 4px;font:600 13px 'Atkinson Hyperlegible Next',sans-serif}
+.learn p{margin:3px 0}
+.step{display:flex;gap:12px;align-items:center;margin:6px 0;break-inside:avoid}
+.step .pic{flex:0 0 auto}
+.show{font:500 15px ui-monospace,Menlo,monospace;margin:2px 0}
+.hint{font-size:12px;color:#555;margin:2px 0 0}
+.mq{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #e3e3e3;break-inside:avoid}
+.mq .mt{flex:1}
+.mq .qq{margin:0;font-size:14.5px}
+.num{display:inline-block;min-width:22px;font:600 12px ui-monospace,Menlo,monospace;color:#444;margin-right:6px}
+.mq>.num{padding-top:3px}
+.ab{position:relative;display:inline-block;width:1.25in;height:.5in;border:1.4px solid #1b1b1b;border-radius:5px;flex:0 0 auto;vertical-align:middle}
+.ab.wide{width:1.9in}
+.ab i{position:absolute;top:2px;left:4px;font:9px ui-monospace,Menlo,monospace;color:#777;font-style:normal}
+.work{height:.8in;border:1px dashed #bbb;border-radius:5px;margin-top:6px;font-size:10px;color:#999;padding:2px 6px}
+.pic{margin:6px 0;max-width:4.6in;transform-origin:left top}
+.pic svg{max-height:1.25in;width:auto}
+.pic .pz{display:flex;gap:10px;align-items:center}
+.done{margin-top:14px;font-size:12px;color:#555}
+.parent{border-left:3px solid #1b1b1b;padding:4px 10px;margin:8px 0;font-size:13px}
+.assign{border:1.4px solid #1b1b1b;border-radius:8px;padding:8px 12px;margin:8px 0}
+.assign b{display:block;font-size:12px}.assign p{margin:2px 0}
+.verse{font-family:Literata,Georgia,serif;font-size:15px;margin:8px 0}
+.reading p{margin:0 0 8px;font-size:14px;line-height:1.6;max-width:70ch}
+ol.mc{list-style:none;padding:0;margin:0}
+ol.mc li{padding:7px 0;border-bottom:1px solid #e3e3e3;break-inside:avoid}
+ol.mc .qq{margin:0 0 4px;font-size:14.5px}
+.opts{display:flex;flex-direction:column;gap:3px;padding-left:28px}
+.op{display:flex;gap:10px;align-items:baseline}
+.op b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.4px solid #1b1b1b;border-radius:50%;font-size:11px;flex:0 0 auto}
+.prompt{margin:10px 0 2px;font-size:14px}
+.ln div{height:30px;border-bottom:1px solid #9a9a9a}
+.ln.mid div{height:36px}
+.ln.tall div{height:56px}
+.src{font-family:Literata,Georgia,serif;font-size:14.5px;margin:4px 0}
+.trace{font:500 26px/1.6 'Atkinson Hyperlegible Next',sans-serif;color:#c4c4c4;letter-spacing:.06em;border-bottom:1px solid #9a9a9a}
+.trace.big{font-size:52px;line-height:1.3}
+.draw{height:3.2in;border:1.4px solid #1b1b1b;border-radius:8px}
+.row{display:flex;gap:20px;flex-wrap:wrap;margin:6px 0 10px}
+.fill{display:flex;align-items:center;gap:8px;font-size:13px}
+.fillv{line-height:2.4}
+.blank{position:relative;display:inline-block;width:1.25in;border-bottom:1.4px solid #1b1b1b;height:22px;vertical-align:baseline}
+.blank i{position:absolute;top:-10px;left:0;font:9px ui-monospace,Menlo,monospace;color:#777;font-style:normal}
+.say{display:flex;gap:12px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #e3e3e3;break-inside:avoid}
+.say p{margin:2px 0 0}
+.tick{display:inline-block;width:22px;height:22px;border:1.4px solid #1b1b1b;border-radius:4px;flex:0 0 auto}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{position:relative;border:1.4px solid #1b1b1b;border-radius:10px;height:1.55in;display:flex;flex-direction:column;align-items:center;justify-content:center;break-inside:avoid}
+.pc .num{position:absolute;top:6px;left:8px}.pc .tick{position:absolute;top:8px;right:8px}
+.pc .pl{position:absolute;bottom:6px;font-size:10px;color:#777}
+.px{font:500 64px/1 'Atkinson Hyperlegible Next',sans-serif}
+.px.word,.px.tricky{font-size:52px}.px.sent{font-size:26px}
+.cover .intro{font-size:15px;max-width:60ch;margin:12px 0 16px}
+table.list{width:100%;border-collapse:collapse;font-size:14px}
+table.list th{text-align:left;font-weight:600;font-size:12px;color:#555;border-bottom:1.4px solid #1b1b1b;padding:6px 8px}
+table.list td{border-bottom:1px solid #ccc;padding:10px 8px;height:.5in}
+table.list td:nth-child(1){width:34px}table.list td:nth-child(3),table.list td:nth-child(4){width:1.1in}table.list td:nth-child(5){width:.8in}
+.foot{margin-top:18px;font-size:12px;color:#555}
+body.paper h3.part{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;min-height:0!important;display:block!important;color:#1b1b1b!important;text-transform:none!important;letter-spacing:0!important}
