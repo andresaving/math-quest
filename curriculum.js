@@ -91,7 +91,7 @@ function reading(k){
       passLabel:bk.ch?'Finish':'Finish this '+(unit==='chapter'?'chapter':'reading'),
       onPass:rows=>{logIt(rows.filter(r=>r.ok).length);advance();finished(k,'reading',{pass:true});},
       onRetry:rows=>{logIt(rows.filter(r=>r.ok).length);reading(k);}}),
-      bk.ch?null:pwBtn('Parent PIN: we finished this book',()=>{setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});finished(k,'reading',{pass:true});},'big ghost'));
+      bk.ch?null:pwBtn('We finished this whole book',()=>{logIt(qs.length);setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});finished(k,'reading',{pass:true});},'big ghost'));
     tell.scrollIntoView({block:'start'});
   };
   const drawQ=()=>{tell.innerHTML='';
@@ -123,7 +123,7 @@ function lesson(k,s){
   // never fewer than 10: this lesson's other levels first, then earlier lessons as review
   {const seen=new Set(qs.map(x=>x.q)),add=(x,kind)=>{if(qs.length<10&&x&&x.q&&!seen.has(x.q)){seen.add(x.q);qs.push(mk(x,kind));}};
    [tier,'mid','small','big'].forEach(t=>((les[t]||{}).q||[]).concat((les[t]||{}).ch||[]).forEach(x=>add(x,'more')));
-   for(let j=1;qs.length<10&&j<=L.length;j++){const o=L[(i-j+L.length)%L.length],ol=o[tier]||o.mid;(ol.q||[]).forEach(x=>add(x,'rev'));}}
+   for(const j of [...Array(L.length-1).keys()].map(x=>x+1).sort((a,b)=>((i-a<0)-(i-b<0))||0)){if(qs.length>=10)break;const o=L[(i-j+L.length)%L.length],ol=o[tier]||o.mid;(ol.q||[]).forEach(x=>add(x,'rev'));}}
   const marks=[];
   const coreN=lv.q.length,chN=(lv.ch||[]).length;let qi=0,first=0,firstCh=0;const body=h('div');
   const pre=KIDS[k].pre,pages=paras(lv.read,pre?1:3);let pg=0;
@@ -169,10 +169,11 @@ function lesson(k,s){
   if(!useApp){
     const bookName=(les.book||'').replace(/\s*\(for Mom and Dad\)/i,'').trim();
     read.style.display='none';pager.style.display='none';
-    const list=h('ol',{class:'hunt-list'},...qs.map(x=>h('li',{},x.q)));
+    const today=qs.filter(x=>x.kind!=='rev'),older=qs.length-today.length;
+    const list=h('ol',{class:'hunt-list'},...today.map(x=>h('li',{},x.q)));
     const step2=h('div',{class:'hunt-step',style:'display:none'},
       h('p',{class:'q sm',tabindex:'-1'},pre?'Mom or Dad reads the book with you. Listen for these answers.':'Read the pages and hunt for these answers. Keep the book open for the questions.'),
-      list,
+      list,older?h('p',{class:'hint'},'Plus '+older+' review question'+(older>1?'s':'')+' from earlier lessons.'):null,
       h('button',{class:'big gold',on:{click:()=>startQuiz()}},'I read it. Ready for questions'));
     const hunt=h('div',{class:'hunt'},
       h('p',{class:'tag'},'Find it in a book'),
@@ -180,7 +181,7 @@ function lesson(k,s){
       h('p',{class:'hint'},'Look for "'+les.title+'" in the table of contents or the index.'+(bookName?' Any good book about it works too.':'')),
       h('button',{class:'big gold',on:{click:e=>{e.currentTarget.remove();step2.style.display='';step2.firstChild.focus({preventScroll:true});step2.scrollIntoView({block:'start',behavior:'smooth'});say(k,'Hunt for these answers.');}}},pre?'We have the book':'I found the book'),
       step2,
-      pwBtn('No book today? Parent PIN: read it in the app',()=>{useApp=true;hunt.remove();read.style.display='';pager.style.display='';show(0);},'ghost'));
+      pwBtn('No book today? Parent PIN: read it in the app',()=>{useApp=true;hunt.remove();body.style.display='none';card.style.display='';read.style.display='';pager.style.display='';if(!pager.isConnected)card.append(pager);document.removeEventListener('keydown',key);document.addEventListener('keydown',key);show(0);},'ghost'));
     card.insertBefore(hunt,read);
     say(k,les.title+'. '+(bookName?'Get '+bookName+' from the shelf.':'Find a history book about this.'));
   }

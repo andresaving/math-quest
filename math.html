@@ -1073,8 +1073,9 @@ const BOSSES=[[monster('#8e6bd9','#5b3fa8',0,2),'Grumble Goblin'],[monster('#3fa
 const boss=d=>BOSSES[Math.floor(d*2)%BOSSES.length];
 /* STAR_FLOOR: each kid's stars from Dad's log (lessons + training, to 2026-12-20). A new device starts here, not at level 1: Cady 10, Ada 5, Soren 6. */
 const STAR_FLOOR={cady:24560,ada:5161,soren:7505};
-function G(k){const g=S.game[k]=S.game[k]||{stars:0,best:0,days:[],stickers:{},seen:0};if(g.stars<(STAR_FLOOR[k]||0)){g.stars=STAR_FLOOR[k];}
+function G(k){const g=S.game[k]=S.game[k]||{stars:0,best:0,days:[],stickers:{},seen:0};
   if(!g.seeded){g.seeded=1;Object.entries(S.lessons[k]||{}).forEach(([d,x])=>{const r=Object.values(x.score||{}).reduce((a,s)=>a+(s.right||0),0);g.stars+=r*10;addDay(g,x.date);g.stickers.first=g.stickers.first||x.date;if(!Number.isInteger(+d))g.stickers.review=g.stickers.review||x.date;});}
+  if(g.stars<(STAR_FLOOR[k]||0))g.stars=STAR_FLOOR[k];
   return g;}
 const levelOf=st=>{let i=0;LEVELS.forEach(([t],j)=>{if(st>=t)i=j;});return i;};
 const ymd=d=>{const x=new Date(d);return`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;};
