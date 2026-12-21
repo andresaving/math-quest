@@ -470,19 +470,18 @@ function bible(k){
   // spaced review: box 1 every day, box 2 every 2 days, box 3 every 4 days; newest learned question always included
   const dayN=OAK.dayNum(), box=kc.box;
   let due=[];for(let i=0;i<n;i++){const b=box[i]||1;if(dayN%[1,1,2,4][b]===0)due.push(i);}
-  const newest=n-1;due=due.filter(i=>i!==newest).sort(()=>Math.random()-.5).slice(0,3);if(n)due.unshift(newest);
+  const newest=n-1;due=due.filter(i=>i!==newest).sort(()=>Math.random()-.5).slice(0,8);if(n)due.unshift(newest);
+  // at least 10 items: top up with other learned questions
+  for(const i of [...Array(n).keys()].sort(()=>Math.random()-.5)){if(due.length>=9)break;if(!due.includes(i))due.push(i);}
   const items=[{t:'verse'},...due.map(i=>({t:'q',i}))];
   let idx=0;const res=items.map(()=>null); // the child's own result per item; a parent confirms each one at the end
   const body=h('div');app.append(sheet(k),body);app.querySelector('.top h1').textContent='Bible & Catechism';
-  const parentCheck=()=>{ // a grown-up heard them; their mark is what counts
-    const said=res.map(x=>!!x);body.innerHTML='';
-    const rows=items.map((x,j)=>{const b=h('button',{class:'said-row','aria-pressed':String(said[j])});
-      const paint=()=>{b.setAttribute('aria-pressed',String(said[j]));b.innerHTML='';b.append(h('span',{class:'said-l'},x.t==='verse'?'Verse, '+C.verse.ref:'Question '+(x.i+1)+': '+WSC[x.i][0]),h('span',{class:'said-m'},said[j]?'Said it':'Not yet'));};
-      b.addEventListener('click',()=>{said[j]=!said[j];paint();});paint();return b;});
-    body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'For Mom or Dad'),h('p',{class:'q sm'},'Tap each one '+KIDS[k].name+' said correctly from memory.'),h('div',{class:'said-list'},...rows),
-      h('button',{class:'big gold',style:'margin-top:16px',on:{click:()=>{
-        items.forEach((x,j)=>{if(x.t==='q')box[x.i]=said[j]?Math.min(3,(box[x.i]||1)+1):1;});
-        const n=said.filter(Boolean).length;kc.box=box;saveC();finished(k,'bible',{pass:n>=Math.ceil(items.length*0.8)});}}},'Finish')));
+  const parentCheck=()=>{ // a grown-up heard them; their marks are the grade
+    body.innerHTML='';
+    body.append(gradeSheet({title:'Bible & Catechism, '+KIDS[k].name,editable:'Tap any line to change it. Mark right only what '+KIDS[k].name+' said correctly from memory.',
+      rows:items.map((x,j)=>({q:x.t==='verse'?'Verse, '+C.verse.ref:'Q'+(x.i+1)+'. '+WSC[x.i][0],ok:!!res[j],note:x.t==='verse'?C.verse.text:WSC[x.i][1]})),
+      onPass:rows=>{items.forEach((x,j)=>{if(x.t==='q')box[x.i]=rows[j].ok?Math.min(3,(box[x.i]||1)+1):1;});kc.box=box;saveC();finished(k,'bible',{pass:true});},
+      onRetry:rows=>{items.forEach((x,j)=>{if(x.t==='q'&&!rows[j].ok)box[x.i]=1;});kc.box=box;saveC();bible(k);}}));
   };
   const step=()=>{const previous=OakMotion.widths(body);const render=()=>{drawStep();OakMotion.progress(previous,body);};return body.childElementCount?OakMotion.soft(render,body):render();};
   const drawStep=()=>{body.innerHTML='';if(idx>=items.length){const got=res.filter(x=>x).length;
@@ -603,6 +602,21 @@ function setPw(then){let first=null;pinPad('Choose a parent PIN (4 to 12 digits)
   const hash=await pwHash(pin,salt);if(cancelled())return false;localStorage.setItem(PWK,JSON.stringify({pin:1,salt,hash}));if(then)then();return true;});}
 function parentGate(fn,title){const rec=pwRec();if(!rec||!rec.pin)return setPw(fn); // records without pin:1 came from the short-lived letter password: ask for a PIN instead
   pinPad(title||'Parent PIN',async(pin,ui,cancelled)=>{const hv=await pwHash(pin,rec.salt);if(cancelled())return false;if(hv===rec.hash){fn();return true;}ui.err('That is not the PIN.');return false;});}
+/* Graded sheet: big score, a mark on every question; Finish only at 80%+, otherwise start over.
+   rows:[{q,ok,note}]  editable: a grown-up taps a row to flip it (oral answers) */
+function gradeSheet(o){
+  const rows=o.rows.map(r=>Object.assign({},r)),wrap=h('div',{class:'card grade'});
+  const draw=()=>{wrap.innerHTML='';const n=rows.filter(r=>r.ok).length,N=rows.length,pct=N?Math.round(100*n/N):0,pass=pct>=80;
+    wrap.append(h('p',{class:'tag'},o.title||'Graded sheet'),
+      h('div',{class:'g-score'+(pass?' pass':' fail')},h('b',{},n+' of '+N),h('span',{},pct+'%')),
+      h('p',{class:'g-verdict'},pass?'Passed. 80% or more.':'Not yet. It takes 80% ('+Math.ceil(N*.8)+' of '+N+') to pass.'),
+      ...(o.editable?[h('p',{class:'hint'},o.editable)]:[]),
+      h('ol',{class:'g-list'},...rows.map((r,j)=>{const li=h('li',{class:r.ok?'ok':'no'},h('span',{class:'g-mark','aria-hidden':'true'},r.ok?'✓':'✗'),h('span',{class:'g-q'},r.q,r.note&&!r.ok?h('small',{},r.note):null),h('span',{class:'sr-only'},r.ok?'right':'wrong'));
+        if(o.editable){li.setAttribute('role','button');li.tabIndex=0;const flip=()=>{rows[j].ok=!rows[j].ok;draw();};li.addEventListener('click',flip);li.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});}
+        return li;})),
+      pass?h('button',{class:'big gold',style:'margin-top:16px',on:{click:()=>o.onPass(rows)}},o.passLabel||'Finish'):
+        h('button',{class:'big gold',style:'margin-top:16px',on:{click:()=>o.onRetry(rows)}},ico('back'),'Start over'));};
+  draw();return wrap;}
 function pwBtn(label,fn,cls='big gold'){return h('button',{class:cls+' pw-btn',on:{click:()=>parentGate(fn,label)}},ico('lock'),label.startsWith('Parent PIN')?'Ask Mom or Dad':label);}
 function changePw(){const rec=pwRec();if(!rec||!rec.pin)return setPw(()=>alert('PIN saved.'));parentGate(()=>setPw(()=>alert('PIN changed.')),'Current PIN');}
 function settings(){
@@ -622,7 +636,7 @@ function settings(){
 }
 
 if(window.OakMotion){school=OakMotion.wrap(school,true);picker=OakMotion.wrap(picker,true);settings=OakMotion.wrap(settings);finished=OakMotion.wrap(finished);}
-window.SCHOOL_APP={ico,ICON,SUBCOL,pwBtn,changePw,picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};
+window.SCHOOL_APP={gradeSheet,ico,ICON,SUBCOL,pwBtn,changePw,picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};
 const qk=new URLSearchParams(location.search).get('kid'),qprint=new URLSearchParams(location.search).get('print');
 // iPad home-screen apps ignore window.print(): hand the sheet to Safari, which prints
 function printSheet(k){

@@ -415,3 +415,18 @@ body.owl-on #app{padding-bottom:96px}
 .oak .said-l{flex:1}
 .oak .said-m{flex:none;font:600 15px var(--sans);color:var(--t3);padding:6px 12px;border-radius:8px;border:1px solid var(--hair2)}
 .oak .said-row[aria-pressed=true] .said-m{color:var(--accent-ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+/* graded sheet */
+.oak .grade .g-score{display:flex;align-items:baseline;gap:16px;margin:8px 0 4px}
+.oak .grade .g-score b{font:600 56px/1 var(--book);font-variant-numeric:tabular-nums}
+.oak .grade .g-score span{font:600 28px var(--sans);font-variant-numeric:tabular-nums}
+.oak .grade .g-score.pass b,.oak .grade .g-score.pass span{color:var(--accent-ink)}
+.oak .grade .g-score.fail b,.oak .grade .g-score.fail span{color:#a33a2c}
+.oak .grade .g-verdict{font:600 18px/1.4 var(--sans);margin:0 0 8px;color:var(--t1)}
+.oak .grade .g-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.oak .grade .g-list li{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;border-radius:10px;border:1px solid var(--hair2);background:var(--surface);font:400 18px/1.4 var(--sans);color:var(--t1)}
+.oak .grade .g-list li[role=button]{cursor:pointer}
+.oak .grade .g-mark{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 22px/1 var(--sans);color:#fff}
+.oak .grade li.ok .g-mark{background:var(--accent)}
+.oak .grade li.no .g-mark{background:#b8432f}
+.oak .grade li.no{border-color:#e6b9b0;background:#fdf3f1}
+.oak .grade .g-q small{display:block;margin-top:4px;font:400 15px/1.4 var(--sans);color:var(--t2)}

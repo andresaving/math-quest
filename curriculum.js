@@ -29,9 +29,9 @@ const READING={
   {t:'Aesop\'s Fables',a:'Aesop',ch:0,unit:'fable'}]}
 };
 const NARRATE={
- big:['Tell the chapter back in order: beginning, middle and end.','Which character made a choice today? Was it wise? Why?','What do you think will happen next, and why?','Pick one new word from the chapter. What do you think it means?','Where did this chapter happen? Describe the place so we can see it.','What did this chapter show about being brave, kind or honest?','Which character are you most like right now? Why?'],
- mid:['Who was in the chapter today?','What happened first? What happened last?','What was your favorite part, and why?','How did someone feel? How do you know?','What would you have done in that spot?','Tell one thing you could see, hear or smell in the chapter.'],
- small:['Who was in the story?','What happened in the story?','What was your favorite picture?','How did they feel: happy, sad or scared?']
+ big:['Tell the chapter back in order: beginning, middle and end.','Who were the most important characters today, and what did each one want?','Which character made a choice today? Was it wise? Why?','What problem came up in this chapter? How was it handled?','What do you think will happen next, and why?','Pick one new word from the chapter. What do you think it means?','Where did this chapter happen? Describe the place so we can see it.','How did one character change or learn something?','What was the most exciting moment? Tell it in detail.','Did anyone do something kind, brave or selfish? What happened?','What would you have done differently than the main character?','Name two things that happened in the chapter and say which came first.','What part of this chapter reminds you of something in the Bible or in real life?','If you could ask the author one question about this chapter, what would it be?'],
+ mid:['Who was in the chapter today?','What happened first?','What happened last?','What happened in the middle?','What was your favorite part, and why?','How did someone feel? How do you know?','What would you have done in that spot?','Tell one thing you could see, hear or smell in the chapter.','Where were they in this chapter?','Was there a problem? What was it?','Who was kind or helpful in the chapter?','What do you think will happen next?','What was one new or funny word you heard?'],
+ small:['Who was in the story?','What happened first?','What happened at the end?','What was your favorite picture?','How did they feel: happy, sad or scared?','Where did the story happen?','What animal or thing was in the story?','What was the funniest part?','Was anyone in trouble? What happened?','Who helped?','What colors do you remember?','Would you like to be in this story? Why?']
 };
 const ageOf=k=>KIDS[k].age;
 const YEARS=[476,530,432,529,622,800,793,878,1066,1100,1150,1095,1215,1271,1347,1429,1380,1415,1450,1492,1517,1526,1541,1554];
@@ -75,27 +75,24 @@ function reading(k){
   const tick=()=>{if(paused)return;const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');const pc=Math.min(100,sec/60/tgt*100);ring.querySelector('.rf').setAttribute('stroke-dasharray',pc.toFixed(1)+' 100');ring.classList.toggle('met',pc>=100);};
   const iv=setInterval(tick,1000);U.onClean(()=>clearInterval(iv));tick();
   // tell it back: one question at a time out loud, then a grown-up marks each answer; that mark is the record
-  const pr=NARRATE[ageOf(k)],day=OAK.dayNum();let qs=[0,1,2].map(i=>pr[(day+i*2)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
+  const pr=NARRATE[ageOf(k)],day=OAK.dayNum();let qs=[...Array(10).keys()].map(i=>pr[(day*3+i)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
   const log=p.reading.log||[],prev=log[log.length-1];
-  if(prev&&prev.day!==day)qs=[KIDS[k].pre?'What happened in the story last time?':'Before today: what happened in the last chapter you read?',...qs.slice(0,2)];
+  if(prev&&prev.day!==day)qs=[KIDS[k].pre?'What happened in the story last time?':'Before today: what happened in the last chapter you read?',...qs.slice(0,9)];
   let qi=0;const tell=h('div',{class:'card qa'});tell.style.display='none';
   const advance=()=>setProg(k,p=>{const b=READING[k].books[Math.min(p.reading.b,READING[k].books.length-1)];
     const last=p.reading.b>=READING[k].books.length-1;p.reading.done=p.reading.done||[];
     if(b.ch&&p.reading.c>=b.ch){if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(last)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}}else p.reading.c++;});
-  const parentMark=()=>{
-    const got=qs.map(()=>false);tell.innerHTML='';
-    const rows=qs.map((q,j)=>{const b=h('button',{class:'said-row'});const paint=()=>{b.setAttribute('aria-pressed',String(got[j]));b.innerHTML='';b.append(h('span',{class:'said-l'},q),h('span',{class:'said-m'},got[j]?'Got it':'Not yet'));};b.addEventListener('click',()=>{got[j]=!got[j];paint();});paint();return b;});
-    const recent=log.slice(-5).map(x=>x.got+'/'+x.of);
-    const save=(bookDone)=>{const n=got.filter(Boolean).length,pass=bookDone||n>=Math.ceil(qs.length*2/3);
-      setProg(k,p=>{(p.reading.log=p.reading.log||[]).push({b:bi,c,day,got:n,of:qs.length});if(p.reading.log.length>60)p.reading.log.splice(0,p.reading.log.length-60);});
-      if(bookDone)setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});
-      else if(pass)advance();
-      finished(k,'reading',{pass});};
-    tell.append(h('p',{class:'tag'},'For Mom or Dad'),h('p',{class:'q sm'},'Tap each answer '+KIDS[k].name+' got right, from the reading and in their own words.'),
-      h('div',{class:'said-list'},...rows),
-      h('p',{class:'hint'},'Two of three moves on to the next '+(unit==='chapter'?'chapter':'reading')+'. Fewer, and it stays here to read again.'+(recent.length?' Last few: '+recent.join(', ')+'.':'')),
-      h('button',{class:'big gold',style:'margin-top:12px',on:{click:()=>save(false)}},'Finish'),
-      bk.ch?null:h('button',{class:'big ghost',style:'margin-top:8px',on:{click:()=>save(true)}},'Finish, and we finished this book'));
+  const parentMark=()=>{tell.innerHTML='';
+    const logIt=n=>setProg(k,p=>{(p.reading.log=p.reading.log||[]).push({b:bi,c,day,got:n,of:qs.length});if(p.reading.log.length>60)p.reading.log.splice(0,p.reading.log.length-60);});
+    const recent=log.slice(-5).map(x=>x.got+' of '+x.of);
+    tell.append(U.gradeSheet({title:'Reading, '+KIDS[k].name+(recent.length?'. Last few: '+recent.join(', '):''),
+      editable:'Tap each answer '+KIDS[k].name+' got right, from the reading and in their own words.',
+      rows:qs.map(q=>({q,ok:false})),
+      passLabel:bk.ch?'Finish':'Finish this '+(unit==='chapter'?'chapter':'reading'),
+      onPass:rows=>{logIt(rows.filter(r=>r.ok).length);advance();finished(k,'reading',{pass:true});},
+      onRetry:rows=>{logIt(rows.filter(r=>r.ok).length);reading(k);}}),
+      bk.ch?null:pwBtn('Parent PIN: we finished this book',()=>{setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});finished(k,'reading',{pass:true});},'big ghost'));
+    tell.scrollIntoView({block:'start'});
   };
   const drawQ=()=>{tell.innerHTML='';
     if(qi<qs.length){tell.append(h('p',{class:'tag'},'Tell it back, '+(qi+1)+' of '+qs.length),h('p',{class:'q'},qs[qi]),h('p',{class:'hint'},'Answer out loud to Mom or Dad.'),
@@ -123,6 +120,11 @@ function lesson(k,s){
   const mk=(x,kind)=>({q:x.q,right:x.a[0],opts:shuffle(x.a),kind,src:x});
   const rev=st.miss.filter(m=>m.id!==les.id).slice(0,2).map(m=>mk(m,'rev'));
   const qs=[...rev,...lv.q.map(x=>mk(x,'core')),...(lv.ch||[]).map(x=>mk(x,'ch'))];
+  // never fewer than 10: this lesson's other levels first, then earlier lessons as review
+  {const seen=new Set(qs.map(x=>x.q)),add=(x,kind)=>{if(qs.length<10&&x&&x.q&&!seen.has(x.q)){seen.add(x.q);qs.push(mk(x,kind));}};
+   [tier,'mid','small','big'].forEach(t=>((les[t]||{}).q||[]).concat((les[t]||{}).ch||[]).forEach(x=>add(x,'more')));
+   for(let j=1;qs.length<10&&j<=L.length;j++){const o=L[(i-j+L.length)%L.length],ol=o[tier]||o.mid;(ol.q||[]).forEach(x=>add(x,'rev'));}}
+  const marks=[];
   const coreN=lv.q.length,chN=(lv.ch||[]).length;let qi=0,first=0,firstCh=0;const body=h('div');
   const pre=KIDS[k].pre,pages=paras(lv.read,pre?1:3);let pg=0;
   const termP=t=>{const p=h('p',{});const re=/\b(called|named)\s+([A-Za-z][A-Za-z]+)/g,STOP=/^(the|a|an|it|him|her|them|us|me|out|up|after|for|on|to|in|this|that|his|its|their|our|by|back|together|upon)$/i;let last=0,m;while((m=re.exec(t))){if(STOP.test(m[2]))continue;p.append(t.slice(last,m.index+m[1].length+1),h('b',{class:'term'},m[2]));last=m.index+m[0].length;}p.append(t.slice(last));return p;};
@@ -164,16 +166,19 @@ function lesson(k,s){
   app.append(card,body);show(0);
   function quiz(){const previous=OakMotion.widths(body);const render=()=>{if(!body.isConnected)return;drawQuiz();OakMotion.progress(previous,body);};return body.childElementCount?OakMotion.soft(render,body):render();}
   function drawQuiz(){body.innerHTML='';
-    if(qi>=qs.length){const pass=first>=Math.ceil(coreN*2/3),bonus=firstCh*2*(OAK.round(k)>1?2:1);
-      body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},first+' of '+coreN+' right on the first try.'+(chN?' Challenge: '+firstCh+' of '+chN+(bonus?' (+'+bonus+' acorns)':'')+'.':'')),
-        pwBtn('Parent PIN: finish',()=>{let msg='';setProg(k,p=>{if(pass)p[s]=(p[s]||0)+1;const st=lvState(p,s,k);
-            st.h.push({c:coreN?first/coreN:0,x:chN?firstCh/chN:null,pass});st.h=st.h.slice(-6);const last=st.h.slice(-3),l2=st.h.slice(-2);
+    if(qi>=qs.length){const rows=qs.map((x,j)=>marks[j]||{q:x.q,ok:false,note:'Answer: '+x.right}),nOk=rows.filter(r=>r.ok).length,pass=nOk>=Math.ceil(rows.length*.8),bonus=pass?firstCh*2*(OAK.round(k)>1?2:1):0;
+      const record=(passed)=>{let msg='';setProg(k,p=>{if(passed)p[s]=(p[s]||0)+1;const st=lvState(p,s,k);
+            st.h.push({c:nOk/rows.length,x:chN?firstCh/chN:null,pass:passed});st.h=st.h.slice(-6);const last=st.h.slice(-3),l2=st.h.slice(-2);
             if(st.t<2&&last.length===3&&last.every(e=>e.c===1&&e.x!=null&&e.x>=.5)){st.t++;st.h=[];msg='up';}
-            else if(st.t>0&&l2.length===2&&l2.every(e=>!e.pass)){st.t--;st.h=[];msg='down';}});
-          if(bonus)OAK.award(k,bonus,'ch:'+s+':'+OAK.round(k));
-          if(msg==='up')alert('Level up! '+KIDS[k].name+' moves to grade '+GRADE[TIERS[TIERS.indexOf(tier)+1]]+' '+OAK.SUBJ[s].name+'.');
-          finished(k,s,{pass,pct:coreN?first/coreN:0});})));
-      say(k,lv.tell);body.scrollIntoView({behavior:'instant',block:'start'});return;}
+            else if(st.t>0&&l2.length===2&&l2.every(e=>!e.pass)){st.t--;st.h=[];msg='down';}});return msg;};
+      body.append(U.gradeSheet({title:les.title+', '+KIDS[k].name,rows,
+        passLabel:'Tell it back',
+        onPass:()=>{body.innerHTML='';body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},nOk+' of '+rows.length+' right on the first try.'+(bonus?' Challenge bonus +'+bonus+' acorns.':'')),
+          pwBtn('Parent PIN: finish',()=>{const msg=record(true);if(bonus)OAK.award(k,bonus,'ch:'+s+':'+OAK.round(k));
+            if(msg==='up')alert('Level up! '+KIDS[k].name+' moves to grade '+GRADE[TIERS[TIERS.indexOf(tier)+1]]+' '+OAK.SUBJ[s].name+'.');
+            finished(k,s,{pass:true,pct:nOk/rows.length});})));say(k,lv.tell);},
+        onRetry:()=>{record(false);lesson(k,s);}}));
+      say(k,pass?'You passed! '+nOk+' of '+rows.length+'.':nOk+' of '+rows.length+'. Not yet. Let\'s read it again and try again.');body.scrollIntoView({behavior:'instant',block:'start'});return;}
     const it=qs[qi];let tried=false,locked=false,heard=null;const PRE_K=!!KIDS[k].pre,pp=PRE_K&&typeof picSvg==='function'?it.opts.map(picSvg):[],PICS=pp.length&&pp.every(Boolean)&&new Set(pp).size===pp.length?pp:null;const optSay=(oi,o)=>PICS||!PRE_K?o:SHAPES[oi%4].name+': '+o;const readAll=()=>it.q+' '+(PRE_K?it.opts.map((o,oi)=>optSay(oi,o)).join('. '):it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));
     const opts=h('div',{class:'opts'+(PICS?' pics':PRE_K?' shapes':'')},...it.opts.map((o,oi)=>h('div',{class:'opt-row'},h('button',{class:'opt',style:PRE_K&&!PICS?'--marker:'+['100,153,182','224,164,58','101,150,106','215,109,99'][oi%4]:null,'aria-pressed':PRE_K?'false':null,'aria-label':PRE_K?optSay(oi,o):null,on:{click:e=>{
       if(locked)return;
@@ -185,7 +190,7 @@ function lesson(k,s){
         }
         btn.classList.remove('heard');btn.setAttribute('aria-pressed','false');heard=null;
       }
-      if(o===it.right){locked=true;if(!tried){if(it.kind==='core')first++;else if(it.kind==='ch')firstCh++;}
+      if(o===it.right){locked=true;marks[qi]={q:it.q,ok:!tried,note:'Answer: '+it.right};if(!tried){if(it.kind==='core')first++;else if(it.kind==='ch')firstCh++;}
         if(it.kind==='rev'&&!tried)setProg(k,p=>{const st=lvState(p,s,k);st.miss=st.miss.filter(m=>m.q!==it.q);});e.currentTarget.classList.add('ok');tone(880,0,.1,'triangle',.08);setTimeout(()=>{qi++;quiz();},650);}
       else{if(!tried&&it.kind!=='rev')setProg(k,p=>{const st=lvState(p,s,k);if(!st.miss.some(m=>m.q===it.q))st.miss.push({id:les.id,q:it.src.q,a:it.src.a});st.miss=st.miss.slice(-12);});
         tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);}}}},...(PRE_K?(PICS?[h('span',{class:'opt-pic','aria-hidden':'true',html:PICS[oi]})]:[h('span',{class:'opt-shape','aria-hidden':'true',html:SHAPES[oi%4].svg})]):[h('span',{class:'opt-n'},String(oi+1))]),h('span',{class:'opt-label'},o)))));
