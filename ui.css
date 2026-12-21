@@ -409,3 +409,9 @@ body.owl-on #app{padding-bottom:96px}
   .mq .part,.mq .back-btn,.mq .link,.mq .btn{transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .15s var(--ease)}
   .mq .part:hover,.mq .back-btn:hover,.mq .link:hover,.mq .btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(30,35,32,.1);border-color:var(--hair2)}
 }
+/* catechism: a grown-up marks what was said */
+.oak .said-list{display:grid;gap:8px;margin-top:12px}
+.oak .said-row{display:flex;align-items:center;gap:12px;justify-content:space-between;text-align:left;min-height:56px;padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--hair2);font:400 16px/1.35 var(--sans);color:var(--t1)}
+.oak .said-l{flex:1}
+.oak .said-m{flex:none;font:600 15px var(--sans);color:var(--t3);padding:6px 12px;border-radius:8px;border:1px solid var(--hair2)}
+.oak .said-row[aria-pressed=true] .said-m{color:var(--accent-ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}

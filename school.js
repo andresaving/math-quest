@@ -472,33 +472,65 @@ function bible(k){
   let due=[];for(let i=0;i<n;i++){const b=box[i]||1;if(dayN%[1,1,2,4][b]===0)due.push(i);}
   const newest=n-1;due=due.filter(i=>i!==newest).sort(()=>Math.random()-.5).slice(0,3);if(n)due.unshift(newest);
   const items=[{t:'verse'},...due.map(i=>({t:'q',i}))];
-  let idx=0,knew=0;
+  let idx=0;const res=items.map(()=>null); // the child's own result per item; a parent confirms each one at the end
   const body=h('div');app.append(sheet(k),body);app.querySelector('.top h1').textContent='Bible & Catechism';
+  const parentCheck=()=>{ // a grown-up heard them; their mark is what counts
+    const said=res.map(x=>!!x);body.innerHTML='';
+    const rows=items.map((x,j)=>{const b=h('button',{class:'said-row','aria-pressed':String(said[j])});
+      const paint=()=>{b.setAttribute('aria-pressed',String(said[j]));b.innerHTML='';b.append(h('span',{class:'said-l'},x.t==='verse'?'Verse, '+C.verse.ref:'Question '+(x.i+1)+': '+WSC[x.i][0]),h('span',{class:'said-m'},said[j]?'Said it':'Not yet'));};
+      b.addEventListener('click',()=>{said[j]=!said[j];paint();});paint();return b;});
+    body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'For Mom or Dad'),h('p',{class:'q sm'},'Tap each one '+KIDS[k].name+' said correctly from memory.'),h('div',{class:'said-list'},...rows),
+      h('button',{class:'big gold',style:'margin-top:16px',on:{click:()=>{
+        items.forEach((x,j)=>{if(x.t==='q')box[x.i]=said[j]?Math.min(3,(box[x.i]||1)+1):1;});
+        const n=said.filter(Boolean).length;kc.box=box;saveC();finished(k,'bible',{pass:n>=Math.ceil(items.length*0.8)});}}},'Finish')));
+  };
   const step=()=>{const previous=OakMotion.widths(body);const render=()=>{drawStep();OakMotion.progress(previous,body);};return body.childElementCount?OakMotion.soft(render,body):render();};
-  const drawStep=()=>{body.innerHTML='';if(idx>=items.length){const pass=knew>=Math.ceil(items.length*0.8);body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'BIBLE & CATECHISM'),h('p',{class:'q sm'},knew+' of '+items.length+' ready. Say them for Mom or Dad.'),pwBtn('Parent PIN: finish',()=>{kc.box=box;saveC();finished(k,'bible',{pass});})));return;}
+  const drawStep=()=>{body.innerHTML='';if(idx>=items.length){const got=res.filter(x=>x).length;
+      body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'Bible & Catechism'),h('p',{class:'q sm'},KIDS[k].pre?'Now say them for Mom or Dad.':got+' of '+items.length+' built with no mistakes. Now say them for Mom or Dad.'),pwBtn('Parent PIN: finish',()=>parentCheck())));return;}
     const it=items[idx];const prog=h('div',{class:'steps'},...items.map((x,j)=>h('span',{class:'st'+(j<idx?' did':j===idx?' now':'')},h('i',{},j<idx?'\u2713':String(j+1)),h('span',{},x.t==='verse'?'Verse':'Question'))));
     if(it.t==='verse'){
       const words=C.verse.text.split(/\s+/);
       if(KIDS[k].pre||!words.some(w=>w.replace(/\W/g,'').length>3)){body.append(prog,h('div',{class:'card qa'},h('p',{class:'tag'},'Memory verse, '+C.verse.ref),h('p',{class:'q'},'Say the verse with Mom or Dad.'),
           h('button',{class:'big ghost',on:{click:()=>say(k,C.verse.text+'. '+C.verse.ref)}},ico('spk'),'Hear it'),
-          h('div',{class:'row2'},h('button',{class:'big gold',on:{click:()=>{knew++;idx++;step();}}},'I said it'),h('button',{class:'big ghost',on:{click:()=>{idx++;step();}}},'Practice more'))));
+          h('button',{class:'big gold',on:{click:()=>{idx++;step();}}},'Next')));
         say(k,'Memory verse. '+C.verse.text+'. '+C.verse.ref);return;}
       // readers: fill the missing words
       const blanks=[...words.keys()].filter(i=>words[i].replace(/\W/g,'').length>3).sort(()=>Math.random()-.5).slice(0,Math.min(k==='cady'?4:3,words.length));
       const filled={};let miss=0;
       const line=h('p',{class:'verse'}),chips=h('div',{class:'chips'});
       const draw=()=>{line.innerHTML='';const nxt=blanks.slice().sort((a,b)=>a-b).find(b=>!filled[b]);words.forEach((w,i)=>{line.append(blanks.includes(i)?h('span',{class:'blank'+(filled[i]?' ok':'')+(i===nxt?' cur':'')},filled[i]?w:'\u00a0'):w,' ');});
-        if(blanks.every(i=>filled[i]))setTimeout(()=>{if(!miss)knew++;idx++;step();},900);};
+        if(blanks.every(i=>filled[i]))setTimeout(()=>{res[idx]=!miss;idx++;step();},900);};
       (()=>{const W=x=>words[x].replace(/[^\w']/g,'').toLowerCase(),ord=blanks.slice().sort((a,b)=>a-b).map(W),same=a=>a.every((v,j)=>W(v)===ord[j]);let sh=blanks.slice().sort(()=>Math.random()-.5);for(let t=0;t<12&&sh.length>1&&same(sh);t++)sh.sort(()=>Math.random()-.5);if(sh.length>1&&same(sh)){const r=sh.slice().reverse();if(!same(r))sh=r;}return sh;})().forEach(i=>chips.append(h('button',{class:'chip',on:{click:e=>{const nx=blanks.filter(j=>!filled[j]).sort((a,b)=>a-b)[0];const norm=x=>words[x].replace(/[^\w']/g,'').toLowerCase();if(nx!=null&&norm(nx)===norm(i)){filled[nx]=1;e.target.disabled=true;e.target.classList.add('ok');draw();}else{miss++;e.target.classList.add('bad');setTimeout(()=>e.target.classList.remove('bad'),400);}}}},words[i].replace(/[^\w']/g,''))));
       body.append(prog,h('div',{class:'card qa'},h('p',{class:'tag'},'Memory verse, '+C.verse.ref),h('p',{class:'q'},'Tap the missing words in order.'),line,chips),h('button',{class:'big ghost',style:'margin-top:12px',on:{click:()=>window.OAKVOICE&&OAKVOICE.speak(C.verse.text+'. '+C.verse.ref)}},ico('spk'),'Hear the verse'));draw();return;}
-    const[q,a]=WSC[it.i];let shown=false;
-    const ans=h('p',{class:'a hidden'},a);
-    const btns=h('div',{class:'row2'});
-    const reveal=h('button',{class:'big',on:{click:()=>{if(shown)return;shown=true;ans.classList.remove('hidden');reveal.remove();btns.append(
-      h('button',{class:'big gold',on:{click:()=>{box[it.i]=Math.min(3,(box[it.i]||1)+1);knew++;idx++;step();}}},'I knew it'),
-      h('button',{class:'big ghost',on:{click:()=>{box[it.i]=1;idx++;step();}}},'Practice more'));say(k,a);}}},KIDS[k].pre?[ico('spk'),'Hear the answer']:'Show the answer');
-    body.append(prog,h('div',{class:'card qa'},h('p',{class:'tag'},'Catechism question '+(it.i+1)),h('p',{class:'q'},q),h('p',{class:'hint'},KIDS[k].pre?'Say the answer out loud first.':'Say the answer out loud, then check.'),ans,reveal,btns));
-    say(k,'Question '+(it.i+1)+'. '+q);
+    const[q,a]=WSC[it.i];
+    if(KIDS[k].pre){ // can't read yet: hear it, say it to a grown-up, who marks it at the end
+      body.append(prog,h('div',{class:'card qa'},h('p',{class:'tag'},'Catechism question '+(it.i+1)),h('p',{class:'q'},q),h('p',{class:'hint'},'Say the answer to Mom or Dad.'),
+        h('button',{class:'big ghost',on:{click:()=>say(k,'Question '+(it.i+1)+'. '+q)}},ico('spk'),'Hear the question'),
+        h('button',{class:'big gold',style:'margin-top:12px',on:{click:()=>{idx++;step();}}},'Next')));
+      say(k,'Question '+(it.i+1)+'. '+q);return;}
+    // readers: the answer stays hidden; rebuild it from memory, key words in order, with decoys
+    const norm=w=>w.toLowerCase().replace(/[^a-z'-]/g,'').replace(/^-+|-+$/g,'').replace(/'s$/,'');
+    const qw=new Set(q.split(/\s+/).map(norm));
+    const words=a.split(/\s+/),want=k==='cady'?6:5;
+    let keys=[...words.keys()].filter(i=>norm(words[i]).length>2&&!qw.has(norm(words[i])));
+    if(keys.length<3)keys=[...words.keys()].filter(i=>norm(words[i]).length>3);
+    const seen=new Set(),blanks=[];
+    keys.sort((x,y)=>norm(words[y]).length-norm(words[x]).length).forEach(i=>{const w=norm(words[i]);if(blanks.length<want&&!seen.has(w)){seen.add(w);blanks.push(i);}});
+    blanks.sort((x,y)=>x-y);
+    const mine=new Set(words.map(norm)),pool=[];
+    WSC.forEach(([,b],j)=>{if(j!==it.i)b.split(/\s+/).forEach(w=>{const n=norm(w);if(n.length>3&&!mine.has(n)&&!pool.includes(n))pool.push(n);});});
+    const decoys=pool.sort(()=>Math.random()-.5).slice(0,k==='cady'?3:2);
+    const filled={};let miss=0;
+    const line=h('p',{class:'verse'}),chips=h('div',{class:'chips'});
+    const draw=()=>{line.innerHTML='';const nxt=blanks.find(b=>!filled[b]);words.forEach((w,i)=>{line.append(blanks.includes(i)?h('span',{class:'blank'+(filled[i]?' ok':'')+(i===nxt?' cur':'')},filled[i]?w:' '):w,' ');});
+      if(blanks.every(i=>filled[i]))setTimeout(()=>{res[idx]=!miss;if(miss)say(k,a);idx++;step();},miss?2200:900);};
+    [...blanks.map(i=>norm(words[i])),...decoys].sort(()=>Math.random()-.5).forEach(w=>chips.append(h('button',{class:'chip',on:{click:e=>{
+      const nx=blanks.find(b=>!filled[b]);
+      if(nx!=null&&norm(words[nx])===w){filled[nx]=1;e.target.disabled=true;e.target.classList.add('ok');draw();}
+      else{miss++;e.target.classList.add('bad');setTimeout(()=>e.target.classList.remove('bad'),400);}}}},w)));
+    body.append(prog,h('div',{class:'card qa'},h('p',{class:'tag'},'Catechism question '+(it.i+1)),h('p',{class:'q'},q),h('p',{class:'hint'},'Say the answer out loud first. Then tap the missing words in order.'),line,chips),
+      h('button',{class:'big ghost',style:'margin-top:12px',on:{click:()=>say(k,'Question '+(it.i+1)+'. '+q)}},ico('spk'),'Hear the question'));
+    draw();say(k,'Question '+(it.i+1)+'. '+q);
   };step();
 }
 
