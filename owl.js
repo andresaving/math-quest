@@ -7,7 +7,7 @@
 (function(){
 'use strict';
 const RELAY='https://script.google.com/macros/s/AKfycbwSovQt6RnW3McRQortqLXmyAqi48dOBlS5Zeye4PlDHuZSC62kp8-JkulTzVlmHZiq/exec';
-const NAMES={cady:'Cady',ada:'Ada',soren:'Soren'},PRE={soren:1};
+const NAMES={cady:'Cady',ada:'Ada',soren:'Soren',agatha:'Agatha'},PRE={soren:1,agatha:1};
 const CAP=15, KEEP_DAYS=14, SHOW=3, FAB=64;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const kid=()=>{const k=new URLSearchParams(location.search).get('kid');return k&&own(NAMES,k)?k:null;};

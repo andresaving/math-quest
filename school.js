@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), app=$('#app');
-const KIDS={cady:{name:'Cady',color:'#17b3a1',pre:0,age:'big'},ada:{name:'Ada',color:'#ff6b4a',pre:0,age:'mid'},soren:{name:'Soren',color:'#2f6fb3',pre:1,age:'small'}};
+const KIDS={cady:{name:'Cady',color:'#17b3a1',pre:0,age:'big'},ada:{name:'Ada',color:'#ff6b4a',pre:0,age:'mid'},soren:{name:'Soren',color:'#2f6fb3',pre:1,age:'small'},agatha:{name:'Agatha',color:'#c2477a',pre:1,age:'small'}};
 const SCHOOL='Ortiz Academy of Knowledge', SCHOOL_MARK='OAK TREE';   // working name: rename here
 const CFG_KEY='oakSchool.cfg';
 let C;try{C=JSON.parse(localStorage.getItem(CFG_KEY))||{};}catch(e){C={};}
@@ -12,7 +12,7 @@ const saveC=()=>{try{localStorage.setItem(CFG_KEY,JSON.stringify(C));}catch(e){}
 const WSC_PLAN={cady:{base:107,from:'2026-12-21',per:0},ada:{base:53,from:'2026-12-21',per:5}}; // Cady knows all 107 (Andres 12/20): she reviews, she isn't taught new ones // Ada knew Q1-53 on 2026-12-20; +5 a week from the week of Dec 21
 const monday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const planN=(p,now=new Date())=>{const[y,m,d]=p.from.split('-').map(Number),days=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(y,m-1,d))/864e5);return p.base+Math.max(0,Math.floor(days/7))*p.per;}; // calendar days, DST-safe
-const KC=k=>{const c=C.kids[k]=C.kids[k]||{learned:k==='soren'?3:k==='ada'?6:10,reading:'',science:'',box:{}};if(!c.plan&&WSC_PLAN[k])c.plan=WSC_PLAN[k];if(c.plan)c.learned=planN(c.plan);c.learned=Math.max(1,Math.min(WSC.length,Math.round(+c.learned)||1));c.box=c.box||{};return c;};
+const KC=k=>{const c=C.kids[k]=C.kids[k]||{learned:k==='agatha'?1:k==='soren'?3:k==='ada'?6:10,reading:'',science:'',box:{}};if(!c.plan&&WSC_PLAN[k])c.plan=WSC_PLAN[k];if(c.plan)c.learned=planN(c.plan);c.learned=Math.max(1,Math.min(WSC.length,Math.round(+c.learned)||1));c.box=c.box||{};return c;};
 
 /* Westminster Shorter Catechism (public domain), all 107 questions. Parent sets how many each child has learned. */
 const WSC=[
@@ -341,6 +341,7 @@ const streakPill=n=>h('span',{class:'pill streak','aria-label':n+' school days i
 
 /* ---------- subject icons and colours (Gemini) ---------- */
 const ICON={
+ sprout:'<circle cx="15" cy="16" r="9" fill="#c2477a"/><rect x="26" y="7" width="17" height="17" rx="3" fill="#fff" stroke="#c2477a" stroke-width="2.5"/><path d="M24 43 L33 27 L42 43 Z" fill="#f2c230" stroke="#b8742f" stroke-width="2" stroke-linejoin="round"/><path d="M6 42 Q9 30 15 30 Q21 30 21 42" fill="#fff" stroke="#c2477a" stroke-width="2.5"/>',
  phonics:'<rect x="5" y="9" width="17" height="17" rx="4" fill="#fff" stroke="#c2410c" stroke-width="2.5"/><rect x="26" y="22" width="17" height="17" rx="4" fill="#c2410c"/><text x="13.5" y="22.5" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#c2410c">a</text><text x="34.5" y="35.5" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#fff">b</text>',
  math:'<rect x="5" y="5" width="38" height="38" rx="10" fill="#fff" stroke="#2563eb" stroke-width="2.5"/><path d="M24 7v34M7 24h34" stroke="#cfdcf7" stroke-width="2"/><path d="M15.5 11v9M11 15.5h9M28 15.5h9M12 29l7 7M19 29l-7 7" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/><path d="M28 30h9M28 35h9" stroke="#ffb72b" stroke-width="2.8" stroke-linecap="round"/>',
  reading:'<path d="M5 13 Q14 9 24 14 V40 Q14 35 5 39Z" fill="#fff" stroke="#17b3a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M43 13 Q34 9 24 14 V40 Q34 35 43 39Z" fill="#fff" stroke="#17b3a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 19q6-2 11 1M9 25q6-2 11 1M9 31q6-2 11 1M28 20q5-3 11-1M28 26q5-3 11-1" stroke="#17b3a1" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M33 9v10l2.5-2 2.5 2V8" fill="#ffb72b"/>',
@@ -351,9 +352,9 @@ const ICON={
  history:'<path d="M8 40V16l5 4 5-8 6 8 6-8 5 8 5-4v24Z" fill="#b45309"/><path d="M8 40V16l5 4 5-8 6 8 6-8 5 8 5-4v24Z" fill="none" stroke="#7c3a0a" stroke-width="2" stroke-linejoin="round"/><path d="M20 40v-9a4 4 0 0 1 8 0v9" fill="#fff6e3"/><rect x="13" y="24" width="4" height="5" rx="1" fill="#fff6e3"/><rect x="31" y="24" width="4" height="5" rx="1" fill="#fff6e3"/><path d="M24 12V4l6 2-6 2" fill="#ffb72b" stroke="#7c3a0a" stroke-width="1.5"/>',
  piano:'<rect x="4" y="18" width="34" height="24" rx="4" fill="#fff" stroke="#14204a" stroke-width="2.5"/><path d="M12.5 18v24M21 18v24M29.5 18v24" stroke="#14204a" stroke-width="2"/><rect x="9.5" y="18" width="6" height="13" rx="1.5" fill="#14204a"/><rect x="26.5" y="18" width="6" height="13" rx="1.5" fill="#14204a"/><path d="M40 4 V16" stroke="#ffb72b" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="37" cy="16.5" rx="4" ry="3" fill="#ffb72b"/><path d="M40 4 q5 2 4 7" stroke="#ffb72b" stroke-width="2.6" fill="none" stroke-linecap="round"/>'};
 const SUBART={math:'svg',piano:'svg',writing:'svg',reading:'svg',bible:'jpg',worldview:'jpg',science:'jpg',history:'jpg'};const CHECK=()=>h('span',{class:'check',html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#17a34a"/><path d="M6.5 12.5l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'});
-const SUBCOL={phonics:['#c2410c','#fdf0e6'],math:['#2563eb','#eaf2ff'],reading:['#17b3a1','#e6f9f6'],writing:['#ff6b4a','#fff0ec'],bible:['#7c3aed','#f3ecff'],worldview:['#0e7490','#e3f4f8'],science:['#17a34a','#e8f8ee'],history:['#b45309','#fdf0e1'],piano:['#14204a','#eef1f8']};
-const BLURB={phonics:'Sounds, words and sentences',math:'Math Quest',reading:'Read and tell back',writing:'Print your worksheet',bible:'Verse and catechism',worldview:'Seeing life through God\'s Word',science:'Explore God\'s world',history:'Long ago and far away',piano:'Psalter Piano'};
-const SAY={phonics:'Learn to read! Let\'s learn our sounds.',math:'Math! Tap to play.',reading:'Reading time!',writing:'Writing! Print your worksheet.',bible:'Bible and catechism!',worldview:'Worldview! Let\'s see the world through God\'s Word.',science:'Science! Let\'s explore.',history:'History! Let\'s go back in time.',piano:'Piano! Let\'s play.'};
+const SUBCOL={sprout:['#c2477a','#fcebf2'],phonics:['#c2410c','#fdf0e6'],math:['#2563eb','#eaf2ff'],reading:['#17b3a1','#e6f9f6'],writing:['#ff6b4a','#fff0ec'],bible:['#7c3aed','#f3ecff'],worldview:['#0e7490','#e3f4f8'],science:['#17a34a','#e8f8ee'],history:['#b45309','#fdf0e1'],piano:['#14204a','#eef1f8']};
+const BLURB={sprout:'Colors, shapes, numbers and letters',phonics:'Sounds, words and sentences',math:'Math Quest',reading:'Read and tell back',writing:'Print your worksheet',bible:'Verse and catechism',worldview:'Seeing life through God\'s Word',science:'Explore God\'s world',history:'Long ago and far away',piano:'Psalter Piano'};
+const SAY={sprout:'Little lessons! Let\'s learn.',phonics:'Learn to read! Let\'s learn our sounds.',math:'Math! Tap to play.',reading:'Reading time!',writing:'Writing! Print your worksheet.',bible:'Bible and catechism!',worldview:'Worldview! Let\'s see the world through God\'s Word.',science:'Science! Let\'s explore.',history:'History! Let\'s go back in time.',piano:'Piano! Let\'s play.'};
 
 /* ---------- screens ---------- */
 function greeting(){const h_=new Date().getHours();return h_<12?'Good morning':h_<17?'Good afternoon':'Good evening';}
@@ -398,6 +399,7 @@ function school(k){
       h('p',{class:'today'},h('span',{},done+' of '+plan.length+' done'),h('span',{class:'dot'},'·'),h('span',{html:ACORN}),h('b',{},'+'+todayA+(R2?' on day 2':' today')),
         R2?h('span',{class:'pill gold-soft'},'×2 acorns'):null,left===1?h('span',{class:'pill gold-soft'},'1 left for +'+OAK.PAY.allDone*X+'!'):null),
       next?h('button',{class:'big hero-go',on:{click:()=>open(k,next)}},'Start '+OAK.SUBJ[next].name,ico('next')):null)),
+    window.SCHOOL_APP&&SCHOOL_APP.inboxCard?SCHOOL_APP.inboxCard(k):null,
     OAK.canNextRound(k)?h('div',{class:'card day2'},h('p',{class:'q sm'},'Want to keep going?'),h('p',{class:'hint'},'Do a whole second day of school today and every acorn counts double.'),
       h('button',{class:'big gold',on:{click:()=>{if(OAK.nextRound(k)){say(k,'Second day! Every acorn counts double.');school(k);}}}},'Start Day 2: double acorns')):null,
     h('div',{class:'subjects'},...plan.map(s=>{const r=D[s]||{},fin=!!r.done,[col,tint]=SUBCOL[s],t=OAK.tgt(k,s);
@@ -445,7 +447,7 @@ function open(k,s){
   OAK.start(k,s);
   if(s==='math')return location.href='math.html?kid='+k;
   if(s==='piano')return location.href='piano/?kid='+k;
-  const X=window.SCHOOL_APP,render={phonics:(k,s)=>X.phonics?X.phonics(k):timed(k,s),bible,writing,reading:X.reading||timed,science:X.lesson||timed,history:X.lesson||timed,worldview:X.lesson||timed}[s];
+  const X=window.SCHOOL_APP,render={phonics:(k,s)=>X.phonics?X.phonics(k):timed(k,s),sprout:(k,s)=>X.sprout?X.sprout(k):timed(k,s),bible,writing,reading:X.reading||timed,science:X.lesson||timed,history:X.lesson||timed,worldview:X.lesson||timed}[s];
   window.OakMotion?OakMotion.run(()=>render(k,s)):render(k,s);
 }
 function sheet(k){return h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back to school',on:{click:()=>school(k)}},ico('back')),h('h1',{},''));}
