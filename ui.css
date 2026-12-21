@@ -448,3 +448,13 @@ body.owl-on #app{padding-bottom:96px}
 .diag-levels li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:#f4f3ef;font-size:17px}
 .big.ghost.diag-idk,.big.ghost.diag-idk:hover,.big.ghost.diag-idk:active{background:#fff;color:var(--ink,#1f1f1c);border:1px solid rgba(0,0,0,.14);box-shadow:none}
 .big.ghost.diag-idk:hover{background:#f4f3ef}
+/* Learn to Read */
+.ph-big{font-family:var(--book);font-weight:500;font-size:clamp(64px,22vw,112px);line-height:1.05;text-align:center;color:var(--ink,#1f1f1c);margin:24px 0 28px;letter-spacing:.02em}
+.ph-big.ph-word{font-size:clamp(56px,18vw,96px)}
+.ph-big.ph-tricky{font-size:clamp(56px,18vw,96px);color:#c2410c}
+.ph-big.ph-sent{font-size:clamp(30px,8.4vw,44px);line-height:1.3;text-align:left;letter-spacing:0}
+.ph-row{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.ph-row .big{margin:0}
+.ph-intro .listen{margin:0 8px 12px 0}
+@media (hover:hover){.oak .big.ghost:hover{background:var(--surface2,#f1f0ec);color:var(--t1)}}
+.oak .big.ghost:active{background:var(--surface2,#f1f0ec);color:var(--t1)}

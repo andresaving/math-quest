@@ -17,7 +17,8 @@ const SUBJ={            // [floor, target] minutes per kid
   history:{name:'History',          t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
   worldview:{name:'Worldview',      t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
   bible:  {name:'Bible & Catechism',t:{cady:[3,8],ada:[3,8],soren:[2,8]}},
-  piano:  {name:'Piano',            t:{cady:[8,20],ada:[5,15],soren:[3,10]}}
+  piano:  {name:'Piano',            t:{cady:[8,20],ada:[5,15],soren:[3,10]}},
+  phonics:{name:'Learn to Read',    t:{cady:[0,0],ada:[0,0],soren:[8,15]}}
 };
 const PAY={done:5,pass:3,prompt:2,allDone:15,streak3:5,streak5:10};
 const STAGES=[[0,'Acorn'],[50,'Sprout'],[250,'Sapling'],[750,'Young Oak'],[1750,'Mighty Oak']];
@@ -32,7 +33,9 @@ function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
 function kidOf(s,k){return s.kids[k]=s.kids[k]||{acorns:0,streak:0,best:0,lastAll:'',days:{},plan:null};}
 function today(k){return kidOf(load(),k).days[day()]||{};}
 function tgt(k,sub){const t=(SUBJ[sub]&&SUBJ[sub].t[k])||[3,15];return{floor:t[0],target:t[1]};}
-function subjectsFor(k){return kidOf(load(),k).plan||Object.keys(SUBJ);}
+// Soren is learning to read (Andres 12/20): his day centres on phonics; science, history and worldview wait until he reads.
+const PLAN={soren:['phonics','math','writing','bible','piano']};
+function subjectsFor(k){return kidOf(load(),k).plan||PLAN[k]||Object.keys(SUBJ).filter(s=>s!=='phonics');}
 function start(k,sub){const s=load(),K=kidOf(s,k),D=K.days[day()]=K.days[day()]||{},r=D[sub]=D[sub]||{};
   if(!r.start||(!r.done&&Date.now()-r.start>3*3600e3))r.start=Date.now();save(s);}
 /* previous school day (Mon→Fri, so weekends keep a streak) */
