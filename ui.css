@@ -436,3 +436,5 @@ body.owl-on #app{padding-bottom:96px}
 .hunt-step{display:grid;gap:12px}
 .hunt-list{margin:0;padding-left:28px;display:grid;gap:8px;font-size:19px;line-height:1.4}
 .hunt-list li::marker{color:var(--muted,#6b675f);font-variant-numeric:tabular-nums}
+.start-read{margin-top:12px;width:100%}
+.start-hint{margin:8px 0 0;text-align:center}

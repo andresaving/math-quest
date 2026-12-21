@@ -70,9 +70,10 @@ function reading(k){
   const tgt=OAK.tgt(k,'reading').target,unit=bk.unit||'chapter';
   const what=bk.ch?(unit==='reading'?'Reading '+c+' of '+bk.ch:'Chapter '+c+' of '+bk.ch):(unit==='poem'?'A few poems':unit==='fable'?'Two fables':'Chapter '+c);
   const how=plan.mode==='self'?'Read it on your own. About '+tgt+' minutes.':KIDS[k].pre?'Snuggle up. Mom or Dad reads it to you.':'Mom or Dad reads it with you. You read a page too!';
-  const r=OAK.today(k).reading||{};let t0=r.start||Date.now(),paused=0;
+  // the clock waits for Start, so grabbing the book doesn't count as reading; survives a reload today
+  const RK='oakRead:'+k+':'+OAK.dayNum()+':'+bi+':'+c;let t0=+localStorage.getItem(RK)||0,paused=0;const started=()=>t0>0;
   const clock=h('div',{class:'clock'},'0:00'),ring=h('span',{class:'ring',html:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="rt"/><circle cx="32" cy="32" r="28" class="rf" pathLength="100" stroke-dasharray="0 100"/></svg>'}),bar={firstChild:{style:{}}};
-  const tick=()=>{if(paused)return;const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');const pc=Math.min(100,sec/60/tgt*100);ring.querySelector('.rf').setAttribute('stroke-dasharray',pc.toFixed(1)+' 100');ring.classList.toggle('met',pc>=100);};
+  const tick=()=>{if(paused||!started())return;const sec=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');const pc=Math.min(100,sec/60/tgt*100);ring.querySelector('.rf').setAttribute('stroke-dasharray',pc.toFixed(1)+' 100');ring.classList.toggle('met',pc>=100);};
   const iv=setInterval(tick,1000);U.onClean(()=>clearInterval(iv));tick();
   // tell it back: one question at a time out loud, then a grown-up marks each answer; that mark is the record
   const pr=NARRATE[ageOf(k)],day=OAK.dayNum();let qs=[...Array(10).keys()].map(i=>pr[(day*3+i)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
@@ -99,10 +100,12 @@ function reading(k){
       h('button',{class:'big ghost',on:{click:()=>say(k,qs[qi])}},ico('spk'),'Hear it'),
       h('button',{class:'big gold',style:'margin-top:12px',on:{click:()=>{qi++;OakMotion.soft(drawQ,tell);}}},'I answered'));say(k,qs[qi]);return;}
     tell.append(h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},'Now Mom or Dad marks your answers.'),pwBtn('Parent PIN: check',parentMark));};
-  const ready=h('button',{class:'big gold',on:{click:()=>{ready.remove();tell.style.display='';drawQ();tell.scrollIntoView({block:'start'});}}},KIDS[k].pre?'We read it':'I read it, now tell it back');
+  const ready=h('button',{class:'big gold',style:started()?'':'display:none',on:{click:()=>{ready.remove();tell.style.display='';drawQ();tell.scrollIntoView({block:'start'});}}},KIDS[k].pre?'We read it':'I read it, now tell it back');
   app.append(sheet(k),
     h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
-      h('p',{class:'chap'},what),h('p',{class:'hint'},how),h('div',{class:'clock-row'},h('span',{class:'ring-wrap'},ring,clock),h('span',{class:'clock-l'},h('b',{},'Reading time'),(()=>{const b=h('button',{class:'pause-btn'},'Pause');b.addEventListener('click',()=>{if(paused){t0+=Date.now()-paused;paused=0;b.textContent='Pause';tick();}else{paused=Date.now();b.textContent='Resume';}});return b;})(),h('span',{},'Goal '+tgt+' minutes. The ring fills as you read.')))),
+      h('p',{class:'chap'},what),h('p',{class:'hint'},how),h('div',{class:'clock-row'},h('span',{class:'ring-wrap'},ring,clock),h('span',{class:'clock-l'},h('b',{},'Reading time'),(()=>{const b=h('button',{class:'pause-btn',style:started()?'':'display:none'},'Pause');b.addEventListener('click',()=>{if(paused){t0+=Date.now()-paused;paused=0;b.textContent='Pause';tick();}else{paused=Date.now();b.textContent='Resume';}});return b;})(),h('span',{},'Goal '+tgt+' minutes. The ring fills as you read.'))),
+      started()?null:(()=>{const go=h('button',{class:'big gold start-read'},'Start reading');go.addEventListener('click',()=>{t0=Date.now();try{localStorage.setItem(RK,String(t0));}catch(e){}go.remove();const sh=app.querySelector('.start-hint');if(sh)sh.remove();const pb=app.querySelector('.pause-btn');if(pb)pb.style.display='';ready.style.display='';tick();say(k,'Reading time. Go!');});return go;})(),
+      started()?null:h('p',{class:'hint start-hint'},'Get the book first. The clock starts when you tap Start.')),
     shelf(plan,bi,p.reading.done||[]),
     ready,tell,
     h('p',{class:'note'},'Book '+(bi+1)+' of '+plan.books.length+(p.reading.done&&p.reading.done.length?' · finished: '+p.reading.done.length:'')));
