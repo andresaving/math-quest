@@ -667,6 +667,7 @@ const boot=()=>{
       const want=[...t.matchAll(/(?:src|href)="([^"]+\?v=\d+)"/g)].map(m=>m[1]),miss=want.filter(x=>!have.has(x)).join();
       if(miss&&sessionStorage.getItem('oakUpd')!==miss){sessionStorage.setItem('oakUpd',miss);stale=true;}}catch(e){}
     busy=false;go();}
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(check,3e5);setInterval(go,5000);window.OAK_CHECK=check;})();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setTimeout(check,1200);   // a fresh open can still get a 10-minute-old saved page
+  setInterval(check,3e5);setInterval(go,5000);window.OAK_CHECK=check;})();
 window.addEventListener('pageshow',e=>{if(e.persisted){const k=new URLSearchParams(location.search).get('kid');if(k&&KIDS[k])school(k);}});
 })();
