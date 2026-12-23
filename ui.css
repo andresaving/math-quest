@@ -506,3 +506,5 @@ body.owl-on #app{padding-bottom:96px}
 
 /* lock icon on plain-text parent buttons: line it up with the words and give the tap some room */
 .oak .pw-btn:not(.big){display:inline-flex;align-items:center;gap:8px;min-height:44px}
+/* phones: the Next bar sticks to the bottom, where Hoot sits; leave him his corner */
+@media (max-width:520px){.oak .lesson .pager{padding-right:88px}.oak #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
