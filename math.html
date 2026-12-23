@@ -219,6 +219,7 @@ details.rm{margin-top:18px}details.rm .week{margin-left:0}
 .pshow .box{display:inline-block;width:.8em;height:.9em;border:4px solid var(--gold);border-radius:10px;vertical-align:-.1em}
 .ppic{max-width:100%;overflow-x:auto}
 svg.abq{display:block;margin:0 auto;width:min(100%,340px);height:auto}svg.abq rect{fill:#fff;stroke:#8a7a5c;stroke-width:4}svg.abq line{stroke:#b9b2a3;stroke-width:2}svg.abq .bl{fill:#2f6fb3}svg.abq .ye{fill:#f2bd3c;stroke:#b98514;stroke-width:1}
+svg.abq text,svg.fig text{font-size:16px;font-weight:700;text-anchor:middle;fill:#1c2a4a}svg.fig{display:block;margin:0 auto;max-width:100%;height:auto}svg.fig rect{fill:#eaf2fb;stroke:#1c2a4a;stroke-width:2.5}svg.fig line{stroke:#b9b2a3;stroke-width:1.2}svg.fig .b{fill:#2f6fb3;stroke:none}svg.fig .ax{text-anchor:end}svg.ang path{fill:none;stroke:#1c2a4a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}svg.ang .arc{stroke:#c9572f;stroke-width:3}
 .pvc{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.pvc span{min-width:56px;padding:8px 14px;border:2px solid #8a7a5c;border-radius:8px;background:#fff;color:#1c2a4a;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
 .tfs{display:flex;flex-direction:column;gap:6px;align-items:center}
 .tf10{display:grid;grid-template-columns:repeat(5,44px);grid-auto-rows:44px;gap:3px;background:#fff;border:3px solid var(--navy);border-radius:10px;padding:3px}
@@ -240,7 +241,7 @@ svg.abq{display:block;margin:0 auto;width:min(100%,340px);height:auto}svg.abq re
 .grp{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.g1{border:3px dashed var(--navy);border-radius:50%;padding:14px;display:flex;flex-wrap:wrap;gap:2px;max-width:140px;justify-content:center}.g1 i{font-style:normal;font-size:28px}
 .coins{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.cn{display:grid;place-items:center;border-radius:50%;font-weight:900;font-size:18px;border:3px solid #0003}
 .cn.qc{width:76px;height:76px;background:#d7dbe0}.cn.dc{width:58px;height:58px;background:#e4e7ea}.cn.nc{width:66px;height:66px;background:#c9ced3}.cn.pc{width:60px;height:60px;background:#d4864a;color:#fff}
-svg.clk{width:240px;height:240px}svg.clk circle{fill:#fff;stroke:var(--navy);stroke-width:3}svg.clk text{font-size:10px;font-weight:800;text-anchor:middle;fill:var(--navy)}svg.clk .hh{stroke:var(--navy);stroke-width:4;stroke-linecap:round}svg.clk .mh{stroke:#c8553d;stroke-width:2.5;stroke-linecap:round}svg.clk .hub{fill:var(--navy)}
+svg.clk .tk{stroke:var(--navy);stroke-width:.7}svg.clk{display:block;margin:0 auto;width:240px;height:240px}svg.clk circle{fill:#fff;stroke:var(--navy);stroke-width:3}svg.clk text{font-size:10px;font-weight:800;text-anchor:middle;fill:var(--navy)}svg.clk .hh{stroke:var(--navy);stroke-width:4;stroke-linecap:round}svg.clk .mh{stroke:#c8553d;stroke-width:2.5;stroke-linecap:round}svg.clk .hub{fill:var(--navy)}
 svg.nl{width:min(640px,100%);height:auto}svg.nl .ax{stroke:var(--navy);stroke-width:3}svg.nl .tk{stroke:var(--navy);stroke-width:2}svg.nl text{font-size:15px;font-weight:800;text-anchor:middle;fill:var(--navy)}
 svg.nl .jp{fill:none;stroke:#c8553d;stroke-width:3}svg.nl .jd{fill:#c8553d}svg.nl .mk{fill:var(--gold);stroke:var(--navy);stroke-width:2}
 .phint{background:#fff8e6;border:2px dashed var(--gold);border-radius:16px;padding:10px;font-size:30px}
@@ -425,7 +426,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 <body class="mq">
 <main class="wrap" id="app"></main>
 
-<script id="lessons" type="application/json">{"revision":"76307aa3734de057e8ea"}</script>
+<script id="lessons" type="application/json">{"revision":"d17e3ccdbab89b592fae"}</script>
 <script src="lesson-loader.js?v=1"></script>
 <script id="core">
 /* ===== Core: pure logic (no DOM). Skills, question generators, answer checking, plan builder. ===== */
@@ -1193,7 +1194,18 @@ function pic(p){if(!p||typeof p!=='object')return'';const n=x=>Math.max(0,Math.m
     for(let y=0;y<10;y++){const k=R[y]||0,cy=20+y*G;g+=`<line x1="10" x2="${W-10}" y1="${cy}" y2="${cy}"/>`;
       for(let i=0;i<10;i++)g+=`<ellipse class="${(i<5)===(y<5)?'bl':'ye'}" cx="${i<k?24+i*22:W-24-(9-i)*22}" cy="${cy}" rx="10" ry="11"/>`;}
     return`<svg class="abq" viewBox="0 0 ${W} 274" role="img" aria-label="Abacus with beads moved to the left">${`<rect x="4" y="2" width="${W-8}" height="270" rx="10"/>`}${g}</svg>`;}
-  if(p.t==='cards')return`<div class="pvc">${(p.parts||[]).map(x=>`<span class="c${String(n(x)).length}">${n(x)}</span>`).join('')}</div>`;
+  if(p.t==='side2'){const nm=['1000','100','10','1'];let g='';(p.d||[]).forEach((v,c)=>{v=Math.min(n(v),20);const x0=12+c*98;
+      g+=`<text x="${x0+38}" y="20">${nm[c]}</text>`;for(let w=0;w<2;w++){const k=Math.max(0,Math.min(10,v-w*10)),cx=x0+18+w*40;g+=`<line x1="${cx}" x2="${cx}" y1="30" y2="262"/>`;
+        for(let i=0;i<10;i++)g+=`<ellipse class="${i<5?'bl':'ye'}" cx="${cx}" cy="${i<k?39+i*16:253-(9-i)*16}" rx="13" ry="7.5"/>`;}});
+    return`<svg class="abq" viewBox="0 0 396 274" role="img" aria-label="Side 2 of the abacus with beads moved up"><rect x="4" y="2" width="388" height="270" rx="10"/>${g}</svg>`;}
+  if(p.t==='rect'){const w=n(p.w),h=n(p.h),k=Math.min(28,260/w,170/h),W=w*k,H=h*k;let g='';if(p.grid){for(let i=1;i<w;i++)g+=`<line x1="${40+i*k}" x2="${40+i*k}" y1="30" y2="${30+H}"/>`;for(let i=1;i<h;i++)g+=`<line x1="40" x2="${40+W}" y1="${30+i*k}" y2="${30+i*k}"/>`;}
+    return`<svg class="fig" viewBox="0 0 ${W+110} ${H+44}" style="width:${W+110}px" role="img" aria-label="Rectangle, ${w} inches by ${h} inches"><rect x="40" y="30" width="${W}" height="${H}"/>${g}<text x="${40+W/2}" y="20">${w} in.</text><text x="${74+W}" y="${36+H/2}">${h} in.</text></svg>`;}
+  if(p.t==='angle'){const a=(+p.rot||0)*Math.PI/180,b=a+(+p.deg||0)*Math.PI/180,at=(t,r)=>`${(150+r*Math.cos(t)).toFixed(1)} ${(150-r*Math.sin(t)).toFixed(1)}`;
+    return`<svg class="fig ang" viewBox="0 0 300 175" style="width:300px" role="img" aria-label="An angle"><path d="M${at(a,120)}L150 150L${at(b,120)}"/><path class="arc" d="M${at(a,32)}A32 32 0 0 0 ${at(b,32)}"/></svg>`;}
+  if(p.t==='bars'){const V=(p.vals||[]).map(Number),st=+p.step||1,top=Math.ceil(Math.max(...V)/st)*st,H=170,y=v=>190-v/top*H;let g='';for(let v=0;v<=top;v+=st)g+=`<line x1="44" x2="380" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="36" y="${y(v)+5}">${v}</text>`;
+    V.forEach((v,i)=>g+=`<rect class="b" x="${62+i*82}" width="48" y="${y(v)}" height="${190-y(v)}"/><text x="${86+i*82}" y="210">${esc(p.labels[i])}</text>`);
+    return`<svg class="fig" viewBox="0 0 390 220" style="width:390px" role="img" aria-label="Bar graph">${g}</svg>`;}
+  if(p.t==='cards')return`<div class="pvc">${(p.parts||[]).map(x=>`<span>${Math.round(+x||0)}</span>`).join('')}</div>`;
   if(p.t==='dots'){const k=Math.min(n(p.n),40);return tenFrames(Array(k).fill(`<i>${E1(p.e)}</i>`));}
   if(p.t==='add'){const a=Math.min(n(p.a),30),b=Math.min(n(p.b),30);return`<div class="padd">${tenFrames(Array(a).fill(`<i>${E1(p.e)}</i>`))}<b class="op">+</b>${tenFrames(Array(b).fill(`<i class="b">${E1(p.e)}</i>`))}</div>`;}
   if(p.t==='take'){const a=Math.min(n(p.a),40),b=Math.min(n(p.b),a);return tenFrames(Array(a).fill(0).map((_,i)=>`<i class="${i>=a-b?'x':''}">${E1(p.e)}</i>`));}
@@ -1202,6 +1214,7 @@ function pic(p){if(!p||typeof p!=='object')return'';const n=x=>Math.max(0,Math.m
   if(p.t==='groups'){const g=Math.min(n(p.g),10),k=Math.min(n(p.n),12);return`<div class="grp">${Array(g).fill(`<div class="g1">${`<i>${E1(p.e)}</i>`.repeat(k)}</div>`).join('')}</div>`;}
   if(p.t==='coins'){const c=[['q',25,'qc'],['d',10,'dc'],['n',5,'nc'],['p',1,'pc']];return`<div class="coins">${c.map(([key,v,cl])=>`<span class="cn ${cl}">${v}¢</span>`.repeat(Math.min(n(p[key]),12))).join('')}</div>`;}
   if(p.t==='clock'){const h=(+p.h||12)%12,m=+p.m||0,ha=(h+m/60)*30,ma=m*6;let t='';for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;t+=`<text x="${50+38*Math.sin(a)}" y="${54-38*Math.cos(a)}">${i}</text>`;}
+    if(p.ticks)for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r=i%5?44.5:42.5;t+=`<line class="tk" x1="${50+r*Math.sin(a)}" y1="${50-r*Math.cos(a)}" x2="${50+46.5*Math.sin(a)}" y2="${50-46.5*Math.cos(a)}"/>`;}
     return`<svg class="clk" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/>${t}<line x1="50" y1="50" x2="${50+24*Math.sin(ha*Math.PI/180)}" y2="${50-24*Math.cos(ha*Math.PI/180)}" class="hh"/><line x1="50" y1="50" x2="${50+36*Math.sin(ma*Math.PI/180)}" y2="${50-36*Math.cos(ma*Math.PI/180)}" class="mh"/><circle cx="50" cy="50" r="3" class="hub"/></svg>`;}
   if(p.t==='line'){let f=+p.from||0,to=+p.to;if(!(to>f))to=f+20;if(to-f>40)to=f+40;const W=640,x=v=>20+(v-f)*(W-40)/(to-f),step=to-f>20?2:1;
     let s=`<line x1="10" y1="70" x2="${W-10}" y2="70" class="ax"/>`;for(let v=f;v<=to;v++){s+=`<line x1="${x(v)}" y1="${v%5?63:58}" x2="${x(v)}" y2="77" class="tk"/>`;if((v-f)%step===0||v===to)s+=`<text x="${x(v)}" y="96">${v}</text>`;}
