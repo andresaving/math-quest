@@ -50,6 +50,20 @@ function unitChip(i,les,L){if(les&&les.unit){const n=L.filter(x=>x.unit===les.un
 function prog(k){const s=OAK.load(),K=OAK.kidOf(s,k);K.prog=K.prog||{};const p=K.prog;
   if(!p.reading)p.reading={b:0,c:1};if(p.science==null)p.science=0;if(p.history==null)p.history=0;if(p.worldview==null)p.worldview=0;return{s,p};}
 function setProg(k,fn){const{s,p}=prog(k);fn(p);OAK.save(s);}
+/* School days done on paper (the iPad was away). Each entry runs once per device and only ever moves a place forward;
+   it never pays acorns or marks a day finished. at = "at least this many lessons done"; extra = extra lessons done; read = chapters read. */
+const PAPER=[{id:'paper-2026-12-22',kids:{
+  cady:{at:{science:4,worldview:3},extra:['moh1-86'],read:1},
+  ada:{at:{science:2},extra:['wvx-marx','moh1-84'],read:1},
+  soren:{phonics:1}}}];
+function paperDays(){PAPER.forEach(P=>Object.entries(P.kids).forEach(([k,d])=>{
+  if(!KIDS[k]||(prog(k).p.paper||{})[P.id])return;
+  setProg(k,p=>{(p.paper=p.paper||{})[P.id]=1;
+    Object.entries(d.at||{}).forEach(([s,n])=>{p[s]=Math.max(p[s]||0,n);});
+    (d.extra||[]).forEach(id=>{(p.extraDone=p.extraDone||{})[id]=1;});
+    for(let i=0;i<(d.read||0);i++){const B=READING[k].books,b=B[Math.min(p.reading.b,B.length-1)];
+      if(b.ch&&p.reading.c>=b.ch){p.reading.done=p.reading.done||[];if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(p.reading.b<B.length-1){p.reading.b++;p.reading.c=1;}}else p.reading.c++;}});
+  if(d.phonics)try{const K='oakPhonics:'+k,x=JSON.parse(localStorage.getItem(K)||'null')||{n:0,log:[]};if(x.n<d.phonics){x.n=d.phonics;localStorage.setItem(K,JSON.stringify(x));}}catch(e){}}));}
 /* Levels: each subject keeps its own level per kid. Home level = the kid's grade (Soren 1, Ada 3, Cady 4).
    Every quiz adds 2 challenge questions one grade up. 3 strong lessons in a row (all core right, half the
    challenges right) move the kid up a level; 2 fails in a row move them down one, so nobody keeps failing. */
@@ -263,5 +277,6 @@ function lazyLesson(k,s){
   clear();
   OAK_DATA.show(app,()=>OAK_SUBJECTS.ensure(s),()=>OakMotion.run(()=>lesson(k,s)),()=>U.school(k));
 }
+paperDays();
 U.reading=reading;U.lesson=lazyLesson;U.READING=READING;U.levelSettings=levelSettings;U.levelOf=levelOf;
 })();

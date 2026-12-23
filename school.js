@@ -420,7 +420,10 @@ function school(k){
   if(prev!=null&&K.acorns>prev&&done){tr.classList.add('grew');const sa=tr.querySelectorAll('.slot-ac');if(sa.length)sa[sa.length-1].classList.add('land');}
   if(left===0&&!D._seen){const s=OAK.load(),dd=OAK.kidOf(s,k).days[OAK.day()];dd._seen=1;OAK.save(s);setTimeout(()=>celebrate(k),prev!=null&&K.acorns>prev?900:250);}
   say(k,hello+(next?' Next up: '+OAK.SUBJ[next].name+'.':''));
+  warm(plan.filter(s=>!(D[s]&&D[s].done)));
 }
+/* fetch today's lessons while the home screen is up, so they open at once and survive a Wi-Fi drop */
+function warm(subs){setTimeout(async()=>{for(const s of subs)if(window.OAK_SUBJECTS&&['science','history','worldview'].includes(s)&&!OAK_SUBJECTS.has(s))try{await OAK_SUBJECTS.ensure(s);}catch(e){return;}},1200);}
 function floatGain(n){const p=$('.top .acorns');if(!p)return;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
   const f=h('span',{class:'float'},'+'+n);p.append(f);setTimeout(()=>f.remove(),1400);}
 let AC=null;function tone(f,t0,d=.18,type='sine',g=.12){if(S_MUTE())return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,AC.currentTime+t0);v.gain.linearRampToValueAtTime(g,AC.currentTime+t0+.01);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+d);o.connect(v).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+.05);}catch(e){}}
@@ -453,7 +456,8 @@ function open(k,s){
 function sheet(k){return h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back to school',on:{click:()=>school(k)}},ico('back')),h('h1',{},''));}
 function finished(k,s,o){
   const r=OAK.finish(k,s,o);clear();
-  const plan=OAK.subjectsFor(k),D=OAK.today(k);
+  // straight on to the next subject; a lesson that needs another try, or a finished day, goes home first
+  const plan=OAK.subjectsFor(k),D=OAK.today(k),next=r.pass?plan.find(x=>!(D[x]&&D[x].done)):null;
   const X=r.mult||1,lines=[];if(r.done)lines.push('Finished +'+OAK.PAY.done*X);if(r.passed)lines.push('Done well +'+OAK.PAY.pass*X);if(r.prompt)lines.push('Right on time +'+OAK.PAY.prompt*X);
   app.append(h('div',{class:'card done-card'},h('div',{class:'stamp',html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#17a34a"/><path d="M6.5 12.5l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}),
     h('h2',{},r.pass?'Great work!':'Good try! Practice and go again'),
@@ -461,9 +465,10 @@ function finished(k,s,o){
     lines.length?h('p',{class:'sub'},lines.join(' · ')):null,
     r.grew?h('p',{class:'grew'},'Your tree grew into a '+r.grew.name+'!'):null,
     r.friend?h('p',{class:'grew'},'A '+r.friend[2]+' moved into your tree!'):null,
-    h('button',{class:'big gold',on:{click:()=>school(k)}},'Back to my school')));
+    ...(next?[h('button',{class:'big gold',on:{click:()=>open(k,next)}},'Next: '+OAK.SUBJ[next].name,ico('next')),h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>school(k)}},'Back to my school')]
+      :[h('button',{class:'big gold',on:{click:()=>school(k)}},'Back to my school')])));
   if(r.acorns){tone(880,0,.12,'triangle',.1);tone(1320,.1,.2,'triangle',.1);}
-  say(k,r.pass?'Great work! You earned '+r.acorns+' acorns.':'Good try. Let\'s practice and go again.');
+  say(k,r.pass?'Great work! You earned '+r.acorns+' acorns.'+(next?' Next up: '+OAK.SUBJ[next].name+'.':''):'Good try. Let\'s practice and go again.');
   try{lastSeen[k]=OAK.kidOf(OAK.load(),k).acorns;sessionStorage.setItem('oakSeen',JSON.stringify(lastSeen));}catch(e){}
 }
 
@@ -651,5 +656,17 @@ const boot=()=>{
   if(qk&&KIDS[qk])school(qk);else picker();
   if(qk&&KIDS[qk]&&qprint==='writing')setTimeout(()=>{open(qk,'writing');setTimeout(()=>window.print(),900);},500);
   if(window.OakMotion)OakMotion.intro();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+/* An iPad left open overnight kept running yesterday's app. Whenever the tab comes back (and every 5 minutes), look at the
+   live page; if it asks for newer files, reload, but only from the home screens and never with a PIN pad or sheet up. */
+(function(){let stale=false,busy=false;
+  const go=()=>{if(!stale||document.hidden||[...document.querySelectorAll('[role=dialog]')].some(e=>e.getClientRects().length)||!document.querySelector('#app .hero-scene,#app .kid'))return;
+    stale=false;const u=new URL(location.href);u.searchParams.set('u',Date.now());location.replace(u);};
+  async function check(){if(stale||busy||!navigator.onLine)return go();busy=true;
+    try{const t=await(await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'})).text();
+      const have=new Set([...document.querySelectorAll('script[src],link[href]')].map(e=>e.getAttribute('src')||e.getAttribute('href')));
+      const want=[...t.matchAll(/(?:src|href)="([^"]+\?v=\d+)"/g)].map(m=>m[1]),miss=want.filter(x=>!have.has(x)).join();
+      if(miss&&sessionStorage.getItem('oakUpd')!==miss){sessionStorage.setItem('oakUpd',miss);stale=true;}}catch(e){}
+    busy=false;go();}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(check,3e5);setInterval(go,5000);window.OAK_CHECK=check;})();
 window.addEventListener('pageshow',e=>{if(e.persisted){const k=new URLSearchParams(location.search).get('kid');if(k&&KIDS[k])school(k);}});
 })();

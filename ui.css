@@ -503,3 +503,6 @@ body.owl-on #app{padding-bottom:96px}
 @media (min-width:700px){.sp-tiles{grid-template-columns:repeat(3,1fr)}.sp-tile{aspect-ratio:1;min-height:0}}
 .card-note.assign{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#eef4f0;border:1px solid rgba(46,107,71,.18)}
 .card-note.assign b{display:block;font-weight:600;font-size:15px;color:#2e6b47;margin-bottom:2px}.card-note.assign p{margin:0;font-size:16px;line-height:1.45}
+
+/* lock icon on plain-text parent buttons: line it up with the words and give the tap some room */
+.oak .pw-btn:not(.big){display:inline-flex;align-items:center;gap:8px;min-height:44px}

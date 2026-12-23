@@ -396,7 +396,7 @@ function finish(){
   app.append(h('div',{class:'card done-card'},h('div',{class:'tag'},'Unit '+LS.u+', day '+LS.d),h('h2',{style:'font-size:28px'},LS.title),
     h('div',{class:'score'},Math.round(pct*100)+'%'),h('div',{class:'stars','aria-label':stars+' stars'},'★'.repeat(stars)+'☆'.repeat(3-stars)),
     h('p',{class:'sub'},pass?'You passed! Tomorrow: the next day.':'Almost! You need 80%. Try again: you\'ll get new music.'),
-    h('div',{class:'foot'},pass?null:h('button',{class:'big gold',on:{click:()=>startLesson(LS.u,LS.d)}},'↻ Try again'),h('button',{class:'big'+(pass?' gold':' ghost'),on:{click:map}},pass?'Done ✓':'Later'))));
+    h('div',{class:'foot'},pass?null:h('button',{class:'big gold',on:{click:()=>startLesson(LS.u,LS.d)}},'↻ Try again'),h('button',{class:'big'+(pass?' gold':' ghost'),on:{click:()=>pass?location.href='../?kid='+encodeURIComponent(kid):map()}},pass?'Back to my school':'Later'))));
   say(pass?'You passed! Great job.':'Almost! Try again with new music.');
 }
 

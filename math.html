@@ -423,7 +423,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 <body class="mq">
 <main class="wrap" id="app"></main>
 
-<script id="lessons" type="application/json">{"revision":"2b571e72084995fac7dd"}</script>
+<script id="lessons" type="application/json">{"revision":"6dc4430eb4e592278e9b"}</script>
 <script src="lesson-loader.js?v=1"></script>
 <script id="core">
 /* ===== Core: pure logic (no DOM). Skills, question generators, answer checking, plan builder. ===== */
@@ -998,7 +998,7 @@ const passOf=(k,d,rec)=>rec&&(d<(GATE_FROM[k]||0)||pctOf(rec.score)>=PASS);
 /* Progress lives on each device, so a new phone or tablet would start a kid at Day 1 (Dec 12: the iPhone sent Cady back to Day 1).
    PASSED is every day each kid has passed in Dad's log (curriculum v2). Any device counts those days as done.
    Claude refreshes it from the log at each math assessment. */
-const PASSED={cady:14,ada:4,soren:10};
+const PASSED={cady:17,ada:5,soren:11}; // Dec 22: Cady 16-17 and Soren 11 were done on paper
 const doneOf=(k,d)=>{const r=triedOf(k,d);if(passOf(k,d,r))return r;return Number.isInteger(+d)&&+d<=(PASSED[k]||0)?{logged:1}:null;};
 const dayName=d=>Number.isInteger(+d)?`Day ${d}`:'Review';
 function nextDay(k){return days(k).find(d=>!doneOf(k,d))||null;}
@@ -1028,7 +1028,15 @@ function numToWords(n){n=Math.round(+n);if(!isFinite(n)||n<0)return String(n);if
   return numToWords(Math.floor(n/1000))+' thousand'+(n%1000?' '+numToWords(n%1000):'');}
 const spellOk=(right,ans)=>!/\d/.test(ans)&&wordsToNum(ans)===Number(String(right).replace(/,/g,''));
 const ansShow=p=>p.spell?`${numToWords(String(p.a).replace(/,/g,''))} (${p.a})`:p.a;
-function lcheck(right,ans){
+/* Read what a kid means before marking it: 2\4 is 2/4, "one whole" is 1, "half" is 1/2, "9 thousand" is 9000.
+   (This replaced the "My answer means the same thing" button, which was marking wrong answers right.) */
+function readAns(right,ans){let a=String(ans).trim();if(!nums(right).length)return a;
+  a=a.replace(/(\d)\s*\\\s*(?=\d)/g,'$1/').replace(/(\d)\s*(?:over|out of)\s*(?=\d)/gi,'$1/').replace(/(\d+)\s*(thousand|hundred)s?\b/gi,(m,n,w)=>String(+n*(/^t/i.test(w)?1000:100)));
+  if(/\d/.test(a))return a;const w=a.toLowerCase().replace(/[^a-z\s-]/g,' ').trim();
+  if(/^(a |one )?half$/.test(w))return '1/2';if(/^(a |one |the )?whole( pizza| thing)?$/.test(w))return '1';
+  const n=wordsToNum(w);return isNaN(n)?a:String(n);}
+function lcheck(right,ans){return same(right,ans)||same(right,readAns(right,ans));}
+function same(right,ans){
   const R=nums(right),A=nums(ans),eq=(x,y)=>Math.abs(x-y)<1e-9;
   if(!R.length){const w=words(ans);return !!w&&(words(right)===w||words(right).startsWith(w)&&w.length>=3);}
   if(!A.length)return false;
@@ -1245,7 +1253,7 @@ function showPre(){const s=L.sc[L.i],l=L.l,r=L.reveal=L.reveal||0;let h='',acts=
     L.fb=null;L.reveal=null;L.hint=null;go(1);};
   if((s.t==='q'&&L.fb&&!L.fb.ok)||(L.tr&&!L.tr.ok))lockUntilScratched(q('#pnext'));
   if(q('#lquit'))q('#lquit').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}L.tr=null;L=null;home();};
-  if(q('#fin'))q('#fin').onclick=()=>{L=null;home();};
+  if(q('#fin'))q('#fin').onclick=()=>{if(L.pass!==false){location.href='./?kid='+encodeURIComponent(L.k);return;}L=null;home();};
   if(q('#phint'))q('#phint').onclick=()=>{L.hint=1;showPre();};
   if(q('#pstuck'))q('#pstuck').onclick=()=>{L.hint=null;answer(null);};
   const trySh=s.t==='explain'?(explainSteps(l)[r]||{}).show:s.t==='example'&&r>0?(exSteps(s.e)[r-1]||{}).show:null;
@@ -1412,7 +1420,7 @@ function show(){
           :`<div class="banner warn">Not quite. Your answer: <b>${esc(fb.ans)}</b>${L.g.last&&L.g.last.msg?` <span class="gm">${esc(L.g.last.msg)}</span>`:''}<div class="scr" id="scr"><div class="scl" data-say="The answer is ${esc(String(p.a))}.">The answer is <b>${mt(ansShow(p))}</b>.</div>${sents(p.sol).map(t=>`<div class="scl muted" data-say="${esc(t)}">${mt(t)}</div>`).join('')}</div></div>`)
         :`<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="${KIDS[L.k]&&KIDS[L.k].pad&&!p.spell?'numeric':'text'}" placeholder="${p.spell?'Type it in words':p.pic&&p.pic.t==='pizza'?(/\[\s*\]|more or less|yes or no/.test(p.q)?'Type your answer':'Type like 3/8'):'Type your answer'}">${p.spell?`<p class="spellnote${L.nudge?' warn':''}">⌨️ ${L.nudge?'Use letters, not digits. Like <b>sixty-four</b>, not 64.':'Spell the number in words, like <b>sixty-four</b>.'}</p>`:''}
           ${s.hint&&p.hint?`<details class="hint"><summary>Need a hint?</summary>${mt(p.hint)}</details>`:''}`}
-      ${fb&&L.g.sec?`<div class="banner secb">🎯 ${esc(L.g.sec)}</div>`:''}<div class="actions">${fb?`<button class="btn" id="next">Next →</button>${!fb.ok&&s.part!=='bonus'&&fb.ans!=='(stuck)'&&!/^-?[\d,.]+$/.test(String(p.a).trim())?`<button class="btn ghost" id="mine">My answer means the same thing</button>`:''}`
+      ${fb&&L.g.sec?`<div class="banner secb">🎯 ${esc(L.g.sec)}</div>`:''}<div class="actions">${fb?`<button class="btn" id="next">Next →</button>`
         :`<button class="btn" id="check" disabled>Check</button><button class="btn ghost" id="skip">I'm stuck. Show me</button>`}</div></div>`;
   }else if(s.t==='done'){
     const sc=L.score,ex=sc.exit||{right:0,of:0},tot=Object.values(sc).reduce((a,x)=>({right:a.right+x.right,of:a.of+x.of}),{right:0,of:0});
@@ -1423,7 +1431,7 @@ function show(){
       <p class="lead">${ex.of?(won?`You beat ${esc(bn)} ${be}! +100 stars`:g.boss<=1?`${esc(bn)} barely got away (+40 stars). Next time!`:`${esc(bn)} got away this time. You'll get him next time!`):''}</p>
       ${ns.length?`<h3>New sticker${ns.length>1?'s':''}!</h3><div class="stk new">${ns.map(([id,e,n])=>`<div class="st got"><span>${e}</span><b>${n}</b></div>`).join('')}</div>`:''}
       ${playerCard(L.k)}
-      <div class="actions"><button class="btn gold" id="fin">Back to Math Quest</button></div></div>`;
+      <div class="actions">${L.pass===false?'<button class="btn gold" id="fin">Back to Math Quest</button>':'<button class="btn gold" id="toschool">Back to my school</button><button class="btn ghost" id="fin">More math</button>'}</div></div>`;
   }
   if(voiceOn()){const i=h.indexOf('<div class="card');if(i>=0)h=h.slice(0,i)+'<div class="hearrow noprint"><button class="btn ghost hear" id="hear">🔊 Hear it again</button></div>'+h.slice(i);}
   app.innerHTML=h+(s.t==='done'?'':navBack);
@@ -1440,9 +1448,8 @@ function show(){
     inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();answer(inp.value.trim());}};
     c.onclick=()=>answer(inp.value.trim());q('#skip').onclick=()=>{const v=inp.value.trim();answer(v?v:null);}; // typed something then hit Stuck: grade what she typed (Cady's 120, Dec 3)
     try{inp.focus({preventScroll:true});}catch(e){inp.focus();}}
-  if(q('#mine'))q('#mine').onclick=()=>{const p=L.sc[L.i].part;L.score[p].right++;L.fb.ok=true;L.fb.self=true;if(L.sc[L.i].part==='exit'&&L.g.boss>0)L.g.boss--;L.g.stars+=10;award(L.k,10);L.g.last={pts:10,msg:''};sfx.ding();savePos();
-    logLesson({kid:L.k,day:L.d,part:p,q:L.sc[L.i].p.q,right:L.sc[L.i].p.a,ans:L.fb.ans,ok:true,self:true,note:'marked same by her'});show();};
   if(q('#fin'))q('#fin').onclick=()=>{L=null;home();};
+  if(q('#toschool'))q('#toschool').onclick=()=>{location.href='./?kid='+encodeURIComponent(L.k);};
   if(s.t==='done'){const en=$('.earn .en');if(en){const to=+en.dataset.to,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1200);en.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})(t0);}
     if(!L.g.cele){L.g.cele=1;savePos();sfx.fanfare();confetti(220);}}
   window.scrollTo(0,0);
@@ -1510,7 +1517,7 @@ flush();
 
 /* Hold-to-press (Andres, Dec 3 2026): kids were bumping Check / Stuck / Help in the car and getting dinged.
    Those buttons now fire only after a 3-second hold; a gold bar fills while held, a short tap just says "Hold it". */
-const HOLD_MS=3000,CHECK_MS=2000,CHECK_SEL='#check,.nk.ok',HOLD_SEL='#check,#skip,#mine,#phint,#pstuck,.nk.ok';
+const HOLD_MS=3000,CHECK_MS=2000,CHECK_SEL='#check,.nk.ok',HOLD_SEL='#check,#skip,#phint,#pstuck,.nk.ok';
 /* While any hold button is down, nothing else on the screen takes a tap or a key (Andres, Dec 10 2026: kids were adding a digit in the last instant of holding Check). */
 function holdLock(on){document.body.classList.toggle('holdlock',on);}
 for(const ev of ['click','pointerdown'])addEventListener(ev,e=>{if(document.body.classList.contains('holdlock')&&!(e.target.closest&&e.target.closest('.holding'))){e.preventDefault();e.stopImmediatePropagation();}},true);
