@@ -587,6 +587,13 @@ function timed(k,s){
 /* Parent PIN: chosen by Mom and Dad on first use, stored only as a salted SHA-256 hash on this device. */
 const PWK='oakSchool.pw';
 async function pwHash(pw,salt){const d=new TextEncoder().encode(salt+'|'+pw);const b=await crypto.subtle.digest('SHA-256',d);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function pwSlow(pw,salt,it){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']);
+  return Array.from(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:it},k,256))).map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function pwMake(pin){const salt=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,'0')).join('');return JSON.stringify({pin:1,salt,hash:await pwHash(pin,salt)});}
+/* Andres 12/23: replace the PIN already on a device, once, with the one Andres picked. Only a slow hash ships here (this file is public);
+   the first correct entry swaps it for this device's own salted record. A PIN changed later in Settings stays. */
+const PWSET={id:'2026-12-23',it:1500000,salt:'47cfeee4287f52cc48be30c4eaf565ba',hash:'c7c4f105961a1830e0b47496f31b1b578cc0dd8c73f0ad1255d909b16981ba1c'};
+(function(){try{if(localStorage.getItem('oakSchool.pwSet')===PWSET.id)return;const r=pwRec();if(r&&r.pin)localStorage.setItem(PWK,JSON.stringify({pin:1,it:PWSET.it,salt:PWSET.salt,hash:PWSET.hash}));localStorage.setItem('oakSchool.pwSet',PWSET.id);}catch(e){}})();
 function pwRec(){try{return JSON.parse(localStorage.getItem(PWK)||'null');}catch(e){return null;}}
 /* PIN pad: 4-12 digits, on-screen keys only (no phone keyboard). */
 function pinPad(title,onOk){let pin='',busy=false,doneOnce=false,gone=false;const ov=h('div',{class:'pw-ov',role:'dialog','aria-modal':'true','aria-label':title});
@@ -609,7 +616,7 @@ function setPw(then){let first=null;pinPad('Choose a parent PIN (4 to 12 digits)
   const salt=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,'0')).join('');
   const hash=await pwHash(pin,salt);if(cancelled())return false;localStorage.setItem(PWK,JSON.stringify({pin:1,salt,hash}));if(then)then();return true;});}
 function parentGate(fn,title){const rec=pwRec();if(!rec||!rec.pin)return setPw(fn); // records without pin:1 came from the short-lived letter password: ask for a PIN instead
-  pinPad(title||'Parent PIN',async(pin,ui,cancelled)=>{const hv=await pwHash(pin,rec.salt);if(cancelled())return false;if(hv===rec.hash){fn();return true;}ui.err('That is not the PIN.');return false;});}
+  pinPad(title||'Parent PIN',async(pin,ui,cancelled)=>{const hv=rec.it?await pwSlow(pin,rec.salt,rec.it):await pwHash(pin,rec.salt);if(cancelled())return false;if(hv===rec.hash){if(rec.it){const own=await pwMake(pin);if(cancelled())return false;localStorage.setItem(PWK,own);}fn();return true;}ui.err('That is not the PIN.');return false;});}
 /* Graded sheet: big score, a mark on every question; Finish only at 80%+, otherwise start over.
    rows:[{q,ok,note}]  editable: a grown-up taps a row to flip it (oral answers) */
 function gradeSheet(o){
