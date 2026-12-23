@@ -93,6 +93,13 @@ function voidApprovals(){VOID.forEach(V=>{const s=OAK.load(),K=s.kids[V.kid],D=K
   K.acorns=Math.max(0,K.acorns||0);(K.voided=K.voided||{})[V.id]=Date.now();OAK.save(s);
   if(out.length)try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'approvalsCancelled',kid:V.kid,day:V.day,items:out,before,total:K.acorns,balance:OAK.balance(K),date:new Date().toISOString()}));
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}});}
+/* Fines set by a parent (Andres 2026-12-23: Cady's new balance is -500). Runs once per device, after the cancellation above.
+   Only spendable acorns change; the tree keeps what was really earned. */
+const FINES=[{id:'fine-2026-12-23',kid:'cady',after:'pin-2026-12-23',to:-500}];
+function applyFines(){FINES.forEach(F=>{const s=OAK.load(),K=s.kids[F.kid];if(!K||!(K.voided||{})[F.after]||(K.fines||[]).some(f=>f.id===F.id))return;
+  const raw=(K.acorns||0)+(K.got||0)-(K.spent||0),n=raw-F.to;K.spent=(K.spent||0)+n;(K.fines=K.fines||[]).push({id:F.id,n,at:Date.now()});OAK.save(s);
+  try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'fine',kid:F.kid,before:raw,balance:OAK.balance(K),total:K.acorns,date:new Date().toISOString()}));
+    fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}});}
 /* Levels: each subject keeps its own level per kid. Home level = the kid's grade (Soren 1, Ada 3, Cady 4).
    Every quiz adds 2 challenge questions one grade up. 3 strong lessons in a row (all core right, half the
    challenges right) move the kid up a level; 2 fails in a row move them down one, so nobody keeps failing. */
@@ -306,6 +313,6 @@ function lazyLesson(k,s){
   clear();
   OAK_DATA.show(app,()=>OAK_SUBJECTS.ensure(s),()=>OakMotion.run(()=>lesson(k,s)),()=>U.school(k));
 }
-paperDays();voidApprovals();
+paperDays();voidApprovals();applyFines();
 U.reading=reading;U.lesson=lazyLesson;U.READING=READING;U.levelSettings=levelSettings;U.levelOf=levelOf;
 })();

@@ -100,13 +100,13 @@ function shop(k){
     const card=h('div',{class:'reward'+(can?'':capped?' capped':' saving'),style:'--i:'+i},art(r.id),
       h('div',{class:'r-tx'},h('b',{},r.n),h('span',{},r.d)),
       r.cap>1?h('div',{class:'blocks','aria-label':(r.cap-used)+' of '+r.cap+' left today'},...Array.from({length:r.cap},(_,j)=>h('i',{class:j<used?'got':''}))):null,
-      !can&&!capped?h('div',{class:'jar'},h('i',{style:'width:'+Math.round(bal/p*100)+'%'})):null,
+      !can&&!capped?h('div',{class:'jar'},h('i',{style:'width:'+Math.max(0,Math.round(bal/p*100))+'%'})):null,
       h('div',{class:'r-foot'},acornN(p),
         h('button',{class:'get'+(can?'':' off'),'aria-disabled':can?null:'true',on:{click:()=>can?review(k,r,p):(say(k,capped?'All used up today. More tomorrow!':'Keep saving! '+(p-bal)+' more acorns.'),tone(330,0,.12,'sine',.05))}},
           capped?'Done today':can?'Get it':(p-bal)+' to go')));
     grid.append(card);});
   app.append(header(k,K),tabs(k,'shop'),h('div',{class:'shop-extra one'},giveCard(k,bal)),wrap,h('p',{class:'note'},'Spending acorns never shrinks your tree.'));
-  say(k,'Acorn shop! You have '+bal+' acorns to spend.');
+  say(k,bal<0?'Acorn shop! You owe '+(-bal)+' acorns. Earn them back first.':'Acorn shop! You have '+bal+' acorns to spend.');
 }
 
 function review(k,r,p){
@@ -198,13 +198,13 @@ function job(k,j){const p=jPrice(j),teach=j.id==='teach';frame(k,j.n);
 /* Give acorns to a sibling: any amount, from spendable only; the receiver can spend it, but it never grows their tree. */
 function giveCard(k,bal){return h('button',{class:'extra give',on:{click:()=>give(k)}},art('give'),
     h('span',{class:'tx'},h('b',{},'Give acorns'),h('span',{},'To a brother or sister')),h('span',{class:'earn'},'♥'));}
-function give(k){const bal=OAK.balance(kidK(k));frame(k,'Give acorns');let to=null,n=Math.min(10,bal);
+function give(k){const bal=OAK.balance(kidK(k));frame(k,'Give acorns');let to=null,n=Math.max(0,Math.min(10,bal));
   const sibs=Object.keys(KIDS).filter(x=>x!==k),num=h('b',{class:'give-n'},String(n));
   const pick=h('div',{class:'give-to'},...sibs.map(x=>h('button',{class:'sib',on:{click:e=>{to=x;pick.querySelectorAll('.sib').forEach(b=>b.classList.remove('on'));e.currentTarget.classList.add('on');}}},KIDS[x].name)));
   const step=d=>{if(bal<1)return;n=Math.max(1,Math.min(bal,n+d));num.textContent=String(n);};
   app.append(h('div',{class:'card buy'},art('give','r-big'),h('p',{class:'q'},'Who gets your acorns?'),pick,
     bal<1?null:h('div',{class:'give-amt'},h('button',{class:'stp','aria-label':'Less',on:{click:()=>step(-1)}},'−'),h('span',{html:ACORN}),num,h('button',{class:'stp','aria-label':'More',on:{click:()=>step(1)}},'+')),
-    h('p',{class:'hint'},'You have '+bal+'. Mom or Dad sends them for you.'),
+    h('p',{class:'hint'},bal<0?'You owe '+(-bal)+' acorns.':'You have '+bal+'. Mom or Dad sends them for you.'),
     bal<1?h('p',{class:'hint'},'Earn some acorns first!'):pwBtn('Parent PIN: send them',()=>{if(!to){say(k,'Pick who gets them first.');return give(k);}
       if(OAK.gift(k,to,n)){tone(784,0,.15,'triangle',.08);tone(1047,.1,.3,'triangle',.08);say(k,'You gave '+n+' acorns to '+KIDS[to].name+'. That was kind!');}shop(k);},'big gold'),
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Not now')));

@@ -75,7 +75,8 @@ function canNextRound(k){const D=today(k);return !!D._all&&(D._round||1)<2;}
 function nextRound(k){const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk];if(!D||!D._all||(D._round||1)>=2)return false;
   K.days[dk+'~1']=D;K.days[dk]={_round:2,_seen:0};save(s);return true;}
 /* acorn shop: spending never touches K.acorns (lifetime, drives the tree) */
-function balance(K){return Math.max(0,(K.acorns||0)+(K.got||0)-(K.spent||0));}  // got = gifts received (spendable, not tree)
+function balance(K){const n=(K.acorns||0)+(K.got||0)-(K.spent||0);return K.fines?n:Math.max(0,n);}  // only a parent's fine can take it below zero
+  // got = gifts received (spendable, not tree)
 function gift(from,to,n){n=Math.floor(+n||0);const s=load(),A=kidOf(s,from),B=kidOf(s,to);if(n<1||from===to||balance(A)<n)return false;
   A.spent=(A.spent||0)+n;B.got=(B.got||0)+n;const t={at:Date.now(),day:day(),from,to,n};(A.gifts=A.gifts||[]).push(t);(B.gifts=B.gifts||[]).push(t);save(s);return true;}
 function awardedToday(k,why){const K=kidOf(load(),k),d=day();return (K.awards||[]).some(a=>a.why===why&&a.day===d);}
