@@ -508,3 +508,8 @@ body.owl-on #app{padding-bottom:96px}
 .oak .pw-btn:not(.big){display:inline-flex;align-items:center;gap:8px;min-height:44px}
 /* phones: the Next bar sticks to the bottom, where Hoot sits; leave him his corner */
 @media (max-width:520px){.oak .lesson .pager{padding-right:88px}.oak #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+/* iPad: everyone fits the first screen. Upright 2x2, sideways 4 across (Andres's iPad, 2026-12-23) */
+@media (min-width:700px){.oak .kids{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){.oak .kids{grid-template-columns:repeat(4,minmax(0,1fr))}.oak .kids .kid .kmeta{flex-wrap:wrap;gap:6px}.oak .kids .kid .stage{flex:0 0 100%;text-align:center}}
+/* opened from the Home Screen, iPadOS blurs the strip just under the clock: start below it */
+@media (display-mode:standalone){.oak #app{padding-top:calc(env(safe-area-inset-top) + 20px)}}
