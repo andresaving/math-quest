@@ -218,6 +218,8 @@ details.rm{margin-top:18px}details.rm .week{margin-left:0}
 .pshow{font-size:60px;font-weight:900;color:var(--navy);letter-spacing:.02em;line-height:1.15}.pshow.sm{font-size:40px}.pmini{font-size:26px;font-weight:800;color:var(--soft)}
 .pshow .box{display:inline-block;width:.8em;height:.9em;border:4px solid var(--gold);border-radius:10px;vertical-align:-.1em}
 .ppic{max-width:100%;overflow-x:auto}
+svg.abq{display:block;margin:0 auto;width:min(100%,340px);height:auto}svg.abq rect{fill:#fff;stroke:#8a7a5c;stroke-width:4}svg.abq line{stroke:#b9b2a3;stroke-width:2}svg.abq .bl{fill:#2f6fb3}svg.abq .ye{fill:#f2bd3c;stroke:#b98514;stroke-width:1}
+.pvc{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.pvc span{min-width:56px;padding:8px 14px;border:2px solid #8a7a5c;border-radius:8px;background:#fff;color:#1c2a4a;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
 .tfs{display:flex;flex-direction:column;gap:6px;align-items:center}
 .tf10{display:grid;grid-template-columns:repeat(5,44px);grid-auto-rows:44px;gap:3px;background:#fff;border:3px solid var(--navy);border-radius:10px;padding:3px}
 .pz{display:flex;align-items:center;justify-content:center;gap:4px;margin:6px 0}.pz>b{font:600 26px 'Fredoka','Nunito',sans-serif;color:var(--navy)}
@@ -423,7 +425,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 <body class="mq">
 <main class="wrap" id="app"></main>
 
-<script id="lessons" type="application/json">{"revision":"6dc4430eb4e592278e9b"}</script>
+<script id="lessons" type="application/json">{"revision":"76307aa3734de057e8ea"}</script>
 <script src="lesson-loader.js?v=1"></script>
 <script id="core">
 /* ===== Core: pure logic (no DOM). Skills, question generators, answer checking, plan builder. ===== */
@@ -1000,7 +1002,9 @@ const passOf=(k,d,rec)=>rec&&(d<(GATE_FROM[k]||0)||pctOf(rec.score)>=PASS);
    Claude refreshes it from the log at each math assessment. */
 const PASSED={cady:17,ada:5,soren:11}; // Dec 22: Cady 16-17 and Soren 11 were done on paper
 const doneOf=(k,d)=>{const r=triedOf(k,d);if(passOf(k,d,r))return r;return Number.isInteger(+d)&&+d<=(PASSED[k]||0)?{logged:1}:null;};
-const dayName=d=>Number.isInteger(+d)?`Day ${d}`:'Review';
+/* Lessons that go with Mom's RightStart book sit between days (17.01 = book Lesson 1), so finished days never move. */
+const bookOf=d=>{const l=lessonOf((L&&L.k)||S.kid,d);return l&&l.book?l:null;};
+const dayName=d=>{const b=bookOf(d);return b?`${b.book} Lesson ${b.lesson}`:Number.isInteger(+d)?`Day ${d}`:'Review';};
 function nextDay(k){return days(k).find(d=>!doneOf(k,d))||null;}
 /* math text: [] -> box, "a x b" -> ×, spaced "a / b" -> ÷ (unspaced 3/4 stays a fraction) */
 function mt(s){let h=esc(s==null?'':s);
@@ -1185,6 +1189,11 @@ function pizzaPic(p){const n=Math.max(2,Math.min(+p.n||8,12)),a=Math.min(+p.a||0
   return`<div class="pz">${L1}<b>+</b>${L2}<b>=</b>${R1}</div>`;}
 function pic(p){if(!p||typeof p!=='object')return'';const n=x=>Math.max(0,Math.min(+x||0,999));try{
   if(p.t==='pizza')return pizzaPic(p);
+  if(p.t==='abacus'){const R=(p.rows||[]).map(x=>Math.min(n(x),10)),G=26,W=330;let g='';
+    for(let y=0;y<10;y++){const k=R[y]||0,cy=20+y*G;g+=`<line x1="10" x2="${W-10}" y1="${cy}" y2="${cy}"/>`;
+      for(let i=0;i<10;i++)g+=`<ellipse class="${(i<5)===(y<5)?'bl':'ye'}" cx="${i<k?24+i*22:W-24-(9-i)*22}" cy="${cy}" rx="10" ry="11"/>`;}
+    return`<svg class="abq" viewBox="0 0 ${W} 274" role="img" aria-label="Abacus with beads moved to the left">${`<rect x="4" y="2" width="${W-8}" height="270" rx="10"/>`}${g}</svg>`;}
+  if(p.t==='cards')return`<div class="pvc">${(p.parts||[]).map(x=>`<span class="c${String(n(x)).length}">${n(x)}</span>`).join('')}</div>`;
   if(p.t==='dots'){const k=Math.min(n(p.n),40);return tenFrames(Array(k).fill(`<i>${E1(p.e)}</i>`));}
   if(p.t==='add'){const a=Math.min(n(p.a),30),b=Math.min(n(p.b),30);return`<div class="padd">${tenFrames(Array(a).fill(`<i>${E1(p.e)}</i>`))}<b class="op">+</b>${tenFrames(Array(b).fill(`<i class="b">${E1(p.e)}</i>`))}</div>`;}
   if(p.t==='take'){const a=Math.min(n(p.a),40),b=Math.min(n(p.b),a);return tenFrames(Array(a).fill(0).map((_,i)=>`<i class="${i>=a-b?'x':''}">${E1(p.e)}</i>`));}
@@ -1297,9 +1306,9 @@ function home(){
   const pos=S.lpos[k];
   const today=nd?lessonOf(k,nd):null;
   const resume=pos&&pos.day===nd&&pos.i>0;
-  const todayCard=today?`<button class="part today" id="today"><div class="num">${Number.isInteger(nd)?nd:'R'}</div><div><h3>${mt(today.title)}</h3><p>${mt(today.goal)}</p></div><div class="go">${resume?'Keep going →':'Start →'}</div></button>`
+  const todayCard=today?`<button class="part today" id="today"><div class="num">${today.book?today.lesson:Number.isInteger(nd)?nd:'R'}</div><div>${today.book?`<p>${esc(dayName(nd))}</p>`:''}<h3>${mt(today.title)}</h3><p>${mt(today.goal)}</p></div><div class="go">${resume?'Keep going →':'Start →'}</div></button>`
     :ds.length?`<div class="card"><b>All ${ds.length} lessons done!</b> <span class="muted">New lessons are on the way.</span></div>`:`<div class="card muted">Lessons are on the way.</div>`;
-  const list=ds.map(d=>{const l=lessonOf(k,d),dn=doneOf(k,d),lk=!dn&&d!==nd;return`<button class="rowbtn ${dn?'done':''}${lk?' locked':''}" data-day="${d}"${lk?' disabled title="Finish the day before first"':''}><span class="dn">${dn?'✓':lk?'🔒':Number.isInteger(d)?d:'R'}</span><span class="tt">${mt(l.title)}</span>${dn&&dn.exit?`<span class="muted">${dn.exit.right}/${dn.exit.of}</span>`:''}</button>`;}).join('');
+  const list=ds.map(d=>{const l=lessonOf(k,d),dn=doneOf(k,d),lk=!dn&&d!==nd;return`<button class="rowbtn ${dn?'done':''}${lk?' locked':''}" data-day="${d}"${lk?' disabled title="Finish the day before first"':''}><span class="dn">${dn?'✓':lk?'🔒':l.book?l.lesson:Number.isInteger(d)?d:'R'}</span><span class="tt">${l.book?esc(dayName(d))+': ':''}${mt(l.title)}</span>${dn&&dn.exit?`<span class="muted">${dn.exit.right}/${dn.exit.of}</span>`:''}</button>`;}).join('');
   const map=k==='cady'?`<h2 class="sec">Check-ups</h2><div class="parts">${PARTS.map(p=>{const done=partDone(p);
     return`<button class="part small ${done?'done':''}" data-part="${p.n}"><div class="num">${done?'✓':p.n}</div><div><h3>${p.title}</h3><p>${p.blurb}</p></div><div class="go">${done?'Done!':'Start →'}</div></button>`;}).join('')}</div>`:'';
   app.innerHTML=`<header class="top"><a class="back-btn" href="./?kid=${encodeURIComponent(S.kid||'')}" aria-label="Back to school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><h1 class="brand"><img src="art/sub_math.svg" alt="" width="32" height="32"><span>Math <i>Quest</i></span></h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
