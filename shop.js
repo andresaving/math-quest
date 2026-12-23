@@ -39,26 +39,28 @@ const ART={ // flat icons in the tree's palette, 64x64
 };
 const art=(id,cls='')=>h('span',{class:'r-art '+cls,html:`<svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]||ART.backyard}</svg>`});
 const REWARDS=[ // Andres's picks, 2026-12-19 (KEEP list; car music = maybe, starts hidden)
- {id:'switch',g:1,n:'Nintendo Switch',d:'15 minutes',p:125,cap:4},
- {id:'backyard',g:1,n:'Backyard playtime',d:'30 minutes outside',p:100},
- {id:'late',g:1,n:'Stay up 15 minutes late',d:'Once a night',p:150,cap:1},
- {id:'game',g:1,n:'Pick the family game',d:'Tonight\'s board or card game',p:150},
- {id:'car',g:1,n:'Pick the car music',d:'DJ for the next drive',p:50,maybe:1},
- {id:'nochores',g:2,n:'No chores today',d:'A day off from your chores',p:600,cap:1},
- {id:'friday',g:2,n:'Pick the Friday movie',d:'From the grown-up list',p:750},
- {id:'dinner',g:2,n:'Pick dinner',d:'Or breakfast for dinner!',p:600},
- {id:'bake',g:2,n:'Bake with Mom',d:'Cookies, muffins, you pick',p:500},
- {id:'fort',g:2,n:'Blanket fort night',d:'Build it and sleep in it',p:750},
- {id:'bike',g:2,n:'Bike ride or park with Dad',d:'Just you and Dad',p:600},
- {id:'movie',g:3,n:'Movie night',d:'Extra movie night, with popcorn',p:1250},
- {id:'icecream',g:3,n:'Ice cream station date',d:'Toppings bar with Mom or Dad',p:1500},
- {id:'stars',g:3,n:'Stargazing with Dad',d:'Up late under the stars',p:1500},
- {id:'donut',g:3,n:'Donut or breakfast date',d:'Out with Mom or Dad',p:1500},
- {id:'camp',g:3,n:'Backyard campout',d:'Tent, flashlights, sleep outside',p:1750},
- {id:'froyo',g:3,n:'Frozen yogurt date',d:'Out for froyo, the fancy date',p:2250}
+ {id:'switch',g:1,n:'Nintendo Switch',d:'15 minutes',p:325,cap:4},
+ {id:'backyard',g:1,n:'Backyard playtime',d:'30 minutes outside',p:300},
+ {id:'late',g:1,n:'Stay up 15 minutes late',d:'Once a night',p:350,cap:1},
+ {id:'game',g:1,n:'Pick the family game',d:'Tonight\'s board or card game',p:350},
+ {id:'car',g:1,n:'Pick the car music',d:'DJ for the next drive',p:250,maybe:1},
+ {id:'nochores',g:2,n:'No chores today',d:'A day off from your chores',p:800,cap:1},
+ {id:'friday',g:2,n:'Pick the Friday movie',d:'From the grown-up list',p:950},
+ {id:'dinner',g:2,n:'Pick dinner',d:'Or breakfast for dinner!',p:800},
+ {id:'bake',g:2,n:'Bake with Mom',d:'Cookies, muffins, you pick',p:700},
+ {id:'fort',g:2,n:'Blanket fort night',d:'Build it and sleep in it',p:950},
+ {id:'bike',g:2,n:'Bike ride or park with Dad',d:'Just you and Dad',p:800},
+ {id:'movie',g:3,n:'Movie night',d:'Extra movie night, with popcorn',p:1450},
+ {id:'icecream',g:3,n:'Ice cream station date',d:'Toppings bar with Mom or Dad',p:1700},
+ {id:'stars',g:3,n:'Stargazing with Dad',d:'Up late under the stars',p:1700},
+ {id:'donut',g:3,n:'Donut or breakfast date',d:'Out with Mom or Dad',p:1700},
+ {id:'camp',g:3,n:'Backyard campout',d:'Tent, flashlights, sleep outside',p:1950},
+ {id:'froyo',g:3,n:'Frozen yogurt date',d:'Out for froyo, the fancy date',p:2450}
 ];
 // 2026-12-20 Andres: prices x5. Grown-up overrides saved before then scale once too.
 if(!C.shopX5){if(C.shop)for(const id in C.shop)C.shop[id]=Math.round(C.shop[id]*5);C.shopX5=1;saveC();}
+// 2026-12-23 Andres: every shop price +200. Grown-up overrides go up once too; what jobs pay is unchanged.
+if(!C.shopP200){if(C.shop)for(const id in C.shop)C.shop[id]=(+C.shop[id]||0)+200;C.shopP200=1;saveC();}
 const GROUPS={1:'Today',2:'This week',3:'Big dates'};
 const price=r=>{const o=(C.shop||{})[r.id];return o!=null&&o>=0?o:r.p;};
 const hidden=r=>{const o=(C.shopOff||{})[r.id];return o==null?!!r.maybe:!!o;};
