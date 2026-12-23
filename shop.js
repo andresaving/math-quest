@@ -69,11 +69,11 @@ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const kidK=k=>OAK.kidOf(OAK.load(),k);
 const unused=K=>(K.bought||[]).filter(b=>!b.used);
 const tone=(...a)=>{try{U.tone&&U.tone(...a);}catch(e){}};
-const acornN=n=>h('span',{class:'r-p'},h('span',{html:ACORN}),String(n));
+const acornN=n=>h('span',{class:'r-p'+(n<0?' owed':'')},h('span',{html:ACORN}),String(n));
 
 function header(k,K){
   return h('div',{class:'shop-bal'},
-    h('div',{class:'bal-spend'},h('span',{class:'lbl'},'To spend'),h('b',{class:'shop-balance'},h('span',{html:ACORN}),(()=>{const n=OAK.balance(K),el=h('span',{},String(n));queueMicrotask(()=>{if(el.isConnected)OakMotion.counter(k,n,el);});return el;})())),
+    h('div',{class:'bal-spend'},h('span',{class:'lbl'},'To spend'),h('b',{class:'shop-balance'+(OAK.balance(K)<0?' owed':'')},h('span',{html:ACORN}),(()=>{const n=OAK.balance(K),el=h('span',{},String(n));queueMicrotask(()=>{if(el.isConnected)OakMotion.counter(k,n,el);});return el;})())),
     h('div',{class:'bal-life'},h('span',{class:'lbl'},'Your tree'),h('b',{},OAK.stage(OAK.grown(k,K)).name)));
 }
 function tabs(k,on){

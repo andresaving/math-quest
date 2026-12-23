@@ -336,7 +336,7 @@ function sceneOld(k,acorns,doneToday=0,opt={}){
 }
 const ACORN='<svg viewBox="0 0 24 24" aria-hidden="true" class="ac"><ellipse cx="12" cy="14.5" rx="6.5" ry="7.5" fill="#d9822b"/><ellipse cx="10" cy="13" rx="1.8" ry="3" fill="#ffcb69" opacity=".6"/><path d="M4.5 10 Q12 3 19.5 10 Q19.5 13 12 13 Q4.5 13 4.5 10z" fill="#57331a"/><path d="M12 5V2.5" stroke="#57331a" stroke-width="2" stroke-linecap="round"/></svg>';
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true" class="ac"><path d="M12 2 C13 7 19 9 19 15 a7 7 0 0 1 -14 0 C5 11 8 9 9 6 C10 9 11 9 12 2z" fill="#ff6b4a"/><path d="M12 11 C13 14 16 15 16 17.5 a4 4 0 0 1 -8 0 C8 15.5 10 14.5 12 11z" fill="#ffb72b"/></svg>';
-const acornPill=n=>h('span',{class:'pill acorns','aria-label':n+' acorns'},h('span',{html:ACORN}),h('b',{},n.toLocaleString()));
+const acornPill=n=>h('span',{class:'pill acorns'+(n<0?' owed':''),'aria-label':n+' acorns'},h('span',{html:ACORN}),h('b',{},n.toLocaleString()));
 const streakPill=n=>h('span',{class:'pill streak','aria-label':n+' school days in a row'},h('span',{html:FLAME}),h('b',{},String(n)));
 
 /* ---------- subject icons and colours (Gemini) ---------- */

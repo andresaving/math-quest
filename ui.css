@@ -513,3 +513,6 @@ body.owl-on #app{padding-bottom:96px}
 @media (min-width:1000px){.oak .kids{grid-template-columns:repeat(4,minmax(0,1fr))}.oak .kids .kid .kmeta{flex-wrap:wrap;gap:6px}.oak .kids .kid .stage{flex:0 0 100%;text-align:center}}
 /* opened from the Home Screen, iPadOS blurs the strip just under the clock: start below it */
 @media (display-mode:standalone){.oak #app{padding-top:calc(env(safe-area-inset-top) + 20px)}}
+
+/* a balance below zero shows red (Andres 12/23) */
+.oak .pill.acorns.owed,.oak .pill.acorns.owed b,.oak .r-p.owed,.oak .shop-btn .r-p.owed,.oak .shop-balance.owed{color:#b3261e}
