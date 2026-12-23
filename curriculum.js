@@ -64,6 +64,35 @@ function paperDays(){PAPER.forEach(P=>Object.entries(P.kids).forEach(([k,d])=>{
     for(let i=0;i<(d.read||0);i++){const B=READING[k].books,b=B[Math.min(p.reading.b,B.length-1)];
       if(b.ch&&p.reading.c>=b.ch){p.reading.done=p.reading.done||[];if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(p.reading.b<B.length-1){p.reading.b++;p.reading.c=1;}}else p.reading.c++;}});
   if(d.phonics)try{const K='oakPhonics:'+k,x=JSON.parse(localStorage.getItem(K)||'null')||{n:0,log:[]};if(x.n<d.phonics){x.n=d.phonics;localStorage.setItem(K,JSON.stringify(x));}}catch(e){}}));}
+/* Approvals a parent asked to cancel, because a child typed the PIN (Andres 2026-12-23). Runs once per device, and only undoes
+   what the PIN approved that day before `until`: subjects, jobs, bonuses, shop tickets and gifts. Work the app graded itself
+   (Math, a passed chapter quiz, the car drill) stays. The subjects open again so they can be done and checked properly. */
+const VOID=[{id:'pin-2026-12-23',kid:'cady',day:'2026-12-23',until:Date.parse('2026-12-23T11:30:00-05:00'),floor:{science:4,worldview:3}}];
+function voidApprovals(){VOID.forEach(V=>{const s=OAK.load(),K=s.kids[V.kid],D=K&&(K.days||{})[V.day];
+  if(!D||(K.voided||{})[V.id])return;
+  const p=K.prog=K.prog||{},out=[],hit=t=>t&&t<V.until,before=K.acorns||0,dn=Math.floor(Date.parse(V.day+'T00:00:00Z')/864e5);
+  ['science','history','worldview','reading','writing','bible'].forEach(x=>{const r=D[x];if(!r||!hit(r.done)||(x==='reading'&&r.pct!=null))return;
+    K.acorns-=r.acorns||0;delete D[x];out.push(x);
+    if(x==='reading'&&p.reading){const R=p.reading,L=R.log||[];let i=L.length-1;while(i>=0&&(L[i].day!==dn||L[i].quiz))i--;
+      if(i>=0){const e=L[i],B=READING[V.kid].books[e.b];L.splice(i,1);
+        if(R.b===e.b&&R.c===e.c+1)R.c=e.c;
+        else if(B&&(R.b===e.b+1&&R.c===1||R.all)){R.b=e.b;R.c=e.c;delete R.all;R.done=(R.done||[]).filter(t=>t!==B.t);}
+        try{localStorage.removeItem('oakRead:'+V.kid+':'+dn+':'+e.b+':'+e.c);}catch(err){}}}
+    if(x==='science'||x==='history'||x==='worldview'){const X=((window.LESSONS_EXTRA||{})[x]||[]).filter(l=>!l.kids||l.kids.includes(V.kid)),E=p.extraDone||{},fl=V.floor[x]||0;
+      if((p[x]||0)>fl)p[x]--;                                       // a regular lesson
+      else{const n=X.findIndex(l=>!E[l.id]),l=(n<0?X:X.slice(0,n)).pop();if(l)delete E[l.id];}   // an extra lesson
+      const st=p.lv&&p.lv[x];if(st&&st.h&&st.h.length&&st.h[st.h.length-1].pass)st.h.pop();}});
+  K.awards=(K.awards||[]).filter(a=>{if(a.day!==V.day||!hit(a.at)||!/^(job:|teach$|ch:)/.test(a.why))return true;
+    K.acorns-=a.n;D._bonus=Math.max(0,(D._bonus||0)-a.n);out.push(a.why+' '+a.n);return false;});
+  if(D._all&&out.some(x=>OAK.SUBJ[x])){const b=D._allB||0;K.acorns-=b;D._bonus=Math.max(0,(D._bonus||0)-b);delete D._all;delete D._allB;out.push('allDone '+b);
+    if(K.lastAll===V.day){K.streak=Math.max(0,(K.streak||1)-1);K.lastAll=K.streak?OAK.prevSchoolDay(new Date(V.day+'T12:00:00')):'';}}
+  K.bought=(K.bought||[]).filter(t=>{if(t.day===V.day&&hit(t.at)){K.spent=Math.max(0,(K.spent||0)-t.cost);out.push('bought '+t.name+' '+t.cost);return false;}
+    if(t.used&&t.usedAt>=Date.parse(V.day+'T00:00:00-05:00')&&hit(t.usedAt)){delete t.used;delete t.usedAt;out.push('used '+t.name);}return true;});
+  (K.gifts||[]).filter(g=>g.from===V.kid&&g.day===V.day&&hit(g.at)).forEach(g=>{const T=s.kids[g.to];if(!T||OAK.balance(T)<g.n||(T.got||0)<g.n){out.push('gift kept '+g.to+' '+g.n);return;}
+    K.spent=Math.max(0,(K.spent||0)-g.n);T.got-=g.n;const no=q=>!(q.at===g.at&&q.from===g.from&&q.to===g.to);K.gifts=K.gifts.filter(no);T.gifts=(T.gifts||[]).filter(no);out.push('gift '+g.to+' '+g.n);});
+  K.acorns=Math.max(0,K.acorns||0);(K.voided=K.voided||{})[V.id]=Date.now();OAK.save(s);
+  if(out.length)try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'approvalsCancelled',kid:V.kid,day:V.day,items:out,before,total:K.acorns,balance:OAK.balance(K),date:new Date().toISOString()}));
+    fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}});}
 /* Levels: each subject keeps its own level per kid. Home level = the kid's grade (Soren 1, Ada 3, Cady 4).
    Every quiz adds 2 challenge questions one grade up. 3 strong lessons in a row (all core right, half the
    challenges right) move the kid up a level; 2 fails in a row move them down one, so nobody keeps failing. */
@@ -277,6 +306,6 @@ function lazyLesson(k,s){
   clear();
   OAK_DATA.show(app,()=>OAK_SUBJECTS.ensure(s),()=>OakMotion.run(()=>lesson(k,s)),()=>U.school(k));
 }
-paperDays();
+paperDays();voidApprovals();
 U.reading=reading;U.lesson=lazyLesson;U.READING=READING;U.levelSettings=levelSettings;U.levelOf=levelOf;
 })();
