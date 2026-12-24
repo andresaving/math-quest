@@ -50,6 +50,8 @@ function merge(b,r,l,key){
     const pen=x=>[...(x.fines||[]).map(f=>f.id),...Object.keys(x.voided||{})].sort().join();
     if('acorns' in o&&typeof l.acorns==='number'&&typeof r.acorns==='number'&&pen(l)!==pen(B)&&pen(l)===pen(r))o.acorns=Math.min(l.acorns,r.acorns);
     return o;}
+  if(key==='bought'&&Array.isArray(l)&&Array.isArray(r)){const id=t=>t.id+'|'+t.at,at=a=>new Map((Array.isArray(a)?a:[]).map(t=>[id(t),t])),L=at(l),B=at(b),R=at(r);   // one ticket stays one ticket when it is used on another device
+    return r.filter(t=>L.has(id(t))||!B.has(id(t))).map(t=>L.has(id(t))?merge(B.get(id(t)),t,L.get(id(t))):t).concat(l.filter(t=>!R.has(id(t))&&!B.has(id(t))));}
   if(Array.isArray(l)&&Array.isArray(r)){const seen=new Set(r.map(canon)),old=new Set((Array.isArray(b)?b:[]).map(canon));return r.concat(l.filter(x=>!seen.has(canon(x))&&!old.has(canon(x))));}
   if(typeof l==='number'&&typeof r==='number')return SUM.includes(key)?r+l-(typeof b==='number'?b:0):Math.max(l,r);
   return l;}
@@ -128,7 +130,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* ---------- the card in For Mom & Dad ---------- */
 const NAME={cady:'Cady',ada:'Ada',soren:'Soren',agatha:'Agatha'};
-const tell=d=>{const o=d.oak||{},days=Object.keys(o.days||{}).map(x=>x.slice(0,10)).sort();return((o.acorns||0)+(o.got||0)-(o.spent||0))+' acorns, '+Object.keys((d.math||{}).lessons||{}).length+' math lessons, '+(days.length?'last school day '+days.pop():'no school days yet');};
+/* ask the Sheet now, from a screen that redraws itself; true if saved and up to date */
+async function fresh(){if(!on())return null;await sync(()=>true);const s=rd(P+'status',{}),c=rd('oakSchool.cfg',{}),C=window.SCHOOL_APP&&SCHOOL_APP.C;
+  if(C){Object.keys(C).forEach(k=>delete C[k]);Object.assign(C,c);}return !!s.ok;}
+const tell=d=>{const o=d.oak||{},days=Object.keys(o.days||{}).map(x=>x.slice(0,10)).sort();return OAK.balance(o)+' acorns, '+Object.keys((d.math||{}).lessons||{}).length+' math lessons, '+(days.length?'last school day '+days.pop():'no school days yet');};
 function card(){const {h}=window.SCHOOL_APP,box=h('div',{class:'card',id:'synccard'});
   const btn=(t,f,c)=>h('button',{class:c||'big gold',style:'margin-top:12px',on:{click:f}},t),p=t=>h('p',{class:'hint'},t);
   const show=(...x)=>{box.textContent='';box.append(h('h3',{},'Progress on every device'),...x.filter(Boolean));};
@@ -153,5 +158,5 @@ function card(){const {h}=window.SCHOOL_APP,box=h('div',{class:'card',id:'syncca
         UNITS.forEach(u=>{const r=on_[u];if(!r)return setSt(u,{rev:0,base:{}});if(pick[u]==='sheet')unpack(u,r.data);setSt(u,{rev:r.rev,base:r.data});});
         rawSet.call(LS,P+'code',c);show(p('Saving…'));await sync(()=>true);location.reload();}):null,btn('Not now',main,'big ghost'));}
   main();return box;}
-window.OAKSYNC={card,sync,_:{pack,unpack,merge,worked,st,dirty}};
+window.OAKSYNC={card,sync,fresh,on,_:{pack,unpack,merge,worked,st,dirty}};
 })();

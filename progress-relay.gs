@@ -101,7 +101,7 @@ function glance_(u, d) {
   if (u === 'family') return;
   const t = tab_('At a glance'), v = t.getDataRange().getValues(); let row = v.findIndex(x => x[0] === u) + 1; if (!row) row = v.length + 1;
   const o = d.oak || {}, p = o.prog || {}, l = (d.math && d.math.lessons) || {};
-  write_(t, row, [u, (o.acorns || 0) + (o.got || 0) - (o.spent || 0), "'" + (Object.keys(o.days || {}).map(x => x.slice(0, 10)).sort().pop() || ''), (p.science || 0) + 1, (p.history || 0) + 1, (p.worldview || 0) + 1, Object.keys(l).length, new Date()]);
+  write_(t, row, [u, (o.acorns || 0) + (o.got || 0) - (o.spent || 0) + (o.bought || []).reduce((n, b) => n + (b.back && !b.used ? b.cost : 0), 0), "'" + (Object.keys(o.days || {}).map(x => x.slice(0, 10)).sort().pop() || ''), (p.science || 0) + 1, (p.history || 0) + 1, (p.worldview || 0) + 1, Object.keys(l).length, new Date()]);
 }
 function doGet() { return out_({ ok: true }); }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

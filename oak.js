@@ -75,21 +75,30 @@ function canNextRound(k){const D=today(k);return !!D._all&&(D._round||1)<2;}
 function nextRound(k){const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk];if(!D||!D._all||(D._round||1)>=2)return false;
   K.days[dk+'~1']=D;K.days[dk]={_round:2,_seen:0};save(s);return true;}
 /* acorn shop: spending never touches K.acorns (lifetime, drives the tree) */
-function balance(K){const n=(K.acorns||0)+(K.got||0)-(K.spent||0);return K.fines?n:Math.max(0,n);}  // only a parent's fine can take it below zero
+const back=K=>(K.bought||[]).reduce((n,b)=>n+(b.back&&!b.used?+b.cost||0:0),0);  // app time a parent said no to: worked out from the receipt, so it can never be paid back twice
+function balance(K){const n=(K.acorns||0)+(K.got||0)-(K.spent||0)+back(K);return K.fines?n:Math.max(0,n);}  // only a parent's fine can take it below zero
   // got = gifts received (spendable, not tree)
 function gift(from,to,n){n=Math.floor(+n||0);const s=load(),A=kidOf(s,from),B=kidOf(s,to);if(n<1||from===to||balance(A)<n)return false;
   A.spent=(A.spent||0)+n;B.got=(B.got||0)+n;const t={at:Date.now(),day:day(),from,to,n};(A.gifts=A.gifts||[]).push(t);(B.gifts=B.gifts||[]).push(t);save(s);return true;}
 function awardedToday(k,why){const K=kidOf(load(),k),d=day();return (K.awards||[]).some(a=>a.why===why&&a.day===d);}
 function award(k,n,why){const s=load(),K=kidOf(s,k),d=day();if((K.awards||[]).some(a=>a.why===why&&a.day===d))return false;
   K.acorns=(K.acorns||0)+n;(K.awards=K.awards||[]).push({why,n,day:d,at:Date.now()});const D=K.days[d]=K.days[d]||{};D._bonus=(D._bonus||0)+n;save(s);return true;}
-function spend(k,id,cost,name,cap){const s=load(),K=kidOf(s,k),d=day();if(balance(K)<cost)return null;
-  if(cap&&(K.bought||[]).filter(b=>b.id===id&&b.day===d).length>=cap)return null;
-  const t={id,name,cost,at:Date.now(),day:d};K.spent=(K.spent||0)+cost;(K.bought=K.bought||[]).push(t);save(s);
+function spend(k,id,cost,name,cap,app){const s=load(),K=kidOf(s,k),d=day();if(balance(K)<cost)return null;
+  if(cap&&(K.bought||[]).filter(b=>b.id===id&&b.day===d&&!b.back).length>=cap)return null;
+  const t={id,name,cost,at:Date.now(),day:d};if(app)t.no=receiptNo(s);K.spent=(K.spent||0)+cost;(K.bought=K.bought||[]).push(t);save(s);
   try{const chk=kidOf(load(),k);if(!(chk.bought||[]).some(b=>b.at===t.at&&b.id===id))return null;}catch(e){return null;}return t;}
-function boughtToday(k,id){const K=kidOf(load(),k),d=day();return (K.bought||[]).filter(b=>b.id===id&&b.day===d).length;}
+function boughtToday(k,id){const K=kidOf(load(),k),d=day();return (K.bought||[]).filter(b=>b.id===id&&b.day===d&&!b.back).length;}
+/* app time receipts: bought (no parent) -> sent -> a parent says yes (used) or gives the acorns back (back) */
+function receiptNo(s){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',all=new Set(Object.values(s.kids).flatMap(K=>(K.bought||[]).map(b=>b.no)));let n;
+  do n=Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>A[x%A.length]).join('');while(all.has(n));return n;}
+function receipt(k,no,what){const s=load(),K=kidOf(s,k),b=(K.bought||[]).find(x=>x.no===no);if(!b||b.used||b.back)return null;
+  if(what==='send'){if(K.bought.some(x=>x!==b&&x.id===b.id&&!x.back&&(x.used?day(new Date(x.usedAt)):x.sent&&day(new Date(x.sent)))===day()))return null;b.sent=Date.now();}   // each app once a day
+  else if(what==='yes'){if(K.bought.some(x=>x!==b&&x.id===b.id&&x.used&&day(new Date(x.usedAt))===day()))return null;b.used=true;b.usedAt=Date.now();}else if(what==='back')b.back=Date.now();else return null;
+  save(s);return b;}
+function requests(){const s=load();return Object.entries(s.kids).flatMap(([k,K])=>(K.bought||[]).filter(b=>b.no&&b.sent&&!b.used&&!b.back).map(b=>({k,b}))).sort((a,b)=>a.b.sent-b.b.sent);}
 function stage(a){let i=0;STAGES.forEach((s,j)=>{if(a>=s[0])i=j;});const nx=STAGES[i+1];return{i,name:STAGES[i][1],from:STAGES[i][0],next:nx?nx[0]:null,nextName:nx?nx[1]:null};}
 function friends(a){return FRIENDS.filter(f=>a>=f[0]).map(f=>f[1]);}
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.slice(0,10).split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));return n;}
-window.OAK={round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();

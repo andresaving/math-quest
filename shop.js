@@ -6,6 +6,10 @@
 'use strict';
 const U=window.SCHOOL_APP,{h,clear,sheet,say,holdBtn,pwBtn,app,KIDS,ACORN,C,saveC}=U;
 const ART={ // flat icons in the tree's palette, 64x64
+ photobooth:'<rect x="6" y="18" width="52" height="36" rx="8" fill="#e9523f"/><path d="M22 18l4-7h12l4 7z" fill="#b93a2b"/><circle cx="32" cy="36" r="13" fill="#fff"/><circle cx="32" cy="36" r="8" fill="#2fb7e8"/><circle cx="29" cy="33" r="2.5" fill="#fff"/><circle cx="50" cy="26" r="3" fill="#ffd98a"/>',
+ garageband:'<path d="M40 14L56 6l3 5-15 9z" fill="#995735"/><path d="M37 17l7 7-12 13-5-5z" fill="#995735"/><path d="M12 32c6-6 12-2 15 1s8 9 2 17-17 8-22 3-3-15 5-21z" fill="#ffb72b"/><circle cx="22" cy="43" r="5" fill="#5b331a"/>',
+ freeform:'<rect x="6" y="10" width="52" height="44" rx="6" fill="#fff"/><rect x="12" y="17" width="16" height="14" rx="3" fill="#ffd98a"/><circle cx="44" cy="24" r="8" fill="#2fb7e8"/><path d="M12 45c6-10 11 6 18-2s12-4 20-1" stroke="#e9523f" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ swift:'<rect x="6" y="6" width="52" height="52" rx="13" fill="#ff6b4a"/><path d="M25 22L15 32l10 10M39 22l10 10-10 10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  loft:'<path d="M6 58V26L32 8l26 18v32z" fill="#ffd98a"/><path d="M2 28L32 6l30 22" stroke="#995735" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="34" width="10" height="16" rx="1" fill="#2fb7e8"/><rect x="28" y="38" width="8" height="12" rx="1" fill="#e9523f"/><rect x="38" y="32" width="9" height="18" rx="1" fill="#61ae60"/><path d="M12 52h40" stroke="#995735" stroke-width="4" stroke-linecap="round"/>',
  bed:'<rect x="6" y="22" width="10" height="34" rx="3" fill="#995735"/><rect x="14" y="34" width="44" height="14" rx="4" fill="#2fb7e8"/><rect x="18" y="28" width="14" height="9" rx="4" fill="#fff"/><path d="M14 48h44v8" stroke="#995735" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M44 10l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#ffb72b"/>',
  sofa:'<rect x="10" y="20" width="44" height="20" rx="8" fill="#7c3aed"/><rect x="4" y="32" width="56" height="16" rx="6" fill="#9b67f2"/><rect x="2" y="28" width="12" height="20" rx="6" fill="#7c3aed"/><rect x="50" y="28" width="12" height="20" rx="6" fill="#7c3aed"/><path d="M10 48v6M54 48v6" stroke="#5b331a" stroke-width="4" stroke-linecap="round"/>',
@@ -39,6 +43,11 @@ const ART={ // flat icons in the tree's palette, 64x64
 };
 const art=(id,cls='')=>h('span',{class:'r-art '+cls,html:`<svg viewBox="0 0 64 64" aria-hidden="true">${ART[id]||ART.backyard}</svg>`});
 const REWARDS=[ // Andres's picks, 2026-12-19 (KEEP list; car music = maybe, starts hidden)
+ // 2026-12-24 Andres: 15 minutes of an app. Bought without a parent; the receipt is what a parent checks before saying yes to the iPad's request. Hidden until a parent turns each on, once the iPads allow the app.
+ {id:'photobooth',app:1,g:0,n:'Photo Booth',d:'15 minutes, once a day',p:325,cap:1,maybe:1},
+ {id:'garageband',app:1,g:0,n:'GarageBand',d:'15 minutes, once a day',p:325,cap:1,maybe:1},
+ {id:'freeform',app:1,g:0,n:'Freeform',d:'15 minutes, once a day',p:325,cap:1,maybe:1},
+ {id:'swift',app:1,g:0,n:'Swift Playgrounds',d:'15 minutes, once a day',p:325,cap:1,maybe:1},
  {id:'switch',g:1,n:'Nintendo Switch',d:'15 minutes',p:325,cap:4},
  {id:'backyard',g:1,n:'Backyard playtime',d:'30 minutes outside',p:300},
  {id:'late',g:1,n:'Stay up 15 minutes late',d:'Once a night',p:350,cap:1},
@@ -61,13 +70,14 @@ const REWARDS=[ // Andres's picks, 2026-12-19 (KEEP list; car music = maybe, sta
 if(!C.shopX5){if(C.shop)for(const id in C.shop)C.shop[id]=Math.round(C.shop[id]*5);C.shopX5=1;saveC();}
 // 2026-12-23 Andres: every shop price +200. Grown-up overrides go up once too; what jobs pay is unchanged.
 if(!C.shopP200){if(C.shop)for(const id in C.shop)C.shop[id]=(+C.shop[id]||0)+200;C.shopP200=1;saveC();}
-const GROUPS={1:'Today',2:'This week',3:'Big dates'};
+const GROUPS={0:'App time on your iPad',1:'Today',2:'This week',3:'Big dates'};
 const price=r=>{const o=(C.shop||{})[r.id];return o!=null&&o>=0?o:r.p;};
 const hidden=r=>{const o=(C.shopOff||{})[r.id];return o==null?!!r.maybe:!!o;};
 const live=()=>REWARDS.filter(r=>!hidden(r));
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const kidK=k=>OAK.kidOf(OAK.load(),k);
-const unused=K=>(K.bought||[]).filter(b=>!b.used);
+const unused=K=>(K.bought||[]).filter(b=>!b.used&&!b.back);
+const liveFor=k=>live().filter(r=>!r.app||!KIDS[k].pre);   // app time is for the big girls' own iPads
 const tone=(...a)=>{try{U.tone&&U.tone(...a);}catch(e){}};
 const acornN=n=>h('span',{class:'r-p'+(n<0?' owed':'')},h('span',{html:ACORN}),String(n));
 
@@ -86,7 +96,7 @@ function tabs(k,on){
 function frame(k,title){clear();const top=sheet(k);top.querySelector('h1').textContent=title;app.classList.add('shop');app.append(top);return top;}
 
 function shopBtn(k){
-  const K=kidK(k),bal=OAK.balance(K),cheap=Math.min(...live().map(price)),n=unused(K).length;
+  const K=kidK(k),bal=OAK.balance(K),cheap=Math.min(...liveFor(k).map(price)),n=unused(K).length;
   return h('button',{class:'shop-btn',on:{click:()=>shop(k)}},
     h('span',{class:'shop-ic',html:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20h36l-3 22H9z" fill="#bc7642"/><path d="M4 12h40l-2 8H6z" fill="#ff6b4a"/><path d="M4 12h8l-1 8H6zM20 12h8v8h-8zM36 12h8l-2 8h-5z" fill="#fff6e3"/><rect x="19" y="27" width="10" height="15" rx="2" fill="#7a4325"/><rect x="11" y="26" width="6" height="6" rx="1.5" fill="#cdeefe"/><rect x="31" y="26" width="6" height="6" rx="1.5" fill="#cdeefe"/></svg>'}),
     h('span',{class:'tx'},h('b',{},'Acorn Shop'),h('span',{class:'blurb'},n?n+' ticket'+(n>1?'s':'')+' to use':bal>=cheap?'You can get a reward!':'Save up for a reward')),
@@ -95,8 +105,8 @@ function shopBtn(k){
 
 function shop(k){
   const K=kidK(k),bal=OAK.balance(K);frame(k,'Acorn Shop');
-  const wrap=h('div');let grid=null,lastG=0;
-  live().forEach((r,i)=>{if(r.g!==lastG){lastG=r.g;wrap.append(h('p',{class:'shop-h'},GROUPS[r.g]));grid=h('div',{class:'shop-grid'});wrap.append(grid);}const p=price(r),used=r.cap?OAK.boughtToday(k,r.id):0,capped=r.cap&&used>=r.cap,can=bal>=p&&!capped;
+  const wrap=h('div');let grid=null,lastG=-1;
+  liveFor(k).forEach((r,i)=>{if(r.g!==lastG){lastG=r.g;wrap.append(h('p',{class:'shop-h'},GROUPS[r.g]));grid=h('div',{class:'shop-grid'});wrap.append(grid);}const p=price(r),used=r.cap?OAK.boughtToday(k,r.id):0,capped=r.cap&&used>=r.cap,can=bal>=p&&!capped;
     const card=h('div',{class:'reward'+(can?'':capped?' capped':' saving'),style:'--i:'+i},art(r.id),
       h('div',{class:'r-tx'},h('b',{},r.n),h('span',{},r.d)),
       r.cap>1?h('div',{class:'blocks','aria-label':(r.cap-used)+' of '+r.cap+' left today'},...Array.from({length:r.cap},(_,j)=>h('i',{class:j<used?'got':''}))):null,
@@ -112,17 +122,18 @@ function shop(k){
 function review(k,r,p){
   const K=kidK(k),bal=OAK.balance(K);frame(k,'Acorn Shop');
   const big=art(r.id,'r-big');
-  const ok=pwBtn('Parent PIN: approve',()=>{
+  const buy=()=>{
     const K2=kidK(k);if(OAK.balance(K2)<p)return shop(k);
-    const t=OAK.spend(k,r.id,p,r.n,r.cap);if(!t)return shop(k);
+    const t=OAK.spend(k,r.id,p,r.n,r.cap,r.app);if(!t)return shop(k);
     fly(big,Math.min(3,Math.ceil(p/100)));tone(523,0,.15,'triangle',.08);tone(659,.08,.15,'triangle',.08);tone(784,.16,.3,'triangle',.08);
     setTimeout(()=>printed(k,r,t),reduce()?0:560);
-  },'big gold');
+  };
+  const ok=r.app?h('button',{class:'big gold',on:{click:e=>{e.currentTarget.disabled=true;buy();}}},'Buy it for '+p+' acorns'):pwBtn('Parent PIN: approve',buy);
   app.append(h('div',{class:'card buy'},big,h('p',{class:'q'},r.n),h('p',{class:'hint'},r.d),
     h('div',{class:'math'},h('span',{},'You have'),acornN(bal),h('span',{},'It costs'),acornN(p),h('span',{},'You\'ll have'),acornN(bal-p)),
-    h('p',{class:'hint'},KIDS[k].pre?'Show Mom or Dad!':'Show Mom or Dad. Only a parent can say yes.'),ok,
+    h('p',{class:'hint'},r.app?'You get a receipt. Send it to Mom and Dad when you want to play.':KIDS[k].pre?'Show Mom or Dad!':'Show Mom or Dad. Only a parent can say yes.'),ok,
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Not now')));
-  say(k,r.n+'. It costs '+p+' acorns. Ask Mom or Dad to say yes.');
+  say(k,r.n+'. It costs '+p+' acorns. '+(r.app?'You get a receipt to send to Mom and Dad.':'Ask Mom or Dad to say yes.'));
 }
 function fly(target,n){
   if(reduce())return;const from=document.querySelector('.top')||document.body,a=from.getBoundingClientRect(),b=target.getBoundingClientRect();
@@ -134,13 +145,13 @@ function fly(target,n){
 function ticketEl(k,t,{printing=false,punched=false}={}){
   const d=new Date(t.at);
   return h('div',{class:'ticket-slot'+(printing?' printing':'')},
-    h('div',{class:'ticket'+(t.used?' used':'')+(printing&&!reduce()?' is-printing':'')},
+    h('div',{class:'ticket'+(t.used||t.back?' used':'')+(printing&&!reduce()?' is-printing':'')},
       h('div',{class:'t-left'},art(t.id)),
-      h('div',{class:'t-mid'},h('span',{class:'t-k'},'ADMIT ONE · '+KIDS[k].name.toUpperCase()),h('b',{},t.name),
-        h('span',{class:'t-s'},t.used?'Used '+new Date(t.usedAt).toLocaleDateString():'Approved '+d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))),
+      h('div',{class:'t-mid'},h('span',{class:'t-k'},(t.no?'RECEIPT '+t.no:'ADMIT ONE')+' · '+KIDS[k].name.toUpperCase()),h('b',{},t.name),
+        h('span',{class:'t-s'},t.back&&!t.used?'Not today. '+t.cost+' acorns came back':t.used?(t.no?'Yes on ':'Used ')+new Date(t.usedAt).toLocaleDateString():t.no?t.cost+' acorns, 15 minutes. '+(t.sent?'Asked '+new Date(t.sent).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Not sent yet'):'Approved '+d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))),
       t.used?h('span',{class:'hole'+(punched?' is-new':'')}):null));
 }
-function printed(k,r,t){
+function printed(k,r,t){if(t.no)return receipt(k,t.no,true);
   frame(k,'Your ticket');
   app.append(h('div',{class:'printer'},h('div',{class:'slot-wood'}),ticketEl(k,t,{printing:true})),
     h('p',{class:'q',style:'text-align:center;margin-top:18px'},'Enjoy it, '+KIDS[k].name+'!'),
@@ -150,11 +161,37 @@ function printed(k,r,t){
   if(!reduce()){tone(1400,.2,.03,'square',.03);tone(1400,.32,.03,'square',.03);}
   say(k,'Here is your ticket. Enjoy it, '+KIDS[k].name+'!');
 }
+/* One app-time receipt: send it, then follow the parent's answer. */
+async function receipt(k,no,printing){
+  const t=(kidK(k).bought||[]).find(b=>b.no===no);if(!t)return tickets(k);
+  frame(k,'Your receipt');const name=KIDS[k].name,line=x=>h('p',{class:'hint',style:'text-align:center;margin-top:14px',role:'status'},x),msg=line(''),body=h('div',{class:'tix'});
+  app.append(printing?h('div',{class:'printer'},h('div',{class:'slot-wood'}),ticketEl(k,t,{printing:true})):ticketEl(k,t),msg,body);
+  const yes=()=>{msg.textContent='Mom or Dad said yes! Open '+t.name+' and tap Ask for More Time. They will give you 15 minutes.';},no_=()=>{msg.textContent='Not today. Your '+t.cost+' acorns are back.';};
+  const here=()=>pwBtn('Parent PIN: say yes here',()=>{if(!OAK.receipt(k,no,'yes')){msg.textContent=name+' already had '+t.name+' today.';return;}receipt(k,no);},'big ghost');
+  const check=async()=>{msg.textContent='Checking…';const ok=window.OAKSYNC&&await OAKSYNC.fresh();if(!msg.isConnected)return;const n=(kidK(k).bought||[]).find(b=>b.no===no);
+    if(n&&(n.used||n.back))return receipt(k,no);msg.textContent=ok?'Mom and Dad have it. No answer yet.':'Could not reach them. Show this to Mom or Dad.';};
+  if(t.used)yes();else if(t.back)no_();
+  else if(t.sent){msg.textContent=window.OAKSYNC&&OAKSYNC.on()&&!OAKSYNC._.dirty(k)?'Sent to Mom and Dad.':'Not sent yet. It goes by itself when the iPad is online. You can show this to Mom or Dad.';body.append(h('button',{class:'big',on:{click:check}},'Is there an answer?'),here());}
+  else{msg.textContent='Send it when you want your 15 minutes.';
+    body.append(h('button',{class:'big gold',on:{click:async e=>{e.currentTarget.disabled=true;if(!OAK.receipt(k,no,'send')){msg.textContent='You already asked for '+t.name+' today. Save this receipt for another day.';return;}
+      msg.textContent='Sending…';const ok=window.OAKSYNC&&await OAKSYNC.fresh();if(!msg.isConnected)return;await receipt(k,no);
+      const m=document.querySelector('#app [role=status]');if(m&&!ok)m.textContent='This iPad could not send it. Show this to Mom or Dad.';say(k,ok?'Sent to Mom and Dad!':'Show this to Mom or Dad.');}}},'Send to Mom and Dad'),here());}
+  body.append(h('button',{class:'big ghost',on:{click:()=>tickets(k)}},'My tickets'));
+}
+/* For Mom & Dad: every receipt that was sent. A receipt is real only if it is in this list. */
+function requestsCard(){
+  const box=h('div',{class:'card',id:'reqcard'}),q=x=>h('p',{class:'hint'},x);
+  const draw=note=>{const R=OAK.requests();box.replaceChildren(h('h3',{},'App time receipts'),q(note||(R.length?'These are real and paid for. Say yes here, then choose 15 minutes when the iPad\'s request reaches your phone.':'No receipts waiting. If a child shows you one that is not here, tap Check now.')),
+    ...R.map(({k,b})=>{const act=w=>async()=>{const ok=OAK.receipt(k,b.no,w);draw('Saving…');const sent=window.OAKSYNC&&await OAKSYNC.fresh();
+        draw(!ok?(w==='yes'?'Already answered, or '+KIDS[k].name+' already had '+b.name+' today.':'That receipt was already answered.'):(w==='yes'?'Yes to ':'Acorns back for ')+KIDS[k].name+', '+b.name+'.'+(sent?'':' It will reach the iPad when this device is online.'));};
+      return h('div',{class:'tix-item',style:'margin-top:14px'},ticketEl(k,b),h('div',{class:'req-row'},h('button',{class:'big gold',on:{click:act('yes')}},'Yes, 15 minutes'),h('button',{class:'big ghost',on:{click:act('back')}},'No, give acorns back')));}),
+    window.OAKSYNC&&OAKSYNC.on()?h('button',{class:'big ghost',style:'margin-top:12px',on:{click:async()=>{draw('Checking…');const ok=await OAKSYNC.fresh();draw(ok?'':'Could not reach the family Sheet. Try again.');}}},'Check now'):'');};
+  draw();return box;}
 function tickets(k){
-  const K=kidK(k),open=unused(K).slice().reverse(),past=(K.bought||[]).filter(b=>b.used).slice(-6).reverse();frame(k,'Acorn Shop');
+  const K=kidK(k),open=unused(K).slice().reverse(),past=(K.bought||[]).filter(b=>b.used||b.back).slice(-6).reverse();frame(k,'Acorn Shop');
   const list=h('div',{class:'tix'});
   if(!open.length)list.append(h('div',{class:'card',style:'text-align:center'},h('p',{class:'hint'},'No tickets yet. Get a reward in the shop!')));
-  open.forEach(t=>{const box=h('div',{class:'tix-item'},ticketEl(k,t),
+  open.forEach(t=>{const box=h('div',{class:'tix-item'},ticketEl(k,t),t.no?h('button',{class:'big',on:{click:()=>receipt(k,t.no)}},t.sent?'Is there an answer?':'Use this receipt'):
     pwBtn('Parent PIN: use this ticket',()=>{const s=OAK.load(),KK=OAK.kidOf(s,k),b=(KK.bought||[]).find(x=>x.at===t.at&&x.id===t.id);if(!b||b.used)return tickets(k);b.used=true;b.usedAt=Date.now();OAK.save(s);
       box.replaceChildren(h('div',{class:'punch-wrap'},ticketEl(k,Object.assign({},t,{used:true,usedAt:Date.now()}),{punched:true}),reduce()?null:h('span',{class:'shop-punch-tool'})));
       tone(140,.11,.12,'triangle',.12);setTimeout(()=>tickets(k),1200);},'big ghost'));list.append(box);});
@@ -226,5 +263,5 @@ function shopSettings(){
   return box;
 }
 shop=OakMotion.wrap(shop);review=OakMotion.wrap(review);printed=OakMotion.wrap(printed);tickets=OakMotion.wrap(tickets);jobs=OakMotion.wrap(jobs);job=OakMotion.wrap(job);give=OakMotion.wrap(give);
-U.shopBtn=shopBtn;U.shop=shop;U.shopSettings=shopSettings;U.REWARDS=REWARDS;
+U.requestsCard=requestsCard;U.shopBtn=shopBtn;U.shop=shop;U.shopSettings=shopSettings;U.REWARDS=REWARDS;
 })();

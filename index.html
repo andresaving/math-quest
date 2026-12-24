@@ -161,7 +161,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
 @keyframes shop-punch{0%{opacity:0;transform:translateY(-12px)}30%{opacity:1;transform:none}45%{transform:translateY(4px) scale(.93)}70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
 .shop-btn .r-p{font-size:20px}
 @media (prefers-reduced-motion:reduce){.reward,.blocks i.got,.hole.is-new,.is-printing,.shop-punch-tool{animation:none}}
-.buy{text-align:center}.shop-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;min-height:44px}
+.buy{text-align:center}.req-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.shop-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;min-height:44px}
 .pop-in{animation:stampIn .4s var(--ease)}
 @media (prefers-reduced-motion:reduce){.pop-in{animation:none}}
 @media (prefers-reduced-motion:no-preference) {
@@ -281,7 +281,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
 <a class="skip" href="#app">Skip to lessons</a>
 <h1 id="seoh1" class="sr-only">Ortiz Academy of Knowledge</h1>
 <main id="app" tabindex="-1" aria-live="polite"></main>
-<script src="oak.js?v=5"></script>
+<script src="oak.js?v=6"></script>
 <script src="lesson-loader.js?v=1"></script>
 <script src="lessons_extra.js?v=3"></script>
 <script src="lessons_moh.js?v=2"></script>
@@ -294,7 +294,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
 <script src="phonics.js?v=4"></script>
 <script src="sprout.js?v=3"></script>
 <script src="inbox.js?v=7"></script>
-<script src="shop.js?v=6"></script>
+<script src="shop.js?v=7"></script>
 <script>(function(){function c(){var s=document.getElementById("seoh1");if(s&&document.querySelector("#app h1")){s.remove();o.disconnect();}}var o=new MutationObserver(c);o.observe(document.getElementById("app"),{childList:true,subtree:true});c();})();</script>
 <script src="owl.js?v=12"></script>
 </body>
