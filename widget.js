@@ -4,18 +4,18 @@
 const MH=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.oak;if(!MH)return;
 const KIDS=['cady','ada','soren','agatha'],rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}};
 const light=()=>localStorage.getItem('oakSchool.theme')==='light';
-function kid(k){const O=window.OAK,K=O.kidOf(O.load(),k),D=O.today(k),plan=O.subjectsFor(k),g=O.grown(k,K),st=O.stage(g);
+function kid(k){const O=window.OAK,K=O.kidOf(O.load(),k),D=O.today(k),D1=(K.days||{})[O.day()+'~1'],plan=O.subjectsFor(k),got=D=>D?plan.reduce((a,s)=>a+((D[s]&&D[s].acorns)||0),0)+(D._bonus||0):0,g=O.grown(k,K),st=O.stage(g);
   return{plan:plan.filter(s=>O.SUBJ[s]).map(s=>({id:s,name:O.SUBJ[s].name,min:O.tgt(k,s).target})),done:plan.filter(s=>D[s]&&D[s].done),
-    round:D._round||1,today:plan.reduce((a,s)=>a+((D[s]&&D[s].acorns)||0),0)+(D._bonus||0),
+    round:D._round||1,today:got(D)+got(D1),
     balance:O.balance(K),grown:g,stage:st.name,from:st.from,next:st.next,nextName:st.nextName,streak:O.streak(k),lastAll:K.lastAll||''};}
 function send(){if(!window.OAK)return;const cfg=rd('oakSchool.cfg',{}),v=cfg.verse&&cfg.verse.text?cfg.verse:{ref:'Psalm 119:105',text:'Thy word is a lamp unto my feet, and a light unto my path.'};
-  const kids={};KIDS.forEach(k=>{kids[k]=kid(k);});
+  const kids={};KIDS.forEach(k=>{try{kids[k]=kid(k);}catch(e){}});
   try{MH.postMessage({type:'data',json:JSON.stringify({day:OAK.day(),light:light(),verse:{ref:v.ref||'',text:v.text},kids})});}catch(e){}
   if(window.SCHOOL_APP&&SCHOOL_APP.scene)trees(kids);}
 
 /* her oak as a picture, twice: with today's acorns, and with none for the next morning */
 let drawn={},chain=Promise.resolve();
-function trees(kids){KIDS.forEach(k=>{const d=kids[k];[['now',d.done.length],['fresh',0]].forEach(([which,n])=>{
+function trees(kids){KIDS.forEach(k=>{const d=kids[k];if(d)[['now',d.done.length],['fresh',0]].forEach(([which,n])=>{
   const key=[d.grown,n,d.plan.length,new Date().getMonth(),light()].join();if(drawn[k+which]===key)return;drawn[k+which]=key;
   chain=chain.then(()=>draw(k,d.grown,n,d.plan.length)).then(t=>MH.postMessage(Object.assign({type:'tree',kid:k,which},t))).catch(()=>{delete drawn[k+which];});});});}
 const hex=d=>'#'+[d[0],d[1],d[2]].map(x=>x.toString(16).padStart(2,'0')).join('');
