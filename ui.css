@@ -515,4 +515,4 @@ body.owl-on #app{padding-bottom:96px}
 @media (display-mode:standalone){.oak #app{padding-top:calc(env(safe-area-inset-top) + 20px)}}
 
 /* a balance below zero shows red (Andres 12/23) */
-.oak .pill.acorns.owed,.oak .pill.acorns.owed b,.oak .r-p.owed,.oak .shop-btn .r-p.owed,.oak .shop-balance.owed{color:#b3261e}
+.oak .grove .grove-top b.owed,.oak .pill.acorns.owed,.oak .pill.acorns.owed b,.oak .r-p.owed,.oak .shop-btn .r-p.owed,.oak .shop-balance.owed{color:#b3261e}

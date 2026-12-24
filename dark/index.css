@@ -386,7 +386,7 @@ html,body{background:var(--paper);color:var(--t1)}
 .owl-fab .owl-badge{background:#ff3b30;color:#fff;box-shadow:0 0 0 2px #1c201e}
 .card-note.assign{background:#242825;border:1px solid rgba(255,255,255,0.2)}
 .card-note.assign b{color:#90cfa6}
-.oak .pill.acorns.owed,.oak .pill.acorns.owed b,.oak .r-p.owed,.oak .shop-btn .r-p.owed,.oak .shop-balance.owed{color:#ffa193}
+.oak .grove .grove-top b.owed,.oak .pill.acorns.owed,.oak .pill.acorns.owed b,.oak .r-p.owed,.oak .shop-btn .r-p.owed,.oak .shop-balance.owed{color:#ffa193}
 :root{--motion-fast:160ms;--motion-enter:280ms;--motion-y:7px}
 @media(prefers-reduced-motion:no-preference){:root[data-oak-dir="back"]{--motion-y:-7px}
 .oak-tick{color:#7fd3a1}

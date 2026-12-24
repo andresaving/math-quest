@@ -7,7 +7,7 @@ const SCHOOL='Ortiz Academy of Knowledge', SCHOOL_MARK='OAK TREE';   // working 
 const CFG_KEY='oakSchool.cfg';
 let C;try{C=JSON.parse(localStorage.getItem(CFG_KEY))||{};}catch(e){C={};}
 C.verse=C.verse||{ref:'Psalm 119:105',text:'Thy word is a lamp unto my feet, and a light unto my path.'};
-C.kids=C.kids||{};C.grove=C.grove||{goal:300,prize:'Friday ice cream night'};
+C.kids=C.kids||{};if(C.grove&&C.grove.goal===300){C.grove.goal=3000;try{localStorage.setItem('oakSchool.cfg',JSON.stringify(C));}catch(e){}}C.grove=C.grove||{goal:3000,prize:'Friday ice cream night'};   // was 300, far too cheap (Andres 2026-12-24)
 const saveC=()=>{try{localStorage.setItem(CFG_KEY,JSON.stringify(C));}catch(e){}};
 const WSC_PLAN={cady:{base:107,from:'2026-12-21',per:0},ada:{base:53,from:'2026-12-21',per:5}}; // Cady knows all 107 (Andres 12/20): she reviews, she isn't taught new ones // Ada knew Q1-53 on 2026-12-20; +5 a week from the week of Dec 21
 const monday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -361,7 +361,7 @@ function greeting(){const h_=new Date().getHours();return h_<12?'Good morning':h
 function vt(fn,from,toSel){return window.OakMotion?OakMotion.run(fn,fn===picker,from,toSel):fn();}
 function picker(){
   clear();history.replaceState(null,'',location.pathname);document.title='Oak Tree';
-  const wk=OAK.weekAcorns(),g=C.grove,gp=Math.min(100,Math.round(wk/g.goal*100));
+  const wk=OAK.weekAcorns(),g=C.grove,gp=Math.max(0,Math.min(100,Math.round(wk/g.goal*100)));
   app.append(
     h('header',{class:'brand'},h('span',{class:'badge',html:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#14204a"/><path d="M22 40 L23 28 L25 28 L26 40Z" fill="#c98a5a"/><circle cx="17" cy="22" r="8" fill="#2f8f5b"/><circle cx="31" cy="22" r="8" fill="#2f8f5b"/><circle cx="24" cy="15" r="9" fill="#4eb878"/>'+nut(24,30,'#ffb72b',.8)+'</svg>'}),
       h('div',{},h('h1',{},SCHOOL_MARK),h('p',{},SCHOOL))),
@@ -372,7 +372,7 @@ function picker(){
         h('span',{class:'kname'},v.name),
         h('span',{class:'kmeta'},acornPill(OAK.balance(K)),streakPill(OAK.streak(k)),h('span',{class:'stage'},st.name)),
         h('span',{class:'seg'},...plan.map(s=>h('i',{class:D[s]&&D[s].done?'on':''}))));})),
-    h('section',{class:'grove'},h('div',{class:'grove-top'},h('b',{},'Family Grove'),h('span',{},wk+' / '+g.goal+' acorns this week')),
+    h('section',{class:'grove'},h('div',{class:'grove-top'},h('b',{},'Family Grove'),h('span',{},h('b',{class:wk<0?'owed':''},wk.toLocaleString()),' / '+g.goal.toLocaleString()+' acorns this week')),
       h('div',{class:'bar'},h('i',{style:'width:'+gp+'%'})),h('p',{},wk>=g.goal?'You did it together: '+g.prize+'!':'Together toward: '+g.prize)),
     h('p',{class:'verse-foot'},'"Oaks of righteousness, the planting of the LORD." Isaiah 61:3'),
     h('button',{class:'gear',on:{click:()=>parentGate(settings)}},ico('lock'),'For Mom & Dad'+(n=>n?' ('+n+' receipt'+(n>1?'s':'')+' to check)':'')(OAK.requests().length)));
@@ -651,12 +651,12 @@ function settings(){
     SCHOOL_APP.requestsCard?SCHOOL_APP.requestsCard():'',
     window.OAKSYNC?OAKSYNC.card():'',
     (()=>{const vi=window.OAKVOICE?OAKVOICE.info():{name:'none',quality:'none'};return h('div',{class:'card'},h('h3',{},'Reading voice'),h('p',{class:'hint'},'Using: '+vi.name+(vi.quality==='premium'?' (Premium, best)':vi.quality==='enhanced'?' (Enhanced)':'')),vi.quality==='premium'?null:h('p',{class:'hint'},'For a voice that sounds like a person: on the iPad open Settings, Accessibility, Spoken Content, Voices, English, and download Ava (Premium) or Zoe (Premium). Then reopen this page.'),h('button',{class:'big ghost',style:'margin-top:12px',on:{click:()=>OAKVOICE.speak('Good morning, Soren. Today we are going to learn about how God made the birds. Are you ready?')}},ico('spk'),'Test the voice'));})(),h('div',{class:'card'},h('h3',{},'Memory verse this week'),f('Reference',vr),f('Text (any translation you like)',vt)),...per.map(p=>p.el),window.SCHOOL_APP.shopSettings?window.SCHOOL_APP.shopSettings():null,window.SCHOOL_APP.levelSettings?window.SCHOOL_APP.levelSettings():null,
-    h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||300),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const st=OAK.load(),KK=OAK.kidOf(st,p.k);KK.prog=KK.prog||{};KK.prog.reading=Object.assign(KK.prog.reading||{},{b:+p.bk.value||0,c:Math.max(1,Math.round(+p.ch.value)||1)});KK.prog.science=Math.max(0,(Math.round(+p.sl.value)||1)-1);KK.prog.history=Math.max(0,(Math.round(+p.hl.value)||1)-1);KK.prog.worldview=Math.max(0,(Math.round(+p.wl.value)||1)-1);OAK.save(st);});per.forEach(p=>{const kc=KC(p.k),v=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));if(kc.plan&&v!==kc.learned)kc.plan={base:v,from:monday(),per:kc.plan.per};kc.learned=v;});saveC();picker();}}},'Save'),
+    h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||3000),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const st=OAK.load(),KK=OAK.kidOf(st,p.k);KK.prog=KK.prog||{};KK.prog.reading=Object.assign(KK.prog.reading||{},{b:+p.bk.value||0,c:Math.max(1,Math.round(+p.ch.value)||1)});KK.prog.science=Math.max(0,(Math.round(+p.sl.value)||1)-1);KK.prog.history=Math.max(0,(Math.round(+p.hl.value)||1)-1);KK.prog.worldview=Math.max(0,(Math.round(+p.wl.value)||1)-1);OAK.save(st);});per.forEach(p=>{const kc=KC(p.k),v=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));if(kc.plan&&v!==kc.learned)kc.plan={base:v,from:monday(),per:kc.plan.per};kc.learned=v;});saveC();picker();}}},'Save'),
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:changePw}},'Change parent PIN'),h('p',{class:'note'},'Math Quest and Psalter Piano keep their own progress; this page only sets the school day.'));
 }
 
 if(window.OakMotion){school=OakMotion.wrap(school,true);picker=OakMotion.wrap(picker,true);settings=OakMotion.wrap(settings);finished=OakMotion.wrap(finished);}
-window.SCHOOL_APP={gradeSheet,ico,ICON,SUBCOL,pwBtn,changePw,picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};
+window.SCHOOL_APP={scene,gradeSheet,ico,ICON,SUBCOL,pwBtn,changePw,picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};
 const qk=new URLSearchParams(location.search).get('kid'),qprint=new URLSearchParams(location.search).get('print');
 // iPad home-screen apps ignore window.print(): hand the sheet to Safari, which prints
 function printSheet(k){
