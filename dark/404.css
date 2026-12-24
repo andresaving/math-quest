@@ -1,0 +1,10 @@
+/* made by tools/dark.py: do not edit; hand rules go in dark/extra.css */
+:root{color-scheme:dark;--fill:#3b443f;--fill-ac:#33724e}
+body{color:#fff;background:radial-gradient(120% 80% at 50% 0,#2b4391 0,#14204a 70%)}
+img{box-shadow:0 10px 24px rgba(0,0,0,0.6)}
+h1 i{color:#fea28c}
+p{color:#d5dcf7}
+a{background:#df9d0c;color:#14204a;box-shadow:0 5px 0 #291d0f}
+a:active{box-shadow:0 2px 0 #291d0f}
+a:focus-visible{outline:3px solid #3d3d3d}
+img[src*="art/"]:not([src*="owl"]){filter:brightness(.8)}

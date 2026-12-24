@@ -1,0 +1,43 @@
+/* Hand rules the generator cannot guess. A heading names the page; "all" goes on every page. Run python3 tools/dark.py after a change. */
+/* == all == */
+img[src*="art/"]:not([src*="owl"]){filter:brightness(.8)}
+/* == index == */
+:root{--tint-sprout:#33222a;--tint-phonics:#35271d;--tint-math:#1f2a3d;--tint-reading:#1a312d;--tint-writing:#38251f;--tint-bible:#2b2440;--tint-worldview:#1a2e34;--tint-science:#1e3024;--tint-history:#35281a;--tint-piano:#23283a}
+/* the oak at night: same drawing, moon for sun */
+.tree-scene svg [fill="#dcebf8"],.tree-scene svg [fill="#ffe4bc"],.tree-scene svg [fill="#d8f2ed"],.tree-scene svg [fill="#cdeefe"]{fill:#1c2840}
+.tree-scene svg [fill="#fff0bd"]{fill:#39435c}
+.tree-scene svg [fill="#ffd566"]{fill:#eadfb8}
+.tree-scene svg [fill="#edf6fc"]{fill:#2b3d50}
+.tree-scene svg [fill="#d7d98b"]{fill:#4a4a2a}
+.tree-scene svg [fill="#b9de8b"]{fill:#31492f}
+.tree-scene svg [fill="#c6e0eb"]{fill:#24374b}
+.tree-scene svg [fill="#a4ce85"]{fill:#28402c}
+.tree-scene svg [fill="#fff9ee"]{fill:#35475a}
+.tree-scene svg [fill="#d4e8a2"]{fill:#3b5535}
+.tree-scene svg [fill="#b3cfd4"]{fill:#48647a}
+.tree-scene svg [fill="#76b75d"]{fill:#4c7a45}
+.tree-scene svg [fill="#f8fcff"]{fill:#b9c9d9}
+.tree-scene svg [fill="#efefd7"]{fill:#46545c}
+.tree-scene svg rect[fill="#fff6e3"]{fill:#2b3a48}
+.tree-scene svg g[opacity=".79"] [fill="white"]{fill:#53637f}
+.tree-scene svg g[opacity=".13"] ellipse{fill:#000}
+.les-art.has-img img{border-radius:12px}
+.reward svg [fill="#14204a"],.job svg [fill="#14204a"],.tix svg [fill="#14204a"]{fill:#5b6b96}
+.reward svg [stroke="#14204a"],.job svg [stroke="#14204a"],.tix svg [stroke="#14204a"]{stroke:#8291ba}
+.oak .ring .rt{stroke:#343c38}
+.ws{filter:brightness(.86)}
+/* == math == */
+svg.clk circle{fill:#26302c}
+svg.clk .hub{fill:#e3e6e1}
+svg.fig rect{fill:#25344b}
+svg.abq rect{fill:#2a302d;stroke:#7d7358}
+svg.abq line{stroke:#79827c}
+button svg [fill="#14204a"]{fill:#a9b7dc}
+button svg [stroke="#14204a"]{stroke:#a9b7dc}
+/* == train == */
+svg [fill="#14204a"]{fill:#a9b7dc}
+svg [stroke="#14204a"]{stroke:#a9b7dc}
+/* == piano == */
+.music svg{filter:invert(1) hue-rotate(180deg)}
+.kb{filter:brightness(.86)}
+.kb .lab{color:#535d57}

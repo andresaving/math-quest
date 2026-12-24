@@ -216,7 +216,7 @@ function lesson(k,s){
     les.book?h('p',{class:'parent-note'},'For Mom and Dad: '+les.book.replace(/\s*\(for Mom and Dad\)/i,'')):null);
   const pager=h('div',{class:'pager'},back,dots,live,next);
   const card=h('div',{class:'card lesson'},
-    h('div',{class:'les-head'},(art=>art?h('span',{class:'les-art has-img'},h('img',{src:'art/'+art+'.jpg',alt:'',width:'112',height:'112',decoding:'async'})):h('span',{class:'les-art',style:'background:'+(U.SUBCOL&&U.SUBCOL[s]?U.SUBCOL[s][1]:'#eef2ee'),html:'<svg viewBox="0 0 48 48" aria-hidden="true">'+((U.ICON&&U.ICON[s])||'')+'</svg>'}))(artFor(s,i,les)),
+    h('div',{class:'les-head'},(art=>art?h('span',{class:'les-art has-img'},h('img',{src:'art/'+art+'.jpg',alt:'',width:'112',height:'112',decoding:'async'})):h('span',{class:'les-art',style:'background:var(--tint-'+s+','+(U.SUBCOL&&U.SUBCOL[s]?U.SUBCOL[s][1]:'#eef2ee')+')',html:'<svg viewBox="0 0 48 48" aria-hidden="true">'+((U.ICON&&U.ICON[s])||'')+'</svg>'}))(artFor(s,i,les)),
       h('div',{},h('p',{class:'tag'},(les.extra?(les.n?'Mystery of History, lesson '+les.n:'Extra lesson'):'Lesson '+(i+1)+' of '+L.length)+', grade '+g+(st.t>home?', above grade':'')),h('h2',{class:'les-title'},les.title))),
     les.extra?(les.assign?h('div',{class:'card-note assign'},h('b',{},'Read first'),h('p',{},les.assign)):null):s==='history'?timeline(i,les):s==='worldview'?areaChip(les,i,L):unitChip(i,les,L),
     pre?h('button',{class:'listen',on:{click:()=>say(k,pages[pg])}},ico('spk'),'Read to me'):null,

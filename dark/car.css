@@ -1,0 +1,44 @@
+/* made by tools/dark.py: do not edit; hand rules go in dark/extra.css */
+:root{color-scheme:dark;--fill:#3b443f;--fill-ac:#33724e}
+:root{--bg:#131614;--card:#1c201e;--ink:#e3e6e1;--soft:#acb5af;--line:#363c38;--navy:#dfe3ee;--gold:#e2a93f;--gold-soft:#3a2f18;--ok:#7ed49d;--ok-bg:#1a7c49;--bad:#ffa28d;--bad-bg:#af3e27;--blue:#8dc2fe;--blue-bg:#296bae}
+html,body{background:var(--bg);color:var(--ink)}
+button{color:inherit;border:0}
+.top{color:var(--soft)}
+.bar{background:var(--line)}
+.bar i{background:var(--gold)}
+.card{background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.sub{color:var(--soft)}
+.kid{background:#d8382e;color:#fff}
+.how{color:var(--soft)}
+.step{border:2px solid transparent}
+.step .slot{background:#1c201e;border:3px solid var(--line)}
+.step.cur{background:var(--gold-soft);border-color:var(--gold)}
+.step.cur .slot{border-color:var(--gold)}
+.step.ok .slot{border-color:var(--ok);color:var(--ok)}
+.step.fix .slot{border-color:var(--bad);color:var(--bad)}
+.why{color:var(--bad)}
+.why.good{color:var(--ok)}
+.pad button{background:#1c201e;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.pad button:active{box-shadow:none}
+.big{background:var(--fill);color:#fff}
+.big.alt{background:#1c201e;color:var(--ink);border:2px solid var(--line)}
+.hold .hbar{background:rgba(255,196,0,.65)}
+.float{background:var(--fill);color:#fff}
+.list .m{color:var(--bad)}
+.tf{background:#1c201e;border:3px solid var(--t3)}
+.tf i{background:#292722}
+.tw{border:2px solid #57966f;background:#1c201e}
+.tw i{background:#2e8b57}
+.br{background:var(--gold)}
+.opx{color:var(--navy)}
+.gone::after{color:var(--bad)}
+.hear{background:#1c201e;border:2px solid var(--line)}
+.back{color:var(--navy);background:none}
+:root{--navy:#dfe3ee;--gold:#e2a93f;--gold-soft:#3a2f18;--card:#1c201e}
+.big{box-shadow:0 4px 0 #0b1330}
+.big:active{box-shadow:0 1px 0 #0b1330}
+.pad button:active{box-shadow:0 1px 0 var(--line)}
+.kid{box-shadow:0 5px 0 rgba(0,0,0,0.5)}
+.bar{background:#14204a}
+.bar i::after{background:url(logo.svg) center/cover;box-shadow:0 2px 0 rgba(0,0,0,0.6)}
+img[src*="art/"]:not([src*="owl"]){filter:brightness(.8)}

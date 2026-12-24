@@ -93,6 +93,7 @@ svg.art{width:1em;height:1em;display:inline-block;vertical-align:-.14em}
 </style>
 <script src="voice.js?v=4"></script>
 <script src="oak.js?v=5"></script>
+<link rel="stylesheet" href="dark/car.css?v=222990252" media="screen" id="dark"><script>try{if(localStorage.getItem('oakSchool.theme')==='light'){document.getElementById('dark').media='not all';var t=document.querySelector('meta[name=theme-color]');if(t)t.content='#fff6e3';}}catch(e){}</script>
 </head>
 <body>
 <div id="app"></div>
@@ -217,7 +218,7 @@ function render(){const p=G.set[G.i];
   <div class="why${G.fb==='good'?' good':''}" id="why">${G.fb&&G.fb!=='good'?G.fb:''}</div></div>
   ${G.fb&&G.fb!=='good'?`<div class="acts"><button class="big" id="next">Got it → (hold)</button></div>`:
   `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="del">⌫</button><button data-n="0">0</button><button data-n="clr">C</button></div>
-  <div class="acts"><button class="big alt" id="stuck">${p.soren?'🤔 Help':"I'm stuck"} (hold)</button><button class="big" id="check" ${p.soren?'style="background:var(--ok)"':''} ${G.val?'':'disabled'}>${p.soren?'✅ Check':'Check'} (hold)</button></div>`}`;
+  <div class="acts"><button class="big alt" id="stuck">${p.soren?'🤔 Help':"I'm stuck"} (hold)</button><button class="big" id="check" ${p.soren?'style="background:var(--ok-bg,var(--ok))"':''} ${G.val?'':'disabled'}>${p.soren?'✅ Check':'Check'} (hold)</button></div>`}`;
   app.querySelectorAll('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const n=b.dataset.n;
     if(n==='del')G.val=G.val.slice(0,-1);else if(n==='clr')G.val='';else if(G.val.length<6)G.val=(G.val==='0'?'':G.val)+n;tone([660],.03);
     const slot=app.querySelector('.step.cur .slot');if(slot)slot.innerHTML=G.val?fmt(+G.val):'&nbsp;';const c=document.getElementById('check');if(c)c.disabled=!G.val;}));

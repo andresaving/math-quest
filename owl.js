@@ -118,7 +118,7 @@ function place(){
 
 function build(k){
   K=k;
-  if(!document.getElementById('owlcss')){const s=el('style');s.id='owlcss';s.textContent=CSS;document.head.append(s);}
+  if(!document.getElementById('owlcss')){const s=el('style');s.id='owlcss';s.textContent=CSS;document.head.insertBefore(s,document.getElementById('dark'));}
   pos=loadPos(k);
   fab=el('button','owl-fab');fab.type='button';
   fab.setAttribute('aria-label','Professor Hoot. Tap to ask a question, tap twice for past chats. Drag to move.');
