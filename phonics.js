@@ -95,8 +95,12 @@ function phonics(k){
       isNew?pwBtn('He knows these already: skip ahead',()=>{store(k,{...st,n:n+1});phonics(k);},'ghost'):null));
     say(k,isNew?(NEW.length>1?'Three new sounds today. Listen. Sun. Ant. Tent.':'New sound today. You hear it in '+s[1]+'.'):'Reading practice. Let\'s read.');
   };
+  const got=()=>marks.filter(Boolean).length,keep=(g,n2)=>store(k,{n:n2,log:[...(st.log||[]),{n,got:g,of:cards.length,d:new Date().toISOString().slice(0,10)}].slice(-60)});
+  const passed=(g,hold)=>{log(g,true);keep(g,n+1);finished(k,'phonics',{pass:true,hold,pct:g/cards.length,back:{n}});};
+  const again=g=>{log(g,false);keep(g,n);phonics(k);};
   const card=()=>{body.innerHTML='';
-    if(ci>=cards.length){body.append(h('div',{class:'card'},h('p',{class:'tag'},'All done'),h('p',{class:'q sm'},'Now Mom or Dad checks your reading.'),pwBtn('Parent PIN: check',grade)));say(k,'All done. Now Mom or Dad checks your reading.');return;}
+    if(ci>=cards.length){body.append(h('div',{class:'card'},h('p',{class:'tag'},'All done'),h('p',{class:'q sm'},got()+' of '+cards.length+' read right.'),
+      ...(got()>=Math.ceil(cards.length*.8)?[h('button',{class:'big gold',on:{click:()=>passed(got(),1)}},'Finish')]:[h('button',{class:'big gold',on:{click:()=>again(got())}},'Read them again'),h('div',{style:'height:10px'}),pwBtn('Mom or Dad: change a mark',grade,'big ghost')])));say(k,'All done. '+got()+' of '+cards.length+' read right.');return;}
     const c=cards[ci];
     body.append(h('div',{class:'card ph-card'},
       h('p',{class:'tag'},(ci+1)+' of '+cards.length+'. '+LABEL[c.t]),
@@ -111,8 +115,8 @@ function phonics(k){
     body.append(U.gradeSheet({title:'Learn to Read, '+KIDS[k].name+(isNew?(NEW.length>1?', sounds ':', sound ')+NEW.map(x=>x[0]).join(' '):''),
       editable:'These are the marks you made as he read. Tap any card to change it.',
       rows:cards.map((c,i)=>({q:c.x,ok:!!marks[i],note:LABEL[c.t]})),
-      onPass:rows=>{const got=rows.filter(r=>r.ok).length;log(got,true);store(k,{n:n+1,log:[...(st.log||[]),{n,got,of:rows.length,d:new Date().toISOString().slice(0,10)}].slice(-60)});finished(k,'phonics',{pass:true,pct:got/rows.length});},
-      onRetry:rows=>{const got=rows.filter(r=>r.ok).length;log(got,false);store(k,{n,log:[...(st.log||[]),{n,got,of:rows.length,d:new Date().toISOString().slice(0,10)}].slice(-60)});phonics(k);}}));
+      onPass:rows=>passed(rows.filter(r=>r.ok).length),
+      onRetry:rows=>again(rows.filter(r=>r.ok).length)}));
   };
   const log=(got,pass)=>{try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'phonics',kid:k,lesson:n,sound:isNew?NEW.map(x=>x[0]).join(' '):'practice',got,of:cards.length,pass,date:new Date().toISOString()}));
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}};

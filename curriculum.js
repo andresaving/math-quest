@@ -132,8 +132,10 @@ function reading(k){
   const advance=()=>setProg(k,p=>{const b=READING[k].books[Math.min(p.reading.b,READING[k].books.length-1)];
     const last=p.reading.b>=READING[k].books.length-1;p.reading.done=p.reading.done||[];
     if(b.ch&&p.reading.c>=b.ch){if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(last)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}}else p.reading.c++;});
+  const place=()=>{const{p}=prog(k);return[p.reading.b,p.reading.c];},step=fn=>{fn();return{b:bi,c,t:bk.t,to:place()};};   // where a sent-back chapter returns to
+  const wholeBook=()=>setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});
+  const logIt=n=>setProg(k,p=>{(p.reading.log=p.reading.log||[]).push({b:bi,c,day,got:n,of:qs.length});if(p.reading.log.length>60)p.reading.log.splice(0,p.reading.log.length-60);});
   const parentMark=()=>{tell.innerHTML='';
-    const logIt=n=>setProg(k,p=>{(p.reading.log=p.reading.log||[]).push({b:bi,c,day,got:n,of:qs.length});if(p.reading.log.length>60)p.reading.log.splice(0,p.reading.log.length-60);});
     const recent=log.slice(-5).map(x=>x.got+' of '+x.of);
     tell.append(U.gradeSheet({title:'Reading, '+KIDS[k].name+(recent.length?'. Last few: '+recent.join(', '):''),
       editable:'These are the marks you made during the questions. Tap any answer to change it.',
@@ -141,14 +143,20 @@ function reading(k){
       passLabel:bk.ch?'Finish':'Finish this '+(unit==='chapter'?'chapter':'reading'),
       onPass:rows=>{logIt(rows.filter(r=>r.ok).length);advance();finished(k,'reading',{pass:true});},
       onRetry:rows=>{logIt(rows.filter(r=>r.ok).length);reading(k);}}),
-      bk.ch?null:pwBtn('We finished this whole book',()=>{logIt(qs.length);setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});finished(k,'reading',{pass:true});},'big ghost'));
+      bk.ch?null:pwBtn('We finished this whole book',()=>{logIt(qs.length);wholeBook();finished(k,'reading',{pass:true});},'big ghost'));
     tell.scrollIntoView({block:'start'});
   };
   const drawQ=()=>{tell.innerHTML='';
-    if(qi<qs.length){tell.append(h('p',{class:'tag'},'Tell it back, '+(qi+1)+' of '+qs.length),h('p',{class:'q'},qs[qi]),h('p',{class:'hint'},'Answer out loud to Mom or Dad.'),
+    if(qi<qs.length){tell.append(h('p',{class:'tag'},'Tell it back, '+(qi+1)+' of '+qs.length),h('p',{class:'q'},qs[qi]),h('p',{class:'hint'},KIDS[k].pre?'Answer out loud to Mom or Dad.':'Answer out loud, in whole sentences.'),
       h('button',{class:'big ghost',on:{click:()=>say(k,qs[qi])}},ico('spk'),'Hear it'),
-      h('p',{class:'hint'},'Mom or Dad: tap one after the answer.'),h('div',{class:'ph-row',style:'margin-top:12px'},h('button',{class:'big ghost',on:{click:()=>{marks[qi]=false;qi++;OakMotion.soft(drawQ,tell);}}},'Not quite'),h('button',{class:'big gold',on:{click:()=>{marks[qi]=true;qi++;OakMotion.soft(drawQ,tell);}}},'Got it')));say(k,qs[qi]);return;}
-    tell.append(h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},'Now Mom or Dad marks your answers.'),pwBtn('Parent PIN: check',parentMark));};
+      h('p',{class:'hint'},KIDS[k].pre?'Mom or Dad: tap one after the answer.':'Mark yourself honestly. Mom or Dad will ask you about it.'),h('div',{class:'ph-row',style:'margin-top:12px'},h('button',{class:'big ghost',on:{click:()=>{marks[qi]=false;qi++;OakMotion.soft(drawQ,tell);}}},'Not quite'),h('button',{class:'big gold',on:{click:()=>{marks[qi]=true;qi++;OakMotion.soft(drawQ,tell);}}},'Got it')));say(k,qs[qi]);return;}
+    const got=marks.filter(Boolean).length,ok=got>=Math.ceil(qs.length*.8);
+    const done=(fn,note)=>{logIt(got);finished(k,'reading',{pass:true,hold:1,pct:got/qs.length,note,back:step(fn)});};
+    tell.append(...[h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},got+' of '+qs.length+' told back.'),
+      h('p',{class:'hint'},ok?'Mom or Dad will ask you about it.':'You need '+Math.ceil(qs.length*.8)+' to finish. Look back through it and try again.'),
+      ok?h('button',{class:'big gold',on:{click:()=>done(advance,'told')}},'Finish'):h('button',{class:'big gold',on:{click:()=>{logIt(got);qi=0;marks.length=0;OakMotion.soft(drawQ,tell);}}},'Try the questions again'),
+      ok&&!bk.ch?h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>done(wholeBook,'book')}},'I finished this whole book'):null,
+      ok?null:h('div',{style:'height:10px'}),ok?null:pwBtn('Tell it to Mom or Dad instead',parentMark,'big ghost')].filter(Boolean));};
   // chapter quiz: real questions about this chapter, answered in the app (Andres 12/21: multiple choice, close choices)
   const bankFor=()=>bk.q?fetch('data/readq/'+bk.q+'.json?v=1',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
   const runQuiz=items=>{const pre=!!KIDS[k].pre,first=[];let i=0;
@@ -173,7 +181,7 @@ function reading(k){
         h('p',{class:'hint'},ok?'You really read it. Well done.':'You need '+Math.ceil(items.length*0.8-1e-9)+' right to finish. Look back through the chapter and try again.'),
         ok?h('button',{class:'big gold',on:{click:()=>{advance();finished(k,'reading',{pass:true,pct});}}},'Finish'):
           h('button',{class:'big gold',on:{click:()=>{i=0;first.length=0;OakMotion.soft(one,tell);}}},'Try the questions again'),
-        ok&&!bk.ch?pwBtn('We finished this whole book',()=>{setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});finished(k,'reading',{pass:true,pct});},'big ghost'):null].filter(Boolean));
+        ok&&!bk.ch?h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>finished(k,'reading',{pass:true,hold:1,pct,note:'book',back:step(wholeBook)})}},'I finished this whole book'):null].filter(Boolean));
       say(k,got+' of '+items.length+' right.'+(ok?' Well done.':' Look back through the chapter and try again.'));};
     one();};
   const startQuiz=()=>bankFor().then(B=>{if(!tell.isConnected)return;const C=B&&B.chapters&&B.chapters[String(c)],items=C&&C.items&&C.items.length?C.items:null;
@@ -196,7 +204,7 @@ function paras(t,n){const ss=String(t).match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]
 function lesson(k,s){
   clear();const L=(window.LESSONS||{})[s]||[];const{p}=prog(k);
   app.append(sheet(k));app.querySelector('.top h1').textContent=OAK.SUBJ[s].name;
-  if(!L.length){app.append(h('div',{class:'card'},h('p',{class:'q'},'Lessons are on their way.'),pwBtn('Parent PIN: it\'s done',()=>finished(k,s,{pass:true}))));return;}
+  if(!L.length){app.append(h('div',{class:'card'},h('p',{class:'q'},'Lessons are on their way.'),h('button',{class:'big gold',on:{click:()=>finished(k,s,{pass:true,hold:1})}},'I finished')));return;}
   const i=p[s]%L.length,XL=((window.LESSONS_EXTRA||{})[s]||[]).find(x=>!(p.extraDone||{})[x.id]&&(!x.kids||x.kids.includes(k))),les=XL||L[i],st=lvState(p,s,k),tier=TIERS[st.t],lv=les[tier]||les.mid,g=les.gr&&les.gr[tier]?les.gr[tier]:les.v2?{small:1,mid:4,big:6}[tier]:GRADE[tier],home=TIERS.indexOf(ageOf(k));
   const mk=(x,kind)=>({q:x.q,right:x.a[0],opts:shuffle(x.a),kind,src:x});
   const rev=st.miss.filter(m=>m.id!==les.id).slice(0,2).map(m=>mk(m,'rev'));
@@ -246,7 +254,7 @@ function lesson(k,s){
     window.scrollTo(0,0);
   }
   // History: the answers come from a real book, not the app. The app page is a parent-unlocked fallback.
-  let useApp=s!=='history';
+  let useApp=s!=='history',noBook=false;
   if(!useApp){
     const bookName=(les.book||'').replace(/\s*\(for Mom and Dad\)/i,'').trim();
     read.style.display='none';pager.style.display='none';
@@ -262,7 +270,7 @@ function lesson(k,s){
       h('p',{class:'hint'},les.page?'Turn to Lesson '+les.n+' on page '+les.page+'.':'Look for "'+les.title+'" in the table of contents or the index.'+(bookName?' Any good book about it works too.':'')),
       h('button',{class:'big gold',on:{click:e=>{e.currentTarget.remove();step2.style.display='';step2.firstChild.focus({preventScroll:true});step2.scrollIntoView({block:'start',behavior:'smooth'});say(k,'Hunt for these answers.');}}},pre?'We have the book':'I found the book'),
       step2,
-      pwBtn('No book today? Parent PIN: read it in the app',()=>{useApp=true;hunt.remove();body.style.display='none';card.style.display='';read.style.display='';pager.style.display='';if(!pager.isConnected)card.append(pager);document.removeEventListener('keydown',key);document.addEventListener('keydown',key);show(0);},'ghost'));
+      h('button',{class:'ghost',on:{click:()=>{noBook=true;useApp=true;hunt.remove();body.style.display='none';card.style.display='';read.style.display='';pager.style.display='';if(!pager.isConnected)card.append(pager);document.removeEventListener('keydown',key);document.addEventListener('keydown',key);show(0);}}},'No book today? Read it in the app'));
     card.insertBefore(hunt,read);
     say(k,les.title+'. '+(bookName?'Get '+bookName+' from the shelf.':'Find a history book about this.'));
   }
@@ -277,9 +285,9 @@ function lesson(k,s){
       body.append(U.gradeSheet({title:les.title+', '+KIDS[k].name,rows,
         passLabel:'Tell it back',
         onPass:()=>{body.innerHTML='';body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},nOk+' of '+rows.length+' right on the first try.'+(bonus?' Challenge bonus +'+bonus+' acorns.':'')),
-          pwBtn('Parent PIN: finish',()=>{const msg=record(true);if(bonus)OAK.award(k,bonus,'ch:'+s+':'+OAK.round(k));
+          h('button',{class:'big gold',on:{click:()=>{const back=les.extra?{x:les.id}:{n:p[s]||0},msg=record(true);
             if(msg==='up')alert('Level up! '+KIDS[k].name+' moves to grade '+GRADE[TIERS[TIERS.indexOf(tier)+1]]+' '+OAK.SUBJ[s].name+'.');
-            finished(k,s,{pass:true,pct:nOk/rows.length});})));say(k,lv.tell);},
+            finished(k,s,{pass:true,hold:1,pct:nOk/rows.length,bonus,back,note:noBook?'app':''});}}},'Finish')));say(k,lv.tell);},
         onRetry:()=>{record(false);lesson(k,s);}}));
       say(k,pass?'You passed! '+nOk+' of '+rows.length+'.':nOk+' of '+rows.length+'. Not yet. Let\'s read it again and try again.');body.scrollIntoView({behavior:'instant',block:'start'});return;}
     const it=qs[qi];let tried=false,locked=false,heard=null;const PRE_K=!!KIDS[k].pre,pp=PRE_K&&typeof picSvg==='function'?it.opts.map(picSvg):[],PICS=pp.length&&pp.every(Boolean)&&new Set(pp).size===pp.length?pp:null;const optSay=(oi,o)=>PICS||!PRE_K?o:SHAPES[oi%4].name+': '+o;const readAll=()=>it.q+' '+(PRE_K?it.opts.map((o,oi)=>optSay(oi,o)).join('. '):it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));

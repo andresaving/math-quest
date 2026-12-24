@@ -49,6 +49,11 @@ function merge(b,r,l,key){
     // the same fine or cancelled approval applied on two devices counts once
     const pen=x=>[...(x.fines||[]).map(f=>f.id),...Object.keys(x.voided||{})].sort().join();
     if('acorns' in o&&typeof l.acorns==='number'&&typeof r.acorns==='number'&&pen(l)!==pen(B)&&pen(l)===pen(r))o.acorns=Math.min(l.acorns,r.acorns);
+    // the same lesson approved on two devices is paid once
+    const twice=(a,c,d)=>a&&c&&!d;
+    if(twice(l.ok,r.ok,B.ok)&&'acorns' in o)o.acorns=Math.max(l.acorns||0,r.acorns||0);
+    if(obj(l.days)&&obj(r.days)&&typeof o.acorns==='number'){let dup=0;const bd=obj(B.days)?B.days:{};Object.keys(l.days).forEach(d=>{const x=l.days[d],y=r.days[d],z=bd[d]||{};if(!obj(x)||!obj(y))return;
+      if(twice(x._allOk,y._allOk,z._allOk))dup+=x._allB||0;Object.keys(x).forEach(s=>{if(obj(x[s])&&obj(y[s])&&twice(x[s].ok,y[s].ok,(z[s]||{}).ok))dup+=x[s].okN||0;});});o.acorns-=dup;}
     return o;}
   if(key==='bought'&&Array.isArray(l)&&Array.isArray(r)){const id=t=>t.id+'|'+t.at,at=a=>new Map((Array.isArray(a)?a:[]).map(t=>[id(t),t])),L=at(l),B=at(b),R=at(r);   // one ticket stays one ticket when it is used on another device
     return r.filter(t=>L.has(id(t))||!B.has(id(t))).map(t=>L.has(id(t))?merge(B.get(id(t)),t,L.get(id(t))):t).concat(l.filter(t=>!R.has(id(t))&&!B.has(id(t))));}

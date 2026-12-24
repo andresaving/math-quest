@@ -54,21 +54,45 @@ function finish(k,sub,o={}){
   if(pass&&!r.passed){r.passed=now;got+=PAY.pass;out.passed=1;
     const t=tgt(k,sub);if(r.tries===1&&mins>=t.floor&&mins<=t.target&&o.prompt!==false){r.prompt=1;got+=PAY.prompt;out.prompt=1;}}
   if(o.pct!=null)r.pct=Math.max(r.pct||0,Math.round(o.pct*100));
-  got*=mult;r.acorns=(r.acorns||0)+got;
+  got*=mult;
+  // a passed lesson moves the day on at once; its acorns wait here until a parent approves the day (Andres 2026-12-24)
+  if(o.hold&&got){const h=r.hold={n:got+(o.bonus||0),at:now};if(out.done)h.d=1;if(o.bonus)h.b=o.bonus;if(o.pct!=null)h.pct=Math.round(o.pct*100);if(o.note)h.note=o.note;if(o.back)h.back=o.back;out.held=h.n;got=0;}
+  r.acorns=(r.acorns||0)+got;
   const plan=subjectsFor(k);
   if(!D._all&&plan.every(x=>D[x]&&D[x].done)){
-    D._all=1;let b=PAY.allDone;const wd=new Date().getDay();
+    D._all=1;D._pre=[K.streak||0,K.lastAll||'',K.best||0];let b=PAY.allDone;const wd=new Date().getDay();
     if(mult>1)b*=mult;
     else if(wd!==0&&wd!==6){K.streak=(K.lastAll===prevSchoolDay())?K.streak+1:1;K.lastAll=dk;K.best=Math.max(K.best||0,K.streak);   // weekend work earns the bonus but never touches the weekday streak
       const cyc=((K.streak-1)%5)+1;if(cyc===3)b+=PAY.streak3;if(cyc===5)b+=PAY.streak5;}
-    D._bonus=(D._bonus||0)+b;D._allB=b;got+=b;out.allDone=b;out.streak=K.streak;}
+    D._allB=b;out.allDone=b;if(held(D)){D._hold=b;out.held=(out.held||0)+b;}else{D._bonus=(D._bonus||0)+b;got+=b;}out.streak=K.streak;}
   K.acorns+=got;save(s);
   out.acorns=got;out.total=K.acorns;const h=HEAD[k]||0;out.grew=stage(K.acorns+h).i>stage(before+h).i?stage(K.acorns+h):null;
   out.friend=FRIENDS.find(f=>before+h<f[0]&&K.acorns+h>=f[0])||null;
-  if(got)try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'subjectDone',kid:k,subject:sub,mins:r.mins,pass,prompt:!!out.prompt,acorns:got,total:K.acorns,pct:r.pct==null?null:r.pct,date:new Date().toISOString()}));
+  if(got||out.held)try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'subjectDone',kid:k,subject:sub,mins:r.mins,pass,prompt:!!out.prompt,acorns:got,waiting:out.held||0,total:K.acorns,pct:r.pct==null?null:r.pct,date:new Date().toISOString()}));
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}
   return out;
 }
+/* lessons waiting for a parent, oldest first; the all-done bonus comes with the last one of its day */
+const isRec=r=>!!r&&typeof r==='object',held=D=>Object.values(D).some(r=>isRec(r)&&r.hold);
+function waiting(k){const K=kidOf(load(),k),L=[];Object.keys(K.days||{}).sort().forEach(d=>{const D=K.days[d];
+  Object.keys(D).filter(s=>SUBJ[s]&&D[s].hold).sort((a,b)=>D[a].hold.at-D[b].hold.at).forEach(s=>L.push({day:d,sub:s,...D[s].hold}));if(D._hold)L.push({day:d,all:1,n:D._hold,at:0});});return L;}
+function release(k,d,sub,at){const s=load(),K=kidOf(s,k),D=(K.days||{})[d],r=D&&D[sub];if(!r||!r.hold||r.hold.at!==at)return 0;
+  let n=r.hold.n;r.acorns=(r.acorns||0)+n;r.ok=Date.now();r.okN=n;if(r.hold.b)r.b=r.hold.b;delete r.hold;
+  if(D._hold&&!held(D)){n+=D._hold;D._bonus=(D._bonus||0)+D._hold;D._allOk=Date.now();delete D._hold;}
+  K.acorns=(K.acorns||0)+n;save(s);const c=((kidOf(load(),k).days||{})[d]||{})[sub];return c&&c.ok&&!c.hold?n:0;}
+/* the day's bonus on its own: its lessons were approved on another device before the day was complete */
+function settle(k,d){const s=load(),K=kidOf(s,k),D=(K.days||{})[d];if(!D||!D._hold||held(D))return 0;const n=D._hold;D._bonus=(D._bonus||0)+n;D._allOk=Date.now();delete D._hold;K.acorns=(K.acorns||0)+n;save(s);return n;}
+/* a parent sends one back: it is not done, and the same lesson comes up again unless she has already moved past it */
+function sendBack(k,d,sub,at){const s=load(),K=kidOf(s,k),D=(K.days||{})[d],r=D&&D[sub];if(!r||!r.hold||r.hold.at!==at)return false;
+  const h=r.hold,b=h.back,p=K.prog||{};delete r.hold;delete r.passed;delete r.prompt;delete r.pct;if(h.d){delete r.done;delete r.mins;delete r.start;}
+  if(D._hold){delete D._all;   // a bonus already paid stays paid, and is never paid again
+    delete D._allB;delete D._hold;delete D._seen;
+    if(d===day()&&D._pre&&(D._round||1)<2&&K.lastAll===d)[K.streak,K.lastAll,K.best]=D._pre;delete D._pre;}
+  if(b){if(b.x){if(p.extraDone)delete p.extraDone[b.x];}
+    else if(sub==='reading'){const q=p.reading;if(q&&q.b===b.to[0]&&q.c===b.to[1]){q.b=b.b;q.c=b.c;if(q.done&&b.t)q.done=q.done.filter(t=>t!==b.t);delete q.all;}}
+    else if(sub==='phonics'){try{const key='oakPhonics:'+k,q=JSON.parse(localStorage.getItem(key));if(q&&q.n===b.n+1){q.n=b.n;localStorage.setItem(key,JSON.stringify(q));}}catch(e){}}
+    else if(p[sub]===b.n+1)p[sub]=b.n;}
+  save(s);return true;}
 /* second school day: only after the whole first day is done; one extra day per date */
 function round(k){return today(k)._round||1;}
 function canNextRound(k){const D=today(k);return !!D._all&&(D._round||1)<2;}
@@ -105,5 +129,5 @@ const CITE={'fine-2026-12-23':{day:'2026-12-23',n:500}};
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.slice(0,10).split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));
   Object.values(s.kids).forEach(K=>new Set((K.fines||[]).map(f=>f.id)).forEach(id=>{const c=CITE[id];if(!c)return;const[y,m,dd]=c.day.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)n-=c.n;}));return n;}
-window.OAK={receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={settle,waiting,release,sendBack,receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();
