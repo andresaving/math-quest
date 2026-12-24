@@ -80,12 +80,14 @@ function balance(K){const n=(K.acorns||0)+(K.got||0)-(K.spent||0)+back(K);return
   // got = gifts received (spendable, not tree)
 function gift(from,to,n){n=Math.floor(+n||0);const s=load(),A=kidOf(s,from),B=kidOf(s,to);if(n<1||from===to||balance(A)<n)return false;
   A.spent=(A.spent||0)+n;B.got=(B.got||0)+n;const t={at:Date.now(),day:day(),from,to,n};(A.gifts=A.gifts||[]).push(t);(B.gifts=B.gifts||[]).push(t);save(s);return true;}
-function awardedToday(k,why){const K=kidOf(load(),k),d=day();return (K.awards||[]).some(a=>a.why===why&&a.day===d);}
-function award(k,n,why){const s=load(),K=kidOf(s,k),d=day();if((K.awards||[]).some(a=>a.why===why&&a.day===d))return false;
+function awardedToday(k,why,on){const K=kidOf(load(),k),d=on||day();return (K.awards||[]).some(a=>a.why===why&&a.day===d);}
+function award(k,n,why,on){const s=load(),K=kidOf(s,k),d=on||day();  // on: the day a job was done, when a parent approves it later
+  if((K.awards||[]).some(a=>a.why===why&&a.day===d))return false;
   K.acorns=(K.acorns||0)+n;(K.awards=K.awards||[]).push({why,n,day:d,at:Date.now()});const D=K.days[d]=K.days[d]||{};D._bonus=(D._bonus||0)+n;save(s);return true;}
 function spend(k,id,cost,name,cap,app){const s=load(),K=kidOf(s,k),d=day();if(balance(K)<cost)return null;
   if(cap&&(K.bought||[]).filter(b=>b.id===id&&b.day===d&&!b.back).length>=cap)return null;
-  const t={id,name,cost,at:Date.now(),day:d};if(app)t.no=receiptNo(s);K.spent=(K.spent||0)+cost;(K.bought=K.bought||[]).push(t);save(s);
+  let at=Date.now();while((K.bought||[]).some(b=>b.at===at))at++;  // two tickets from one basket need their own time: it tells them apart
+  const t={id,name,cost,at,day:d};if(app)t.no=receiptNo(s);K.spent=(K.spent||0)+cost;(K.bought=K.bought||[]).push(t);save(s);
   try{const chk=kidOf(load(),k);if(!(chk.bought||[]).some(b=>b.at===t.at&&b.id===id))return null;}catch(e){return null;}return t;}
 function boughtToday(k,id){const K=kidOf(load(),k),d=day();return (K.bought||[]).filter(b=>b.id===id&&b.day===d&&!b.back).length;}
 /* app time receipts: bought (no parent) -> sent -> a parent says yes (used) or gives the acorns back (back) */

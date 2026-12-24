@@ -81,44 +81,93 @@ const liveFor=k=>live().filter(r=>!r.app||!KIDS[k].pre);   // app time is for th
 const tone=(...a)=>{try{U.tone&&U.tone(...a);}catch(e){}};
 const acornN=n=>h('span',{class:'r-p'+(n<0?' owed':'')},h('span',{html:ACORN}),String(n));
 
+/* The basket (Andres 2026-12-24): finished jobs and rewards wait here, on this device, so one parent PIN covers all of them.
+   Nothing is earned or spent until a parent approves. A job keeps the day it was done. */
+const BK='oakSchool.basket';
+const bAll=()=>{try{return JSON.parse(localStorage.getItem(BK))||{};}catch(e){return {};}};
+const bSave=(k,L)=>{const a=bAll();a[k]=L;try{localStorage.setItem(BK,JSON.stringify(a));}catch(e){}};
+/* what is in it, with today's names and prices; anything already approved elsewhere drops out */
+function basket(k){const L=bAll()[k],jobs=[],buys=[];(Array.isArray(L)?L:[]).forEach(x=>{
+    if(x.job){const j=JOBS.find(j=>j.id===x.job);if(j&&!jOff(j)&&!jDone(k,j,x.day))jobs.push({x,n:j.n,art:j.art||j.id,v:jPrice(j)});}
+    else{const r=REWARDS.find(r=>r.id===x.buy);if(r&&!r.app&&!hidden(r))buys.push({x,r,n:r.n,art:r.id,v:-price(r)});}});return [...jobs,...buys];}
+const bPut=(k,x)=>bSave(k,[...basket(k).map(i=>i.x),Object.assign({day:OAK.day(),at:Date.now()},x)]);
+const bDrop=(k,xs)=>bSave(k,basket(k).map(i=>i.x).filter(x=>!xs.some(y=>y.at===x.at&&y.job===x.job&&y.buy===x.buy)));
+const bSum=L=>L.reduce((n,i)=>n+i.v,0);
+
 function header(k,K){
   return h('div',{class:'shop-bal'},
     h('div',{class:'bal-spend'},h('span',{class:'lbl'},'To spend'),h('b',{class:'shop-balance'+(OAK.balance(K)<0?' owed':'')},h('span',{html:ACORN}),(()=>{const n=OAK.balance(K),el=h('span',{},String(n));queueMicrotask(()=>{if(el.isConnected)OakMotion.counter(k,n,el);});return el;})())),
     h('div',{class:'bal-life'},h('span',{class:'lbl'},'Your tree'),h('b',{},OAK.stage(OAK.grown(k,K)).name)));
 }
 function tabs(k,on){
-  const n=unused(kidK(k)).length;
+  const n=unused(kidK(k)).length,b=basket(k).length;
   return h('div',{class:'shop-tabs',role:'tablist'},
     h('button',{class:on==='shop'?'on':'',role:'tab','aria-selected':String(on==='shop'),on:{click:()=>shop(k)}},'Shop'),
     h('button',{class:on==='earn'?'on':'',role:'tab','aria-selected':String(on==='earn'),on:{click:()=>jobs(k)}},'Earn'),
+    h('button',{class:on==='basket'?'on':'',role:'tab','aria-selected':String(on==='basket'),on:{click:()=>basketPage(k)}},'Basket',b?h('span',{class:'tix-n'},String(b)):null),
     h('button',{class:on==='tix'?'on':'',role:'tab','aria-selected':String(on==='tix'),on:{click:()=>tickets(k)}},'Tickets',n?h('span',{class:'tix-n'},String(n)):null));
 }
 function frame(k,title){clear();const top=sheet(k);top.querySelector('h1').textContent=title;app.classList.add('shop');app.append(top);return top;}
 
 function shopBtn(k){
-  const K=kidK(k),bal=OAK.balance(K),cheap=Math.min(...liveFor(k).map(price)),n=unused(K).length;
+  const K=kidK(k),bal=OAK.balance(K),cheap=Math.min(...liveFor(k).map(price)),n=unused(K).length,w=basket(k).length;
   return h('button',{class:'shop-btn',on:{click:()=>shop(k)}},
     h('span',{class:'shop-ic',html:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20h36l-3 22H9z" fill="#bc7642"/><path d="M4 12h40l-2 8H6z" fill="#ff6b4a"/><path d="M4 12h8l-1 8H6zM20 12h8v8h-8zM36 12h8l-2 8h-5z" fill="#fff6e3"/><rect x="19" y="27" width="10" height="15" rx="2" fill="#7a4325"/><rect x="11" y="26" width="6" height="6" rx="1.5" fill="#cdeefe"/><rect x="31" y="26" width="6" height="6" rx="1.5" fill="#cdeefe"/></svg>'}),
-    h('span',{class:'tx'},h('b',{},'Acorn Shop'),h('span',{class:'blurb'},n?n+' ticket'+(n>1?'s':'')+' to use':bal>=cheap?'You can get a reward!':'Save up for a reward')),
+    h('span',{class:'tx'},h('b',{},'Acorn Shop'),h('span',{class:'blurb'},w?w+' in the basket for Mom or Dad':n?n+' ticket'+(n>1?'s':'')+' to use':bal>=cheap?'You can get a reward!':'Save up for a reward')),
     acornN(bal));
 }
 
 function shop(k){
   const K=kidK(k),bal=OAK.balance(K);frame(k,'Acorn Shop');
-  const wrap=h('div');let grid=null,lastG=-1;
-  liveFor(k).forEach((r,i)=>{if(r.g!==lastG){lastG=r.g;wrap.append(h('p',{class:'shop-h'},GROUPS[r.g]));grid=h('div',{class:'shop-grid'});wrap.append(grid);}const p=price(r),used=r.cap?OAK.boughtToday(k,r.id):0,capped=r.cap&&used>=r.cap,can=bal>=p&&!capped;
-    const card=h('div',{class:'reward'+(can?'':capped?' capped':' saving'),style:'--i:'+i},art(r.id),
-      h('div',{class:'r-tx'},h('b',{},r.n),h('span',{},r.d)),
-      r.cap>1?h('div',{class:'blocks','aria-label':(r.cap-used)+' of '+r.cap+' left today'},...Array.from({length:r.cap},(_,j)=>h('i',{class:j<used?'got':''}))):null,
-      !can&&!capped?h('div',{class:'jar'},h('i',{style:'width:'+Math.max(0,Math.round(bal/p*100))+'%'})):null,
-      h('div',{class:'r-foot'},acornN(p),
-        h('button',{class:'get'+(can?'':' off'),'aria-disabled':can?null:'true',on:{click:()=>can?review(k,r,p):(say(k,capped?'All used up today. More tomorrow!':'Keep saving! '+(p-bal)+' more acorns.'),tone(330,0,.12,'sine',.05))}},
-          capped?'Done today':can?'Get it':(p-bal)+' to go')));
-    grid.append(card);});
-  app.append(header(k,K),tabs(k,'shop'),h('div',{class:'shop-extra one'},giveCard(k,bal)),wrap,h('p',{class:'note'},'Spending acorns never shrinks your tree.'));
+  const wrap=h('div'),top=h('div');
+  const draw=()=>{const B=basket(k),free=bal+bSum(B);let grid=null,lastG=-1;wrap.textContent='';top.replaceChildren(tabs(k,'shop'));
+    liveFor(k).forEach((r,i)=>{if(r.g!==lastG){lastG=r.g;wrap.append(h('p',{class:'shop-h'},GROUPS[r.g]));grid=h('div',{class:'shop-grid'});wrap.append(grid);}
+      const p=price(r),have=r.app?bal:free,inB=B.filter(x=>x.r===r).length,used=(r.cap?OAK.boughtToday(k,r.id):0)+inB,capped=r.cap&&used>=r.cap,can=have>=p&&!capped,put=inB&&!(r.cap>1&&can);
+      const tap=()=>{if(put)return basketPage(k);if(!can){say(k,capped?'All used up today. More tomorrow!':'Keep saving! '+(p-have)+' more acorns.');return tone(330,0,.12,'sine',.05);}
+        if(r.app)return review(k,r,p);bPut(k,{buy:r.id});tone(523,0,.15,'triangle',.08);tone(659,.08,.2,'triangle',.08);say(k,r.n+' is in your basket.');
+        draw();wrap.classList.add('still');const b=wrap.querySelector('[data-id="'+r.id+'"]');if(b)b.focus({preventScroll:true});};
+      const card=h('div',{class:'reward'+(can||inB?'':capped?' capped':' saving'),style:'--i:'+i},art(r.id),
+        h('div',{class:'r-tx'},h('b',{},r.n),h('span',{},r.d)),
+        r.cap>1?h('div',{class:'blocks','aria-label':(r.cap-used)+' of '+r.cap+' left today'},...Array.from({length:r.cap},(_,j)=>h('i',{class:j<used?'got':''}))):null,
+        !can&&!capped&&!inB?h('div',{class:'jar'},h('i',{style:'width:'+Math.max(0,Math.round(have/p*100))+'%'})):null,
+        h('div',{class:'r-foot'},acornN(p),
+          h('button',{class:'get'+(put?' in':can?'':' off'),'data-id':r.id,'aria-disabled':can||put?null:'true',on:{click:tap}},
+            put?'In basket':capped?'Done today':can?(inB?'Add another':'Get it'):(p-have)+' to go')));
+      grid.append(card);});};
+  draw();app.append(header(k,K),top,h('div',{class:'shop-extra one'},giveCard(k,bal)),wrap,h('p',{class:'note'},'Spending acorns never shrinks your tree.'));
   say(k,bal<0?'Acorn shop! You owe '+(-bal)+' acorns. Earn them back first.':'Acorn shop! You have '+bal+' acorns to spend.');
 }
+/* One look, one PIN: a parent takes out what isn't so, then approves the rest. */
+function basketPage(k){
+  const bal=OAK.balance(kidK(k)),B=basket(k),earn=bSum(B.filter(i=>i.x.job)),cost=-bSum(B.filter(i=>i.x.buy)),after=bal+earn-cost,short=cost&&after<0,N=B.length;frame(k,'Acorn Shop');
+  const row=i=>h('div',{class:'bk-row'},art(i.art),h('span',{class:'bk-n'},h('b',{},i.n),i.x.job?h('span',{},i.x.day===OAK.day()?'Job':'Job, '+new Date(i.x.day+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})):h('span',{},i.r.d)),
+    h('span',{class:'bk-v'+(i.v>0?' up':'')},(i.v>0?'+':'−')+Math.abs(i.v)),
+    h('button',{class:'bk-x','aria-label':'Take out '+i.n,on:{click:()=>{bDrop(k,[i.x]);basketPage(k);}}},'×'));
+  app.append(header(k,kidK(k)),tabs(k,'basket'));
+  if(!N){app.append(h('div',{class:'card',style:'text-align:center'},h('p',{class:'hint'},'Your basket is empty. Finished jobs and rewards you pick wait here for Mom or Dad.')));return say(k,'Your basket is empty.');}
+  app.append(h('div',{class:'card bk'},...B.map(row),
+    h('div',{class:'math'},h('span',{},'You have'),acornN(bal),earn?h('span',{},'Jobs'):null,earn?h('span',{class:'bk-v up'},'+'+earn):null,cost?h('span',{},'Rewards'):null,cost?h('span',{class:'bk-v'},'−'+cost):null,h('span',{},'You\'ll have'),acornN(after)),
+    short?h('p',{class:'hint',role:'status'},'You are '+(-after)+' acorns short. Take a reward out, or do another job.'):pwBtn('Parent PIN: approve '+(N>1?'all '+N:B[0].n),()=>approveAll(k,B))));
+  say(k,short?'You need '+(-after)+' more acorns. Take something out.':'You have '+N+(N>1?' things':' thing')+' in your basket. Ask Mom or Dad to look.');
+}
+function approveAll(k,B){
+  let up=0;const tix=[],miss=[];
+  const now=basket(k);B=B.filter(i=>now.some(n=>n.x.at===i.x.at&&n.x.job===i.x.job&&n.x.buy===i.x.buy));  // still waiting, in case another tab approved it
+  B.forEach(i=>{if(i.x.job){if(OAK.award(k,i.v,'job:'+i.x.job,i.x.day)&&jDone(k,{id:i.x.job},i.x.day)){up+=i.v;bDrop(k,[i.x]);}}
+    else{const t=OAK.spend(k,i.r.id,-i.v,i.n,i.r.cap);if(t){tix.push(t);bDrop(k,[i.x]);}else miss.push(i.n);}});
+  tone(523,0,.15,'triangle',.08);tone(659,.08,.15,'triangle',.08);tone(784,.16,.3,'triangle',.08);approved(k,up,tix,miss);
+}
+function approved(k,up,tix,miss){
+  if(tix.length===1&&!up&&!miss.length)return printed(k,null,tix[0]);
+  frame(k,'Approved');app.append(header(k,kidK(k)),h('div',{class:'card',style:'text-align:center'},h('p',{class:'q'},'Well done, '+KIDS[k].name+'!'),
+    up?h('p',{class:'gain'},h('span',{html:ACORN}),'+'+up):null,tix.length?h('p',{class:'hint'},(tix.length>1?'Your tickets are':'Your ticket is')+' saved in Tickets. Show '+(tix.length>1?'them':'it')+' when it\'s time.'):null,
+    miss.length?h('p',{class:'hint'},'Not today: '+miss.join(', ')+'. Still in your basket.'):null),
+    h('div',{class:'tix',style:'margin-top:16px'},...tix.map(t=>ticketEl(k,t))),
+    h('button',{class:'big',style:'margin-top:16px',on:{click:()=>shop(k)}},'Back to the shop'));
+  say(k,(up?'Great work! Plus '+up+' acorns. ':'')+(tix.length?'Your tickets are ready.':''));
+}
 
+/* app time: bought without a parent */
 function review(k,r,p){
   const K=kidK(k),bal=OAK.balance(K);frame(k,'Acorn Shop');
   const big=art(r.id,'r-big');
@@ -128,12 +177,12 @@ function review(k,r,p){
     fly(big,Math.min(3,Math.ceil(p/100)));tone(523,0,.15,'triangle',.08);tone(659,.08,.15,'triangle',.08);tone(784,.16,.3,'triangle',.08);
     setTimeout(()=>printed(k,r,t),reduce()?0:560);
   };
-  const ok=r.app?h('button',{class:'big gold',on:{click:e=>{e.currentTarget.disabled=true;buy();}}},'Buy it for '+p+' acorns'):pwBtn('Parent PIN: approve',buy);
+  const ok=h('button',{class:'big gold',on:{click:e=>{e.currentTarget.disabled=true;buy();}}},'Buy it for '+p+' acorns');
   app.append(h('div',{class:'card buy'},big,h('p',{class:'q'},r.n),h('p',{class:'hint'},r.d),
     h('div',{class:'math'},h('span',{},'You have'),acornN(bal),h('span',{},'It costs'),acornN(p),h('span',{},'You\'ll have'),acornN(bal-p)),
-    h('p',{class:'hint'},r.app?'You get a receipt. Send it to Mom and Dad when you want to play.':KIDS[k].pre?'Show Mom or Dad!':'Show Mom or Dad. Only a parent can say yes.'),ok,
+    h('p',{class:'hint'},'You get a receipt. Send it to Mom and Dad when you want to play.'),ok,
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>shop(k)}},'Not now')));
-  say(k,r.n+'. It costs '+p+' acorns. '+(r.app?'You get a receipt to send to Mom and Dad.':'Ask Mom or Dad to say yes.'));
+  say(k,r.n+'. It costs '+p+' acorns. '+'You get a receipt to send to Mom and Dad.');
 }
 function fly(target,n){
   if(reduce())return;const from=document.querySelector('.top')||document.body,a=from.getBoundingClientRect(),b=target.getBoundingClientRect();
@@ -214,24 +263,20 @@ const JOBS=[ // Andres's list 2026-12-19 (amounts are starting guesses, set in F
  {id:'bathdown',n:'Clean the downstairs bathroom',d:'Sink, mirror, toilet, floor',p:25,art:'tub'}];
 const jPrice=j=>{const o=(C.jobs||{})[j.id];return o!=null&&o>=0?o:j.p;};
 const jOff=j=>!!((C.jobsOff||{})[j.id]);
-const jDone=(k,j)=>OAK.awardedToday(k,'job:'+j.id)||(j.id==='teach'&&OAK.awardedToday(k,'teach'));
+const jDone=(k,j,d)=>OAK.awardedToday(k,'job:'+j.id,d)||(j.id==='teach'&&OAK.awardedToday(k,'teach',d));
 function teachCard(k){const live=JOBS.filter(j=>!jOff(j)),done=live.filter(j=>jDone(k,j)).length;
   return h('button',{class:'extra teach',on:{click:()=>jobs(k)}},art('earn'),
     h('span',{class:'tx'},h('b',{},'Earn acorns'),h('span',{},done?done+' done today':'Jobs and helping')),h('span',{class:'earn'},'+'));}
 function jobs(k){const K=kidK(k);frame(k,'Earn acorns');
-  const grid=h('div',{class:'shop-grid'});
-  JOBS.filter(j=>!jOff(j)).forEach((j,i)=>{const done=jDone(k,j),p=jPrice(j);
-    grid.append(h('div',{class:'reward job'+(done?' capped':''),style:'--i:'+i},art(j.art||j.id),h('div',{class:'r-tx'},h('b',{},j.n),h('span',{},j.d)),
-      h('div',{class:'r-foot'},h('span',{class:'gain-s'},'+'+p),h('button',{class:'get'+(done?' off':''),on:{click:()=>done?say(k,'Done today. Thank you!'):job(k,j)}},done?'Done today':'I did it'))));});
-  app.append(header(k,K),tabs(k,'earn'),h('p',{class:'hint',style:'margin:4px 4px 10px'},'Do the job, then Mom or Dad checks it and puts in your acorns. Each job once a day.'),grid,h('p',{class:'note'},'Acorns you earn here grow your tree too.'));
-  say(k,'Earn acorns! Do a job, then ask a grown-up to check it.');}
-function job(k,j){const p=jPrice(j),teach=j.id==='teach';frame(k,j.n);
-  app.append(h('div',{class:'card buy'},art(j.art||j.id,'r-big'),h('p',{class:'q'},teach?'Be the teacher!':j.n),
-    h('p',{class:'hint'},teach?(KIDS[k].pre?'Show your brother or sister something you learned.':'Teach a brother or sister something from today: a math fact, a catechism answer, a science idea or a history story.'):'Mom or Dad checks it first. Is it really done?'),
-    h('p',{class:'gain'},h('span',{html:ACORN}),'+'+p),
-    pwBtn('Parent PIN: approve +'+p,()=>{if(OAK.award(k,p,'job:'+j.id)){tone(659,0,.15,'triangle',.08);tone(988,.1,.3,'triangle',.08);say(k,'Great work! Plus '+p+' acorns.');}jobs(k);},'big gold'),
-    h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>jobs(k)}},'Not yet')));
-  say(k,teach?'Be the teacher! Teach your brother or sister something you learned today.':j.n+'. A grown-up checks it first.');}
+  const grid=h('div',{class:'shop-grid'}),top=h('div');
+  const draw=()=>{const d=OAK.day(),B=basket(k);top.replaceChildren(tabs(k,'earn'));grid.textContent='';
+    JOBS.filter(j=>!jOff(j)).forEach((j,i)=>{const done=jDone(k,j),p=jPrice(j),inB=B.some(b=>b.x.job===j.id&&b.x.day===d),pre=KIDS[k].pre;
+      const tap=()=>{if(done)return say(k,'Done today. Thank you!');if(inB)return basketPage(k);bPut(k,{job:j.id});tone(659,0,.15,'triangle',.08);say(k,j.n+' is in your basket.');
+        draw();grid.classList.add('still');const b=grid.querySelector('[data-id="'+j.id+'"]');if(b)b.focus({preventScroll:true});};
+      grid.append(h('div',{class:'reward job'+(done?' capped':''),style:'--i:'+i},art(j.art||j.id),h('div',{class:'r-tx'},h('b',{},j.n),h('span',{},j.id==='teach'&&!pre?'Teach a brother or sister something from today':j.d)),
+        h('div',{class:'r-foot'},h('span',{class:'gain-s'},'+'+p),h('button',{class:'get'+(done?' off':inB?' in':''),'data-id':j.id,on:{click:tap}},done?'Done today':inB?'In basket':'I did it'))));});};
+  draw();app.append(header(k,K),top,h('p',{class:'hint',style:'margin:4px 4px 10px'},'Tap a job when it is really done. It waits in your basket until Mom or Dad checks it. Each job once a day.'),grid,h('p',{class:'note'},'Acorns you earn here grow your tree too.'));
+  say(k,'Earn acorns! Do a job, then tap I did it.');}
 /* Give acorns to a sibling: any amount, from spendable only; the receiver can spend it, but it never grows their tree. */
 function giveCard(k,bal){return h('button',{class:'extra give',on:{click:()=>give(k)}},art('give'),
     h('span',{class:'tx'},h('b',{},'Give acorns'),h('span',{},'To a brother or sister')),h('span',{class:'earn'},'♥'));}
@@ -262,6 +307,6 @@ function shopSettings(){
     box.append(h('label',{class:'shop-row'},chk,h('span',{},j.n),inp));});
   return box;
 }
-shop=OakMotion.wrap(shop);review=OakMotion.wrap(review);printed=OakMotion.wrap(printed);tickets=OakMotion.wrap(tickets);jobs=OakMotion.wrap(jobs);job=OakMotion.wrap(job);give=OakMotion.wrap(give);
+shop=OakMotion.wrap(shop);review=OakMotion.wrap(review);printed=OakMotion.wrap(printed);tickets=OakMotion.wrap(tickets);jobs=OakMotion.wrap(jobs);basketPage=OakMotion.wrap(basketPage);approved=OakMotion.wrap(approved);give=OakMotion.wrap(give);
 U.requestsCard=requestsCard;U.shopBtn=shopBtn;U.shop=shop;U.shopSettings=shopSettings;U.REWARDS=REWARDS;
 })();

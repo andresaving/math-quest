@@ -236,6 +236,13 @@ html,body{background:var(--paper);color:var(--t1)}
 .oak .blocks i{border:1px solid var(--hair2)}
 .oak .blocks i.got{background:var(--fill-ac);border-color:var(--accent)}
 .oak .get{background:var(--fill-ac);color:#fff;box-shadow:none}
+.oak .get.in{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none}
+.oak .bk-row{border-bottom:1px solid var(--hair)}
+.oak .bk-n{color:var(--t2)}
+.oak .bk-n b{color:var(--t1)}
+.oak .bk-v{color:var(--t1)}
+.oak .bk-v.up{color:var(--accent-ink)}
+.oak .bk-x{color:var(--t2)}
 .oak .get.off{background:var(--sunk);color:var(--t2);box-shadow:none}
 .oak .sib,.oak .stp{border:1px solid var(--hair2);box-shadow:none}
 .oak .sib.on{background:var(--fill);border-color:var(--t3)}
