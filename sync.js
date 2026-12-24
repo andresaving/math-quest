@@ -2,7 +2,7 @@
    connected device picks up where she left off. Works offline: this device's copy is always complete, and saves go up later.
    Every page loads this file to send saves. Only the home screens take newer progress in, because lesson pages hold theirs in memory. */
 (function(){
-const URL_=window.OAK_SYNC_URL||'';
+const URL_=window.OAK_SYNC_URL||'https://script.google.com/macros/s/AKfycbxxy8qx5vX4pCfbYnLOHEdZp1AvjvaHy9pIWyMdUFHjVzX8NAyfS_IUbKy4BKuDcL1NBA/exec';
 const KIDS=['cady','ada','soren','agatha'],UNITS=[...KIDS,'family'],P='oakSync.';
 const LS=window.localStorage,rawSet=Storage.prototype.setItem;
 const rd=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v==null?d:v;}catch(e){return d;}};
