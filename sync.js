@@ -6,7 +6,7 @@ const URL_=window.OAK_SYNC_URL||'';
 const KIDS=['cady','ada','soren','agatha'],UNITS=[...KIDS,'family'],P='oakSync.';
 const LS=window.localStorage,rawSet=Storage.prototype.setItem;
 const rd=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v==null?d:v;}catch(e){return d;}};
-const wr=(k,v)=>rawSet.call(LS,k,JSON.stringify(v));
+const wr=(k,v)=>rawSet.call(LS,k,JSON.stringify(v===undefined?null:v));
 const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),eq=(a,b)=>canon(a)===canon(b);
 function canon(x){return x===undefined?'u':Array.isArray(x)?'['+x.map(canon).join()+']':obj(x)?'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join()+'}':JSON.stringify(x);}
 const isHome=()=>!!document.querySelector('script[src*="school.js"]');
@@ -60,9 +60,13 @@ const st=u=>rd(P+'u.'+u,{rev:0,base:{}}),setSt=(u,s)=>wr(P+'u.'+u,s);
 const dirty=u=>{const s=st(u);if(s.sent)return true;const d=pack(u);return !eq(d,s.base)&&(s.rev>0||real(u,d));};
 /* Any kind of progress that vanished here (storage cleared) though this device had it: put it back, never send the blank up.
    A new edition of the math course does empty its lessons on purpose. */
-const PART={oak:d=>has(d.days),math:d=>has(d.lessons),piano:d=>has(d.done),train:d=>has(d.missions),phonics:d=>(d.log||[]).length>0,sprout:d=>(d.log||[]).length>0,diag:d=>!!d};
-const lost=u=>{const s=st(u);if(u==='family'||!s.rev)return[];const m=pack(u);return Object.keys(PART).filter(n=>s.base[n]&&PART[n](s.base[n])&&!(m[n]&&PART[n](m[n]))&&!(n==='math'&&m.math&&m.math.cv>s.base.math.cv));};
-function rescue(){let c=false;UNITS.forEach(u=>{const L=lost(u);if(!L.length)return;const s=st(u),d=pack(u);L.forEach(n=>{d[n]=s.base[n];});delete s.sent;setSt(u,s);unpack(u,d);c=true;});return c;}
+const PART={oak:d=>has(d.days)||!!d.acorns,math:d=>has(d.lessons)||has(d.lpos),piano:d=>has(d.done),train:d=>has(d.missions),phonics:d=>(d.log||[]).length>0,sprout:d=>(d.log||[]).length>0,diag:d=>!!d};
+const last=s=>s.sent?s.sent.data:s.base;   // the newest copy this device is known to have had
+const lost=u=>{const s=st(u);if(!s.rev&&!s.sent)return[];const m=pack(u),b=last(s);
+  // Cady's check-ups are only gone by accident if this device's math id is gone too ("Erase all" keeps it)
+  if(u==='family')return b.math&&(has(b.math.results)||has(b.math.lessonsOld))&&!(m.math&&(has(m.math.results)||has(m.math.lessonsOld)))&&rd('cadyMathMap.v1',{}).device!=rd(P+'dev',null)?['math']:[];
+  return Object.keys(PART).filter(n=>b[n]&&PART[n](b[n])&&!(m[n]&&PART[n](m[n]))&&!(n==='math'&&m.math&&m.math.cv>b.math.cv));};
+function rescue(){let c=false;UNITS.forEach(u=>{const L=lost(u);if(!L.length)return;const b=last(st(u)),d=pack(u);L.forEach(n=>{d[n]=b[n];});unpack(u,d);c=true;});return c;}
 const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(9))).map(x=>x.toString(36).padStart(2,'0')).join('');
 async function call(body,ms,c){const a=new AbortController(),t=setTimeout(()=>a.abort(),ms||25000);
   try{const s=JSON.stringify(Object.assign({code:c||code(),device:rd('cadyMathMap.v1',{}).device||''},body));
@@ -92,7 +96,7 @@ async function sync(canTake,ms){
           if(!eq(d,mine)){unpack(u,d);changed=true;}
           setSt(u,{rev:nw.rev,base:nw.data});if(!eq(pack(u),nw.data))more=true;});
         if(!more&&!again&&!UNITS.some(u=>!waiting[u]&&dirty(u)))break;}
-      note(true);}catch(e){note(false,e.message);}finally{busy=null;}
+      wr(P+'dev',rd('cadyMathMap.v1',{}).device);note(true);}catch(e){note(false,e.message);}finally{busy=null;}
     if(on()&&UNITS.some(u=>!waiting[u]&&dirty(u)))later(20e3);
     return changed;});
   return busy;}
@@ -133,7 +137,7 @@ function card(){const {h}=window.SCHOOL_APP,box=h('div',{class:'card',id:'syncca
       return show(p('Type the family code once. After that, this device always picks up where each child left off.'),h('label',{class:'fld'},h('span',{},'Family code'),i),btn('Connect',()=>connect(i.value)));}
     const s=rd(P+'status',{});show(p(s.at?'Connected. Last saved to the family Sheet: '+new Date(s.at).toLocaleString():'Connected.'),!s.ok&&s.why?p(s.why==='code'?'The family code was refused. Disconnect, then type it again.':'The last try did not go through. It keeps trying by itself.'):null,
       btn('Save and check now',async()=>{show(p('Checking…'));const c=await sync(()=>true);if(c)location.reload();else main();}),
-      btn('Disconnect this device',()=>{if(confirm('Stop saving this device\'s progress online? Nothing is erased.')){[...UNITS.map(u=>'u.'+u),'code','status','me'].forEach(k=>LS.removeItem(P+k));waiting={};main();}},'big ghost'));};
+      btn('Disconnect this device',()=>{if(confirm('Stop saving this device\'s progress online? Nothing is erased.')){[...UNITS.map(u=>'u.'+u),'code','status','me','dev'].forEach(k=>LS.removeItem(P+k));waiting={};main();}},'big ghost'));};
   async function connect(c){c=c.toUpperCase().replace(/[^A-Z0-9]/g,'');show(p('Checking the code…'));let j;
     try{j=await call({have:{},put:{}},25000,c);}catch(e){show(p(e.message==='code'?'That is not the family code.':'Could not reach the family Sheet. Check the Wi-Fi and try again.'),btn('Try again',main));return;}
     const on_=j.newer||{},pick={},rows=[];
