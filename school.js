@@ -378,6 +378,8 @@ function picker(){
     h('button',{class:'gear',on:{click:()=>parentGate(settings)}},ico('lock'),'For Mom & Dad'+(n=>n?' ('+n+' receipt'+(n>1?'s':'')+' to check)':'')(OAK.requests().length)));
 }
 let lastSeen={};try{lastSeen=JSON.parse(sessionStorage.getItem('oakSeen'))||{};}catch(e){}
+// red badge on Math until she has opened Beanstalk once (Andres 12/25); math.html has the matching one on the game
+const newGame=k=>{try{const s=JSON.parse(localStorage.getItem('oakStalk:'+k))||{};return !s.seen&&!Object.keys(s.best||{}).length;}catch(e){return false;}};
 function school(k){
   clear();history.replaceState(null,'','?kid='+k);
   const v=KIDS[k],K=OAK.kidOf(OAK.load(),k),st=OAK.stage(OAK.grown(k,K)),D=OAK.today(k),plan=OAK.subjectsFor(k);
@@ -405,6 +407,7 @@ function school(k){
     h('div',{class:'subjects'},...plan.map(s=>{const r=D[s]||{},fin=!!r.done,[col,tint]=SUBCOL[s],t=OAK.tgt(k,s);
       const tile=h('button',{class:'subj'+(fin?' done':'')+(s===next?' next':''),style:`--sc:${col};--st:${tint}`,on:{click:()=>open(k,s)}},
         !v.pre&&s===next?h('span',{class:'nextup'},'Next'):null,
+        s==='math'&&newGame(k)?h('span',{class:'newdot'},'1',h('span',{class:'sr-only'},' new game')):null,
         (SUBART[s]?h('span',{class:'ic art'},h('img',{src:'art/sub_'+s+'.'+SUBART[s],alt:'',width:'56',height:'56',decoding:'async'}),fin?CHECK():null):h('span',{class:'ic',html:`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[s]}</svg>`},fin?h('span',{class:'check',html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#17a34a"/><path d="M6.5 12.5l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}):null)),
         h('span',{class:'tx'},h('b',{},OAK.SUBJ[s].name),h('span',{class:'blurb'},fin?(r.hold?'Done · Mom or Dad will check it':r.passed?'Done'+(r.prompt?' · right on time':''):'Done · try again for +'+OAK.PAY.pass*X):BLURB[s]+' · about '+t.target+' min')),
         v.pre?null:h('span',{class:'pay'+(fin&&!r.hold?' got':'')},r.hold?r.hold.n+' waiting':fin?'✓ +'+(r.acorns||0):'+'+(OAK.PAY.done+OAK.PAY.pass+OAK.PAY.prompt)*X));

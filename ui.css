@@ -526,3 +526,8 @@ body.owl-on #app{padding-bottom:96px}
 
 /* a balance below zero shows red (Andres 12/23) */
 .oak .grove .grove-top b.owed,.oak .pill.acorns.owed,.oak .pill.acorns.owed b,.oak .r-p.owed,.oak .shop-btn .r-p.owed,.oak .shop-balance.owed{color:#b3261e}
+
+/* red badge that leads to a new game: on the Math tile, then on the game itself */
+.newdot{position:absolute;top:6px;left:58px;z-index:2;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#d70015;color:#fff;font:600 13px/22px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--surface,#fff);pointer-events:none}
+.oak .pre-reader .newdot{left:74px}
+.mq .part:has(>.newdot){position:relative}.mq .part>.newdot{top:-8px;left:auto;right:-6px}.mq .pcar>.newdot{top:-8px;left:auto;right:-6px;min-width:28px;height:28px;border-radius:14px;font-size:16px;line-height:28px}

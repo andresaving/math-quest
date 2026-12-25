@@ -9,6 +9,7 @@ const kid=(()=>{const q=new URLSearchParams(location.search).get('kid'),m=rd('ca
 const KEY='oakStalk:'+kid,TRIES=3,TOP=12,day=document.documentElement.classList.contains('day'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TABLES=kid==='soren'||kid==='agatha'?[2,5,10,3]:[2,3,4,5,6,7,8,9,10,11,12];
 const best=()=>rd(KEY,{}).best||{};
+{const s=rd(KEY,{});if(!s.seen){s.seen=1;try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}}   // she found it: the red badges on Math and Beanstalk go away
 const mute=()=>!!rd('cadyMathMap.v1',{}).mute;
 
 /* ---------- log each climb with the other math games ---------- */
