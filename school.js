@@ -375,7 +375,7 @@ function picker(){
     h('section',{class:'grove'},h('div',{class:'grove-top'},h('b',{},'Family Grove'),h('span',{},h('b',{class:wk<0?'owed':''},wk.toLocaleString()),' / '+g.goal.toLocaleString()+' acorns this week')),
       h('div',{class:'bar'},h('i',{style:'width:'+gp+'%'})),h('p',{},wk>=g.goal?'You did it together: '+g.prize+'!':'Together toward: '+g.prize)),
     h('p',{class:'verse-foot'},'"Oaks of righteousness, the planting of the LORD." Isaiah 61:3'),
-    h('button',{class:'gear',on:{click:()=>parentGate(settings)}},ico('lock'),'For Mom & Dad'+(n=>n?' ('+n+' receipt'+(n>1?'s':'')+' to check)':'')(OAK.requests().length)));
+    h('button',{class:'gear',on:{click:momDad}},ico('lock'),'For Mom & Dad'+(n=>n?' ('+n+' receipt'+(n>1?'s':'')+' to check)':'')(OAK.requests().length)));
 }
 let lastSeen={};try{lastSeen=JSON.parse(sessionStorage.getItem('oakSeen'))||{};}catch(e){}
 // red badge on Math until she has opened Beanstalk once (Andres 12/25); math.html has the matching one on the game
@@ -622,6 +622,10 @@ function setPw(then){let first=null;pinPad('Choose a parent PIN (4 to 12 digits)
   if(pin!==first){first=null;ui.title('Choose a parent PIN (4 to 12 digits)');ui.err('Those did not match. Start again.');return false;}
   const salt=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,'0')).join('');
   const hash=await pwHash(pin,salt);if(cancelled())return false;localStorage.setItem(PWK,JSON.stringify({pin:1,salt,hash}));if(then)then();return true;});}
+/* an empty device that was never connected (new, or its icon was rebuilt): connect it first. It needs the family code, and nothing here can be changed without a PIN. */
+function momDad(){const rec=pwRec();if((rec&&rec.pin)||!window.OAKSYNC||OAKSYNC.on())return parentGate(settings);
+  clear();app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:picker}},ico('back')),h('h1',{},'Connect this iPad')),OAKSYNC.card(),
+    h('button',{class:'big ghost',style:'margin-top:12px',on:{click:()=>parentGate(settings)}},'Open For Mom & Dad without connecting'));}
 function parentGate(fn,title){const rec=pwRec();if(!rec||!rec.pin)return setPw(fn); // records without pin:1 came from the short-lived letter password: ask for a PIN instead
   pinPad(title||'Parent PIN',async(pin,ui,cancelled)=>{const hv=rec.it?await pwSlow(pin,rec.salt,rec.it):await pwHash(pin,rec.salt);if(cancelled())return false;if(hv===rec.hash){if(rec.it){const own=await pwMake(pin);if(cancelled())return false;localStorage.setItem(PWK,own);}fn();return true;}ui.err('That is not the PIN.');return false;});}
 /* Graded sheet: big score, a mark on every question; Finish only at 80%+, otherwise start over.
