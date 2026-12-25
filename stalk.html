@@ -26,6 +26,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .count{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:0 16px;height:48px;display:flex;align-items:center;font:600 19px 'Literata',Georgia,serif;font-variant-numeric:tabular-nums}
 .tries{margin-left:auto;display:flex;gap:6px;align-items:center;height:48px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--hair)}
 .tries svg{width:22px;height:22px;transition:opacity .25s,transform .25s}.tries svg.off{opacity:.22;transform:scale(.8)}
+.pts{position:fixed;right:16px;top:calc(68px + env(safe-area-inset-top));z-index:3;pointer-events:none;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:0 14px;height:40px;display:flex;align-items:center;font:600 18px 'Literata',Georgia,serif;font-variant-numeric:tabular-nums}.pts.dbl{background:#f2c14e;border-color:#f2c14e;color:#3b2a08}
 .side{position:fixed;top:72px;bottom:0;width:50%;z-index:2}.side.l{left:0}.side.r{right:0}
 .side:focus-visible{outline-offset:-10px;border-radius:24px}
 .say{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:3;transform:translate(-50%,12px);opacity:0;transition:opacity .2s,transform .2s;background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:12px 22px;font:600 24px/1.25 'Literata',Georgia,serif;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
@@ -44,7 +45,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .miss{list-style:none;margin:0 0 20px;padding:12px 0 0;border-top:1px solid var(--hair);font:600 22px/1.6 'Literata',Georgia,serif;font-variant-numeric:tabular-nums}
 .acts{display:flex;gap:12px}.go{flex:1;height:56px;border-radius:14px;background:var(--go);color:#fff;font-weight:600;font-size:19px}
 .go.alt{background:none;border:1px solid var(--hair);color:var(--t1)}
-@media (max-width:520px){.card{padding:20px 16px}.nums{gap:8px}.nums button{height:72px}.say{font-size:20px;padding:10px 16px}.bar{gap:8px;padding-left:10px;padding-right:10px}.count{font-size:17px;padding:0 12px}}
+@media (max-width:520px){.pts{right:10px}.card{padding:20px 16px}.nums{gap:8px}.nums button{height:72px}.say{font-size:20px;padding:10px 16px}.bar{gap:8px;padding-left:10px;padding-right:10px}.count{font-size:17px;padding:0 12px}}
 @media (max-height:520px){.nums{grid-template-columns:repeat(6,1fr)}.nums button{height:60px}.nums button b{font-size:26px}.sheet{padding-top:66px}.card{padding:14px 18px}.fig{font-size:48px}}
 </style>
 <script>try{if(localStorage.getItem('oakSchool.theme')==='light')document.documentElement.classList.add('day');}catch(e){}</script>
@@ -54,9 +55,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <header class="bar"><button class="sq" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="count" id="count" hidden></div><div class="tries" id="tries" role="img" hidden></div></header>
+<div class="pts" id="pts" hidden></div>
 <button class="side l" id="L" hidden></button><button class="side r" id="R" hidden></button>
 <div class="say" id="say" role="status"></div>
 <main id="sheet"></main>
-<script src="stalk.js?v=4"></script>
+<script src="stalk.js?v=5"></script>
 </body>
 </html>
