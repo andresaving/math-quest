@@ -58,7 +58,7 @@ function jump(s){if(!G||G.phase!=='wait')return;const r=row(G.at+1),val=s===r.s?
   $('say').classList.remove('on');G.phase='jump';hero.face=s;tone(300,.16,560,.08);
   G.hop={t:0,d:calm?.12:.42,x0:hero.x,y0:hero.y,x1:leafX(s),y1:rowY(G.at+1),s,ok:s===r.s,val};}
 function land(){const h=G.hop,r=row(G.at+1);hero.x=h.x1;hero.y=h.y1;
-  if(h.ok){G.at++;r.t=now;G.right++;hero.sx=1.28;hero.sy=.72;r.dip=1;tone(note((G.at-1)%12),.3,0,.13,'triangle');puff(hero.x,hero.y,6,'#a9d977');
+  if(h.ok){G.at++;r.t=now;r.droop=0;G.right++;hero.sx=1.28;hero.sy=.72;r.dip=1;tone(note((G.at-1)%12),.3,0,.13,'triangle');puff(hero.x,hero.y,6,'#a9d977');
     if(G.at===TOP){G.crown=now;[0,4,7,12].forEach((k,i)=>setTimeout(()=>tone(523*Math.pow(2,k/12),.4,0,.12,'triangle'),i*110));for(let i=0;i<4;i++)puff(hero.x+R(-80,80),hero.y-R(20,140),9,['#f2c14e','#ff8f73','#fff3d0','#a9d977'][i],1);
       save();tell(`You climbed all the ${G.n}s! Keep going above the clouds.`,3600);talk(`You climbed all the ${G.n}s!`);}
     else if(G.at===G.bestWas+1&&G.bestWas>=3)tell('New best climb!',1500);
@@ -82,7 +82,7 @@ function menu(){G=null;hud();cam=0;hero={x:0,y:0,sx:1,sy:1,face:1,rot:0,air:0};$
 
 /* ---------- drawing ---------- */
 const cv=$('c'),x=cv.getContext('2d');
-function size(){DPR=Math.min(2,devicePixelRatio||1);const oW=W;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;if(G&&oW){hero.y=rowY(G.at);hero.x=G.at?leafX(row(G.at).s):0;cam=hero.y;if(G.phase==='jump'){G.phase='wait';G.since=now;}}}
+function size(){DPR=Math.min(2,devicePixelRatio||1);const oW=W;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;if(G&&oW){hero.y=rowY(G.at);hero.x=G.at?leafX(row(G.at).s):0;cam=hero.y;hero.air=0;hero.rot=0;if(G.phase==='jump'){G.phase='wait';G.since=now;}else if(G.phase==='fall'){const f=G.fall;f.x0=f.x1=hero.x;f.y0=f.y1=hero.y;}}}
 addEventListener('resize',size);
 /* sky colors at the ground, the clouds, and the stars: [top, bottom] */
 const SKY=day?[['#7fbfe3','#d5eef2'],['#5fa6dc','#bfe2f2'],['#33508f','#8fb4dd'],['#1a2450','#3f5a94']]:[['#1b2c4d','#3b5870'],['#17244a','#34507a'],['#101838','#2a3a6b'],['#0a0f26','#1c2450']];
@@ -155,6 +155,6 @@ addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowLeft')jump(-1
 $('back').onclick=()=>{if(G&&G.phase!=='over'){save();record();menu();}else location.href='math.html?kid='+kid;};
 addEventListener('pagehide',()=>{if(G&&G.phase!=='over'){save();record();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.at)save();});
-window.STALK={decoy,state:()=>G&&{n:G.n,at:G.at,slips:G.slips,phase:G.phase,row:row(G.at+1)}};
+window.STALK={decoy,state:()=>G&&{n:G.n,at:G.at,hero:{...hero},here:row(G.at),spot:G.at?leafX(row(G.at).s):0,slips:G.slips,phase:G.phase,row:row(G.at+1)}};
 size();menu();requestAnimationFrame(frame);
 })();

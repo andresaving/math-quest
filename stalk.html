@@ -17,7 +17,7 @@ html.day{--card:#fff;--t1:#1e2320;--t2:#535d57;--hair:rgba(30,35,32,.18);--go:#2
 html,body{margin:0;height:100%;overflow:hidden;background:#131d38;color:var(--t1);font:400 17px/1.4 'Figtree',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 html.day body{background:#9fd0ea}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:focus-visible{outline:3px solid #fff;outline-offset:3px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}html.day .card :focus-visible{outline-color:#17381f}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .bar{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 0;pointer-events:none}
 .bar>*{pointer-events:auto}
@@ -57,6 +57,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <button class="side l" id="L" hidden></button><button class="side r" id="R" hidden></button>
 <div class="say" id="say" role="status"></div>
 <main id="sheet"></main>
-<script src="stalk.js?v=1"></script>
+<script src="stalk.js?v=2"></script>
 </body>
 </html>
