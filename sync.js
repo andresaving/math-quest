@@ -12,7 +12,7 @@ function canon(x){return x===undefined?'u':Array.isArray(x)?'['+x.map(canon).joi
 const isHome=()=>!!document.querySelector('script[src*="school.js"]');
 
 /* ---------- this device's progress, one bundle per child ---------- */
-const SOLO={train:k=>'trainCamp.v1.'+k,phonics:k=>'oakPhonics:'+k,sprout:k=>'oakSprout:'+k,diag:k=>'oakSciDiag:'+k};
+const SOLO={train:k=>'trainCamp.v1.'+k,phonics:k=>'oakPhonics:'+k,sprout:k=>'oakSprout:'+k,diag:k=>'oakSciDiag:'+k,stalk:k=>'oakStalk:'+k};
 const MKID=['lessons','lpos','game'],MLOCAL=['kid','device','mute','tries',...MKID];
 function pack(u){const oak=rd('oakSchool.v1',{}),cfg=rd('oakSchool.cfg',{}),m=rd('cadyMathMap.v1',null),o={};
   if(u==='family'){['verse','grove'].forEach(k=>{if(cfg[k])o[k]=cfg[k];});if(m){o.math={};Object.keys(m).forEach(k=>{if(!MLOCAL.includes(k))o.math[k]=m[k];});}return o;}
@@ -35,7 +35,7 @@ function unpack(u,d){const cfg=rd('oakSchool.cfg',{}),m=rd('cadyMathMap.v1',{});
   wr('cadyMathMap.v1',m);}
 const has=o=>o&&Object.keys(o).length>0;
 /* real work, not the blanks a page writes just by opening */
-function worked(d){const o=d.oak||{},m=d.math||{};return !!(o.acorns||has(o.days)||has(m.lessons)||has(m.lpos)||has((d.piano||{}).done)||has((d.train||{}).missions)||((d.phonics||{}).log||[]).length||((d.sprout||{}).log||[]).length||d.diag);}
+function worked(d){const o=d.oak||{},m=d.math||{};return !!(o.acorns||has(o.days)||has(m.lessons)||has(m.lpos)||has((d.piano||{}).done)||has((d.train||{}).missions)||((d.phonics||{}).log||[]).length||((d.sprout||{}).log||[]).length||has((d.stalk||{}).best)||d.diag);}
 const real=(u,d)=>u==='family'?!!(d.math&&(has(d.math.results)||has(d.math.lessonsOld)))||!!d.grove:worked(d);
 
 /* ---------- combining two devices' work (base = what both started from) ---------- */
@@ -67,7 +67,7 @@ const st=u=>rd(P+'u.'+u,{rev:0,base:{}}),setSt=(u,s)=>wr(P+'u.'+u,s);
 const dirty=u=>{const s=st(u);if(s.sent)return true;const d=pack(u);return !eq(d,s.base)&&(s.rev>0||real(u,d));};
 /* Any kind of progress that vanished here (storage cleared) though this device had it: put it back, never send the blank up.
    A new edition of the math course does empty its lessons on purpose. */
-const PART={oak:d=>has(d.days)||!!d.acorns,math:d=>has(d.lessons)||has(d.lpos),piano:d=>has(d.done),train:d=>has(d.missions),phonics:d=>(d.log||[]).length>0,sprout:d=>(d.log||[]).length>0,diag:d=>!!d};
+const PART={oak:d=>has(d.days)||!!d.acorns,math:d=>has(d.lessons)||has(d.lpos),piano:d=>has(d.done),train:d=>has(d.missions),phonics:d=>(d.log||[]).length>0,sprout:d=>(d.log||[]).length>0,diag:d=>!!d,stalk:d=>has(d.best)};
 const last=s=>s.sent?s.sent.data:s.base;   // the newest copy this device is known to have had
 const lost=u=>{const s=st(u);if(!s.rev&&!s.sent)return[];const m=pack(u),b=last(s);
   // Cady's check-ups are only gone by accident if this device's math id is gone too ("Erase all" keeps it)
@@ -110,7 +110,7 @@ async function sync(canTake,ms){
 
 /* ---------- when to save and load ---------- */
 let timer=0;const later=ms=>{if(!on())return;clearTimeout(timer);timer=setTimeout(run,ms);};
-const WATCH=/^(oakSchool\.(v1|cfg)|cadyMathMap\.v1|pp1|trainCamp\.v1\.|oakPhonics:|oakSprout:|oakSciDiag:)/;
+const WATCH=/^(oakSchool\.(v1|cfg)|cadyMathMap\.v1|pp1|trainCamp\.v1\.|oakPhonics:|oakSprout:|oakSciDiag:|oakStalk:)/;
 Storage.prototype.setItem=function(k,v){rawSet.call(this,k,v);if(this===LS&&WATCH.test(k))later(2500);};
 const atHome=()=>isHome()&&!!document.querySelector('#app .hero-scene,#app .kid')&&![...document.querySelectorAll('[role=dialog]')].some(e=>e.getClientRects().length);
 async function run(){if(!on())return;const c=await sync(atHome);if(c)location.reload();}

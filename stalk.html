@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#131d38">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Beanstalk · Math Quest</title>
+<meta name="description" content="Beanstalk: climb by jumping to the leaf with the next multiple, part of Math Quest.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--card:#1c2420;--t1:#eef1ec;--t2:#b6c0b9;--hair:rgba(255,255,255,.16);--go:#33724e;--sun:#f2c14e;color-scheme:dark}
+html.day{--card:#fff;--t1:#1e2320;--t2:#535d57;--hair:rgba(30,35,32,.18);--go:#2e6b47;--sun:#d99a1c;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#131d38;color:var(--t1);font:400 17px/1.4 'Figtree',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+html.day body{background:#9fd0ea}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 0;pointer-events:none}
+.bar>*{pointer-events:auto}
+.sq{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--card);border:1px solid var(--hair);color:var(--t1)}
+.sq svg{width:22px;height:22px}
+.count{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:0 16px;height:48px;display:flex;align-items:center;font:600 19px 'Literata',Georgia,serif;font-variant-numeric:tabular-nums}
+.tries{margin-left:auto;display:flex;gap:6px;align-items:center;height:48px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--hair)}
+.tries svg{width:22px;height:22px;transition:opacity .25s,transform .25s}.tries svg.off{opacity:.22;transform:scale(.8)}
+.side{position:fixed;top:72px;bottom:0;width:50%;z-index:2}.side.l{left:0}.side.r{right:0}
+.side:focus-visible{outline-offset:-10px;border-radius:24px}
+.say{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:3;transform:translate(-50%,12px);opacity:0;transition:opacity .2s,transform .2s;background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:12px 22px;font:600 24px/1.25 'Literata',Georgia,serif;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
+.say.on{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:76px 16px 20px;overflow:auto}
+.card{width:min(560px,100%);background:var(--card);border:1px solid var(--hair);border-radius:20px;padding:24px;text-align:center}
+.card h1{font:600 32px/1.15 'Literata',Georgia,serif;margin:0 0 4px}
+.card p{margin:0 0 20px;color:var(--t2);font-size:18px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.nums button{height:84px;border-radius:14px;border:1px solid var(--hair);background:rgba(127,140,132,.10);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.nums button b{font:600 32px/1 'Literata',Georgia,serif;font-variant-numeric:tabular-nums}
+.nums button span{font-size:14px;color:var(--t2);font-variant-numeric:tabular-nums}
+.nums button.top{border-color:var(--sun)}.nums button.top span{color:var(--sun);font-weight:600}html.day .nums button.top span{color:#8a5d00}
+.nums button:active,.go:active,.sq:active{transform:scale(.97)}
+.fig{font:600 72px/1 'Literata',Georgia,serif;font-variant-numeric:tabular-nums;margin:8px 0 6px}
+.miss{list-style:none;margin:0 0 20px;padding:12px 0 0;border-top:1px solid var(--hair);font:600 22px/1.6 'Literata',Georgia,serif;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:12px}.go{flex:1;height:56px;border-radius:14px;background:var(--go);color:#fff;font-weight:600;font-size:19px}
+.go.alt{background:none;border:1px solid var(--hair);color:var(--t1)}
+@media (max-width:520px){.card{padding:20px 16px}.nums{gap:8px}.nums button{height:72px}.say{font-size:20px;padding:10px 16px}.bar{gap:8px;padding-left:10px;padding-right:10px}.count{font-size:17px;padding:0 12px}}
+@media (max-height:520px){.nums{grid-template-columns:repeat(6,1fr)}.nums button{height:60px}.nums button b{font-size:26px}.sheet{padding-top:66px}.card{padding:14px 18px}.fig{font-size:48px}}
+</style>
+<script>try{if(localStorage.getItem('oakSchool.theme')==='light')document.documentElement.classList.add('day');}catch(e){}</script>
+<script src="sync.js?v=3"></script><script src="widget.js?v=2"></script>
+<script src="voice.js?v=4"></script>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header class="bar"><button class="sq" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="count" id="count" hidden></div><div class="tries" id="tries" role="img" hidden></div></header>
+<button class="side l" id="L" hidden></button><button class="side r" id="R" hidden></button>
+<div class="say" id="say" role="status"></div>
+<main id="sheet"></main>
+<script src="stalk.js?v=1"></script>
+</body>
+</html>
