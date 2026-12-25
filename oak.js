@@ -100,7 +100,10 @@ function nextRound(k){const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk];if(!D||!
   K.days[dk+'~1']=D;K.days[dk]={_round:2,_seen:0};save(s);return true;}
 /* acorn shop: spending never touches K.acorns (lifetime, drives the tree) */
 const back=K=>(K.bought||[]).reduce((n,b)=>n+(b.back&&!b.used?+b.cost||0:0),0);  // app time a parent said no to: worked out from the receipt, so it can never be paid back twice
-function balance(K){const n=(K.acorns||0)+(K.got||0)-(K.spent||0)+back(K);return K.fines?n:Math.max(0,n);}  // only a parent's fine can take it below zero
+/* Presents from Professor Hoot to every child (Andres, Christmas 2026). Worked out here, never written into a child's record, so
+   it can't be paid twice when devices sync. Like any gift it can be spent, and leaves the tree and the Family Grove alone. */
+const PRESENTS=[{id:'christmas-2026',n:100}],presents=PRESENTS.reduce((n,p)=>n+p.n,0);
+function balance(K){const n=(K.acorns||0)+(K.got||0)-(K.spent||0)+back(K)+presents;return K.fines?n:Math.max(0,n);}  // only a parent's fine can take it below zero
   // got = gifts received (spendable, not tree)
 function gift(from,to,n){n=Math.floor(+n||0);const s=load(),A=kidOf(s,from),B=kidOf(s,to);if(n<1||from===to||balance(A)<n)return false;
   A.spent=(A.spent||0)+n;B.got=(B.got||0)+n;const t={at:Date.now(),day:day(),from,to,n};(A.gifts=A.gifts||[]).push(t);(B.gifts=B.gifts||[]).push(t);save(s);return true;}
