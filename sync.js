@@ -143,10 +143,12 @@ function card(){const {h}=window.SCHOOL_APP,box=h('div',{class:'card',id:'syncca
   const btn=(t,f,c)=>h('button',{class:c||'big gold',style:'margin-top:12px',on:{click:f}},t),p=t=>h('p',{class:'hint'},t);
   const show=(...x)=>{box.textContent='';box.append(h('h3',{},'Progress on every device'),...x.filter(Boolean));};
   const main=()=>{if(!URL_)return show(p('Not set up yet.'));
-    if(!on()){const i=h('input',{placeholder:'XXXX-XXXX-XXXX',autocapitalize:'characters',autocomplete:'off',spellcheck:'false'});
-      return show(p('Type the family code once. After that, this device always picks up where each child left off.'),h('label',{class:'fld'},h('span',{},'Family code'),i),btn('Connect',()=>connect(i.value)));}
+    if(!on()){const note=h('p',{class:'hint',role:'status'}),i=h('input',{placeholder:'XXXX-XXXX-XXXX',autocapitalize:'characters',autocomplete:'off',spellcheck:'false'});
+      return show(p('Copy the family code from a connected device, or type it once. After that, this device always picks up where each child left off.'),h('label',{class:'fld'},h('span',{},'Family code'),i),btn('Paste and connect',async()=>{let t='';try{t=await navigator.clipboard.readText();}catch(e){note.textContent='This device did not allow the paste. Tap again and choose Paste, or press and hold in the box above.';return;}
+        if(t.replace(/[^A-Za-z0-9]/g,'').length===12)connect(t);else{note.textContent='No code to paste. On a connected device, open For Mom & Dad and tap Copy the family code first.';}}),btn('Connect with the typed code',()=>connect(i.value),'big ghost'),note);}
     const s=rd(P+'status',{});show(p(s.at?'Connected. Last saved to the family Sheet: '+new Date(s.at).toLocaleString():'Connected.'),!s.ok&&s.why?p(s.why==='code'?'The family code was refused. Disconnect, then type it again.':'The last try did not go through. It keeps trying by itself.'):null,
       btn('Save and check now',async()=>{show(p('Checking…'));const c=await sync(()=>true);if(c)location.reload();else main();}),
+      btn('Copy the family code',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(LS.getItem(P+'code'));b.textContent='Copied. Now paste it in the new app';}catch(x){b.textContent='Could not copy. Tap to try again';}},'big ghost'),
       btn('Disconnect this device',()=>{if(confirm('Stop saving this device\'s progress online? Nothing is erased.')){[...UNITS.map(u=>'u.'+u),'code','status','me','dev'].forEach(k=>LS.removeItem(P+k));waiting={};main();}},'big ghost'));};
   async function connect(c){c=c.toUpperCase().replace(/[^A-Z0-9]/g,'');show(p('Checking the code…'));let j;
     try{j=await call({have:{},put:{}},25000,c);}catch(e){show(p(e.message==='code'?'That is not the family code.':'Could not reach the family Sheet. Check the Wi-Fi and try again.'),btn('Try again',main));return;}
