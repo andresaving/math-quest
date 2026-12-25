@@ -9,7 +9,8 @@ const NAMES={cady:'Cady',ada:'Ada',soren:'Soren',agatha:'Agatha'};
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}};
 const kid=(()=>{const q=new URLSearchParams(location.search).get('kid'),m=rd('cadyMathMap.v1',{}).kid;return NAMES[q]?q:NAMES[m]?m:'cady';})();
 const KEY='oakStalk:'+kid,TRIES=3,TOP=12,YOUNG=kid==='soren'||kid==='agatha',DROP=YOUNG?2:3,day=document.documentElement.classList.contains('day'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const TABLES=YOUNG?[2,5,10,3]:[2,3,4,5,6,7,8,9,10,11,12];
+/* Ada's answer log, Dec 25: lessons at place value and two-digit adding, 2 of 10 on times tables. So no dividing and no big tables until her lessons get there. */
+const ADA=kid==='ada',TABLES=YOUNG||ADA?[2,5,10,3]:[2,3,4,5,6,7,8,9,10,11,12];
 const best=()=>rd(KEY,{}).best||{};
 {const s=rd(KEY,{});if(!s.seen){s.seen=1;try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}}   // she found it: the red badges on Math and Beanstalk go away
 const mute=()=>!!rd('cadyMathMap.v1',{}).mute;
@@ -34,9 +35,10 @@ function decoy(n,at,last){const right=n*(at+1),here=n*at,c=[right-1,right+1,righ
   const ok=[...new Set(c)].filter(x=>x>here&&x>0&&x%n&&x!==last);
   if(n%2===0&&n>2&&Math.random()<.6){const even=ok.filter(x=>x%2===0);if(even.length)return even[R(0,even.length-1)];}
   return ok[R(0,ok.length-1)];}
-/* A number to work out: "36−1", "31+4" or "70÷2". Both leaves of a pair get one, so she has to do both sums or know her table cold. */
-function hide(v,i){const k=Math.min(v-1,YOUNG?1:R(1,i>9?9:4)),q=Math.random();if(!YOUNG&&i>=8&&v<=100&&q<.25)return`${v*2}÷2`;return q<.7?`${v+k}−${k}`:`${v-k}+${k}`;}
-const trick=i=>i<4?0:YOUNG?.3:Math.min(.75,.25+.03*i),spoken=t=>String(t).replace('−',' minus ').replace('+',' plus ').replace('÷',' divided by ');
+/* A number to work out: "36−1", "31+4" or, for Cady, half of a number up to 100. Ada gets 1 or 2 more or less, or 10 more or less. Both leaves of a pair get one, so she has to do both sums or know her table cold. */
+function hide(v,i){if(ADA){const k=v>20&&Math.random()<.35?10:R(1,2);return v>k&&Math.random()<.5?`${v-k}+${k}`:`${v+k}−${k}`;}
+  const k=Math.min(v-1,YOUNG?1:R(1,i>9?9:4)),q=Math.random();if(!YOUNG&&i>=8&&v<=50&&q<.25)return`${v*2}÷2`;return q<.7?`${v+k}−${k}`:`${v-k}+${k}`;}
+const trick=i=>i<(ADA?6:4)?0:YOUNG||ADA?.3:Math.min(.75,.25+.03*i),spoken=t=>String(t).replace('−',' minus ').replace('+',' plus ').replace('÷',' divided by ');
 let sideRun=0,lastSide=0;
 function pickSide(){let s=Math.random()<.5?-1:1;if(s===lastSide&&sideRun>=2)s=-s;sideRun=s===lastSide?sideRun+1:1;lastSide=s;return s;}
 
@@ -77,7 +79,7 @@ function land(){const h=G.hop,r=row(G.at+1);hero.x=h.x1;hero.y=h.y1;
 /* ---------- the monster ---------- */
 /* G.m is how high his head is, in leaves. Speed in leaves a second: quicker with every leaf, and quicker on the tables that are easy to count.
    He is never far below, so a fast start doesn't buy a rest, and never closes in while she is falling or reading. */
-const WAKE=2,EASY={2:1.3,5:1.3,10:1.4,11:1.3,3:1.1,4:1},PACE=YOUNG?.5:kid==='ada'?.85:1;
+const WAKE=2,EASY={2:1.3,5:1.3,10:1.4,11:1.3,3:1.1,4:1},PACE=YOUNG?.5:ADA?.55:1;
 const speed=(at,n)=>PACE*(EASY[n]||.8)*(.2+.02*at),far=at=>Math.max(1.2,2.1-.03*at);
 const lag=()=>G&&G.m!=null?G.at-G.m:9;
 const growl=()=>{tone(95,.5,48,.12,'sawtooth');tone(70,.6,40,.1,'square');};
