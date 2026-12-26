@@ -419,7 +419,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 .mq .intro-top .back-btn svg{width:24px;height:24px}
 @media(min-width:700px){.mq .wrap.math-intro{padding-left:24px;padding-right:24px}.mq .intro-top h1{font-size:26px}}
 </style>
-<script src="sync.js?v=4"></script><script src="widget.js?v=2"></script>
+<script src="sync.js?v=5"></script><script src="widget.js?v=2"></script>
 <script src="voice.js?v=4"></script>
 <link rel="stylesheet" href="motion.css?v=3">
 <script src="motion.js?v=6"></script>
@@ -1295,8 +1295,9 @@ function showPre(){const s=L.sc[L.i],l=L.l,r=L.reveal=L.reveal||0;let h='',acts=
     if(!L.g.cele){L.g.cele=1;savePos();sfx.fanfare();confetti(220);}}
   window.scrollTo(0,0);}
 // red badge on Beanstalk until she has opened it once; the Math tile on the home page has the matching one
-const newGame=k=>{try{const s=JSON.parse(localStorage.getItem('oakStalk:'+k))||{};return !s.seen&&!Object.keys(s.best||{}).length;}catch(e){return false;}};
-const newDot=k=>newGame(k)?'<span class="newdot">1<span class="sr-only"> new game</span></span>':'';
+const unseen=(p,k)=>{try{const s=JSON.parse(localStorage.getItem(p+k))||{};return !s.seen&&!Object.keys(s.best||{}).length;}catch(e){return false;}};
+const newGame=k=>unseen('oakStalk:',k),newHeist=k=>k==='cady'&&unseen('oakHeist:',k);
+const newDot=(k,f=newGame)=>f(k)?'<span class="newdot">1<span class="sr-only"> new game</span></span>':'';
 function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
   app.innerHTML=`<header class="top"><a class="back-btn" href="./?kid=${encodeURIComponent(S.kid||'')}" aria-label="Back to school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><h1 class="brand"><img src="art/sub_math.svg" alt="" width="32" height="32"><span>Math <i>Quest</i></span></h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
    <div class="phome"><div class="pav big">${AV[k]||'⭐'}</div>
@@ -1340,6 +1341,7 @@ function home(){
    ${k==='ada'?`<button class="part car small" id="blockHouses"><div class="num">${svgA('<path d="M6 30 18 18 30 30z" fill="#e09a00"/><rect x="8" y="30" width="20" height="26" fill="#fff3d6" stroke="#e09a00" stroke-width="3"/><path d="M34 30 46 18 58 30z" fill="#2f6fb3"/><rect x="36" y="30" width="20" height="26" fill="#e3effb" stroke="#2f6fb3" stroke-width="3"/><ellipse cx="46" cy="44" rx="5" ry="7" fill="none" stroke="#ffb72b" stroke-width="3"/><rect x="11" y="46" width="14" height="4" fill="#ffc54d"/><rect x="11" y="40" width="14" height="4" fill="#ffc54d"/>')}</div><div><h3>Block Houses</h3><p>Drag the blocks home. Zero saves the seat.</p></div><div class="go">Go →</div></button>`:''}
    <button class="part car small" id="trainCamp"><div class="num">${svgA('<path d="M32 12 5 56h54z" fill="#ffb72b"/><path d="M32 12 19 56h26z" fill="#ff6b4a"/><path d="M32 32 25 56h14z" fill="#14204a"/><path d="M32 4v10" stroke="#14204a" stroke-width="3" stroke-linecap="round"/><path d="M33 4l11 4-11 4z" fill="#2e8b57"/>')}</div><div><h3>Training Camp</h3><p>Short games for your tricky spots.</p></div><div class="go">Go →</div></button>
    <button class="part car small" id="beanstalk"><div class="num">${svgA('<path d="M33 62C27 48 39 40 32 26 28 17 34 9 32 2" fill="none" stroke="#3f7a45" stroke-width="5" stroke-linecap="round"/><path d="M31 47C19 50 8 45 4 35c12-4 23 0 27 12z" fill="#86c766"/><path d="M33 29c12 3 23-2 27-12-12-4-23 0-27 12z" fill="#5a9d58"/><circle cx="17" cy="24" r="7" fill="#d79a4e"/><path d="M9 22c0-5 4-7 8-7s8 2 8 7z" fill="#8a5a2c"/><path d="M17 15v-4" stroke="#8a5a2c" stroke-width="2.5" stroke-linecap="round"/>')}</div><div><h3>Beanstalk</h3><p>Jump leaf to leaf on the multiples.</p></div><div class="go">Go →</div>${newDot(k)}</button>
+   ${k==='cady'?`<button class="part car small" id="acornHeist"><div class="num">${svgA('<path d="M19 12h26v6H19z" fill="#b5534a"/><path d="M18 20h28c5 2 6 6 6 10v22c0 5-3 8-8 8H20c-5 0-8-3-8-8V30c0-4 1-8 6-10z" fill="#cfe3ea"/><path d="M12 38h40v14c0 5-3 8-8 8H20c-5 0-8-3-8-8z" fill="#c98a3f"/><path d="M12 38h40M12 49h40M12 28h18" stroke="#7a4d24" stroke-width="2.5"/>')}</div><div><h3>Acorn Heist</h3><p>Fill each jar with fractions. Don’t wake the raccoon.</p></div><div class="go">Go →</div>${newDot(k,newHeist)}</button>`:''}
    ${ds.length?`<details class="all"><summary>All my lessons</summary><div class="rows">${list}</div></details>`:''}
    ${map}
    <div class="actions noprint"><button class="link" id="switch">Not ${nm}? Switch</button><button class="link" id="mute">${S.mute?'🔇 Sound off':'🔊 Sound on'}</button></div>`;
@@ -1348,6 +1350,7 @@ function home(){
   const cd=$('#carDrill');if(cd)cd.onclick=()=>{location.href='car.html?kid='+k;};
   const tc=$('#trainCamp');if(tc)tc.onclick=()=>{location.href='train.html?kid='+k;};
   $('#beanstalk').onclick=()=>{location.href='stalk.html?kid='+k;};
+  const ah=$('#acornHeist');if(ah)ah.onclick=()=>{location.href='heist.html?kid='+k;};
   const bh=$('#blockHouses');if(bh)bh.onclick=()=>{location.href='blocks.html?kid='+k;};
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>startLesson(k,+b.dataset.day));
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{const p=PARTS[+b.dataset.part-1];startRun({title:`Part ${p.n}: ${p.title}`,ids:p.ids,stopRule:true});});
