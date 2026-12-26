@@ -51,6 +51,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .tries svg.off{opacity:.45;filter:grayscale(1)}
 @media (min-width:521px){.say br{display:none}}
 @media (orientation:portrait) and (min-width:521px){.say{top:calc(116px + env(safe-area-inset-top));max-width:calc(100% - 48px)}}
+.miss .cap{font:500 16px/1.4 Figtree,system-ui,sans-serif;color:var(--t2)}
 </style>
 <script>try{if(localStorage.getItem('oakSchool.theme')==='light')document.documentElement.classList.add('day');}catch(e){}</script>
 <script src="sync.js?v=5"></script><script src="widget.js?v=2"></script>
@@ -62,6 +63,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="bags"></div>
 <div class="say" id="say" role="status"></div>
 <main id="sheet"></main>
-<script src="heist.js?v=1"></script>
+<script src="heist.js?v=2"></script>
 </body>
 </html>

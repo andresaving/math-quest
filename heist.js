@@ -56,7 +56,7 @@ function start(){G={job:0,haul:[],peak:0,pts:0,slips:0,took:0,right:0,missed:[],
 function next(){J=make(G.job);setup();}
 /* the same jar again after a spill, or a new one */
 function setup(){G.loot=null;J.fill=J.show=J.have;J.left=J.max=burn(J);J.x=0;J.lid=0;J.bags.forEach(b=>{b.in=false;b.t=0;});G.phase='in';G.wakeTo=0;G.inT=0;hud();place();
-  const new_=J.to<J.d?'string':'l'+J.lv,say={l1:'Fill the jar to the top. Don’t spill!',l2:'This jar takes two pouches',l3:'Some pouches use another name for the same amount',l4:'Two pouches, and one has another name',l5:'No more lines on the jar. Trust the numbers',string:'Stop at the red string'}[new_];
+  const new_=J.to<J.d&&!G.told.string?'string':'l'+J.lv,say={l1:'Tap a pouch to pour. Fill the jar to the top!',l2:'This jar takes two pouches',l3:'Some pouches use another name for the same amount',l4:'Two pouches, and one has another name',l5:'No more lines on the jar. Trust the numbers',string:'Stop at the red string'}[new_];
   let ms=450;if(!G.told[new_]){G.told[new_]=1;tell(say,2600);ms=1500;}else if(J.gold)tell('A gold jar! Double points',1700);
   const j=J;later(ms,()=>{if(J===j&&G.phase==='in'){G.phase='wait';place();}});}
 function hud(){const on=!!G&&G.phase!=='over';['count','tries','pts'].forEach(i=>$(i).hidden=!on);if(!on)return;
@@ -76,14 +76,14 @@ function poured(){const b=J.bags[J.pour.i],was=J.fill;J.pour=null;J.fill+=b.v;fo
   G.phase='wait';place();if(!G.told.back){G.told.back=1;tell('Not full yet. Tap a pouch again to take it back',2600);}}
 function full(){G.phase='win';G.right++;const used=J.bags.filter(b=>b.in).length,p=(10*used+(J.lv>=3?10:0)+(J.blind?10:0))*(J.gold?2:1);G.pts+=p;G.job++;G.haul.push(J.gold?2:1);G.peak=Math.max(G.peak,G.haul.length);
   [0,4,7].forEach((k,i)=>setTimeout(()=>tone(392*Math.pow(2,k/12),.28,0,.1,'triangle'),i*90));J.winT=0;const L=lay();puff(L.jx,L.jt,12,'#f2c14e',1);hud();place();save();
-  if(G.job===ALL&&!G.crown){G.crown=1;tell('You cleaned out the den! Now for his secret stash',2600);}else tell(`+${p}`,800);
-  later(G.job===ALL?2700:1050,next);}
+  if(G.job===ALL&&!G.crown){G.crown=1;tell('You cleaned out the den! Now for his secret stash',2600);}else tell(`${[...(J.have?[fr(J.have,J.d)]:[]),...J.bags.filter(b=>b.in).map(b=>fr(b.n,b.d))].join(' + ')} = ${J.to<J.d?fr(J.to,J.d):'1 full jar'}`,1500);
+  later(G.job===ALL?2700:1600,next);}
 const plain=b=>b.d===J.d?'':`${fr(b.n,b.d)} is ${fr(b.v,J.d)}. <br>`;
 function wake(){G.slips++;G.took+=G.haul.length?1:0;G.wakeTo=1;tone(110,.5,55,.12,'sawtooth');tone(82,.6,46,.09,'square');if(G.haul.length){const p=spot(lay(),G.haul.length-1);G.loot={t:-.5,x:p.x,y:p.y,w:p.w,g:G.haul.pop()===2};later(520,()=>tone(240,.2,120,.08,'square'));}hud();place();}
 function settle(again){later(again?4200:4600,()=>{hush();if(G.slips>=TRIES){over();return;}if(again)setup();else next();});}
-function spill(b,was){G.phase='spill';const end=J.to<J.d?'past the string':'more than full';
+function spill(b,was){G.phase='spill';const end=J.to<J.d?`. Stop at ${fr(J.to,J.d)}`:', more than full';
   G.missed.push({q:`${was}/${J.d} + ${b.n}/${b.d}`,to:`${J.to}/${J.d}`,got:`${J.fill}/${J.d}`,a:J.ans,j:J});const L=lay();for(let i=0;i<(calm||J.fill<=J.d?0:16);i++)parts.push({x:L.jx+R(-20,20),y:L.jt,vx:R(-190,190),vy:-R(80,300),r:R(6,9),c:'acorn',t:0,d:1.3});
-  tell(`${plain(b)}${was?`${fr(was,J.d)} + ${fr(b.v,J.d)} = `:''}${fr(J.fill,J.d)}, ${end}`,0);wake();settle(true);}
+  tell(`${plain(b)}${was?`${fr(was,J.d)} + ${fr(b.v,J.d)} = `:''}${fr(J.fill,J.d)}${end}`,0);wake();settle(true);}
 function late(){G.phase='spill';G.missed.push({q:`${J.have}/${J.d}`,to:`${J.to}/${J.d}`,got:'too slow',a:J.ans,j:J});
   tell(`His candle went out! ${list(J.ans.map(a=>fr(a.n,a.d)))} would fill it.`,0);wake();settle(false);}
 function save(){const s=rd(KEY,{}),b=s.best=s.best||{},p=s.pts=s.pts||{};if(G.peak>(b.jars||0)||G.pts>(p.all||0)){b.jars=Math.max(G.peak,b.jars||0);p.all=Math.max(G.pts,p.all||0);s.v=1;try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}}
@@ -91,7 +91,7 @@ function record(){if(!G||G.logged||!(G.job||G.slips))return;G.logged=true;log({a
 const acts=(a,b)=>`<div class="acts">${a}${b}</div>`;
 function over(){if(!G)return;save();record();G.phase='over';hud();place();hush();$('say').textContent='';const n=G.haul.length,s=$('sheet');s.className='sheet low';
   const seen=new Set(),miss=G.missed.filter(m=>!seen.has(m.j)&&seen.add(m.j)).map(m=>`<li>${m.j.have?fr(m.j.have,m.j.d)+' + ':''}${m.a.map(a=>fr(a.n,a.d)).join(' + ')} = ${m.j.to<m.j.d?fr(m.j.to,m.j.d):'1 full jar'}</li>`).join('');
-  s.innerHTML=`<div class="card"><h1>${G.pts>G.mostWas&&G.mostWas?'Your best heist yet':G.job>=ALL?'You cleaned out the den':'He’s wide awake!'}</h1><div class="fig">${n}</div><p>${n===1?'jar':'jars'} carried home${G.took?`, ${G.took} taken back`:''}, ${G.pts.toLocaleString('en-US')} points${G.mostWas&&G.pts<=G.mostWas?`. Your best is ${G.mostWas.toLocaleString('en-US')}`:''}</p><ul class="miss" aria-label="Jars to remember">${miss}</ul>${acts('<button class="go alt" id="other">Done</button>','<button class="go" id="again">Sneak back in</button>')}</div>`;
+  s.innerHTML=`<div class="card"><h1>${G.pts>G.mostWas&&G.mostWas?'Your best heist yet':G.job>=ALL?'You cleaned out the den':'He’s wide awake!'}</h1><div class="fig">${n}</div><p>${n===1?'jar':'jars'} carried home${G.took?`, ${G.took} taken back`:''}, ${G.pts.toLocaleString('en-US')} points${G.mostWas&&G.pts<=G.mostWas?`. Your best is ${G.mostWas.toLocaleString('en-US')}`:''}</p>${miss?`<ul class="miss" aria-label="These would have worked"><li class="cap">These would have worked</li>${miss}</ul>`:''}${acts('<button class="go alt" id="other">Done</button>','<button class="go" id="again">Sneak back in</button>')}</div>`;
   $('again').onclick=start;$('other').onclick=leave;if(keys)$('again').focus({preventScroll:true});}
 const leave=()=>{location.href='math.html?kid='+kid;};
 function menu(){G=null;J=null;hud();place();hush();const s=$('sheet'),m=most();s.className='sheet low';
@@ -101,11 +101,12 @@ function menu(){G=null;J=null;hud();place();hush();const s=$('sheet'),m=most();s
 function lay(){const fl=H*.665,jh=Math.min(H*.38,W*.44),jw=jh*.6,jx=W*.4,n=J?J.bags.length:4,gap=Math.min(18,W*.02),bw=Math.min((W-24-gap*(n-1))/n,H*.235,176),bh=Math.min(bw*1.12,H*.27),x0=W/2-(bw*n+gap*(n-1))/2,by=Math.min(H-bh-14,H*.735);
   return{fl,jh,jw,jx,jb:fl+6,jt:fl+6-jh,bw,bh,by,bx:i=>x0+i*(bw+gap),rx:W*.8,rs:Math.min(H*.42,W*.4)/200,cx:W*.6,sx:W*.4-jw*.5-Math.min(H*.1,W*.1),ss:Math.min(H*.2,W*.2)/92,sh:{x:W*.045,y:H*.33,w:Math.min(W*.24,W*.4-jw*.62-W*.045)}};}
 function place(){const e=$('bags');if(!G||!J||G.phase==='over'){e.textContent='';return;}const L=lay();
-  if(e.children.length!==J.bags.length)e.innerHTML=J.bags.map((_,i)=>`<button class="bag" data-i="${i}"></button>`).join('');
+  if(e.children.length!==J.bags.length){const had=e.contains(document.activeElement);e.innerHTML=J.bags.map((_,i)=>`<button class="bag" data-i="${i}"></button>`).join('');if(had&&keys)e.firstElementChild.focus({preventScroll:true});}
   [...e.children].forEach((b,i)=>{const g=J.bags[i];b.style.cssText=`left:${L.bx(i)}px;top:${L.by}px;width:${L.bw}px;height:${L.bh}px`;b.setAttribute('aria-label',g.in?`Take back ${g.n}/${g.d}`:`Pour in ${g.n}/${g.d}. The jar has ${J.fill}/${J.d}${J.to<J.d?`. Stop at the string, ${J.to}/${J.d}`:''}`);});}
 let downAt=-1e4;   // the click after a touch is the same tap; a click with no touch is VoiceOver, a switch or a keyboard
 $('bags').addEventListener('pointerdown',e=>{const b=e.target.closest('.bag');if(b){downAt=performance.now();tap(+b.dataset.i);}});
-$('bags').addEventListener('click',e=>{const b=e.target.closest('.bag');if(b&&(!e.detail||performance.now()-downAt>1200))tap(+b.dataset.i);});
+addEventListener('pointerup',()=>{downAt=performance.now();},true);
+$('bags').addEventListener('click',e=>{const b=e.target.closest('.bag');if(b&&(!e.detail||performance.now()-downAt>400))tap(+b.dataset.i);});
 addEventListener('keydown',e=>{if(!e.repeat&&/^[1-4]$/.test(e.key))tap(e.key-1);});
 $('back').onclick=()=>{if(G&&G.phase!=='over'){save();record();menu();}else leave();};
 addEventListener('pagehide',()=>{if(G&&G.phase!=='over'){save();record();}});
@@ -151,14 +152,15 @@ function jar(L){if(!J||G.phase==='over')return;const w=L.jw,h=L.jh*.86;let cx=L.
   glass(0,0,w,h,J.gold,G.phase==='win'?clamp(J.winT/.25,0,1):0);
   if(J.to<J.d){const y=-h*J.to/J.d;x.strokeStyle='#ff5a4f';x.lineWidth=5;x.beginPath();x.moveTo(-w/2-3,y);x.lineTo(w/2+3,y);x.stroke();
     x.fillStyle='#ff5a4f';x.beginPath();x.ellipse(-w/2-8,y-5,8,5,.6,0,7);x.ellipse(-w/2-8,y+6,8,5,-.6,0,7);x.fill();}
-  if(G.phase!=='win'){const f=clamp(w*.25,24,46),tw=f*1.5,th=f*2.35,sw=(p,q,n,d,bg,ink)=>{x.fillStyle=bg;rr(p-tw/2,q-th/2,tw,th,8);x.fill();frac(n,d,p,q,f,ink);};
+  x.restore();}
+function tags(L){if(!J||!G||G.phase==='win'||G.phase==='over')return;const w=L.jw,h=L.jh*.86;x.save();x.translate(L.jx,L.jb-(G.phase==='in'&&!calm?(1-clamp(G.inT/.3,0,1))**2*40:0));
+  const f=clamp(w*.25,24,46),tw=f*1.5,th=f*2.7,sw=(p,q,n,d,bg,ink,cap)=>{x.fillStyle=bg;rr(p-tw/2,q-th/2,tw,th,8);x.fill();frac(n,d,p,q-(cap?f*.24:0),f,ink);if(cap){x.font=`700 ${clamp(f*.36,11,16)}px Figtree,sans-serif`;x.fillText('in jar',p,q+th*.4);}};
     // the amount rides on top of the acorns, so a bigger fraction always sits higher; the string's tag hangs outside the glass
     if(J.to<J.d)sw(w*.5+tw*.12,-h*J.to/J.d,J.to,J.d,'#ff5a4f','#2a0b0b');
-    sw(0,-clamp(h*J.show/J.d,th*.56,h*1.02),J.fill,J.d,'#fff6e0',J.fill>J.to?'#a3190f':'#3b2a20');}
-  x.restore();}
+    sw(0,-clamp(h*J.show/J.d,th*.56,h*1.02),J.fill,J.d,'#fff6e0',J.fill>J.to?'#a3190f':'#3b2a20',1);x.restore();}
 /* her haul on the shelf */
 function spot(L,i){const c=6,w=L.sh.w/c*.78,k=i%18;return{x:L.sh.x+L.sh.w*(k%c+.5)/c,y:L.sh.y+Math.floor(k/c)*w*2.1-2,w};}
-function shelf(L){const n=G?G.haul.length-(G.phase==='win'?1:0):0,rows=Math.max(1,Math.ceil(Math.min(18,G?G.haul.length:0)/6));for(let r=0;r<rows;r++){const y=spot(L,r*6).y+2;x.fillStyle=C.top;rr(L.sh.x-8,y,L.sh.w+16,9,3);x.fill();x.fillStyle=C.top2;x.fillRect(L.sh.x+8,y+9,7,11);x.fillRect(L.sh.x+L.sh.w-15,y+9,7,11);}
+function shelf(L){const n=G?G.haul.length-(G.phase==='win'?1:0):0,rows=Math.max(1,Math.ceil(Math.min(18,G?G.haul.length+(G.loot&&G.loot.t<0?1:0):0)/6));for(let r=0;r<rows;r++){const y=spot(L,r*6).y+2;x.fillStyle=C.top;rr(L.sh.x-8,y,L.sh.w+16,9,3);x.fill();x.fillStyle=C.top2;x.fillRect(L.sh.x+8,y+9,7,11);x.fillRect(L.sh.x+L.sh.w-15,y+9,7,11);}
   for(let i=0;i<n;i++){const p=spot(L,i),g=G.haul[i]===2;heap(p.x,p.y,p.w,p.w*1.4,1);glass(p.x,p.y,p.w,p.w*1.4,g,1);}}
 function pouch(L,i){const b=J.bags[i],w=L.bw,h=L.bh,cx=L.bx(i)+w/2,bot=L.by+h;let px=cx,py=bot,rot=0,a=1,sc=1;const flying=J.pour&&J.pour.i===i;
   if(G.phase==='in'&&!calm){const t=clamp(G.inT*3.2-i*.18,0,1);py+=(1-t)*(1-t)*h*1.3;}
@@ -223,8 +225,8 @@ function step(dt){now+=dt;if(G&&G.loot)G.loot.t+=dt;parts=parts.filter(p=>(p.t+=
   J.show+=(J.fill-J.show)*(calm?1:Math.min(1,dt*9));if(Math.abs(J.fill-J.show)<.01)J.show=J.fill;if(G.phase==='win')J.winT+=dt;
   if(J.pour&&(J.pour.t+=dt)>=(calm?.1:.46))poured();
   if(G.phase==='wait'){const was=J.left;J.left-=dt;if(J.left<J.max*.3&&Math.floor(was*2)!==Math.floor(J.left*2))tone(150,.05,110,.05,'triangle');if(J.left<=0){J.left=0;late();}}}
-function draw(){x.setTransform(DPR,0,0,DPR,0,0);const L=lay();room(L);shelf(L);candle(L);raccoon(L);if(G&&G.phase==='win'){jar(L);squirrel(L);}else{squirrel(L);jar(L);}loot(L);light(L);table(L);if(J&&G&&G.phase!=='over'){J.bags.forEach((b,i)=>{if(!(J.pour&&J.pour.i===i))pouch(L,i);});if(J.pour)pouch(L,J.pour.i);}
-  parts.forEach(p=>{x.globalAlpha=1-(p.t/p.d)**2;if(p.c==='acorn')acorn(p.x,p.y,p.r,p.t*7);else{x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}});x.globalAlpha=1;}
+function draw(){x.setTransform(DPR,0,0,DPR,0,0);const L=lay();room(L);shelf(L);candle(L);raccoon(L);if(G&&G.phase==='win'){jar(L);squirrel(L);}else{squirrel(L);jar(L);}loot(L);light(L);table(L);if(J&&G&&G.phase!=='over'){J.bags.forEach((b,i)=>{if(!(J.pour&&J.pour.i===i))pouch(L,i);});}
+  parts.forEach(p=>{x.globalAlpha=1-(p.t/p.d)**2;if(p.c==='acorn')acorn(p.x,p.y,p.r,p.t*7);else{x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}});x.globalAlpha=1;tags(L);if(J&&G&&J.pour)pouch(L,J.pour.i);}
 let last=0;function frame(t){const dt=Math.min(.04,(t-last)/1000||0);last=t;step(dt);draw();requestAnimationFrame(frame);}
 window.HEIST={make,burn,sums,tap,state:()=>G&&{phase:G.phase,job:G.job,haul:G.haul.length,pts:G.pts,slips:G.slips,wake:G.wake,left:J&&J.left,j:J&&{...J,bags:J.bags.map(b=>({...b}))}},set:o=>Object.assign(J,o),skip:n=>{G.job=n;next();}};
 size();menu();requestAnimationFrame(frame);document.fonts&&document.fonts.load('700 40px Literata');
