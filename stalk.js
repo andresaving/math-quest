@@ -1,8 +1,9 @@
 'use strict';
 /* Beanstalk (Andres, Dec 24 2026): climb by jumping to the leaf with the next multiple. The other leaf is a near miss
-   (13 beside 14, 29 beside 28). From the second leaf a monster climbs after her, and the higher she is the faster he comes, so no table can
-   go on forever. A miss drops her a few leaves, with him right behind; three misses end the climb. Some leaves hide their number (35 as "36−1"),
-   and a gold pair doubles the points for six leaves (Andres, Dec 25). He waits while she reads what she missed. */
+   (13 beside 14, 29 beside 28). From the second leaf a bank of clouds rises after her, and the higher she is the faster it comes, so no table can
+   go on forever. A miss drops her a few leaves, with the clouds right behind; three misses end the climb. Some leaves hide their number (35 as "36−1"),
+   and a gold pair doubles the points for six leaves (Andres, Dec 25). They wait while she reads what she missed.
+   It was a monster until Dec 26: Ada found him too scary. Keep it soft: no face, no growl, no thudding heart. */
 (function(){
 const $=i=>document.getElementById(i),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
 const NAMES={cady:'Cady',ada:'Ada',soren:'Soren',agatha:'Agatha'};
@@ -52,7 +53,7 @@ function makeRow(i){const n=G.n;if(i===0)return{y:0};
   const s=pickSide(),row={s,right:n*i,wrong:i===1?null:decoy(n,i-1),t:0,gone:0};
   if(row.wrong!=null){row.x2=i>=6&&i-G.gold>=7&&Math.random()<.45;if(row.x2)G.gold=i;if(row.x2||Math.random()<trick(i)){row.rl=hide(row.right,i);row.wl=hide(row.wrong,i);}}return row;}
 function row(i){return G.rows[i]||(G.rows[i]=makeRow(i));}
-function start(n){sideRun=0;G={n,at:0,peak:0,pts:0,bestPts:(rd(KEY,{}).pts||{})[n]||0,dbl:0,gold:0,rows:[],slips:0,missed:[],phase:'wait',t0:Date.now(),since:0,bestWas:best()[n]||0,crown:0,right:0,seen:0,m:null,ate:-1,beat:0};row(0);row(1);row(2);
+function start(n){sideRun=0;G={n,at:0,peak:0,pts:0,bestPts:(rd(KEY,{}).pts||{})[n]||0,dbl:0,gold:0,rows:[],slips:0,missed:[],phase:'wait',t0:Date.now(),since:0,bestWas:best()[n]||0,crown:0,right:0,seen:0,m:null,beat:0};row(0);row(1);row(2);
   parts=[];cam=0;hero={x:0,y:0,sx:1,sy:1,face:1,rot:0,air:0};$('sheet').textContent='';$('sheet').className='';hud();ask();
   tell(`Count up by ${n}. Jump to ${n}!`,2600);talk(`Count up by ${n}.`);}
 function hud(){const on=!!G&&G.phase!=='over';['count','tries','pts','L','R'].forEach(i=>$(i).hidden=!on);if(!on)return;
@@ -69,43 +70,42 @@ function jump(s){if(!G||G.phase!=='wait')return;const r=row(G.at+1),val=s===r.s?
   G.hop={t:0,d:calm?.12:.42,x0:hero.x,y0:hero.y,x1:leafX(s),y1:rowY(G.at+1),s,ok:s===r.s,val,lab:s===r.s?r.rl:r.wl};}
 function land(){const h=G.hop,r=row(G.at+1);hero.x=h.x1;hero.y=h.y1;
   if(h.ok){G.at++;r.t=now;G.right++;const fresh=G.at>G.peak;if(r.x2)G.dbl=6;if(fresh){G.peak=G.at;G.pts+=(r.rl?20:10)*(G.dbl?2:1);}if(G.dbl)G.dbl--;hero.sx=1.28;hero.sy=.72;r.dip=1;tone(note((G.at-1)%12),.3,0,.13,'triangle');puff(hero.x,hero.y,6,'#a9d977');
-    if(G.at===WAKE&&G.m==null){G.m=G.at-3.4;tell('A monster! Climb!',1800);growl();}
+    if(G.at===WAKE&&G.m==null){G.m=G.at-3.4;tell('The clouds are rising! Climb!',1800);whoosh();}
     if(G.at===TOP&&!G.crown){G.crown=now;[0,4,7,12].forEach((k,i)=>setTimeout(()=>tone(523*Math.pow(2,k/12),.4,0,.12,'triangle'),i*110));for(let i=0;i<4;i++)puff(hero.x+R(-80,80),hero.y-R(20,140),9,['#f2c14e','#ff8f73','#fff3d0','#a9d977'][i],1);
-      save();tell(`You climbed all the ${G.n}s! Keep going above the clouds.`,3600);talk(`You climbed all the ${G.n}s!`);}
+      save();tell(`You climbed all the ${G.n}s! Keep going, up to the stars.`,3600);talk(`You climbed all the ${G.n}s!`);}
     else if(r.x2){tell('Double points for 6 leaves!',1500);if(YOUNG)talk('Double points!');puff(hero.x,hero.y-30,12,'#f2c14e',1);tone(784,.3,1047,.1,'triangle');}
     else if(fresh&&G.at===G.bestWas+1&&G.bestWas>=3)tell('New best climb!',1500);
     hud();ask();}
   else slip(r,h);}
-/* ---------- the monster ---------- */
-/* G.m is how high his head is, in leaves. Speed in leaves a second: quicker with every leaf, and quicker on the tables that are easy to count.
-   He is never far below, so a fast start doesn't buy a rest, and never closes in while she is falling or reading. */
+/* ---------- the rising clouds ---------- */
+/* G.m is how high the cloud tops are, in leaves. Speed in leaves a second: quicker with every leaf, and quicker on the tables that are easy to count.
+   They are never far below, so a fast start doesn't buy a rest, and never close in while she is falling or reading. */
 const WAKE=2,EASY={2:1.3,5:1.3,10:1.4,11:1.3,3:1.1,4:1},PACE=YOUNG?.5:ADA?.55:1;
 const speed=(at,n)=>PACE*(EASY[n]||.8)*(.2+.02*at),far=at=>Math.max(1.2,2.1-.03*at);
 const lag=()=>G&&G.m!=null?G.at-G.m:9;
-const growl=()=>{tone(95,.5,48,.12,'sawtooth');tone(70,.6,40,.1,'square');};
+const whoosh=()=>{tone(220,.7,330,.06);tone(330,.8,495,.04);};
 function chase(dt){if(G.m==null||(G.phase!=='wait'&&G.phase!=='jump'))return;G.m+=speed(G.at,G.n)*(G.phase==='wait'&&row(G.at+1).rl?.7:1)*dt;   // a little slower while there is a sum to do
   if(lag()>far(G.at))G.m+=(lag()-far(G.at))*Math.min(1,dt*2.5);
   if(G.phase==='wait'&&lag()<=.35){eaten();return;}
-  const f=Math.floor(G.m-.1);if(f>G.ate){G.ate=f;if(f>0){puff(leafX(row(f).s),rowY(f),7,'#6f9a4c');tone(130,.09,80,.05,'square');}}
-  if(G.phase==='wait'&&lag()<1.25&&now-G.beat>mix(.28,.75,clamp(lag()/1.25,0,1))){G.beat=now;tone(72,.13,46,.13,'triangle');}}
-function eaten(){G.phase='eaten';G.caught=true;G.eat=0;$('say').classList.remove('on');growl();const g=G;
-  setTimeout(()=>{if(G===g){tone(190,.12,60,.15,'square');puff(hero.x,hero.y-20,8,'#d79a4e');}},340);setTimeout(()=>{if(G===g)tell(`${G.n*G.at} and ${G.n} more is ${row(G.at+1).right}`,0);},700);setTimeout(()=>{if(G===g)over();},2300);}
-/* down a few leaves, and he slides down with her to stay just below */
+  if(G.phase==='wait'&&lag()<1.25&&now-G.beat>mix(.28,.75,clamp(lag()/1.25,0,1))){G.beat=now;tone(440,.12,494,.045);}}
+function eaten(){G.phase='eaten';G.caught=true;G.eat=0;$('say').classList.remove('on');whoosh();const g=G;
+  setTimeout(()=>{if(G===g)tell(`${G.n*G.at} and ${G.n} more is ${row(G.at+1).right}`,0);},700);setTimeout(()=>{if(G===g)over();},2300);}
+/* down a few leaves, and the clouds sink with her to stay just below */
 function slip(r,h){const from=G.at,to=Math.max(0,from-DROP),why=from?`${G.n*from} and ${G.n} more is ${r.right}`:`The first jump is ${r.right}`;G.slips++;G.dbl=0;G.missed.push({q:`${G.n*from} + ${G.n} = ${r.right}`,got:h.val});r.gone=now;G.phase='fall';tone(280,.5,90,.09,'sawtooth');puff(h.x1,h.y1,8,'#8fae5a');
-  G.at=to;const m1=G.m==null?null:Math.min(G.m,to-1.5);G.fall={t:0,d:calm?.15:.5+.12*(from-to),from,x0:hero.x,y0:hero.y,x1:to?leafX(row(to).s):0,y1:rowY(to),m0:G.m,m1};if(m1!=null)G.ate=Math.min(G.ate,Math.floor(m1-.1));hud();
+  G.at=to;const m1=G.m==null?null:Math.min(G.m,to-1.5);G.fall={t:0,d:calm?.15:.5+.12*(from-to),from,x0:hero.x,y0:hero.y,x1:to?leafX(row(to).s):0,y1:rowY(to),m0:G.m,m1};hud();
   G.long=!!h.lab;tell((h.lab?`${h.lab} is ${h.val}. `:'')+why,0);talk((h.lab?`${spoken(h.lab)} is ${h.val}. `:'')+why+'.');}
 function recover(){hero.rot=0;hero.sx=1.3;hero.sy=.7;const g=G;if(G.slips>=TRIES){G.phase='end';setTimeout(()=>{if(G===g)over();},1500);return;}
-  // new leaves from here up; he waits while she reads why
+  // new leaves from here up; the clouds wait while she reads why
   G.phase='read';G.rows.length=G.at+1;G.gold=Math.min(G.gold,G.at);row(G.at+1).grow=now;row(G.at+2);
   setTimeout(()=>{if(G!==g||G.phase!=='read')return;$('say').classList.remove('on');ask();},G.long?2400:1700);}
 function save(){const s=rd(KEY,{}),b=s.best=s.best||{},p=s.pts=s.pts||{};if(G.peak>(b[G.n]||0)||G.pts>(p[G.n]||0)){b[G.n]=Math.max(G.peak,b[G.n]||0);p[G.n]=Math.max(G.pts,p[G.n]||0);s.v=1;try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}}
 function record(){if(!G||G.logged||!(G.at||G.slips))return;G.logged=true;log({n:G.n,at:G.peak,reached:G.n*G.peak,points:G.pts,slips:G.slips,caught:!!G.caught,missed:G.missed.map(m=>m.q+' picked '+m.got),secs:Math.round((Date.now()-G.t0)/1000)});}
 function over(){if(!G)return;const bp=G.bestPts;save();record();G.phase='over';hud();$('say').classList.remove('on');
   const won=G.peak>=TOP,nb=G.peak>G.bestWas,miss=[...new Set(G.missed.map(m=>m.q))],s=$('sheet');s.className='sheet';if(G.caught)miss.push(row(G.at+1)&&`${G.n*G.at} + ${G.n} = ${G.n*(G.at+1)}`);
-  s.innerHTML=`<div class="card"><h1>${won?`All the ${G.n}s, ${NAMES[kid]}`:nb&&G.peak?'Your best climb yet':G.caught?'The monster got you':'Good climb'}</h1><div class="fig">${G.n*G.peak}</div><p>${G.peak===1?'1 leaf':G.peak+' leaves'} up, ${G.pts.toLocaleString('en-US')} points${bp?G.pts>bp?'. Your most points yet':`. Your best is ${bp.toLocaleString('en-US')}`:''}</p><ul class="miss" aria-label="Jumps to remember">${[...new Set(miss)].map(m=>`<li>${m}</li>`).join('')}</ul><div class="acts"><button class="go alt" id="other">Pick a number</button><button class="go" id="again">Climb again</button></div></div>`;
+  s.innerHTML=`<div class="card"><h1>${won?`All the ${G.n}s, ${NAMES[kid]}`:nb&&G.peak?'Your best climb yet':G.caught?'Lost in the clouds':'Good climb'}</h1><div class="fig">${G.n*G.peak}</div><p>${G.peak===1?'1 leaf':G.peak+' leaves'} up, ${G.pts.toLocaleString('en-US')} points${bp?G.pts>bp?'. Your most points yet':`. Your best is ${bp.toLocaleString('en-US')}`:''}</p><ul class="miss" aria-label="Jumps to remember">${[...new Set(miss)].map(m=>`<li>${m}</li>`).join('')}</ul><div class="acts"><button class="go alt" id="other">Pick a number</button><button class="go" id="again">Climb again</button></div></div>`;
   $('again').onclick=()=>start(G.n);$('other').onclick=menu;$('again').focus({preventScroll:true});}
 function menu(){G=null;hud();cam=0;hero={x:0,y:0,sx:1,sy:1,face:1,rot:0,air:0};$('say').classList.remove('on');const b=best(),s=$('sheet');s.className='sheet';
-  s.innerHTML=`<div class="card"><h1>Beanstalk</h1><p>Jump to the leaf with the next multiple before the monster gets you. Miss and you fall. Gold leaves double your points.</p><div class="nums">${TABLES.map(n=>`<button data-n="${n}" class="${(b[n]||0)>=TOP?'top':''}" aria-label="Count by ${n}. ${b[n]?'Best '+n*b[n]:'Not climbed yet'}"><b>${n}</b>${b[n]?`<span>best ${n*b[n]}</span>`:''}</button>`).join('')}</div></div>`;
+  s.innerHTML=`<div class="card"><h1>Beanstalk</h1><p>Jump to the leaf with the next multiple before the clouds catch up. Miss and you fall. Gold leaves double your points.</p><div class="nums">${TABLES.map(n=>`<button data-n="${n}" class="${(b[n]||0)>=TOP?'top':''}" aria-label="Count by ${n}. ${b[n]?'Best '+n*b[n]:'Not climbed yet'}"><b>${n}</b>${b[n]?`<span>best ${n*b[n]}</span>`:''}</button>`).join('')}</div></div>`;
   s.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>start(+e.dataset.n));if(kid==='soren'||kid==='agatha')talk('Pick a number to count by.');}
 
 /* ---------- drawing ---------- */
@@ -157,35 +157,15 @@ function squirrel(){const s=LEAF()/92,px=W/2+hero.x+sway(hero.y),py=hero.y-cam+H
   if(air<.5){x.fillStyle='#d79a4e';x.beginPath();x.ellipse(17,-25,6.500,8,0,0,7);x.fill();x.fillStyle='#7a4d24';x.beginPath();x.ellipse(17,-31,8,4.500,0,0,7);x.fill();}
   // head
   x.fillStyle=br;x.beginPath();x.moveTo(-9,-66);x.quadraticCurveTo(-13,-86,-3,-80);x.quadraticCurveTo(3,-76,4,-68);x.moveTo(12,-68);x.quadraticCurveTo(14,-86,22,-80);x.quadraticCurveTo(28,-74,20,-62);x.fill();x.beginPath();x.ellipse(7,-57,20,17,0,0,7);x.fill();x.fillStyle=cr;x.beginPath();x.ellipse(16,-51,11,9,0,0,7);x.fill();
-  const oops=G&&(G.phase==='fall'||G.phase==='end'||G.phase==='eaten'||lag()<.8);x.fillStyle=dk;x.beginPath();x.ellipse(11,-61,oops?4.500:3.400,oops?5:4.400,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(12.200,-62.600,1.300,0,7);x.fill();
+  const oops=G&&(G.phase==='fall'||G.phase==='end'||(lag()<.8&&!G.caught));x.fillStyle=dk;x.beginPath();x.ellipse(11,-61,oops?4.500:3.400,oops?5:4.400,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(12.200,-62.600,1.300,0,7);x.fill();
   x.fillStyle=dk;x.beginPath();x.ellipse(25,-55,3.200,2.500,0,0,7);x.fill();x.strokeStyle=dk;x.lineWidth=1.800;x.beginPath();if(oops)x.arc(20,-46,2.500,0,7);else{x.moveTo(24,-51);x.quadraticCurveTo(20,-45,15,-48);}x.stroke();x.restore();}
-/* Shaggy, plum colored, all mouth. y 0 is the top of his head; the mouth sits at y 92. part 1: all but the lower jaw, part 2: the lower jaw in front of her. */
-function monster(part=0){if(!G||G.m==null)return;const s=LEAF()/92,near=clamp(1.4-lag(),0,1),fed=G.phase==='eaten'||(G.phase==='over'&&G.caught),e=fed?clamp(G.eat/.26,0,1):0,shut=fed?clamp((G.eat-.26)/.1,0,1):0;
-  const climb=G.m*7.5,bob=calm?0:Math.sin(climb)*5,hx0=hero.x*mix(.1,.5,near),px=W/2+sway(rowY(G.m))+mix(hx0,hero.x,e),py=mix(rowY(G.m)-cam+H*.62+bob,hero.y-cam+H*.62-LEAF()*.16-128*s,e*(2-e));if(py>H+70)return;
-  const fur='#7b4a8c',dark='#5a3269',lite='#a06fb0',in_='#3a1230',gulp=shut&&!calm?Math.sin(clamp((G.eat-.36)*5,0,3.14))*.07:0;
-  const open=shut?mix(1,.04,shut):Math.max(e,mix(.3,.85,near)+(calm?0:Math.sin(now*5)*.05)),my=92,mh=54*open,mw=58;
-  x.save();x.translate(px,py);x.scale(s*(1+gulp),s*(1-gulp));x.lineCap='round';x.lineJoin='round';
-  if(part!==2){
-    // arms, hand over hand up the vine
-    for(const d of[-1,1]){const up=e?-26:Math.sin(climb+(d<0?0:Math.PI))*24,hxx=mix(d*20,d*74,e),hy=-20+up;x.strokeStyle=dark;x.lineWidth=30;x.beginPath();x.moveTo(d*70,150);x.quadraticCurveTo(d*128,60,hxx,hy);x.stroke();x.strokeStyle=fur;x.lineWidth=20;x.stroke();
-      x.fillStyle=fur;x.beginPath();x.arc(hxx,hy,17,0,7);x.fill();x.strokeStyle='#f1e2bd';x.lineWidth=5;for(const k of[-1,0,1]){x.beginPath();x.moveTo(hxx+k*9,hy-14);x.lineTo(hxx+k*10-d*2,hy-23);x.stroke();}}
-    // horns
-    x.fillStyle='#f1e2bd';for(const d of[-1,1]){x.beginPath();x.moveTo(d*30,16);x.quadraticCurveTo(d*40,-24,d*70,-26);x.quadraticCurveTo(d*66,6,d*56,30);x.fill();}
-    // shaggy body: a dome, then long sides
-    const pts=[];for(let a=0;a<=10;a++){const q=Math.PI*(1-a/10);pts.push([Math.cos(q)*82,72-Math.sin(q)*72]);}for(let k=1;k<=9;k++){pts.push([82+k*3,72+k*52]);pts.unshift([-82-k*3,72+k*52]);}
-    x.fillStyle=fur;x.beginPath();x.moveTo(...pts[0]);for(let k=1;k<pts.length;k++){const[a,b]=pts[k-1],[c,d]=pts[k],ux=(a+c)/2,uy=(b+d)/2,out=uy<72?1.13:1.16;x.quadraticCurveTo(ux*out,uy<72?72-(72-uy)*out:uy+14,c,d);}x.closePath();x.fill();
-    x.strokeStyle=dark;x.lineWidth=4;for(let k=0;k<9;k++){const ty=190+(k%3)*46+k*9,tx=-60+(k*37)%122;x.beginPath();x.moveTo(tx-8,ty);x.quadraticCurveTo(tx,ty+15,tx+8,ty);x.stroke();}
-    x.strokeStyle=lite;x.lineWidth=5;x.beginPath();x.arc(0,72,62,3.7,4.25);x.stroke();
-    // eyes on her
-    const lx=clamp((hero.x-(px-W/2))/60,-1,1)*5;for(const d of[-1,1]){x.fillStyle='#fff6da';x.beginPath();x.ellipse(d*25,40,17,shut?5:18,0,0,7);x.fill();if(!shut){x.fillStyle='#241022';x.beginPath();x.arc(d*25+lx,33,7.5,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(d*25+lx+2.5,30,2.4,0,7);x.fill();}
-      x.strokeStyle=dark;x.lineWidth=8;x.beginPath();x.moveTo(d*46,shut?27:14);x.lineTo(d*10,shut?25:23);x.stroke();}
-    // the mouth, tongue and top teeth
-    x.fillStyle=in_;x.beginPath();x.moveTo(-mw,my-14);x.quadraticCurveTo(0,my-22,mw,my-14);x.quadraticCurveTo(mw*.9,my+mh*1.25,0,my+mh*1.25);x.quadraticCurveTo(-mw*.9,my+mh*1.25,-mw,my-14);x.fill();
-    if(open>.2){x.save();x.clip();x.fillStyle='#d9617a';x.beginPath();x.ellipse(0,my+mh*1.15,36,mh*.55,0,0,7);x.fill();x.restore();}
-    x.fillStyle='#fff6da';for(const k of[-2,-1,0,1,2]){const a=k*21,b=my-18+Math.abs(k)*1.6;x.beginPath();x.moveTo(a-9,b);x.lineTo(a+9,b);x.lineTo(a,b+(k%2?17:11)*Math.max(.55,open));x.fill();}}
-  if(part!==1){x.strokeStyle=fur;x.lineWidth=15;x.beginPath();x.moveTo(-mw+2,my+2);x.quadraticCurveTo(-mw*.8,my+mh*1.3+6,0,my+mh*1.3+6);x.quadraticCurveTo(mw*.8,my+mh*1.3+6,mw-2,my+2);x.stroke();
-    if(open>.15){x.fillStyle='#fff6da';for(const k of[-1,1]){const b=my+mh*1.25;x.beginPath();x.moveTo(k*28-8,b);x.lineTo(k*28+8,b-3*k);x.lineTo(k*28,b-19*open);x.fill();}}}
-  x.restore();}
+/* Three rows of puffs, palest in front, right across the screen. When they catch her they roll up over her head and she is gone in the fluff. */
+const FLUFF=day?[['#a9bfe6','#9db4de'],['#cddaf3','#bccdec'],['#ffffff','#dbe5f7']]:[['#7f95c0','#6d83b0'],['#aabbdc','#93a7cd'],['#e3e9f6','#b3c2e0']];
+function rising(){if(!G||G.m==null)return;const s=LEAF()/92,e=G.caught?clamp(G.eat/.75,0,1):0,soft=e*e*(3-2*e);
+  const top=mix(rowY(G.m)-cam+H*.62,hero.y-cam+H*.62-LEAF()*.16-150*s,soft)+(calm?0:Math.sin(now*1.6)*4);if(top>H+60)return;
+  FLUFF.forEach(([hi,lo],k)=>{const gap=74*s,y=top+k*34*s+30*s,slide=calm?0:Math.sin(now*(.35+k*.12)+k*2)*16*s,g=x.createLinearGradient(0,y-50*s,0,y+190*s);g.addColorStop(0,hi);g.addColorStop(1,lo);x.fillStyle=g;x.beginPath();
+    const c=Math.ceil(W/2/gap)+1;for(let i=-c;i<=c;i++){const q=i+(k%2?.5:0),u=W/2+q*gap+slide,w=noise(i+60+k*31),rr=(40+w*24)*s,v=y+(noise(i+90+k*17)-.5)*20*s;x.moveTo(u+rr,v);x.arc(u,v,rr,0,7);}
+    x.rect(0,y+4*s,W,Math.max(0,H-y));x.fill();});}
 function puff(px,py,n,col,big){if(calm)return;for(let i=0;i<n;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*(big?420:260),vy:-Math.random()*(big?380:200)-30,r:2+Math.random()*(big?5:4),c:col,t:0,d:.6+Math.random()*.6});}
 
 function step(dt){now+=dt;
@@ -193,19 +173,19 @@ function step(dt){now+=dt;
   parts=parts.filter(p=>(p.t+=dt)<p.d);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=620*dt;});
   if(G&&G.phase==='jump'){const h=G.hop;h.t+=dt;const t=Math.min(1,h.t/h.d);hero.x=mix(h.x0,h.x1,t);hero.y=mix(h.y0,h.y1,t)-Math.sin(t*Math.PI)*GAP()*.42;hero.air=Math.sin(t*Math.PI);hero.rot=(calm?0:.18)*h.s*Math.sin(t*Math.PI);if(t===1){hero.air=0;hero.rot=0;land();}}
   else if(G&&G.phase==='fall'){const f=G.fall;f.t+=dt;const t=Math.min(1,f.t/f.d),e=t*t;hero.x=mix(f.x0,f.x1,t);hero.y=mix(f.y0,f.y1,e);hero.rot=calm||f.d<.2?0:Math.sin(t*Math.PI)*-.5*hero.face;hero.air=1-t;if(f.m0!=null)G.m=mix(f.m0,f.m1,t);if(t===1)recover();}
-  else if(G&&G.phase==='eaten'){G.eat+=dt;if(G.eat>.34)hero.gone=1;}
+  else if(G&&G.phase==='eaten'){G.eat+=dt;if(G.eat>.75)hero.gone=1;}
   if(G)chase(dt);
   const want=G?rowY(G.at)*1+(G.phase==='jump'&&G.hop.ok?-GAP()*Math.min(1,G.hop.t/G.hop.d):0):0;cam+=(want-cam)*(calm?1:Math.min(1,dt*7));}
 function draw(){x.setTransform(DPR,0,0,DPR,0,0);sky();clouds(false);clouds(true);stalk();ground();
   const base=G?G.phase==='fall'?G.fall.from:G.at:0;   // while she falls, the leaves above are still the ones she climbed
-  if(G)for(let i=Math.min(base+2,G.rows.length-1);i>=Math.max(0,G.at-3);i--){if(G.m!=null&&i<G.m-.1&&i<G.at)continue;const r=row(i);if(!i){leaf(0,0,1,null,{scale:.9});continue;}const y=rowY(i),grown=calm?1:clamp((now-(r.grow||0))/.3,0,1),ahead=i>base;
+  if(G)for(let i=Math.min(base+2,G.rows.length-1);i>=Math.max(0,G.at-3);i--){if(G.m!=null&&i<G.m-.8&&i<G.at)continue;const r=row(i);if(!i){leaf(0,0,1,null,{scale:.9});continue;}const y=rowY(i),grown=calm?1:clamp((now-(r.grow||0))/.3,0,1),ahead=i>base;
     r.dip=(r.dip||0)*.9;const dip=Math.sin(clamp((now-r.t)*9,0,3.14))*(i===G.at?14:0)*(r.t?1:0);
     const look=ahead?(i===base+1?1:.0):1;   // the row after next stays blank until she gets there
     const num=v=>look?v:null,sc=(i===base+2?.72:1)*(r.grow?grown:1);
     leaf(leafX(r.s),y,r.s,num(ahead&&r.rl||r.right),{dip,scale:sc,a:ahead&&!look?.55:1,gold:i===TOP&&!ahead||r.x2&&ahead,tag:r.x2&&ahead,under:i===G.at});
     if(r.wrong!=null){const g=r.gone?clamp((now-r.gone)/.7,0,1):0;if(ahead)leaf(leafX(-r.s),y,-r.s,num(r.wl||r.wrong),{gold:r.x2&&!r.gone,tag:r.x2&&!r.gone,scale:sc,a:(look?1:.55)*(1-g),tilt:g*1.1,dip:g*GAP()*.7,dry:!!r.gone});}}
   else leaf(0,0,1,null,{scale:.9});
-  if(hero.gone)monster();else if(G&&G.phase==='eaten'){monster(1);squirrel();monster(2);}else{monster();squirrel();}parts.forEach(p=>{x.globalAlpha=1-p.t/p.d;x.fillStyle=p.c;x.beginPath();x.ellipse(W/2+p.x,p.y-cam+H*.62,p.r*1.5,p.r,p.t*6,0,7);x.fill();});x.globalAlpha=1;floor();}
+  if(!hero.gone)squirrel();rising();parts.forEach(p=>{x.globalAlpha=1-p.t/p.d;x.fillStyle=p.c;x.beginPath();x.ellipse(W/2+p.x,p.y-cam+H*.62,p.r*1.5,p.r,p.t*6,0,7);x.fill();});x.globalAlpha=1;floor();}
 let last=0;function frame(t){const dt=Math.min(.04,(t-last)/1000||0);last=t;step(dt);draw();requestAnimationFrame(frame);}
 
 /* ---------- controls ---------- */
