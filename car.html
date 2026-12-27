@@ -91,9 +91,9 @@ svg.art{width:1em;height:1em;display:inline-block;vertical-align:-.14em}
 @media (max-width:500px){.pad button{min-height:clamp(44px,7.4vh,76px);font-size:28px}}
 @media print{.bar i::after{display:none}}
 </style>
-<script src="sync.js?v=5"></script><script src="widget.js?v=2"></script>
+<script src="sync.js?v=6"></script><script src="widget.js?v=2"></script>
 <script src="voice.js?v=4"></script>
-<script src="oak.js?v=11"></script>
+<script src="oak.js?v=12"></script>
 <link rel="stylesheet" href="dark/car.css?v=222990252" media="screen" id="dark"><script>try{if(localStorage.getItem('oakSchool.theme')==='light'){document.getElementById('dark').media='not all';var t=document.querySelector('meta[name=theme-color]');if(t)t.content='#fff6e3';}}catch(e){}</script>
 </head>
 <body>
@@ -203,10 +203,13 @@ let G=null;
 const NAME={cady:'Cady',ada:'Ada',soren:'Soren'};
 function pick(only){G=null;app.innerHTML=`<button class="back" id="back">← Math Quest</button><div style="font-size:120px;text-align:center;line-height:1;margin-top:24px"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 40c0-5 3-8 8-9l6-11c1-3 4-4 7-4h13c3 0 5 1 7 4l6 11c4 1 6 4 6 8v5c0 2-1 3-3 3H9c-2 0-3-1-3-3z" fill="#e2463c"/><path d="M19 31l4-8c1-1 2-2 3-2h5v10zM34 21h6c1 0 2 1 3 2l4 8H34z" fill="#cfeaff"/><rect x="6" y="40" width="52" height="4" fill="#c2362d"/><circle cx="19" cy="48" r="7" fill="#14204a"/><circle cx="19" cy="48" r="3" fill="#cfd6ea"/><circle cx="46" cy="48" r="7" fill="#14204a"/><circle cx="46" cy="48" r="3" fill="#cfd6ea"/><rect x="52" y="35" width="5" height="4" rx="2" fill="#ffd772"/></svg></div><div class="card" style="margin-top:10px"><h1>Car Drill</h1>
   <p class="sub">No paper needed. Your numbers stay on the screen, one small step at a time.</p>
+  ${only?`<p class="sub"><b>${prize(only)?`Get 16 of 20 on your first try and win ${prize(only)} acorns`:'Today’s first try is done. Drive for fun!'}</b></p>`:''}
   ${['cady','ada','soren'].filter(k=>!only||k===only).map(k=>`<button class="kid" data-k="${k}">${only?'Start, ':''}${NAME[k]}${only?' →':''}</button>`).join('')}</div>`;
   app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>start(b.dataset.k));document.getElementById('back').onclick=toMap;}
 function toMap(){try{speechSynthesis.cancel();}catch(e){}location.href='math.html';}
-function start(kid){G={kid,name:NAME[kid],set:makeSet(kid),i:0,s:0,val:'',missed:false,right:0,miss:[],fb:null,t0:Date.now()};
+/* first try of the day, 80% or better: acorns, no parent needed (Andres 2026-12-27) */
+const prize=k=>window.OAK?OAK.prize(k,'car'):0,used=()=>{if(G.pz&&!G.try)G.try=OAK.firstTry(G.kid,'car')||{won:1};};
+function start(kid){G={kid,pz:prize(kid),name:NAME[kid],set:makeSet(kid),i:0,s:0,val:'',missed:false,right:0,miss:[],fb:null,t0:Date.now()};
   say(kid==='soren'?`Hi Soren! Car drill. Look at the picture and listen. Tap the number, then hold the green check.`:`Hi ${G.name}! Car drill. No paper needed. I'll keep every number on the screen for you. Type with the number buttons, then hold Check.`);
   setTimeout(render,50);}
 function render(){const p=G.set[G.i];
@@ -229,11 +232,11 @@ function render(){const p=G.set[G.i];
   const nx=document.getElementById('next');if(nx)holdify(nx,advance);
   const hr=document.getElementById('hear');if(hr)hr.onclick=()=>say(G.fb&&G.fb!=='good'?G.fb:p.say);
   if(!G.fb){const st=p.steps[G.s];say(p.soren?p.say:G.s===0?`${p.q}. ${st.lab}`:st.lab);}}
-function check(){const p=G.set[G.i],st=p.steps[G.s];
+function check(){used();const p=G.set[G.i],st=p.steps[G.s];
   if(+G.val===st.a||(st.alt!=null&&+G.val===st.alt)){if(+G.val!==st.a)floatUp(`Yes! ${fmt(st.alt)} is ${st.a} ${st.lab.replace(':','').toLowerCase()}. Just the ${st.a} goes in the box.`);G.val=String(st.a);tone([660,880]);G.s++;G.val='';
     if(G.s>=p.steps.length)return finishProblem();render();}
   else wrong(G.val);}
-function wrong(ans){const p=G.set[G.i],st=p.steps[G.s];G.missed=true;st.fixed=true;tone([300,220],.15);
+function wrong(ans){used();const p=G.set[G.i],st=p.steps[G.s];G.missed=true;st.fixed=true;tone([300,220],.15);
   log({kid:G.kid,n:G.i+1,q:p.q,step:st.lab,right:String(st.a),ans:ans||'stuck',ok:false});
   G.fb=(ans?'Not quite. ':'')+st.why;G.val='';render();say(G.fb);}
 function advance(){const p=G.set[G.i];G.fb=null;G.s++;if(G.s>=p.steps.length)return finishProblem();render();}
@@ -243,14 +246,13 @@ function finishProblem(){const p=G.set[G.i];const ok=!G.missed;if(ok)G.right++;e
   if(ok){G.fb='good';render();document.getElementById('why').textContent=['Nice! 🎉','You got it! ⭐','Yes! 🙌'][G.i%3];say(['Nice!','You got it!','Yes!'][G.i%3]);setTimeout(done,1300);}
   else done();}
 function end(){const pct=Math.round(G.right/G.set.length*100);
-  // 5 acorns, once a day, for 80% or better (Andres 2026-12-23)
-  let paid=0;try{if(G.right/G.set.length>=.8&&window.OAK&&OAK.award(G.kid,5,'car'))paid=5;}catch(e){}
+  const paid=G.right/G.set.length>=.8&&G.try?OAK.winGame(G.try):0;
   log({kid:G.kid,kind:'carDone',acorns:paid,right:G.right,of:G.set.length,pct,mins:Math.round((Date.now()-G.t0)/60000)});
   app.innerHTML=`<div class="card" style="margin-top:30px"><h1>Done, ${G.name}!</h1>
-  <div class="score">${G.right} / ${G.set.length}</div><p class="sub">${pct>=80?'Great driving! That is 80% or better.':'Good practice. Every miss showed you the step.'}</p>${paid?'<p class="sub"><b>+5 acorns</b></p>':''}
+  <div class="score">${G.right} / ${G.set.length}</div><p class="sub">${pct>=80?'Great driving! That is 80% or better.':'Good practice. Every miss showed you the step.'}</p>${paid?`<p class="sub"><b>You won ${paid} acorns</b></p>`:G.try?'<p class="sub">No acorns this time. Try again tomorrow.</p>':''}
   ${G.miss.length?`<div class="list"><b>Ones to try again:</b><br>${G.miss.map(q=>`<span class="m">${q}</span>`).join('<br>')}</div>`:''}
   <div class="acts"><button class="big" id="again">New numbers, go again</button></div><div class="acts"><button class="big alt" id="home">Back to Math Quest</button></div></div>`;
-  say(`Done, ${G.name}! You got ${G.right} out of ${G.set.length}.${paid?' You earned 5 acorns!':''}`);
+  say(`Done, ${G.name}! You got ${G.right} out of ${G.set.length}.${paid?` You won ${paid} acorns!`:''}`);
   const k=G.kid;document.getElementById('again').onclick=()=>start(k);document.getElementById('home').onclick=toMap;}
 {const q=new URLSearchParams(location.search).get('kid');pick(NAME[q]?q:null);}
 </script>

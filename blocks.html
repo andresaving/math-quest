@@ -91,8 +91,9 @@ h1{font-size:32px;margin:4px 0;text-align:center}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="sync.js?v=5"></script>
+<script src="sync.js?v=6"></script>
 <script src="voice.js?v=4"></script>
+<script src="oak.js?v=12"></script>
 <link rel="stylesheet" href="dark/blocks.css?v=65404866" media="screen" id="dark"><script>try{if(localStorage.getItem('oakSchool.theme')==='light'){document.getElementById('dark').media='not all';var t=document.querySelector('meta[name=theme-color]');if(t)t.content='#fff6e3';}}catch(e){}</script>
 </head>
 <body>
@@ -158,7 +159,9 @@ const answerOf=it=>it.build!=null?it.build:it.parts.reduce((s,x)=>s+x,0);
 const promptOf=it=>it.build!=null?`Build ${it.build}`:`${it.parts.join(' + ')} = ?`;
 
 let R=null; // round state
-function start(){R={items:makeRound(),i:0,right:0,t0:Date.now(),firstTry:[]};next();}
+/* first try of the day, 8 of 10 or better: acorns, no parent needed (Andres 2026-12-27) */
+const prize=()=>window.OAK?OAK.prize(kid,'blocks'):0,used=()=>{if(R.pz&&!R.try)R.try=OAK.firstTry(kid,'blocks')||{won:1};};
+function start(){R={pz:prize(),items:makeRound(),i:0,right:0,t0:Date.now(),firstTry:[]};next();}
 function next(){if(R.i>=R.items.length)return end();const it=R.items[R.i];
   R.cur={it,ans:answerOf(it),need:digits(answerOf(it)),have:{H:0,T:0,O:0},door:{H:'',T:'',O:''},sel:'H',phase:it.tier<3?'build':'doors',missed:false,tries:0,msg:'',st0:Date.now()};
   render();say(it.build!=null?`Build ${it.build}. Drag the blocks into their houses.`:(it.tier<3?`${it.parts.join(' + ')}. Drag the blocks into their houses.`:`${it.parts.join(' + ')}. Fill in each door.`));}
@@ -216,7 +219,7 @@ function drag(e,p){if(R.cur.phase!=='build')return;e.preventDefault();
   const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);g.remove();
     if(over){over.classList.remove('over');drop(p,over.dataset.house);}};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
-function drop(p,house){const c=R.cur;
+function drop(p,house){used();const c=R.cur;
   if(p!==house){const h=$(`[data-house="${house}"]`);if(h){h.classList.add('no');}tone([300,220],.12);
     c.warn=`A ${PIECE[p]} block lives in the ${PN[p]} house.`;render();say(`A ${PIECE[p]} lives in the ${PN[p]} house.`);
     log({q:promptOf(c.it),step:'drop',ans:house,right:p,ok:false,tier:c.it.tier,tag:'wrong-house'});return;}
@@ -224,7 +227,7 @@ function drop(p,house){const c=R.cur;
   c.have[p]++;c.warn='';tone([440+c.have[p]*30],.05);render();}
 
 /* check the doors */
-function check(){const c=R.cur,want=c.need;c.tries++;
+function check(){used();const c=R.cur,want=c.need;c.tries++;
   const mark={},blank=P.filter(p=>c.door[p]==='');P.forEach(p=>mark[p]=c.door[p]!==''&&+c.door[p]===want[p]);
   const ok=P.every(p=>mark[p]);const ans=P.map(p=>c.door[p]||'_').join('');
   const tag=ok?'':blank.length?'blank-door':(P.some(p=>want[p]===0&&c.door[p]!=='0')?'zero-seat':'digit-place');
@@ -253,20 +256,21 @@ function check(){const c=R.cur,want=c.need;c.tries++;
   if(st&&!RM){setTimeout(()=>{const sp=[...st.children];let shift=0;sp.forEach(s=>{if(s.classList.contains('gap')){shift++;s.classList.add('gone');}else if(shift){s.style.transform=`translateX(-${shift*44}px)`;}});},700);}
   say(blank.length?'An empty door lets the numbers slide over. Zero saves the seat.':'Look at that house again.');}
 
-function end(){const secs=Math.round((Date.now()-R.t0)/1000),of=R.items.length,pct=Math.round(R.right/of*100);
-  log({kind:'blocksDone',right:R.right,of,pct,secs,mins:Math.round(secs/60)});
+function end(){const secs=Math.round((Date.now()-R.t0)/1000),of=R.items.length,pct=Math.round(R.right/of*100),paid=pct>=80&&R.try?OAK.winGame(R.try):0;
+  log({kind:'blocksDone',acorns:paid,right:R.right,of,pct,secs,mins:Math.round(secs/60)});
   tone(pct>=80?[523,659,784,1047]:[440,523]);
   app.innerHTML=`<div class="top"><button class="back" id="home">← Math Quest</button><span></span></div>
    <div class="card" style="margin-top:10px"><h1>${pct>=80?'House party!':'Nice building!'}</h1>
-   <div class="big">⭐ ${R.right} / ${of}</div>
+   <div class="big">⭐ ${R.right} / ${of}</div>${paid?`<p class="sub"><b>You won ${paid} acorns</b></p>`:R.try?'<p class="sub">No acorns this time. Try again tomorrow.</p>':''}
    <div class="rule-card">${SEAT}<div><b>Zero saves the seat.</b>Every house gets a number on its door. Nobody home? Put a 0, so the other numbers stay in their own houses.</div></div>
    <p class="sub">${pct>=80?`Great job, ${NAME}!`:`Let's play again with new numbers.`}</p></div>
    <button class="go alt" id="again">Play again</button>`;
   $('#home').onclick=()=>{location.href='math.html';};$('#again').onclick=start;
-  say(`${R.right} out of ${of}. Remember: zero saves the seat.`);}
+  say(`${R.right} out of ${of}.${paid?` You won ${paid} acorns!`:''} Remember: zero saves the seat.`);}
 
 function intro(){app.innerHTML=`<div class="top"><button class="back" id="home">← Math Quest</button><span></span></div>
   <div class="card" style="margin-top:10px"><h1>Block Houses</h1><p class="sub">Hundreds, tens and ones each have their own house.</p>
+  <p class="sub"><b>${prize()?`Get 8 of 10 on your first try and win ${prize()} acorns`:'Today’s first try is done. Play for fun!'}</b></p>
   <div class="board" style="margin:0 auto;max-width:330px">
    <div></div>${P.map(p=>`<div class="lbl ${p}">${PN[p]}</div>`).join('')}
    <div></div>${P.map(p=>`<div class="roof ${p}"></div>`).join('')}

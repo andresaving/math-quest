@@ -52,7 +52,9 @@ const fr=(n,d)=>`<span class="sr-only">${n}/${d}</span><span class="fr" aria-hid
 const list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 let keys=false;   // focus only moves for keyboard and switch players, so a tap never leaves a ring that looks like a hint
 addEventListener('keydown',()=>{keys=true;},true);addEventListener('pointerdown',()=>{keys=false;},true);
-function start(){G={job:0,haul:[],peak:0,pts:0,slips:0,took:0,right:0,missed:[],phase:'in',t0:Date.now(),bestWas:best(),mostWas:most(),wake:0,wakeTo:0,told:{},crown:0};parts=[];$('sheet').textContent='';$('sheet').className='';next();const f=$('bags').firstElementChild;if(f&&keys)f.focus({preventScroll:true});}
+const prize=()=>window.OAK?OAK.prize(kid,'heist'):0;   // acorns for all 12 jars on the first try of the day
+const used=()=>{if(G.pz&&!G.try)G.try=OAK.firstTry(kid,'heist')||{won:1};};
+function start(){G={pz:prize(),paid:0,job:0,haul:[],peak:0,pts:0,slips:0,took:0,right:0,missed:[],phase:'in',t0:Date.now(),bestWas:best(),mostWas:most(),wake:0,wakeTo:0,told:{},crown:0};parts=[];$('sheet').textContent='';$('sheet').className='';next();const f=$('bags').firstElementChild;if(f&&keys)f.focus({preventScroll:true});}
 function next(){J=make(G.job);setup();}
 /* the same jar again after a spill, or a new one */
 function setup(){G.loot=null;J.fill=J.show=J.have;J.left=J.max=burn(J);J.x=0;J.lid=0;J.bags.forEach(b=>{b.in=false;b.t=0;});G.phase='in';G.wakeTo=0;G.inT=0;hud();place();
@@ -69,17 +71,17 @@ const hush=()=>$('say').classList.remove('on');
 /* tap a pouch: in it goes. Tap the empty pouch: back it comes. */
 function tap(i){if(!G||G.phase!=='wait')return;const b=J.bags[i];if(!b)return;hush();
   if(b.in){b.in=false;J.fill-=b.v;tone(420,.12,300,.07);place();return;}
-  b.in=true;b.t=0;G.phase='pour';J.pour={i,t:0};tone(260,.1,380,.07);place();}
+  used();b.in=true;b.t=0;G.phase='pour';J.pour={i,t:0};tone(260,.1,380,.07);place();}
 function poured(){const b=J.bags[J.pour.i],was=J.fill;J.pour=null;J.fill+=b.v;for(let k=0;k<4;k++)setTimeout(()=>tone(700+k*70+R(0,60),.05,0,.05,'triangle'),k*45);
   if(J.fill>J.to){spill(b,was);return;}
   if(J.fill===J.to){full();return;}
   G.phase='wait';place();if(!G.told.back){G.told.back=1;tell('Not full yet. Tap a pouch again to take it back',2600);}}
 function full(){G.phase='win';G.right++;const used=J.bags.filter(b=>b.in).length,p=(10*used+(J.lv>=3?10:0)+(J.blind?10:0))*(J.gold?2:1);G.pts+=p;G.job++;G.haul.push(J.gold?2:1);G.peak=Math.max(G.peak,G.haul.length);
   [0,4,7].forEach((k,i)=>setTimeout(()=>tone(392*Math.pow(2,k/12),.28,0,.1,'triangle'),i*90));J.winT=0;const L=lay();puff(L.jx,L.jt,12,'#f2c14e',1);hud();place();save();
-  if(G.job===ALL&&!G.crown){G.crown=1;tell('You cleaned out the den! Now for his secret stash',2600);}else tell(`${[...(J.have?[fr(J.have,J.d)]:[]),...J.bags.filter(b=>b.in).map(b=>fr(b.n,b.d))].join(' + ')} = ${J.to<J.d?fr(J.to,J.d):'1 full jar'}`,1500);
+  if(G.job===ALL&&!G.crown){G.crown=1;if(G.try)G.paid=OAK.winGame(G.try);tell(G.paid?`All 12 jars on your first try! You won ${G.paid} acorns`:'You cleaned out the den! Now for his secret stash',2600);}else tell(`${[...(J.have?[fr(J.have,J.d)]:[]),...J.bags.filter(b=>b.in).map(b=>fr(b.n,b.d))].join(' + ')} = ${J.to<J.d?fr(J.to,J.d):'1 full jar'}`,1500);
   later(G.job===ALL?2700:1600,next);}
 const plain=b=>b.d===J.d?'':`${fr(b.n,b.d)} is ${fr(b.v,J.d)}. <br>`;
-function wake(){G.slips++;G.took+=G.haul.length?1:0;G.wakeTo=1;tone(110,.5,55,.12,'sawtooth');tone(82,.6,46,.09,'square');if(G.haul.length){const p=spot(lay(),G.haul.length-1);G.loot={t:-.5,x:p.x,y:p.y,w:p.w,g:G.haul.pop()===2};later(520,()=>tone(240,.2,120,.08,'square'));}hud();place();}
+function wake(){used();G.slips++;G.took+=G.haul.length?1:0;G.wakeTo=1;tone(110,.5,55,.12,'sawtooth');tone(82,.6,46,.09,'square');if(G.haul.length){const p=spot(lay(),G.haul.length-1);G.loot={t:-.5,x:p.x,y:p.y,w:p.w,g:G.haul.pop()===2};later(520,()=>tone(240,.2,120,.08,'square'));}hud();place();}
 function settle(again){later(again?4200:4600,()=>{hush();if(G.slips>=TRIES){over();return;}if(again)setup();else next();});}
 function spill(b,was){G.phase='spill';const end=J.to<J.d?`. Stop at ${fr(J.to,J.d)}`:', more than full';
   G.missed.push({q:`${was}/${J.d} + ${b.n}/${b.d}`,to:`${J.to}/${J.d}`,got:`${J.fill}/${J.d}`,a:J.ans,j:J});const L=lay();for(let i=0;i<(calm||J.fill<=J.d?0:16);i++)parts.push({x:L.jx+R(-20,20),y:L.jt,vx:R(-190,190),vy:-R(80,300),r:R(6,9),c:'acorn',t:0,d:1.3});
@@ -91,11 +93,11 @@ function record(){if(!G||G.logged||!(G.job||G.slips))return;G.logged=true;log({a
 const acts=(a,b)=>`<div class="acts">${a}${b}</div>`;
 function over(){if(!G)return;save();record();G.phase='over';hud();place();hush();$('say').textContent='';const n=G.haul.length,s=$('sheet');s.className='sheet low';
   const seen=new Set(),miss=G.missed.filter(m=>!seen.has(m.j)&&seen.add(m.j)).map(m=>`<li>${m.j.have?fr(m.j.have,m.j.d)+' + ':''}${m.a.map(a=>fr(a.n,a.d)).join(' + ')} = ${m.j.to<m.j.d?fr(m.j.to,m.j.d):'1 full jar'}</li>`).join('');
-  s.innerHTML=`<div class="card"><h1>${G.pts>G.mostWas&&G.mostWas?'Your best heist yet':G.job>=ALL?'You cleaned out the den':'He’s wide awake!'}</h1><div class="fig">${n}</div><p>${n===1?'jar':'jars'} carried home${G.took?`, ${G.took} taken back`:''}, ${G.pts.toLocaleString('en-US')} points${G.mostWas&&G.pts<=G.mostWas?`. Your best is ${G.mostWas.toLocaleString('en-US')}`:''}</p>${miss?`<ul class="miss" aria-label="These would have worked"><li class="cap">These would have worked</li>${miss}</ul>`:''}${acts('<button class="go alt" id="other">Done</button>','<button class="go" id="again">Sneak back in</button>')}</div>`;
+  s.innerHTML=`<div class="card"><h1>${G.pts>G.mostWas&&G.mostWas?'Your best heist yet':G.job>=ALL?'You cleaned out the den':'He’s wide awake!'}</h1><div class="fig">${n}</div><p>${n===1?'jar':'jars'} carried home${G.took?`, ${G.took} taken back`:''}, ${G.pts.toLocaleString('en-US')} points${G.mostWas&&G.pts<=G.mostWas?`. Your best is ${G.mostWas.toLocaleString('en-US')}`:''}</p>${G.paid?`<p class="prize">You won ${G.paid} acorns</p>`:G.try?'<p>No acorns this time. Try again tomorrow.</p>':''}${miss?`<ul class="miss" aria-label="These would have worked"><li class="cap">These would have worked</li>${miss}</ul>`:''}${acts('<button class="go alt" id="other">Done</button>','<button class="go" id="again">Sneak back in</button>')}</div>`;
   $('again').onclick=start;$('other').onclick=leave;if(keys)$('again').focus({preventScroll:true});}
 const leave=()=>{location.href='math.html?kid='+kid;};
-function menu(){G=null;J=null;hud();place();hush();const s=$('sheet'),m=most();s.className='sheet low';
-  s.innerHTML=`<div class="card"><h1>Acorn Heist</h1><p>Pour in pouches until each jar is exactly full. Spill, or let the candle burn out, and the raccoon wakes up and takes a jar back. Wake him three times and the heist is over.</p>${m?`<p>Your best: ${m.toLocaleString('en-US')} points</p>`:''}${acts('','<button class="go" id="again">Sneak in</button>')}</div>`;$('again').onclick=start;if(keys)$('again').focus({preventScroll:true});}
+function menu(){const pz=prize();G=null;J=null;hud();place();hush();const s=$('sheet'),m=most();s.className='sheet low';
+  s.innerHTML=`<div class="card"><h1>Acorn Heist</h1><p>Pour in pouches until each jar is exactly full. Spill, or let the candle burn out, and the raccoon wakes up and takes a jar back. Wake him three times and the heist is over.</p><p class="prize">${pz?`Fill all ${ALL} jars on your first try and win ${pz} acorns`:'Today’s first try is done. Play for fun!'}</p>${m?`<p>Your best: ${m.toLocaleString('en-US')} points</p>`:''}${acts('','<button class="go" id="again">Sneak in</button>')}</div>`;$('again').onclick=start;if(keys)$('again').focus({preventScroll:true});}
 
 /* ---------- where things stand ---------- */
 function lay(){const fl=H*.665,jh=Math.min(H*.38,W*.44),jw=jh*.6,jx=W*.4,n=J?J.bags.length:4,gap=Math.min(18,W*.02),bw=Math.min((W-24-gap*(n-1))/n,H*.235,176),bh=Math.min(bw*1.12,H*.27),x0=W/2-(bw*n+gap*(n-1))/2,by=Math.min(H-bh-14,H*.735);

@@ -40,6 +40,7 @@ const real=(u,d)=>u==='family'?!!(d.math&&(has(d.math.results)||has(d.math.lesso
 
 /* ---------- combining two devices' work (base = what both started from) ---------- */
 const SUM=['acorns','spent','got','stars'],WHOLE=['lpos'];
+const list=a=>Array.isArray(a)?a:[],paidFor=a=>a&&a.why+'|'+a.day;
 function merge(b,r,l,key){
   if(eq(l,r)&&!(SUM.includes(key)&&typeof l==='number'))return l;
   if(eq(l,b))return r;if(eq(r,b))return l;
@@ -48,15 +49,23 @@ function merge(b,r,l,key){
     new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{const v=merge(B[k],r[k],l[k],k);if(v!==undefined)o[k]=v;});
     // the same fine or cancelled approval applied on two devices counts once
     const pen=x=>[...(x.fines||[]).map(f=>f.id),...Object.keys(x.voided||{})].sort().join();
-    if('acorns' in o&&typeof l.acorns==='number'&&typeof r.acorns==='number'&&pen(l)!==pen(B)&&pen(l)===pen(r))o.acorns=Math.min(l.acorns,r.acorns);
+    const sameP='acorns' in o&&typeof l.acorns==='number'&&typeof r.acorns==='number'&&pen(l)!==pen(B)&&pen(l)===pen(r);
+    if(sameP)o.acorns=Math.min(l.acorns,r.acorns);
     // the same lesson approved on two devices is paid once
     const twice=(a,c,d)=>a&&c&&!d;
     if(twice(l.ok,r.ok,B.ok)&&'acorns' in o)o.acorns=Math.max(l.acorns||0,r.acorns||0);
     if(obj(l.days)&&obj(r.days)&&typeof o.acorns==='number'){let dup=0;const bd=obj(B.days)?B.days:{};Object.keys(l.days).forEach(d=>{const x=l.days[d],y=r.days[d],z=bd[d]||{};if(!obj(x)||!obj(y))return;
       if(twice(x._allOk,y._allOk,z._allOk))dup+=x._allB||0;Object.keys(x).forEach(s=>{if(obj(x[s])&&obj(y[s])&&twice(x[s].ok,y[s].ok,(z[s]||{}).ok))dup+=x[s].okN||0;});});o.acorns-=dup;}
+    // the same game, drill or job paid on two devices on one day is paid once; different ones all count, in the day's bonus too (the Family Grove adds it up)
+    if(!sameP&&typeof o.acorns==='number'&&typeof l.acorns==='number'&&typeof r.acorns==='number'){const had=new Set(list(B.awards).map(paidFor)),mine=new Map(list(l.awards).map(a=>[paidFor(a),a])),dup={};
+      list(r.awards).forEach(a=>{const x=paidFor(a),m=mine.get(x);if(m&&!had.has(x)){had.add(x);const n=Math.min(+a.n||0,+m.n||0);o.acorns-=n;dup[a.day]=(dup[a.day]||0)+n;}});
+      if(obj(o.days)&&obj(l.days)&&obj(r.days)){const all=D=>D._all&&!D._hold;o.days={...o.days};
+        Object.keys(o.days).forEach(d=>{const x=l.days[d],y=r.days[d],z=(obj(B.days)&&B.days[d])||{};if(!obj(x)||!obj(y)||(x._round||1)!==(y._round||1)||(z._round||1)!==(x._round||1)||!(x._bonus||y._bonus))return;
+          o.days[d]={...o.days[d],_bonus:Math.max(0,(x._bonus||0)+(y._bonus||0)-(z._bonus||0)-(dup[d]||0)-(all(x)&&all(y)&&!all(z)?x._allB||0:0))};});}}
     return o;}
   if(key==='bought'&&Array.isArray(l)&&Array.isArray(r)){const id=t=>t.id+'|'+t.at,at=a=>new Map((Array.isArray(a)?a:[]).map(t=>[id(t),t])),L=at(l),B=at(b),R=at(r);   // one ticket stays one ticket when it is used on another device
     return r.filter(t=>L.has(id(t))||!B.has(id(t))).map(t=>L.has(id(t))?merge(B.get(id(t)),t,L.get(id(t))):t).concat(l.filter(t=>!R.has(id(t))&&!B.has(id(t))));}
+  if(key==='awards'&&Array.isArray(l)&&Array.isArray(r)){const has=new Set(r.map(paidFor)),was=new Set(list(b).map(paidFor));l=l.filter(a=>!has.has(paidFor(a))||was.has(paidFor(a)));}
   if(Array.isArray(l)&&Array.isArray(r)){const seen=new Set(r.map(canon)),old=new Set((Array.isArray(b)?b:[]).map(canon));return r.concat(l.filter(x=>!seen.has(canon(x))&&!old.has(canon(x))));}
   if(typeof l==='number'&&typeof r==='number')return SUM.includes(key)?r+l-(typeof b==='number'?b:0):Math.max(l,r);
   return l;}

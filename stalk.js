@@ -53,9 +53,11 @@ function makeRow(i){const n=G.n;if(i===0)return{y:0};
   const s=pickSide(),row={s,right:n*i,wrong:i===1?null:decoy(n,i-1),t:0,gone:0};
   if(row.wrong!=null){row.x2=i>=6&&i-G.gold>=7&&Math.random()<.45;if(row.x2)G.gold=i;if(row.x2||Math.random()<trick(i)){row.rl=hide(row.right,i);row.wl=hide(row.wrong,i);}}return row;}
 function row(i){return G.rows[i]||(G.rows[i]=makeRow(i));}
-function start(n){sideRun=0;G={n,at:0,peak:0,pts:0,bestPts:(rd(KEY,{}).pts||{})[n]||0,dbl:0,gold:0,rows:[],slips:0,missed:[],phase:'wait',t0:Date.now(),since:0,bestWas:best()[n]||0,crown:0,right:0,seen:0,m:null,beat:0};row(0);row(1);row(2);
+/* one number a day is worth acorns, on her first try at it. It moves through the tables, so counting by 10s can't be the prize every day */
+const PRIZED=TABLES.filter(n=>TABLES.length<5||![2,5,10].includes(n)),todays=()=>PRIZED[window.OAK?OAK.dayNum()%PRIZED.length:0],prize=()=>window.OAK?OAK.prize(kid,'stalk'):0;
+function start(n){sideRun=0;const pz=n===todays()?prize():0;G={n,pz,paid:0,at:0,peak:0,pts:0,bestPts:(rd(KEY,{}).pts||{})[n]||0,dbl:0,gold:0,rows:[],slips:0,missed:[],phase:'wait',t0:Date.now(),since:0,bestWas:best()[n]||0,crown:0,right:0,seen:0,m:null,beat:0};row(0);row(1);row(2);
   parts=[];cam=0;hero={x:0,y:0,sx:1,sy:1,face:1,rot:0,air:0};$('sheet').textContent='';$('sheet').className='';hud();ask();
-  tell(`Count up by ${n}. Jump to ${n}!`,2600);talk(`Count up by ${n}.`);}
+  tell(pz?`First try: climb to ${n*TOP} for ${pz} acorns!`:`Count up by ${n}. Jump to ${n}!`,2600);talk(`Count up by ${n}.${pz?` Climb to ${n*TOP} on this try and you win ${pz} acorns.`:''}`);}
 function hud(){const on=!!G&&G.phase!=='over';['count','tries','pts','L','R'].forEach(i=>$(i).hidden=!on);if(!on)return;
   $('count').textContent=G.at?`${G.n} × ${G.at} = ${G.n*G.at}`:`Counting by ${G.n}`;
   $('pts').textContent=`${G.pts.toLocaleString('en-US')} points${G.dbl?' ×2':''}`;$('pts').classList.toggle('dbl',!!G.dbl);
@@ -66,13 +68,13 @@ function ask(){const r=row(G.at+1),v=s=>s===r.s?r.rl||r.right:r.wl||r.wrong;for(
 let sayT=0;function tell(t,ms=1800){const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(sayT);if(ms)sayT=setTimeout(()=>e.classList.remove('on'),ms);}
 
 function jump(s){if(!G||G.phase!=='wait')return;const r=row(G.at+1),val=s===r.s?r.right:r.wrong;if(val==null){tone(200,.08,150,.06);return;}
-  $('say').classList.remove('on');G.phase='jump';hero.face=s;tone(300,.16,560,.08);
+  $('say').classList.remove('on');if(G.pz&&!G.try)G.try=OAK.firstTry(kid,'stalk')||{won:1};G.phase='jump';hero.face=s;tone(300,.16,560,.08);
   G.hop={t:0,d:calm?.12:.42,x0:hero.x,y0:hero.y,x1:leafX(s),y1:rowY(G.at+1),s,ok:s===r.s,val,lab:s===r.s?r.rl:r.wl};}
 function land(){const h=G.hop,r=row(G.at+1);hero.x=h.x1;hero.y=h.y1;
   if(h.ok){G.at++;r.t=now;G.right++;const fresh=G.at>G.peak;if(r.x2)G.dbl=6;if(fresh){G.peak=G.at;G.pts+=(r.rl?20:10)*(G.dbl?2:1);}if(G.dbl)G.dbl--;hero.sx=1.28;hero.sy=.72;r.dip=1;tone(note((G.at-1)%12),.3,0,.13,'triangle');puff(hero.x,hero.y,6,'#a9d977');
     if(G.at===WAKE&&G.m==null){G.m=G.at-3.4;tell('The clouds are rising! Climb!',1800);whoosh();}
     if(G.at===TOP&&!G.crown){G.crown=now;[0,4,7,12].forEach((k,i)=>setTimeout(()=>tone(523*Math.pow(2,k/12),.4,0,.12,'triangle'),i*110));for(let i=0;i<4;i++)puff(hero.x+R(-80,80),hero.y-R(20,140),9,['#f2c14e','#ff8f73','#fff3d0','#a9d977'][i],1);
-      save();tell(`You climbed all the ${G.n}s! Keep going, up to the stars.`,3600);talk(`You climbed all the ${G.n}s!`);}
+      save();if(G.try)G.paid=OAK.winGame(G.try);tell(G.paid?`All the ${G.n}s on your first try! You won ${G.paid} acorns.`:`You climbed all the ${G.n}s! Keep going, up to the stars.`,3600);talk(`You climbed all the ${G.n}s!${G.paid?` You won ${G.paid} acorns!`:''}`);}
     else if(r.x2){tell('Double points for 6 leaves!',1500);if(YOUNG)talk('Double points!');puff(hero.x,hero.y-30,12,'#f2c14e',1);tone(784,.3,1047,.1,'triangle');}
     else if(fresh&&G.at===G.bestWas+1&&G.bestWas>=3)tell('New best climb!',1500);
     hud();ask();}
@@ -102,11 +104,11 @@ function save(){const s=rd(KEY,{}),b=s.best=s.best||{},p=s.pts=s.pts||{};if(G.pe
 function record(){if(!G||G.logged||!(G.at||G.slips))return;G.logged=true;log({n:G.n,at:G.peak,reached:G.n*G.peak,points:G.pts,slips:G.slips,caught:!!G.caught,missed:G.missed.map(m=>m.q+' picked '+m.got),secs:Math.round((Date.now()-G.t0)/1000)});}
 function over(){if(!G)return;const bp=G.bestPts;save();record();G.phase='over';hud();$('say').classList.remove('on');
   const won=G.peak>=TOP,nb=G.peak>G.bestWas,miss=[...new Set(G.missed.map(m=>m.q))],s=$('sheet');s.className='sheet';if(G.caught)miss.push(row(G.at+1)&&`${G.n*G.at} + ${G.n} = ${G.n*(G.at+1)}`);
-  s.innerHTML=`<div class="card"><h1>${won?`All the ${G.n}s, ${NAMES[kid]}`:nb&&G.peak?'Your best climb yet':G.caught?'Lost in the clouds':'Good climb'}</h1><div class="fig">${G.n*G.peak}</div><p>${G.peak===1?'1 leaf':G.peak+' leaves'} up, ${G.pts.toLocaleString('en-US')} points${bp?G.pts>bp?'. Your most points yet':`. Your best is ${bp.toLocaleString('en-US')}`:''}</p><ul class="miss" aria-label="Jumps to remember">${[...new Set(miss)].map(m=>`<li>${m}</li>`).join('')}</ul><div class="acts"><button class="go alt" id="other">Pick a number</button><button class="go" id="again">Climb again</button></div></div>`;
+  s.innerHTML=`<div class="card"><h1>${won?`All the ${G.n}s, ${NAMES[kid]}`:nb&&G.peak?'Your best climb yet':G.caught?'Lost in the clouds':'Good climb'}</h1><div class="fig">${G.n*G.peak}</div><p>${G.peak===1?'1 leaf':G.peak+' leaves'} up, ${G.pts.toLocaleString('en-US')} points${bp?G.pts>bp?'. Your most points yet':`. Your best is ${bp.toLocaleString('en-US')}`:''}</p>${G.paid?`<p class="prize">You won ${G.paid} acorns</p>`:G.try?`<p>No acorns this time. A new number tomorrow.</p>`:''}<ul class="miss" aria-label="Jumps to remember">${[...new Set(miss)].map(m=>`<li>${m}</li>`).join('')}</ul><div class="acts"><button class="go alt" id="other">Pick a number</button><button class="go" id="again">Climb again</button></div></div>`;
   $('again').onclick=()=>start(G.n);$('other').onclick=menu;$('again').focus({preventScroll:true});}
-function menu(){G=null;hud();cam=0;hero={x:0,y:0,sx:1,sy:1,face:1,rot:0,air:0};$('say').classList.remove('on');const b=best(),s=$('sheet');s.className='sheet';
-  s.innerHTML=`<div class="card"><h1>Beanstalk</h1><p>Jump to the leaf with the next multiple before the clouds catch up. Miss and you fall. Gold leaves double your points.</p><div class="nums">${TABLES.map(n=>`<button data-n="${n}" class="${(b[n]||0)>=TOP?'top':''}" aria-label="Count by ${n}. ${b[n]?'Best '+n*b[n]:'Not climbed yet'}"><b>${n}</b>${b[n]?`<span>best ${n*b[n]}</span>`:''}</button>`).join('')}</div></div>`;
-  s.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>start(+e.dataset.n));if(kid==='soren'||kid==='agatha')talk('Pick a number to count by.');}
+function menu(){const pz=prize(),pn=todays();G=null;hud();cam=0;hero={x:0,y:0,sx:1,sy:1,face:1,rot:0,air:0};$('say').classList.remove('on');const b=best(),s=$('sheet');s.className='sheet';
+  s.innerHTML=`<div class="card"><h1>Beanstalk</h1><p>Jump to the leaf with the next multiple before the clouds catch up. Miss and you fall. Gold leaves double your points.</p><p class="prize">${pz?`Climb the ${pn}s to ${pn*TOP} on your first try and win ${pz} acorns`:'Today’s first try is done. Climb for fun!'}</p><div class="nums">${TABLES.map(n=>`<button data-n="${n}" class="${pz&&n===pn?'win':(b[n]||0)>=TOP?'top':''}" aria-label="Count by ${n}. ${pz&&n===pn?`Win ${pz} acorns on your first try. `:''}${b[n]?'Best '+n*b[n]:'Not climbed yet'}"><b>${n}</b>${pz&&n===pn?`<span>${pz} acorns</span>`:b[n]?`<span>best ${n*b[n]}</span>`:''}</button>`).join('')}</div></div>`;
+  s.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>start(+e.dataset.n));if(kid==='soren'||kid==='agatha')talk(pz?`Pick a number to count by. Today, the ${pn}s can win you ${pz} acorns.`:'Pick a number to count by.');}
 
 /* ---------- drawing ---------- */
 const cv=$('c'),x=cv.getContext('2d');
