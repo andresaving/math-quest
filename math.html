@@ -743,6 +743,9 @@ async function flush(){
 }
 window.addEventListener('online',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flush();});
+// a menu left open overnight, or brought back from memory, redraws so today's game and the red badges are right
+{let menuDay=new Date().toDateString();const fresh=force=>{const d=new Date().toDateString();if((force||d!==menuDay)&&document.getElementById('arcade'))home();menuDay=d;};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fresh();});addEventListener('pageshow',e=>{if(e.persisted)fresh(true);});setInterval(()=>fresh(),60e3);}
 setInterval(()=>{if(pending())flush();},60000);
 const $=s=>document.querySelector(s);
 const app=$('#app');
