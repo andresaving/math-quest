@@ -419,7 +419,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 .mq .intro-top .back-btn svg{width:24px;height:24px}
 @media(min-width:700px){.mq .wrap.math-intro{padding-left:24px;padding-right:24px}.mq .intro-top h1{font-size:26px}}
 </style>
-<script src="sync.js?v=6"></script><script src="widget.js?v=2"></script>
+<script src="sync.js?v=7"></script><script src="widget.js?v=2"></script>
 <script src="voice.js?v=4"></script>
 <link rel="stylesheet" href="motion.css?v=3">
 <script src="motion.js?v=6"></script>
@@ -708,7 +708,7 @@ function buildPlan(results,{start,target,breaks=true}){
 if(typeof module!=='undefined')module.exports={SKILLS,SK,PARTS,LADDER,parseAns,check,buildPlan,sprintFacts,factQ,scoreSprint,nextMonday,statusOf};
 </script>
 
-<script src="oak.js?v=12"></script>
+<script src="oak.js?v=13"></script>
 <script id="ui">
 /* ===== UI ===== */
 const KEY='cadyMathMap.v1';
@@ -1298,6 +1298,11 @@ function showPre(){const s=L.sc[L.i],l=L.l,r=L.reveal=L.reveal||0;let h='',acts=
 const unseen=(p,k)=>{try{const s=JSON.parse(localStorage.getItem(p+k))||{};return !s.seen&&!Object.keys(s.best||{}).length;}catch(e){return false;}};
 const newGame=k=>unseen('oakStalk:',k),newHeist=k=>k==='cady'&&unseen('oakHeist:',k);
 const newDot=(k,f=newGame)=>f(k)?'<span class="newdot">1<span class="sr-only"> new game</span></span>':'';
+const ARCART={munch:'<path d="M32 60C14 54 4 36 8 22c3-9 13-10 24-7 11-3 21-2 24 7 4 14-6 32-24 38z" fill="#d0423c"/><path d="M32 20c-7 2-14 0-18-7 7-2 12 0 15 2l1-11h5l0 11c3-2 8-4 15-2-4 7-11 9-18 7z" fill="#5a9d58"/><g fill="#ffd98f"><ellipse cx="19" cy="30" rx="2" ry="3"/><ellipse cx="32" cy="34" rx="2" ry="3"/><ellipse cx="45" cy="30" rx="2" ry="3"/><ellipse cx="25" cy="45" rx="2" ry="3"/><ellipse cx="39" cy="45" rx="2" ry="3"/></g>',
+stars:'<path d="M6 54c8-6 14 4 22-1s14 4 30-2v9H6z" fill="#4a93b8"/><path d="M35 5l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" fill="#f2c14e"/><path d="M8 6l9 9M4 20l7 5" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/>',
+stack:'<rect x="7" y="38" width="22" height="20" rx="4" fill="#5a9d58"/><rect x="7" y="22" width="22" height="14" rx="4" fill="#e09a3a"/><rect x="35" y="46" width="22" height="12" rx="4" fill="#4a86b8"/><rect x="35" y="28" width="22" height="16" rx="4" fill="#c8604a"/><rect x="35" y="5" width="22" height="13" rx="4" fill="#8a6fc0"/><path d="M46 20v5" stroke="#8a6fc0" stroke-width="3" stroke-linecap="round"/>',
+river:'<path d="M4 14c10-6 18 5 28 0s18 5 28 0v36c-10 6-18-5-28 0s-18-5-28 0z" fill="#4a93b8"/><rect x="8" y="24" width="36" height="16" rx="8" fill="#9a6a3c"/><ellipse cx="42" cy="32" rx="6" ry="8" fill="#e2b47c"/><ellipse cx="42" cy="32" rx="2.6" ry="3.8" fill="none" stroke="#9a6a3c" stroke-width="2"/><path d="M50 44h8M6 48h9" stroke="#b9dcea" stroke-width="3" stroke-linecap="round"/>'};
+const NEWTART='<path d="M17 24C12 20 9 15 9 8M14 30C8 28 4 24 2 18M47 24c5-4 8-9 8-16M50 30c6-2 10-6 12-12" fill="none" stroke="#e2805a" stroke-width="5.5" stroke-linecap="round"/><path d="M32 11c14 0 23 9 23 20 0 9-6 15-12 18l4 10H17l4-10C15 46 9 40 9 31c0-11 9-20 23-20z" fill="#4fa58c"/><path d="M13 39c7 5 31 5 38 0-3 6-8 9-12 10l3 10H22l3-10c-4-1-9-4-12-10z" fill="#f6d79a"/><circle cx="22" cy="28" r="7" fill="#fff"/><circle cx="42" cy="28" r="7" fill="#fff"/><circle cx="23" cy="29" r="4" fill="#1f2b26"/><circle cx="41" cy="29" r="4" fill="#1f2b26"/><path d="M27 42c3 3 7 3 10 0" fill="none" stroke="#1f2b26" stroke-width="2.6" stroke-linecap="round"/>';
 function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
   app.innerHTML=`<header class="top"><a class="back-btn" href="./?kid=${encodeURIComponent(S.kid||'')}" aria-label="Back to school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><h1 class="brand"><img src="art/sub_math.svg" alt="" width="32" height="32"><span>Math <i>Quest</i></span></h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
    <div class="phome"><div class="pav big">${AV[k]||'⭐'}</div>
@@ -1306,6 +1311,8 @@ function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
    <div class="pdays">${days(k).map(d=>`<span class="${doneOf(k,d)?'on':d===nd?'now':''}">${doneOf(k,d)?'✅':d}</span>`).join('')}</div>
    <button class="pcar" id="carDrill" aria-label="Car Drill">${ART.car}</button>
    <button class="pcar" id="trainCamp" aria-label="Training Camp" style="min-height:72px;font-size:48px;margin-top:10px">${svgA('<path d="M32 12 5 56h54z" fill="#ffb72b"/><path d="M32 12 19 56h26z" fill="#ff6b4a"/><path d="M32 32 25 56h14z" fill="#14204a"/><path d="M32 4v10" stroke="#14204a" stroke-width="3" stroke-linecap="round"/><path d="M33 4l11 4-11 4z" fill="#2e8b57"/>')}</button>
+   <button class="pcar" id="newtonJr" aria-label="Newton Junior${OAK.newNewton(k)?', new game':''}" style="position:relative;min-height:72px;font-size:48px;margin-top:10px">${svgA(NEWTART)}${newDot(k,OAK.newNewton)}</button>
+   <button class="pcar" id="arcade" aria-label="Today’s game: ${OAK.arcade().name}${OAK.newArcade(k)?', new game':''}" style="position:relative;min-height:72px;font-size:48px;margin-top:10px">${svgA(ARCART[OAK.arcade().id])}${newDot(k,OAK.newArcade)}</button>
    <button class="pcar" id="beanstalk" aria-label="Beanstalk${newGame(k)?', new game':''}" style="position:relative;min-height:72px;font-size:48px;margin-top:10px">${svgA('<path d="M33 62C27 48 39 40 32 26 28 17 34 9 32 2" fill="none" stroke="#3f7a45" stroke-width="5" stroke-linecap="round"/><path d="M31 47C19 50 8 45 4 35c12-4 23 0 27 12z" fill="#86c766"/><path d="M33 29c12 3 23-2 27-12-12-4-23 0-27 12z" fill="#5a9d58"/><circle cx="17" cy="24" r="7" fill="#d79a4e"/><path d="M9 22c0-5 4-7 8-7s8 2 8 7z" fill="#8a5a2c"/><path d="M17 15v-4" stroke="#8a5a2c" stroke-width="2.5" stroke-linecap="round"/>')}${newDot(k)}</button>
    <div class="pacts"><button class="pb" id="phear" aria-label="Hear">${ART.hear}</button><button class="pb" id="switch" aria-label="Switch kid">${ART.kids}</button><button class="pb" id="mute" aria-label="Sound">${S.mute?ART.mute:ART.sound}</button></div></div>`;
   const msg=today?`Hi ${kidName(k)} Tap the big green button to start ${Number.isInteger(nd)?`day ${nd}`:`your review`}.`:`Hi ${kidName(k)} You finished all your lessons! New ones are coming.`;
@@ -1314,6 +1321,7 @@ function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
   $('#carDrill').onclick=()=>{location.href='car.html?kid='+k;};
   $('#trainCamp').onclick=()=>{location.href='train.html?kid='+k;};
   $('#beanstalk').onclick=()=>{location.href='stalk.html?kid='+k;};
+  $('#newtonJr').onclick=()=>{location.href='newton.html?kid='+k;};$('#arcade').onclick=()=>{location.href='arcade.html?kid='+k;};
   $('#mute').onclick=()=>{S.mute=!S.mute;save();homePre(k);};
   $('#switch').onclick=()=>{location.href='./';};moveParentLink();window.scrollTo(0,0);}
 function sayK(k,t){if(!(KIDS[k]&&KIDS[k].voice&&window.speechSynthesis))return;try{OAKVOICE.speak(sayable(t));}catch(e){}}
@@ -1340,6 +1348,8 @@ function home(){
    ${(k==='cady'||k==='ada')?`<button class="part car" id="carDrill"><div class="num">${ART.car}</div><div><h3>Car Drill</h3><p>Math in the car. No paper needed.</p></div><div class="go">Go →</div></button>`:''}
    ${k==='ada'?`<button class="part car small" id="blockHouses"><div class="num">${svgA('<path d="M6 30 18 18 30 30z" fill="#e09a00"/><rect x="8" y="30" width="20" height="26" fill="#fff3d6" stroke="#e09a00" stroke-width="3"/><path d="M34 30 46 18 58 30z" fill="#2f6fb3"/><rect x="36" y="30" width="20" height="26" fill="#e3effb" stroke="#2f6fb3" stroke-width="3"/><ellipse cx="46" cy="44" rx="5" ry="7" fill="none" stroke="#ffb72b" stroke-width="3"/><rect x="11" y="46" width="14" height="4" fill="#ffc54d"/><rect x="11" y="40" width="14" height="4" fill="#ffc54d"/>')}</div><div><h3>Block Houses</h3><p>Drag the blocks home. Zero saves the seat.</p></div><div class="go">Go →</div></button>`:''}
    <button class="part car small" id="trainCamp"><div class="num">${svgA('<path d="M32 12 5 56h54z" fill="#ffb72b"/><path d="M32 12 19 56h26z" fill="#ff6b4a"/><path d="M32 32 25 56h14z" fill="#14204a"/><path d="M32 4v10" stroke="#14204a" stroke-width="3" stroke-linecap="round"/><path d="M33 4l11 4-11 4z" fill="#2e8b57"/>')}</div><div><h3>Training Camp</h3><p>Short games for your tricky spots.</p></div><div class="go">Go →</div></button>
+   <button class="part car small" id="newtonJr"><div class="num">${svgA(NEWTART)}</div><div><h3>Newton Jr.</h3><p>He needs you! Make his wishes come true.</p></div><div class="go">Go →</div>${newDot(k,OAK.newNewton)}</button>
+   <button class="part car small" id="arcade"><div class="num">${svgA(ARCART[OAK.arcade().id])}</div><div><h3>${OAK.arcade().name}</h3><p>Today’s game. Tomorrow: ${OAK.arcade(1).name}.</p></div><div class="go">Go →</div>${newDot(k,OAK.newArcade)}</button>
    <button class="part car small" id="beanstalk"><div class="num">${svgA('<path d="M33 62C27 48 39 40 32 26 28 17 34 9 32 2" fill="none" stroke="#3f7a45" stroke-width="5" stroke-linecap="round"/><path d="M31 47C19 50 8 45 4 35c12-4 23 0 27 12z" fill="#86c766"/><path d="M33 29c12 3 23-2 27-12-12-4-23 0-27 12z" fill="#5a9d58"/><circle cx="17" cy="24" r="7" fill="#d79a4e"/><path d="M9 22c0-5 4-7 8-7s8 2 8 7z" fill="#8a5a2c"/><path d="M17 15v-4" stroke="#8a5a2c" stroke-width="2.5" stroke-linecap="round"/>')}</div><div><h3>Beanstalk</h3><p>Jump leaf to leaf on the multiples.</p></div><div class="go">Go →</div>${newDot(k)}</button>
    ${k==='cady'?`<button class="part car small" id="acornHeist"><div class="num">${svgA('<path d="M19 12h26v6H19z" fill="#b5534a"/><path d="M18 20h28c5 2 6 6 6 10v22c0 5-3 8-8 8H20c-5 0-8-3-8-8V30c0-4 1-8 6-10z" fill="#cfe3ea"/><path d="M12 38h40v14c0 5-3 8-8 8H20c-5 0-8-3-8-8z" fill="#c98a3f"/><path d="M12 38h40M12 49h40M12 28h18" stroke="#7a4d24" stroke-width="2.5"/>')}</div><div><h3>Acorn Heist</h3><p>Fill each jar with fractions. Don’t wake the raccoon.</p></div><div class="go">Go →</div>${newDot(k,newHeist)}</button>`:''}
    ${ds.length?`<details class="all"><summary>All my lessons</summary><div class="rows">${list}</div></details>`:''}
@@ -1350,6 +1360,7 @@ function home(){
   const cd=$('#carDrill');if(cd)cd.onclick=()=>{location.href='car.html?kid='+k;};
   const tc=$('#trainCamp');if(tc)tc.onclick=()=>{location.href='train.html?kid='+k;};
   $('#beanstalk').onclick=()=>{location.href='stalk.html?kid='+k;};
+  $('#newtonJr').onclick=()=>{location.href='newton.html?kid='+k;};$('#arcade').onclick=()=>{location.href='arcade.html?kid='+k;};
   const ah=$('#acornHeist');if(ah)ah.onclick=()=>{location.href='heist.html?kid='+k;};
   const bh=$('#blockHouses');if(bh)bh.onclick=()=>{location.href='blocks.html?kid='+k;};
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>startLesson(k,+b.dataset.day));

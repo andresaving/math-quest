@@ -115,7 +115,11 @@ function award(k,n,why,on){const s=load(),K=kidOf(s,k),d=on||day();  // on: the 
   K.acorns=(K.acorns||0)+n;(K.awards=K.awards||[]).push({why,n,day:d,at:Date.now()});const D=K.days[d]=K.days[d]||{};D._bonus=(D._bonus||0)+n;save(s);return true;}
 /* Games pay without a parent, because winning is the proof (Andres 2026-12-27): only the first try of the day counts, and only if it is won.
    They can play again as often as they like, for fun. The try is used up by her first move, so leaving or reloading doesn't bring it back. */
-const GAME={stalk:10,heist:10,blocks:10,car:5},whyOf=id=>id==='car'?'car':'game:'+id;
+/* the four arcade games take turns, one a day */
+const ARCADE=[['munch','Berry Patch'],['stars','Star Catch'],['stack','Stack Up'],['river','River Run']],arcade=n=>{const a=ARCADE[(dayNum()+(n||0))%4];return{id:a[0],name:a[1]};};
+const saved=key=>{try{return JSON.parse(localStorage.getItem(key))||{};}catch(e){return{seen:1};}};
+const newArcade=k=>{const s=saved('oakArcade:'+k).seen;return s!==1&&!(s||{})[arcade().id];},newNewton=k=>!saved('oakNewton:'+k).seen;
+const GAME={stalk:10,heist:10,blocks:10,car:5,arcade:10,newton:10},whyOf=id=>id==='car'?'car':'game:'+id;
 function prize(k,id){const K=kidOf(load(),k);return (K.tries||{})[id]===dayNum()||awardedToday(k,whyOf(id))?0:GAME[id];}   // what a win would pay right now
 function firstTry(k,id){if(!prize(k,id))return null;const t={k,id,day:day()},s=load(),K=kidOf(s,k);(K.tries=K.tries||{})[id]=dayNum();save(s);return prize(k,id)?null:t;}   // null: not the first try, or it couldn't be written down
 function winGame(t){if(!t||t.won)return 0;t.won=1;return award(t.k,GAME[t.id],whyOf(t.id),t.day)&&awardedToday(t.k,whyOf(t.id),t.day)?GAME[t.id]:0;}
@@ -140,5 +144,5 @@ const CITE={'fine-2026-12-23':{day:'2026-12-23',n:500}};
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.slice(0,10).split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));
   Object.values(s.kids).forEach(K=>new Set((K.fines||[]).map(f=>f.id)).forEach(id=>{const c=CITE[id];if(!c)return;const[y,m,dd]=c.day.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)n-=c.n;}));return n;}
-window.OAK={prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={arcade,ARCADE,newArcade,newNewton,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();

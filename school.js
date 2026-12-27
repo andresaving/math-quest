@@ -381,7 +381,7 @@ let lastSeen={};try{lastSeen=JSON.parse(sessionStorage.getItem('oakSeen'))||{};}
 // red badge on Math until she has opened Beanstalk once (Andres 12/25); math.html has the matching one on the game
 const unseen=(p,k)=>{try{const s=JSON.parse(localStorage.getItem(p+k))||{};return !s.seen&&!Object.keys(s.best||{}).length;}catch(e){return false;}};
 const newGame=k=>unseen('oakStalk:',k),newHeist=k=>k==='cady'&&unseen('oakHeist:',k);
-const newGames=k=>newGame(k)+newHeist(k);
+const newGames=k=>newGame(k)+newHeist(k)+OAK.newArcade(k)+OAK.newNewton(k);
 function school(k){
   clear();history.replaceState(null,'','?kid='+k);
   const v=KIDS[k],K=OAK.kidOf(OAK.load(),k),st=OAK.stage(OAK.grown(k,K)),D=OAK.today(k),plan=OAK.subjectsFor(k);

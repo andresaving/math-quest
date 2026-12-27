@@ -12,7 +12,7 @@ function canon(x){return x===undefined?'u':Array.isArray(x)?'['+x.map(canon).joi
 const isHome=()=>!!document.querySelector('script[src*="school.js"]');
 
 /* ---------- this device's progress, one bundle per child ---------- */
-const SOLO={train:k=>'trainCamp.v1.'+k,phonics:k=>'oakPhonics:'+k,sprout:k=>'oakSprout:'+k,diag:k=>'oakSciDiag:'+k,stalk:k=>'oakStalk:'+k,heist:k=>'oakHeist:'+k};
+const SOLO={train:k=>'trainCamp.v1.'+k,phonics:k=>'oakPhonics:'+k,sprout:k=>'oakSprout:'+k,diag:k=>'oakSciDiag:'+k,stalk:k=>'oakStalk:'+k,heist:k=>'oakHeist:'+k,arcade:k=>'oakArcade:'+k,newton:k=>'oakNewton:'+k};
 const MKID=['lessons','lpos','game'],MLOCAL=['kid','device','mute','tries',...MKID];
 function pack(u){const oak=rd('oakSchool.v1',{}),cfg=rd('oakSchool.cfg',{}),m=rd('cadyMathMap.v1',null),o={};
   if(u==='family'){['verse','grove'].forEach(k=>{if(cfg[k])o[k]=cfg[k];});if(m){o.math={};Object.keys(m).forEach(k=>{if(!MLOCAL.includes(k))o.math[k]=m[k];});}return o;}
@@ -119,7 +119,7 @@ async function sync(canTake,ms){
 
 /* ---------- when to save and load ---------- */
 let timer=0;const later=ms=>{if(!on())return;clearTimeout(timer);timer=setTimeout(run,ms);};
-const WATCH=/^(oakSchool\.(v1|cfg)|cadyMathMap\.v1|pp1|trainCamp\.v1\.|oakPhonics:|oakSprout:|oakSciDiag:|oakStalk:|oakHeist:)/;
+const WATCH=/^(oakSchool\.(v1|cfg)|cadyMathMap\.v1|pp1|trainCamp\.v1\.|oakPhonics:|oakSprout:|oakSciDiag:|oakStalk:|oakHeist:|oakArcade:|oakNewton:)/;
 Storage.prototype.setItem=function(k,v){rawSet.call(this,k,v);if(this===LS&&WATCH.test(k))later(2500);};
 const atHome=()=>isHome()&&!!document.querySelector('#app .hero-scene,#app .kid')&&![...document.querySelectorAll('[role=dialog]')].some(e=>e.getClientRects().length);
 async function run(){if(!on())return;const c=await sync(atHome);if(c)location.reload();}

@@ -61,7 +61,7 @@ function start(n){sideRun=0;const pz=n===todays()?prize():0;G={n,pz,paid:0,at:0,
 function hud(){const on=!!G&&G.phase!=='over';['count','tries','pts','L','R'].forEach(i=>$(i).hidden=!on);if(!on)return;
   $('count').textContent=G.at?`${G.n} × ${G.at} = ${G.n*G.at}`:`Counting by ${G.n}`;
   $('pts').textContent=`${G.pts.toLocaleString('en-US')} points${G.dbl?' ×2':''}`;$('pts').classList.toggle('dbl',!!G.dbl);
-  $('tries').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<TRIES-G.slips?'':'off'}" aria-hidden="true"><path d="M5 10h14c0 7-4 9-7 12-3-3-7-5-7-12z" fill="#d79a4e"/><path d="M3 10c0-5 5-6 9-6s9 1 9 6z" fill="#8a5a2c"/><path d="M12 4V1.500" stroke="#8a5a2c" stroke-width="2" stroke-linecap="round"/></svg>`).join('');
+  $('tries').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<TRIES-G.slips?'':'off'}" aria-hidden="true"><path d="M4 20C3 10 9 3 21 3c0 12-7 18-17 17z" fill="#7dbb62"/><path d="M3 21.5C7 15 11 11 16 8" stroke="#3f7a3c" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`).join('');
   $('tries').setAttribute('aria-label',`${TRIES-G.slips} of 3 tries left`);}
 function ask(){const r=row(G.at+1),v=s=>s===r.s?r.rl||r.right:r.wl||r.wrong;for(const[id,s]of[['L',-1],['R',1]]){const x=v(s);$(id).setAttribute('aria-label',x==null?'No leaf here':'Jump to '+spoken(x)+(r.x2?', double points':''));}
   row(G.at+2);G.phase='wait';G.since=now;}

@@ -63,7 +63,7 @@ function setup(){G.loot=null;J.fill=J.show=J.have;J.left=J.max=burn(J);J.x=0;J.l
   const j=J;later(ms,()=>{if(J===j&&G.phase==='in'){G.phase='wait';place();}});}
 function hud(){const on=!!G&&G.phase!=='over';['count','tries','pts'].forEach(i=>$(i).hidden=!on);if(!on)return;
   $('count').textContent=`Jar ${G.job+(G.phase==='win'?0:1)}`;$('pts').textContent=`${G.pts.toLocaleString('en-US')} points${J&&J.gold?', this jar ×2':''}`;$('pts').classList.toggle('dbl',!!(J&&J.gold));
-  $('tries').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<TRIES-G.slips?'':'off'}" aria-hidden="true"><path d="M5 10h14c0 7-4 9-7 12-3-3-7-5-7-12z" fill="#d79a4e"/><path d="M3 10c0-5 5-6 9-6s9 1 9 6z" fill="#8a5a2c"/><path d="M12 4V1.5" stroke="#8a5a2c" stroke-width="2" stroke-linecap="round"/></svg>`).join('');
+  $('tries').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<TRIES-G.slips?'':'off'}" aria-hidden="true"><path d="M4 20C3 10 9 3 21 3c0 12-7 18-17 17z" fill="#7dbb62"/><path d="M3 21.5C7 15 11 11 16 8" stroke="#3f7a3c" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`).join('');
   $('tries').setAttribute('aria-label',`${TRIES-G.slips} of 3 tries left`);}
 let sayT=0;function tell(t,ms=1800){const e=$('say');e.innerHTML=t;e.classList.add('on');clearTimeout(sayT);if(ms)sayT=setTimeout(()=>e.classList.remove('on'),ms);}
 const hush=()=>$('say').classList.remove('on');
