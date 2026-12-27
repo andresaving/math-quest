@@ -28,7 +28,7 @@ function miss(text,note,go,ms=2300){use();G.slips++;if(note)G.missed.push(note);
 function keep(){const s=K.rd(KEY,{}),b=s.best=s.best||{};if(G.n>(b[today]||0)){b[today]=G.n;K.wr(KEY,s);}}
 function record(){if(!G||G.logged||!(G.right||G.slips))return;G.logged=1;K.log({kind:'arcadeDone',game:today,n:G.n,goal:A.goal,right:G.right,slips:G.slips,acorns:G.paid,missed:G.missed,secs:Math.round((Date.now()-G.t0)/1000)});}
 const acts=(a,b)=>`<div class="acts"><button class="go alt" id="out">${a}</button><button class="go" id="again">${b}</button></div>`;
-function wire(){$('again').onclick=start;$('out').onclick=()=>{location.href='math.html?kid='+kid;};}
+function wire(){$('again').onclick=start;$('out').onclick=()=>{location.href=K.menu;};}
 function over(){keep();record();G.phase='over';rule('');hud();K.untell();const m=[...new Set(G.missed)].slice(-4);
   K.card(`<h1>${G.crown?`You did it, ${K.NAMES[kid]}`:G.n&&G.n>G.was?'Your best yet':'Good try'}</h1><div class="fig">${G.n}</div><p>${A.unit(G.n)}${G.was>G.n?`. Your best is ${G.was}`:''}</p>${G.paid?`<p class="prize">You won ${G.paid} acorns</p>`:G.try?'<p>No acorns this time. A new game tomorrow.</p>':''}${m.length?`<ul class="miss" aria-label="To remember">${m.map(t=>`<li>${K.html(t)}</li>`).join('')}</ul>`:''}${acts('Done','Play again')}`);wire();
   if(YOUNG)talk(G.paid?`Good job! You won ${G.paid} acorns.`:'Good try! Tap the green button to play again.');}
@@ -240,7 +240,7 @@ document.title=A.name+' · Math Quest';
 K.cv.addEventListener('pointerdown',e=>{if(G&&G.phase==='play'){e.preventDefault();A.tap(e.clientX,e.clientY);}});
 addEventListener('keydown',e=>{if(e.repeat||!G||G.phase!=='play'||e.target.closest('button'))return;if(/^(Arrow|[1-6 ]$|Enter)/.test(e.key)){e.preventDefault();A.key(e.key);}});
 $('rule').onclick=()=>{if(YOUNG&&said)talk(said);};
-$('back').onclick=()=>{if(G&&G.phase!=='over'){keep();record();menu();}else location.href='math.html?kid='+kid;};
+$('back').onclick=()=>{if(G&&G.phase!=='over'){keep();record();menu();}else location.href=K.menu;};
 addEventListener('pagehide',()=>{if(G&&G.phase!=='over'){keep();record();}});
 window.ARCADE={game:today,A,GAMES,G:()=>G,over};
 K.run(dt=>A.step(dt),()=>A.draw());menu();

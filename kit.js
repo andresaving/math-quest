@@ -87,5 +87,6 @@ function puff(px,py,n,col,big){if(calm)return;for(let i=0;i<n;i++)parts.push({x:
 function run(step,draw,resize){const size=()=>{const D=Math.min(2,devicePixelRatio||1);V.W=innerWidth;V.H=innerHeight;cv.width=V.W*D;cv.height=V.H*D;V.D=D;if(resize)resize();};addEventListener('resize',size);size();let last=0;
   const f=t=>{const dt=Math.min(.04,(t-last)/1000||0);last=t;V.now+=dt;step(dt);parts=parts.filter(p=>(p.t+=dt)<p.d);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=620*dt;});
     x.setTransform(V.D,0,0,V.D,0,0);draw();parts.forEach(p=>{x.globalAlpha=1-p.t/p.d;x.fillStyle=p.c;x.beginPath();x.ellipse(p.x,p.y,p.r*1.4,p.r,p.t*6,0,7);x.fill();});x.globalAlpha=1;requestAnimationFrame(f);};requestAnimationFrame(f);}
-return{PLAY,EAR,goBtn,$,R,pick,clamp,mix,shuffle,NAMES,rd,wr,kid,YOUNG,day,calm,mute,log,tone,good,oops,win,talk,hush,focus,html,spoken,HALF,NOT,f2,fact,wrongs,why,NUT,tell,untell,tries,card,uncard,prize,used,pay,x,V,cv,noise,lab,fit,cloud,squirrel,puff,run};
+const menu=(kid==='agatha'?'./?kid=':'math.html?kid=')+kid;   // where Back goes
+return{menu,PLAY,EAR,goBtn,$,R,pick,clamp,mix,shuffle,NAMES,rd,wr,kid,YOUNG,day,calm,mute,log,tone,good,oops,win,talk,hush,focus,html,spoken,HALF,NOT,f2,fact,wrongs,why,NUT,tell,untell,tries,card,uncard,prize,used,pay,x,V,cv,noise,lab,fit,cloud,squirrel,puff,run};
 })();

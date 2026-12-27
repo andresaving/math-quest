@@ -708,7 +708,7 @@ function buildPlan(results,{start,target,breaks=true}){
 if(typeof module!=='undefined')module.exports={SKILLS,SK,PARTS,LADDER,parseAns,check,buildPlan,sprintFacts,factQ,scoreSprint,nextMonday,statusOf};
 </script>
 
-<script src="oak.js?v=13"></script>
+<script src="oak.js?v=14"></script>
 <script id="ui">
 /* ===== UI ===== */
 const KEY='cadyMathMap.v1';
@@ -1301,11 +1301,7 @@ function showPre(){const s=L.sc[L.i],l=L.l,r=L.reveal=L.reveal||0;let h='',acts=
 const unseen=(p,k)=>{try{const s=JSON.parse(localStorage.getItem(p+k))||{};return !s.seen&&!Object.keys(s.best||{}).length;}catch(e){return false;}};
 const newGame=k=>unseen('oakStalk:',k),newHeist=k=>k==='cady'&&unseen('oakHeist:',k);
 const newDot=(k,f=newGame)=>f(k)?'<span class="newdot">1<span class="sr-only"> new game</span></span>':'';
-const ARCART={munch:'<path d="M32 60C14 54 4 36 8 22c3-9 13-10 24-7 11-3 21-2 24 7 4 14-6 32-24 38z" fill="#d0423c"/><path d="M32 20c-7 2-14 0-18-7 7-2 12 0 15 2l1-11h5l0 11c3-2 8-4 15-2-4 7-11 9-18 7z" fill="#5a9d58"/><g fill="#ffd98f"><ellipse cx="19" cy="30" rx="2" ry="3"/><ellipse cx="32" cy="34" rx="2" ry="3"/><ellipse cx="45" cy="30" rx="2" ry="3"/><ellipse cx="25" cy="45" rx="2" ry="3"/><ellipse cx="39" cy="45" rx="2" ry="3"/></g>',
-stars:'<path d="M6 54c8-6 14 4 22-1s14 4 30-2v9H6z" fill="#4a93b8"/><path d="M35 5l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" fill="#f2c14e"/><path d="M8 6l9 9M4 20l7 5" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/>',
-stack:'<rect x="7" y="38" width="22" height="20" rx="4" fill="#5a9d58"/><rect x="7" y="22" width="22" height="14" rx="4" fill="#e09a3a"/><rect x="35" y="46" width="22" height="12" rx="4" fill="#4a86b8"/><rect x="35" y="28" width="22" height="16" rx="4" fill="#c8604a"/><rect x="35" y="5" width="22" height="13" rx="4" fill="#8a6fc0"/><path d="M46 20v5" stroke="#8a6fc0" stroke-width="3" stroke-linecap="round"/>',
-river:'<path d="M4 14c10-6 18 5 28 0s18 5 28 0v36c-10 6-18-5-28 0s-18-5-28 0z" fill="#4a93b8"/><rect x="8" y="24" width="36" height="16" rx="8" fill="#9a6a3c"/><ellipse cx="42" cy="32" rx="6" ry="8" fill="#e2b47c"/><ellipse cx="42" cy="32" rx="2.6" ry="3.8" fill="none" stroke="#9a6a3c" stroke-width="2"/><path d="M50 44h8M6 48h9" stroke="#b9dcea" stroke-width="3" stroke-linecap="round"/>'};
-const NEWTART='<path d="M17 24C12 20 9 15 9 8M14 30C8 28 4 24 2 18M47 24c5-4 8-9 8-16M50 30c6-2 10-6 12-12" fill="none" stroke="#e2805a" stroke-width="5.5" stroke-linecap="round"/><path d="M32 11c14 0 23 9 23 20 0 9-6 15-12 18l4 10H17l4-10C15 46 9 40 9 31c0-11 9-20 23-20z" fill="#4fa58c"/><path d="M13 39c7 5 31 5 38 0-3 6-8 9-12 10l3 10H22l3-10c-4-1-9-4-12-10z" fill="#f6d79a"/><circle cx="22" cy="28" r="7" fill="#fff"/><circle cx="42" cy="28" r="7" fill="#fff"/><circle cx="23" cy="29" r="4" fill="#1f2b26"/><circle cx="41" cy="29" r="4" fill="#1f2b26"/><path d="M27 42c3 3 7 3 10 0" fill="none" stroke="#1f2b26" stroke-width="2.6" stroke-linecap="round"/>';
+const ARCART=OAK.ART,NEWTART=ARCART.newton;
 function homePre(k){const nd=nextDay(k),today=nd?lessonOf(k,nd):null,g=G(k);
   app.innerHTML=`<header class="top"><a class="back-btn" href="./?kid=${encodeURIComponent(S.kid||'')}" aria-label="Back to school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><h1 class="brand"><img src="art/sub_math.svg" alt="" width="32" height="32"><span>Math <i>Quest</i></span></h1><button class="link" id="toParent">For Mom &amp; Dad</button></header>
    <div class="phome"><div class="pav big">${AV[k]||'⭐'}</div>

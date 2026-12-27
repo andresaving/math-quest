@@ -382,6 +382,14 @@ let lastSeen={};try{lastSeen=JSON.parse(sessionStorage.getItem('oakSeen'))||{};}
 const unseen=(p,k)=>{try{const s=JSON.parse(localStorage.getItem(p+k))||{};return !s.seen&&!Object.keys(s.best||{}).length;}catch(e){return false;}};
 const newGame=k=>unseen('oakStalk:',k),newHeist=k=>k==='cady'&&unseen('oakHeist:',k);
 const newGames=k=>newGame(k)+newHeist(k)+OAK.newArcade(k)+OAK.newNewton(k);
+// Agatha has no Math menu, so her games sit under her lessons (Andres 12/27). They are for fun: not counted in her school day
+function gameTiles(k){const A=OAK.arcade(),go=u=>()=>{location.href=u+'?kid='+k;};
+  return [['newton','Newton Jr.','He needs you! Make his wishes come true',OAK.newNewton(k),go('newton.html'),'Newton Junior! He needs you.'],[A.id,A.name,'Today\u2019s game',OAK.newArcade(k),go('arcade.html'),A.name+'! Tap to play.']].map(([id,name,blurb,fresh,open_,line])=>{
+    const sp=h('span',{class:'speak',role:'button','aria-label':'Hear '+name,html:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'});
+    sp.addEventListener('click',e=>{e.stopPropagation();say(k,line);});
+    return h('button',{class:'subj game','data-game':id,style:'--sc:#c2477a;--st:#fcebf2',on:{click:open_}},fresh?h('span',{class:'newdot'},'1',h('span',{class:'sr-only'},' new game')):null,
+      h('span',{class:'ic',html:`<svg viewBox="0 0 64 64" aria-hidden="true">${OAK.ART[id]}</svg>`}),h('span',{class:'tx'},h('b',{},name),h('span',{class:'blurb'},blurb)),sp);});}
+let homeDay=OAK.day();document.addEventListener('visibilitychange',()=>{const d=OAK.day(),k=new URLSearchParams(location.search).get('kid');if(document.hidden||d===homeDay)return;homeDay=d;if(k&&KIDS[k]&&app.querySelector('.subjects'))school(k);});   // left open overnight: show today
 function school(k){
   clear();history.replaceState(null,'','?kid='+k);
   const v=KIDS[k],K=OAK.kidOf(OAK.load(),k),st=OAK.stage(OAK.grown(k,K)),D=OAK.today(k),plan=OAK.subjectsFor(k);
@@ -415,7 +423,7 @@ function school(k){
         v.pre?null:h('span',{class:'pay'+(fin&&!r.hold?' got':'')},r.hold?r.hold.n+' waiting':fin?'✓ +'+(r.acorns||0):'+'+(OAK.PAY.done+OAK.PAY.pass+OAK.PAY.prompt)*X));
       if(v.pre){const sp=h('span',{class:'speak',role:'button','aria-label':'Hear '+OAK.SUBJ[s].name,html:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'});
         sp.addEventListener('click',e=>{e.stopPropagation();say(k,SAY[s]);});tile.append(sp);}
-      return tile;})),
+      return tile;}),...(k==='agatha'?gameTiles(k):[])),
     window.SCHOOL_APP&&window.SCHOOL_APP.shopBtn?window.SCHOOL_APP.shopBtn(k):null,
     h('p',{class:'note'},'Each subject: finish +'+OAK.PAY.done+', done well +'+OAK.PAY.pass+', right the first time and on time +'+OAK.PAY.prompt+'. Finish every subject for a +'+OAK.PAY.allDone+' bonus.'+(R2?' Day 2: every acorn counts double.':' Finish every subject to unlock a second day at double acorns.')+' Weekends never break a streak.'));
   if(window.OakMotion){OakMotion.rows(k);OakMotion.counter(k,OAK.balance(K),app.querySelector('.top .acorns b'));}
