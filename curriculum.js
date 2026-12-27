@@ -277,7 +277,7 @@ function lesson(k,s){
   app.append(card,body);if(useApp)show(0);
   function quiz(){const previous=OakMotion.widths(body);const render=()=>{if(!body.isConnected)return;drawQuiz();OakMotion.progress(previous,body);};return body.childElementCount?OakMotion.soft(render,body):render();}
   function drawQuiz(){body.innerHTML='';
-    if(qi>=qs.length){const rows=qs.map((x,j)=>marks[j]||{q:x.q,ok:false,note:'Answer: '+x.right}),nOk=rows.filter(r=>r.ok).length,pass=nOk>=Math.ceil(rows.length*.8),bonus=pass?firstCh*2*(OAK.round(k)>1?2:1):0;
+    if(qi>=qs.length){const rows=qs.map((x,j)=>marks[j]||{q:x.q,ok:false,note:'Answer: '+x.right}),nOk=rows.filter(r=>r.ok).length,pass=nOk>=Math.ceil(rows.length*.8),bonus=pass?firstCh*2*OAK.mult(k):0;
       const record=(passed)=>{let msg='';setProg(k,p=>{if(passed){if(les.extra){p.extraDone=p.extraDone||{};p.extraDone[les.id]=1;}else p[s]=(p[s]||0)+1;}const st=lvState(p,s,k);
             st.h.push({c:nOk/rows.length,x:chN?firstCh/chN:null,pass:passed});st.h=st.h.slice(-6);const last=st.h.slice(-3),l2=st.h.slice(-2);
             if(st.t<2&&last.length===3&&last.every(e=>e.c===1&&e.x!=null&&e.x>=.5)){st.t++;st.h=[];msg='up';}

@@ -4,8 +4,10 @@
    Per subject per day:  Complete +5 (any genuine finish) · Pass +3 (≥80% or grown-up approval, retries allowed)
                          · Prompt +2 (first attempt passed, between the floor and the target minutes).
    Day: All done +15 · 3rd day in a row +5 · 5th day in a row +10. Weekends never break a streak.
-   Second day: once every subject is done, a kid may start a second school day the same date; it pays
-   double (all acorns ×2, all-done bonus ×2) and never touches the streak. Day 1 is kept under 'YYYY-MM-DD~1'.
+   Extra days: once every subject is done, a kid may start a second school day the same date; it pays
+   double (all acorns ×2, all-done bonus ×2) and never touches the streak. Until the fire sale ends (Dec 31, 2026)
+   a third day pays ×4 and a fourth ×8, and piano is excused from day 2 on (Andres 2026-12-27).
+   Each finished day is kept under 'YYYY-MM-DD~1', '~2', '~3'.
    Acorns are never taken away. Stored in localStorage 'oakSchool.v1'; Math Quest's own stats are untouched. */
 (function(){
 const KEY='oakSchool.v1';
@@ -37,6 +39,10 @@ function tgt(k,sub){const t=(SUBJ[sub]&&SUBJ[sub].t[k])||[3,15];return{floor:t[0
 // Soren is learning to read (Andres 12/20): his day centres on phonics; science, history and worldview wait until he reads.
 const PLAN={soren:['phonics','math','writing','bible','piano'],agatha:['sprout','bible']}; // Agatha (pre-K, 12/21): tap-and-listen lessons plus catechism
 function subjectsFor(k){return kidOf(load(),k).plan||PLAN[k]||Object.keys(SUBJ).filter(s=>s!=='phonics'&&s!=='sprout');}
+/* the End of Year Acorn Fire Sale: on through December 31, then everything goes back to normal by itself */
+const SALE_ENDS='2026-12-31',sale=()=>day()<=SALE_ENDS,times=r=>[1,1,2,4,8][r||1]||8,mult=k=>times(today(k)._round);
+/* what the day needs to be complete: piano is excused on the sale's extra days (it still pays if she does it) */
+function needs(k,D){const p=subjectsFor(k);return sale()&&((D||today(k))._round||1)>1?p.filter(s=>s!=='piano'):p;}
 function start(k,sub){const s=load(),K=kidOf(s,k),D=K.days[day()]=K.days[day()]||{},r=D[sub]=D[sub]||{};
   if(!r.start||(!r.done&&Date.now()-r.start>3*3600e3))r.start=Date.now();save(s);}
 /* previous school day (Mon→Fri, so weekends keep a streak) */
@@ -46,7 +52,7 @@ function streak(k){const K=kidOf(load(),k);if(!K.lastAll)return 0;const n=new Da
   return(K.lastAll===day()||K.lastAll===prevSchoolDay())?K.streak:0;}
 function finish(k,sub,o={}){
   const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk]=K.days[dk]||{},r=D[sub]=D[sub]||{};
-  const pass=o.pass!==false,now=Date.now(),before=K.acorns,mult=(D._round||1)>1?2:1;let got=0;const out={pass,mult};
+  const pass=o.pass!==false,now=Date.now(),before=K.acorns,mult=times(D._round);let got=0;const out={pass,mult};
   if(!r.start)r.start=now-tgt(k,sub).target*60e3-60e3;          // opened directly, not from the school: no prompt bonus
   const mins=(now-r.start)/6e4;
   r.tries=(r.tries||0)+1;
@@ -58,7 +64,7 @@ function finish(k,sub,o={}){
   // a passed lesson moves the day on at once; its acorns wait here until a parent approves the day (Andres 2026-12-24)
   if(o.hold&&got){const h=r.hold={n:got+(o.bonus||0),at:now};if(out.done)h.d=1;if(o.bonus)h.b=o.bonus;if(o.pct!=null)h.pct=Math.round(o.pct*100);if(o.note)h.note=o.note;if(o.back)h.back=o.back;out.held=h.n;got=0;}
   r.acorns=(r.acorns||0)+got;
-  const plan=subjectsFor(k);
+  const plan=needs(k,D);
   if(!D._all&&plan.every(x=>D[x]&&D[x].done)){
     D._all=1;D._pre=[K.streak||0,K.lastAll||'',K.best||0];let b=PAY.allDone;const wd=new Date().getDay();
     if(mult>1)b*=mult;
@@ -93,11 +99,11 @@ function sendBack(k,d,sub,at){const s=load(),K=kidOf(s,k),D=(K.days||{})[d],r=D&
     else if(sub==='phonics'){try{const key='oakPhonics:'+k,q=JSON.parse(localStorage.getItem(key));if(q&&q.n===b.n+1){q.n=b.n;localStorage.setItem(key,JSON.stringify(q));}}catch(e){}}
     else if(p[sub]===b.n+1)p[sub]=b.n;}
   save(s);return true;}
-/* second school day: only after the whole first day is done; one extra day per date */
+/* extra school days: only after the whole day before is done; one a date, or three during the fire sale */
 function round(k){return today(k)._round||1;}
-function canNextRound(k){const D=today(k);return !!D._all&&(D._round||1)<2;}
-function nextRound(k){const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk];if(!D||!D._all||(D._round||1)>=2)return false;
-  K.days[dk+'~1']=D;K.days[dk]={_round:2,_seen:0};save(s);return true;}
+function canNextRound(k){const D=today(k);return !!D._all&&(D._round||1)<(sale()?4:2);}
+function nextRound(k){const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk],r=(D&&D._round)||1;if(!D||!D._all||r>=(sale()?4:2))return false;
+  K.days[dk+'~'+r]=D;K.days[dk]={_round:r+1,_seen:0};save(s);return true;}
 /* acorn shop: spending never touches K.acorns (lifetime, drives the tree) */
 const back=K=>(K.bought||[]).reduce((n,b)=>n+(b.back&&!b.used?+b.cost||0:0),0);  // app time a parent said no to: worked out from the receipt, so it can never be paid back twice
 /* Presents from Professor Hoot to every child (Andres, Christmas 2026). Worked out here, never written into a child's record, so
@@ -150,5 +156,5 @@ const CITE={'fine-2026-12-23':{day:'2026-12-23',n:500}};
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.slice(0,10).split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));
   Object.values(s.kids).forEach(K=>new Set((K.fines||[]).map(f=>f.id)).forEach(id=>{const c=CITE[id];if(!c)return;const[y,m,dd]=c.day.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)n-=c.n;}));return n;}
-window.OAK={ART,arcade,ARCADE,newArcade,newNewton,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={sale,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();

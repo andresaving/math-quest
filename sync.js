@@ -41,9 +41,14 @@ const real=(u,d)=>u==='family'?!!(d.math&&(has(d.math.results)||has(d.math.lesso
 /* ---------- combining two devices' work (base = what both started from) ---------- */
 const SUM=['acorns','spent','got','stars'],WHOLE=['lpos'];
 const list=a=>Array.isArray(a)?a:[],paidFor=a=>a&&a.why+'|'+a.day;
+/* One device has moved on to her next school day of the date and the other has not: the earlier one is filed as '~1', '~2' or '~3',
+   the way the first device filed it, so two different school days are never mixed together. */
+function sameDay(...all){const n=D=>obj(D)?D._round||1:0,A=all.map(d=>obj(d)?{...d}:{});
+  Object.keys(A[2]).filter(d=>!d.includes('~')&&n(A[1][d])).forEach(d=>{const top=Math.max(n(A[1][d]),n(A[2][d]));A.forEach(x=>{const m=n(x[d]);if(m&&m<top){if(!x[d+'~'+m])x[d+'~'+m]=x[d];delete x[d];}});});return A;}
 function merge(b,r,l,key){
   if(eq(l,r)&&!(SUM.includes(key)&&typeof l==='number'))return l;
   if(eq(l,b))return r;if(eq(r,b))return l;
+  if(key==='days'&&obj(l)&&obj(r))[b,r,l]=sameDay(b,r,l);
   if(l===undefined)return r;if(r===undefined)return l;
   if(obj(l)&&obj(r)&&!WHOLE.includes(key)){const o={},B=obj(b)?b:{};
     new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{const v=merge(B[k],r[k],l[k],k);if(v!==undefined)o[k]=v;});
