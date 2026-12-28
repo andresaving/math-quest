@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const O=window.OAK;if(!O||!O.sale)return;
-const root=document.documentElement,AD='ad/fire-sale.mp4?v=3',POSTER='ad/fire-sale.jpg',KEY='oakAd',AWAY=20*60e3;
+const root=document.documentElement,AD='ad/fire-sale.mp4?v=4',POSTER='ad/fire-sale.jpg',KEY='oakAd',AWAY=20*60e3;
 const el=(t,c,html)=>{const e=document.createElement(t);if(c)e.className=c;if(html!=null)e.innerHTML=html;return e;};
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
