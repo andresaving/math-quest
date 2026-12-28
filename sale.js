@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const O=window.OAK;if(!O||!O.sale)return;
-const root=document.documentElement,AD='ad/fire-sale.mp4',POSTER='ad/fire-sale.jpg',KEY='oakAd',AWAY=20*60e3;
+const root=document.documentElement,AD='ad/fire-sale.mp4?v=3',POSTER='ad/fire-sale.jpg',KEY='oakAd',AWAY=20*60e3;
 const el=(t,c,html)=>{const e=document.createElement(t);if(c)e.className=c;if(html!=null)e.innerHTML=html;return e;};
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -31,7 +31,7 @@ function board(k){
   const price=n=>{const x=O.times(n),state=r>n||(r===n&&all)?'sold':r===n?'now':r+1===n&&all?'next':'';
     return `<li class="${state}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${BURST}"/></svg><b>${x}X</b><span>${DAY[n]} day${state==='now'?'<em>Now</em>':state==='sold'?'<em>Done</em>':state==='next'?'<em>Open</em>':''}</span></li>`;};
   b.innerHTML=tube('#e3131b','l')+`<div class="sale-tx"><p class="sale-top">Professor Hoot\u2019s end of year</p><h2>Acorn Fire Sale</h2><p class="sale-must">All acorns must go!</p>
-<ul class="sale-prices">${[2,3,4].map(price).join('')}</ul><p class="sale-fine">Finish today\u2019s school, then do another whole day today! ${hasPiano?'Everything but piano opens':'Finish it all to open'} days 3 and 4. Ends December\u00a031.</p></div>`+tube('#1450c8','r');
+<ul class="sale-prices">${[2,3,4].map(price).join('')}</ul><p class="sale-fine">Finish ${hasPiano?'everything but piano':'today\u2019s school'} to open the next day, right away! Up to 4 days in one. Ends December\u00a031.</p></div>`+tube('#1450c8','r');
   const tv=el('button','sale-tv',`<img src="${POSTER}" alt="" width="320" height="240"><span>Watch the ad</span>`);tv.addEventListener('click',()=>play(true));
   b.querySelector('.sale-tx').after(tv);
   setTimeout(home,500);

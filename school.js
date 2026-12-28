@@ -392,7 +392,7 @@ function gameTiles(k){const A=OAK.arcade(),go=u=>()=>{location.href=u+'?kid='+k;
       h('span',{class:'ic',html:`<svg viewBox="0 0 64 64" aria-hidden="true">${OAK.ART[id]}</svg>`}),h('span',{class:'tx'},h('b',{},name),h('span',{class:'blurb'},blurb)),sp);});}
 let homeDay=OAK.day();document.addEventListener('visibilitychange',()=>{const d=OAK.day(),k=new URLSearchParams(location.search).get('kid');if(document.hidden||d===homeDay)return;homeDay=d;if(k&&KIDS[k]&&app.querySelector('.subjects'))school(k);});   // left open overnight: show today
 function school(k){
-  clear();history.replaceState(null,'','?kid='+k);
+  clear();history.replaceState(null,'','?kid='+k);OAK.catchUp(k);
   const v=KIDS[k],K=OAK.kidOf(OAK.load(),k),st=OAK.stage(OAK.grown(k,K)),D=OAK.today(k),plan=OAK.subjectsFor(k);
   const need=OAK.needs(k),done=need.filter(s=>D[s]&&D[s].done).length,left=need.length-done,todayA=plan.reduce((a,s)=>a+((D[s]&&D[s].acorns)||0),0)+(D._bonus||0),W=OAK.waiting(k),wLes=W.filter(x=>!x.all).length,wSum=W.reduce((n,x)=>n+x.n,0),toCheck=()=>SCHOOL_APP.basketPage(k);
   const pct=st.next?Math.round((OAK.grown(k,K)-st.from)/(st.next-st.from)*100):100;
@@ -427,7 +427,7 @@ function school(k){
         sp.addEventListener('click',e=>{e.stopPropagation();say(k,SAY[s]);});tile.append(sp);}
       return tile;}),...(k==='agatha'?gameTiles(k):[])),
     window.SCHOOL_APP&&window.SCHOOL_APP.shopBtn?window.SCHOOL_APP.shopBtn(k):null,
-    h('p',{class:'note'},'Each subject: finish +'+OAK.PAY.done+', done well +'+OAK.PAY.pass+', right the first time and on time +'+OAK.PAY.prompt+'. Finish every subject for a +'+OAK.PAY.allDone+' bonus.'+(R2?' Day '+R+': every acorn counts '+(X>2?X+' times':'double')+'.':' Finish every subject to unlock a second day at double acorns.')+(R2&&OAK.sale()&&plan.includes('piano')?' Piano is extra credit today.':'')+' Weekends never break a streak.'));
+    h('p',{class:'note'},'Each subject: finish +'+OAK.PAY.done+', done well +'+OAK.PAY.pass+', right the first time and on time +'+OAK.PAY.prompt+'. Finish '+(OAK.sale()&&plan.includes('piano')?'everything but piano':'every subject')+' for a +'+OAK.PAY.allDone+' bonus.'+(R2?' Day '+R+': every acorn counts '+(X>2?X+' times':'double')+'.':(OAK.sale()&&plan.includes('piano')?' Finish everything but piano':' Finish every subject')+' to unlock a second day at double acorns.')+(OAK.sale()&&plan.includes('piano')?' Piano is extra credit today.':'')+' Weekends never break a streak.'));
   if(window.OakMotion){OakMotion.rows(k);OakMotion.counter(k,OAK.balance(K),app.querySelector('.top .acorns b'));}
   // acorns earned since this screen was last shown (math and piano finish on their own pages)
   const prev=lastSeen[k];lastSeen[k]=K.acorns;try{sessionStorage.setItem('oakSeen',JSON.stringify(lastSeen));}catch(e){}

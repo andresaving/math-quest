@@ -6,7 +6,7 @@
    Day: All done +15 · 3rd day in a row +5 · 5th day in a row +10. Weekends never break a streak.
    Extra days: once every subject is done, a kid may start a second school day the same date; it pays
    double (all acorns ×2, all-done bonus ×2) and never touches the streak. Until the fire sale ends (Dec 31, 2026)
-   a third day pays ×4 and a fourth ×8, and piano is excused from day 2 on (Andres 2026-12-27).
+   a third day pays ×4 and a fourth ×8, and piano is excused on every day of it (Andres 2026-12-27).
    Each finished day is kept under 'YYYY-MM-DD~1', '~2', '~3'.
    Acorns are never taken away. Stored in localStorage 'oakSchool.v1'; Math Quest's own stats are untouched. */
 (function(){
@@ -41,8 +41,8 @@ const PLAN={soren:['phonics','math','writing','bible','piano'],agatha:['sprout',
 function subjectsFor(k){return kidOf(load(),k).plan||PLAN[k]||Object.keys(SUBJ).filter(s=>s!=='phonics'&&s!=='sprout');}
 /* the End of Year Acorn Fire Sale: on through December 31, then everything goes back to normal by itself */
 const SALE_ENDS='2026-12-31',sale=()=>day()<=SALE_ENDS,times=r=>[1,1,2,4,8][r||1]||8,mult=k=>times(today(k)._round);
-/* what the day needs to be complete: piano is excused on the sale's extra days (it still pays if she does it) */
-function needs(k,D){const p=subjectsFor(k);return sale()&&((D||today(k))._round||1)>1?p.filter(s=>s!=='piano'):p;}
+/* what the day needs to be complete: piano is excused on every day of the sale, the first one too (it still pays if she does it) */
+function needs(k,D){const p=subjectsFor(k);return sale()?p.filter(s=>s!=='piano'):p;}
 function start(k,sub){const s=load(),K=kidOf(s,k),D=K.days[day()]=K.days[day()]||{},r=D[sub]=D[sub]||{};
   if(!r.start||(!r.done&&Date.now()-r.start>3*3600e3))r.start=Date.now();save(s);}
 /* previous school day (Mon→Fri, so weekends keep a streak) */
@@ -50,6 +50,18 @@ function prevSchoolDay(d=new Date()){const p=new Date(d);do{p.setDate(p.getDate(
 function streak(k){const K=kidOf(load(),k);if(!K.lastAll)return 0;const n=new Date(),wd=n.getDay();
   if(wd===0||wd===6){const f=new Date(n);f.setDate(n.getDate()-(wd===6?1:2));if(K.lastAll===day(f)||K.lastAll===prevSchoolDay(f))return K.streak;return 0;}
   return(K.lastAll===day()||K.lastAll===prevSchoolDay())?K.streak:0;}
+/* the day is complete: its bonus and its streak, once. Returns what is paid now (0 while lessons wait for a parent) */
+function close(k,K,D,dk,out){
+  const mult=times(D._round),req=needs(k,D);if(D._all||!req.length||!req.every(x=>D[x]&&D[x].done))return 0;
+  D._all=1;D._pre=[K.streak||0,K.lastAll||'',K.best||0];let b=PAY.allDone;const wd=new Date().getDay();
+  if(mult>1)b*=mult;
+  else if(wd!==0&&wd!==6){K.streak=(K.lastAll===prevSchoolDay())?K.streak+1:1;K.lastAll=dk;K.best=Math.max(K.best||0,K.streak);   // weekend work earns the bonus but never touches the weekday streak
+    const cyc=((K.streak-1)%5)+1;if(cyc===3)b+=PAY.streak3;if(cyc===5)b+=PAY.streak5;}
+  D._allB=b;out.allDone=b;out.streak=K.streak;
+  if(held(D)){D._hold=b;out.held=(out.held||0)+b;return 0;}
+  D._bonus=(D._bonus||0)+b;return b;}
+/* a day that became complete without a new lesson: piano was the only one left when the sale excused it */
+function catchUp(k){const s=load(),K=kidOf(s,k),D=(K.days||{})[day()];if(!D||D._all)return false;K.acorns=(K.acorns||0)+close(k,K,D,day(),{});if(D._all)save(s);return !!D._all;}
 function finish(k,sub,o={}){
   const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk]=K.days[dk]||{},r=D[sub]=D[sub]||{};
   const pass=o.pass!==false,now=Date.now(),before=K.acorns,mult=times(D._round);let got=0;const out={pass,mult};
@@ -64,13 +76,7 @@ function finish(k,sub,o={}){
   // a passed lesson moves the day on at once; its acorns wait here until a parent approves the day (Andres 2026-12-24)
   if(o.hold&&got){const h=r.hold={n:got+(o.bonus||0),at:now};if(out.done)h.d=1;if(o.bonus)h.b=o.bonus;if(o.pct!=null)h.pct=Math.round(o.pct*100);if(o.note)h.note=o.note;if(o.back)h.back=o.back;out.held=h.n;got=0;}
   r.acorns=(r.acorns||0)+got;
-  const plan=needs(k,D);
-  if(!D._all&&plan.every(x=>D[x]&&D[x].done)){
-    D._all=1;D._pre=[K.streak||0,K.lastAll||'',K.best||0];let b=PAY.allDone;const wd=new Date().getDay();
-    if(mult>1)b*=mult;
-    else if(wd!==0&&wd!==6){K.streak=(K.lastAll===prevSchoolDay())?K.streak+1:1;K.lastAll=dk;K.best=Math.max(K.best||0,K.streak);   // weekend work earns the bonus but never touches the weekday streak
-      const cyc=((K.streak-1)%5)+1;if(cyc===3)b+=PAY.streak3;if(cyc===5)b+=PAY.streak5;}
-    D._allB=b;out.allDone=b;if(held(D)){D._hold=b;out.held=(out.held||0)+b;}else{D._bonus=(D._bonus||0)+b;got+=b;}out.streak=K.streak;}
+  got+=close(k,K,D,dk,out);
   K.acorns+=got;save(s);
   out.acorns=got;out.total=K.acorns;const h=HEAD[k]||0;out.grew=stage(K.acorns+h).i>stage(before+h).i?stage(K.acorns+h):null;
   out.friend=FRIENDS.find(f=>before+h<f[0]&&K.acorns+h>=f[0])||null;
@@ -156,5 +162,5 @@ const CITE={'fine-2026-12-23':{day:'2026-12-23',n:500}};
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.slice(0,10).split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));
   Object.values(s.kids).forEach(K=>new Set((K.fines||[]).map(f=>f.id)).forEach(id=>{const c=CITE[id];if(!c)return;const[y,m,dd]=c.day.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)n-=c.n;}));return n;}
-window.OAK={sale,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={sale,catchUp,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();
