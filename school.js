@@ -579,8 +579,9 @@ function writing(k){
     :[h('h3',{},'Copywork: '+C.verse.ref),h('p',{class:'src'},C.verse.text),lines(3),
         h('h3',{},'Catechism '+n),h('p',{class:'src'},qa[0]+' '+qa[1]),lines(3),
         h('h3',{},'Write 3 to 5 sentences'),h('p',{class:'src'},prompt),lines(8)]);
+  const tip=h('p',{class:'note',role:'status'},'Now tap Print in the menu.');tip.hidden=true;
   app.append(sheet(k),h('div',{class:'card'},h('p',{class:'q'},KIDS[k].pre?'Ask Mom or Dad to print your sheet.':'Print your writing sheet and write on it.'),
-      h('button',{class:'big gold',on:{click:()=>printSheet(k)}},ico('print'),'Print my sheet'),
+      h('button',{class:'big gold',on:{click:()=>{if(window.printSheet(page,name+' writing')){tip.hidden=false;say(k,'Now tap Print.');}}}},ico('print'),'Print my sheet'),tip,
       h('div',{style:'height:10px'}),h('button',{class:'big ghost',on:{click:()=>finished(k,'writing',{pass:true,hold:1})}},'I finished my sheet'),
       h('p',{class:'note'},'Neat and complete counts. Keep your sheet: Mom or Dad will look at it.')),
     h('div',{class:'preview'},page));
@@ -680,16 +681,9 @@ function settings(){
 
 if(window.OakMotion){school=OakMotion.wrap(school,true);picker=OakMotion.wrap(picker,true);settings=OakMotion.wrap(settings);finished=OakMotion.wrap(finished);}
 window.SCHOOL_APP={scene,gradeSheet,SUBART,ico,ICON,SUBCOL,pwBtn,changePw,picker,school,open,KIDS,WSC,C,acornPill,ACORN,parentGate,saveC,h,clear,sheet,say,holdBtn,finished,tone,app,onClean:f=>cleanup.push(f)};
-const qk=new URLSearchParams(location.search).get('kid'),qprint=new URLSearchParams(location.search).get('print');
-// iPad home-screen apps ignore window.print(): hand the sheet to Safari, which prints
-function printSheet(k){
-  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  if(!standalone)return window.print();
-  window.open(location.origin+location.pathname+'?kid='+k+'&print=writing','_blank');
-}
+const qk=new URLSearchParams(location.search).get('kid');
 const boot=()=>{
   if(qk&&KIDS[qk])school(qk);else picker();
-  if(qk&&KIDS[qk]&&qprint==='writing')setTimeout(()=>{open(qk,'writing');setTimeout(()=>window.print(),900);},500);
   if(window.OakMotion)OakMotion.intro();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.addEventListener('pageshow',e=>{if(e.persisted){const k=new URLSearchParams(location.search).get('kid');if(k&&KIDS[k])school(k);}});
 })();

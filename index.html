@@ -265,7 +265,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
 @media (min-width:1000px){.subjects{grid-template-columns:repeat(3,1fr)}.subj{min-height:124px}}
 @media print{
   @page{size:letter;margin:.5in}
-  body{background:#fff}body *{visibility:hidden}
+  html,body,body.oak,main,.preview{background:#fff!important}body *{visibility:hidden}
   .ws,.ws *{visibility:visible}.preview{padding:0;background:none}
   .ws{position:absolute;left:0;top:0;width:100%;max-width:none;box-shadow:none;padding:0}
 }
@@ -287,7 +287,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
 <script src="lessons_moh.js?v=2"></script>
 <script src="subject-loader.js?v=1"></script>
 <script src="motion.js?v=6"></script>
-<script src="school.js?v=42"></script>
+<script src="sheet.js?v=1"></script><script src="school.js?v=43"></script>
 <script src="pic.js?v=3"></script>
 <script src="curriculum.js?v=34"></script>
 <script src="sci-diag.js?v=2"></script>
