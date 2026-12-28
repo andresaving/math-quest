@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const O=window.OAK;if(!O||!O.sale)return;
-const root=document.documentElement,AD='ad/fire-sale.mp4?v=4',POSTER='ad/fire-sale.jpg',KEY='oakAd',AWAY=20*60e3;
+const root=document.documentElement,AD='ad/fire-sale.mp4?v=5',POSTER='ad/fire-sale.jpg',KEY='oakAd',AWAY=20*60e3;
 const el=(t,c,html)=>{const e=document.createElement(t);if(c)e.className=c;if(html!=null)e.innerHTML=html;return e;};
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -55,14 +55,15 @@ function play(tapped){
   const skip=el('button','sale-skip','Skip'),loud=el('button','sale-loud','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Tap to hear Professor Hoot!');loud.hidden=true;
   tv.append(v,loud,skip);document.body.append(tv);if(app)app.inert=true;skip.focus({preventScroll:true});
   const close=shut=()=>{if(!tv)return;shut=null;clearInterval(watch);document.removeEventListener('visibilitychange',vis);document.removeEventListener('keydown',esc);v.pause();v.removeAttribute('src');v.load();tv.remove();tv=null;if(app)app.inert=false;if(back&&back.isConnected&&back.focus)back.focus({preventScroll:true});};
-  const hush=e=>{if(!tv||e.name==='AbortError')return;v.muted=true;loud.hidden=false;v.play().catch(()=>{});};
-  const vis=()=>{if(document.hidden)v.pause();else if(tv)v.play().catch(hush);},esc=e=>{if(e.key==='Escape')close();};
+  /* it never plays silent: if the browser blocks sound it waits, picture still, for one tap */
+  const gate=on=>{loud.hidden=!on;skip.hidden=on;(on?loud:skip).focus({preventScroll:true});},hush=e=>{if(!tv||e.name==='AbortError')return;if(e.name==='NotAllowedError')gate(true);else close();};
+  const vis=()=>{if(document.hidden)v.pause();else if(tv&&loud.hidden)v.play().catch(hush);},esc=e=>{if(e.key==='Escape')close();};
   const watch=setInterval(()=>{if(widgetTap()||!atHome()){close();if(!tapped)mark(false);}},300);
   document.addEventListener('visibilitychange',vis);document.addEventListener('keydown',esc);
   v.addEventListener('ended',close);v.addEventListener('error',()=>{if(v.getAttribute('src'))close();});
   skip.addEventListener('click',e=>{e.stopPropagation();close();});
-  /* Safari keeps a page silent until the first touch: start the picture anyway, and let that touch turn the sound on */
-  tv.addEventListener('click',()=>{if(v.muted){v.muted=false;loud.hidden=true;v.currentTime=0;v.play().catch(()=>{});}});
+  v.addEventListener('volumechange',()=>{if(v.muted)v.muted=false;if(v.volume<1)v.volume=1;});
+  tv.addEventListener('click',()=>{if(!loud.hidden){gate(false);v.play().catch(e=>{if(e.name!=='AbortError')close();});}});
   v.muted=false;const p=v.play();if(p)p.catch(hush);}
 
 let left=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){left=Date.now();return;}dress();if(left&&Date.now()-left>AWAY){mark(false);home();}});
