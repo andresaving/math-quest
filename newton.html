@@ -86,6 +86,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media (orientation:portrait) and (min-width:700px) and (min-height:900px){.bubble{top:23vh}.piece{width:150px;min-height:150px}.piece svg{width:80px;height:80px}.opt{min-height:120px}}
 @media (orientation:landscape) and (min-width:1000px) and (min-height:700px){.bubble{left:56%}}
 @media (max-height:520px) and (orientation:landscape){.sheet.low{padding:60px 20px 14px;justify-items:end;align-items:center;place-items:center end}.sheet.low .card{display:block;width:min(400px,48vw);text-align:center;padding:18px 20px}.sheet.low .card h1{font-size:28px;margin:0 0 6px}.sheet.low .card p{font-size:17px;margin:0 0 10px}.sheet.low .go{height:54px}}
+.bank{gap:10px}.bank b{font:700 24px/1 'Literata',Georgia,serif;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right;color:var(--sun)}html.day .bank b{color:#8a5d00}.bank span{display:flex;gap:4px}
+.bank svg{width:20px;height:22px;overflow:visible}.bank svg.off{opacity:1;filter:none;transform:none}.bank svg.off path{fill:none;stroke:var(--t2);stroke-width:1.5;opacity:.45}
+.bank.hit{animation:hit .5s}.bank.hit b{animation:red 1.6s}@keyframes hit{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}@keyframes red{0%,60%{color:#ef6a50}}html.day .bank.hit b{animation-name:redday}@keyframes redday{0%,60%{color:#b3341c}}
+.fall{position:fixed;z-index:6;pointer-events:none;animation:fall 1.1s cubic-bezier(.5,0,.9,.6) both}.fall svg{display:block;width:100%}@keyframes fall{18%{transform:translateY(-14px) scale(1.7) rotate(-14deg);opacity:1}to{transform:translateY(62vh) scale(1.7) rotate(200deg);opacity:0}}
+.panel.wait button{opacity:.45}.panel.wait button[aria-pressed=true]{opacity:1}
+@media (max-width:520px){.bank{padding:0 10px;gap:8px}.bank span{display:grid;grid-template-columns:repeat(5,auto);gap:2px 4px}.bank svg{width:15px;height:17px}}
+@media (prefers-reduced-motion:reduce){.bank.hit,.bank.hit b{animation:none}}
 </style>
 <script>try{if(localStorage.getItem('oakSchool.theme')==='light')document.documentElement.classList.add('day');}catch(e){}</script>
 <script src="sync.js?v=8"></script><script src="widget.js?v=3"></script>
@@ -98,8 +105,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="panel" id="panel" hidden></div>
 <div class="say" id="say" role="status"></div>
 <main id="sheet"></main>
-<script src="oak.js?v=16"></script>
+<script src="oak.js?v=17"></script>
 <script src="kit.js?v=2"></script>
-<script src="newton.js?v=2"></script>
+<script src="newton.js?v=3"></script>
 </body>
 </html>

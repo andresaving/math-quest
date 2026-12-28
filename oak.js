@@ -140,7 +140,7 @@ const newArcade=k=>{const s=saved('oakArcade:'+k).seen;return s!==1&&!(s||{})[ar
 const GAME={stalk:10,heist:10,blocks:10,car:5,arcade:10,newton:10},whyOf=id=>id==='car'?'car':'game:'+id;
 function prize(k,id){const K=kidOf(load(),k);return (K.tries||{})[id]===dayNum()||awardedToday(k,whyOf(id))?0:GAME[id];}   // what a win would pay right now
 function firstTry(k,id){if(!prize(k,id))return null;const t={k,id,day:day()},s=load(),K=kidOf(s,k);(K.tries=K.tries||{})[id]=dayNum();save(s);return prize(k,id)?null:t;}   // null: not the first try, or it couldn't be written down
-function winGame(t){if(!t||t.won)return 0;t.won=1;return award(t.k,GAME[t.id],whyOf(t.id),t.day)&&awardedToday(t.k,whyOf(t.id),t.day)?GAME[t.id]:0;}
+function winGame(t,n){if(!t||t.won)return 0;t.won=1;const full=GAME[t.id],a=n==null?full:Math.max(0,Math.min(full,Math.floor(n)||0));return a&&award(t.k,a,whyOf(t.id),t.day)&&awardedToday(t.k,whyOf(t.id),t.day)?a:0;}   // n: what is left of the prize, when wrong answers wear it down
 function spend(k,id,cost,name,cap,app){const s=load(),K=kidOf(s,k),d=day();if(balance(K)<cost)return null;
   if(cap&&(K.bought||[]).filter(b=>b.id===id&&b.day===d&&!b.back).length>=cap)return null;
   let at=Date.now();while((K.bought||[]).some(b=>b.at===at))at++;  // two tickets from one basket need their own time: it tells them apart

@@ -1,7 +1,7 @@
 'use strict';
 /* Newton Jr. (Andres, Dec 27 2026: "a little animal that needs to be taken care of"). A small newt with five wishes a day; every wish is a math problem done with the hands.
    Two kinds: ADD (put pieces together to hit a number exactly: pizza, bath, paying) and PICK (choose the answer and watch it happen: sharing, clock).
-   He is never sick, sad or scary, and nothing is lost by missing a day. All five wishes on the first go with a try left pays acorns. Each good day adds something to his room. */
+   He is never sick, sad or scary, and nothing is lost by missing a day. The day starts with 10 acorns in the bank and every wrong answer knocks 2 out of it, in plain sight (Andres, Dec 28 2026: tapping until it is right must not pay). What is left after the fifth wish is hers. Each good day adds something to his room. */
 (function(){
 const K=KIT,{$,R,pick,clamp,mix,shuffle,kid,YOUNG,day,calm,tone,talk,x,V,lab,noise,puff,spoken,f2}=K;
 const KEY='oakNewton:'+kid,today=window.OAK?OAK.dayNum():0,DAY=5,GIFTS=['rug','plant','lamp','picture','kite','books','telescope','drum'],SAY={rug:'a rug',plant:'a plant',lamp:'a lamp',picture:'a picture of you',kite:'a kite',books:'some books',telescope:'a telescope',drum:'a drum'};
@@ -10,6 +10,7 @@ save(s=>{s.seen=1;s.days[today]=s.days[today]||{n:0,slips:0};});
 const now=()=>st().days[today]||{n:0,slips:0},age=()=>st().care||0;
 const by=(c,a,s,g)=>({cady:c,ada:a,soren:s,agatha:g})[kid];
 let W=null,G=null,mood={k:'calm',t:-9},petN=0,shake=0,fun=now().n>=DAY;
+const FULL=10,COST=2,worth=()=>Math.max(0,FULL-COST*(now().slips||0));
 let back=0;const feel=(k,s=1.6)=>{mood={k,t:V.now,s};};
 
 /* ================= the wishes ================= */
@@ -43,7 +44,12 @@ function opts(a,lo,hi,trap){const c=new Set(trap&&trap!==a?[trap]:[]);for(const 
 const ORDER=()=>{const o=['pizza','share','bath','pay','clock'],k=today%5;return[...o.slice(k),...o.slice(0,k)];};
 
 /* ================= flow ================= */
-function hud(){const d=now();$('count').hidden=!G;$('hearts').hidden=!G;$('hearts').innerHTML=Array.from({length:DAY},(_,i)=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="${i<Math.min(DAY,d.n)?'on':''}"><path d="M12 21C5 15 2 11.500 2 7.800 2 4.800 4.300 3 6.800 3 9 3 11 4.200 12 6c1-1.800 3-3 5.200-3C19.700 3 22 4.800 22 7.800c0 3.700-3 7.200-10 13.200z"/></svg>`).join('');$('hearts').setAttribute('aria-label',`${Math.min(DAY,d.n)} of ${DAY} wishes today`);K.tries(G&&!fun?Math.max(0,3-d.slips):null);$('count').hidden=true;}
+function hud(){const d=now();$('count').hidden=!G;$('hearts').hidden=!G;$('hearts').innerHTML=Array.from({length:DAY},(_,i)=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="${i<Math.min(DAY,d.n)?'on':''}"><path d="M12 21C5 15 2 11.500 2 7.800 2 4.800 4.300 3 6.800 3 9 3 11 4.200 12 6c1-1.800 3-3 5.200-3C19.700 3 22 4.800 22 7.800c0 3.700-3 7.200-10 13.200z"/></svg>`).join('');$('hearts').setAttribute('aria-label',`${Math.min(DAY,d.n)} of ${DAY} wishes today`);bank(!!G&&!fun&&!!(mine()||K.prize('newton')));$('count').hidden=true;}
+/* the acorns still to win: lost ones fall out of the row and leave a hole */
+const ACORN='<svg viewBox="0 0 24 26" aria-hidden="true"><path class="nut" d="M4 11h16c0 7-4 11-8 14-4-3-8-7-8-14z" fill="#d79a4e"/><path class="cap" d="M2.500 11.500C2 6 7 4 11 3.800L11.400 1h2l-.2 2.900C17.500 4.300 22 6.300 21.500 11.500z" fill="#8a5527"/></svg>';
+let had=null;function bank(on){const e=$('tries'),n=worth();e.hidden=!on;if(!on){had=null;return;}if(!e.children.length){e.className='tries bank';e.innerHTML=`<b></b><span>${ACORN.repeat(FULL)}</span>`;}e.firstChild.textContent=n;e.setAttribute('aria-label',`${n} of ${FULL} acorns left to win`);
+  [...e.lastChild.children].forEach((s,i)=>{s.classList.toggle('off',i>=n);if(had!=null&&i>=n&&i<had&&!calm){const r=s.getBoundingClientRect(),f=document.createElement('div');f.className='fall';f.innerHTML=ACORN;f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;animation-delay:${(had-1-i)*.12}s`;f.onanimationend=()=>f.remove();document.body.append(f);}});
+  if(had!=null&&n<had){e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');}had=n;}
 const bubble=(t,say)=>{$('bubble').hidden=!t;if(t){$('btext').innerHTML=K.html(t)+(YOUNG?K.EAR:'');$('bubble').dataset.say=say||t;if(YOUNG)talk(spoken(t));}};
 function begin(){K.uncard();const d=now();fun=d.n>=DAY;G={right:0,slips:0,missed:[],t0:Date.now(),kinds:[]};next();}
 function next(){clearTimeout(back);const d=now(),k=fun?pick(Object.keys(MAKE).filter(k=>!W||k!==W.id)):ORDER()[d.n];W={...MAKE[k](),id:k,on:[],t:V.now,phase:'ask'};if(!G.kinds.includes(k))G.kinds.push(k);hud();bubble(W.text);panel();}
@@ -56,23 +62,23 @@ function panel(){const p=$('panel');p.hidden=false;p.className='panel '+W.kind+(
   else p.innerHTML=W.opts.map((t,i)=>`<button data-o="${i}" class="opt${t[0]===':'?' berries':''}">${t[0]===':'?`<span class="sr-only">${t.slice(1)} berries</span>${BERRY.repeat(+t.slice(1))}`:K.html(t)}</button>`).join('');
   K.focus(p.querySelector('button'));}
 const sum=()=>W.on.reduce((s,i)=>s+W.tray[i].v,0);
-function miss(t){use();G.slips++;G.missed.push(`${W.id}: ${t}`);if(!fun)save(s=>{const d=s.days[today]=s.days[today]||{n:0,slips:0};d.slips++;});K.oops();feel('hm',2.6);hud();const gone=!fun&&now().slips===3;const m=gone?`${t}. No acorns today, but I still need you!`:t+'. Try again!',w=W;bubble(m);if(!YOUNG)talk(spoken(t)+'.');clearTimeout(back);back=setTimeout(()=>{if(W===w&&w.phase==='ask')bubble(w.text);},gone?5200:4200);}
+function miss(t){use();G.slips++;G.missed.push(`${W.id}: ${t}`);if(!fun)save(s=>{const d=s.days[today]=s.days[today]||{n:0,slips:0};d.slips++;});K.oops();feel('hm',2.6);const lost=had!=null&&had>0,gone=lost&&worth()===0;hud();const m=gone?`${t}. The acorns are all gone, but I still need you!`:lost?`${t}. You lost ${COST} acorns. Think, then try again!`:t+'. Try again!',w=W;bubble(m);if(!YOUNG)talk(spoken(t)+'.');clearTimeout(back);back=setTimeout(()=>{if(W===w&&w.phase==='ask')bubble(w.text);},gone?5200:4200);}
 function tap(b){if(!W||W.phase!=='ask')return;use();
   if(W.kind==='add'){const i=+b.dataset.i,at=W.on.indexOf(i);if(at>=0){W.on.splice(at,1);b.setAttribute('aria-pressed','false');tone(330,.08,250,.05);return;}
     W.on.push(i);W.tray[i].t0=V.now;b.setAttribute('aria-pressed','true');const s=sum();if(s===W.T)return granted(W.yes(W.on.map(j=>W.tray[j])));
-    if(s>W.T){W.phase='read';const t=W.over(s);miss(t);const w=W;setTimeout(()=>{if(W!==w)return;W.on.pop();b.setAttribute('aria-pressed','false');W.phase='ask';},2600);return;}
+    if(s>W.T){W.phase='read';$('panel').classList.add('wait');const t=W.over(s);miss(t);const w=W;setTimeout(()=>{if(W!==w)return;W.on.pop();b.setAttribute('aria-pressed','false');W.phase='ask';$('panel').classList.remove('wait');},2600);return;}
     K.good(W.on.length);if(W.prop==='tub')tone(420,.25,180,.05,'triangle');return;}
-  const v=W.opts[+b.dataset.o];W.pick=v;W.pt=V.now;if(v===W.a)return granted(W.yes);b.disabled=true;miss(W.no(v));}
+  const v=W.opts[+b.dataset.o];W.pick=v;W.pt=V.now;if(v===W.a)return granted(W.yes);b.disabled=true;W.phase='read';$('panel').classList.add('wait');miss(W.no(v));const w=W;setTimeout(()=>{if(W!==w)return;W.phase='ask';$('panel').classList.remove('wait');},2200);}   // no rapid tapping through the answers
 function granted(t){clearTimeout(back);W.phase='done';W.dt=V.now;if(W.kind==='pick')$('panel').querySelectorAll('button')[W.opts.indexOf(W.a)].setAttribute('aria-pressed','true');use();G.right++;K.win();feel(W.prop==='pizza'?'eat':'joy',3);const p=spot();puff(p.nx,p.fy-p.s*110,16,['#e2805a','#f2c14e','#f6a9a0'],1);if(!fun){save(s=>{const d=s.days[today]=s.days[today]||{n:0,slips:0};d.n++;});if(now().n>=DAY)settle();}hud();$('panel').querySelectorAll('button').forEach(b=>b.disabled=true);bubble(t+'. '+pick(['Thank you!','You are the best!','Hooray!','Just right!']));const w=W;setTimeout(()=>{if(W!==w)return;if(!fun&&now().n>=DAY)return finish();next();},YOUNG?3600:2700);}
-function settle(){const win=now().slips<3,paid=win&&G.try?K.pay(G):0;save(s=>{if(s.last!==today){s.last=today;s.care=(s.care||0)+1;}});G.end={win,paid,gift:GIFTS[age()-1]||''};record(paid);}
+function settle(){const win=worth()>0,paid=win&&G.try?OAK.winGame(G.try,worth()):0;save(s=>{if(s.last!==today){s.last=today;s.care=(s.care||0)+1;}});G.end={win,paid,gift:GIFTS[age()-1]||''};record(paid);}
 function finish(){const{win,paid,gift}=G.end;W=null;$('panel').hidden=true;bubble('');fun=true;feel('joy',9);hud();
-  const t=`Newton Jr. is happy${gift?` and he has ${SAY[gift]}`:''}`;K.card(`<h1>Thank you, ${K.NAMES[kid]}</h1><p>${t}. He will have new wishes tomorrow.</p>${paid?`<p class="prize">You won ${paid} acorns</p>`:win?'':'<p>No acorns this time. Try again tomorrow.</p>'}<div class="acts"><button class="go alt" id="out">Done</button><button class="go" id="again">Keep playing</button></div>`,'low');$('out').onclick=home;$('again').onclick=begin;talk(`Thank you, ${kid==='ada'?'Aid uh':K.NAMES[kid]}! ${YOUNG&&gift?`Look, ${SAY[gift]}!`:''}`);}
+  const t=`Newton Jr. is happy${gift?` and he has ${SAY[gift]}`:''}`;K.card(`<h1>Thank you, ${K.NAMES[kid]}</h1><p>${t}. He will have new wishes tomorrow.</p>${paid?`<p class="prize">You won ${paid} acorns${paid<FULL?`. Wrong answers cost you ${FULL-paid}`:', all of them'}</p>`:win?'':`<p>No acorns this time. Wrong answers used up all ${FULL}.</p>`}<div class="acts"><button class="go alt" id="out">Done</button><button class="go" id="again">Keep playing</button></div>`,'low');$('out').onclick=home;$('again').onclick=begin;talk(`Thank you, ${kid==='ada'?'Aid uh':K.NAMES[kid]}! ${YOUNG&&gift?`Look, ${SAY[gift]}!`:''}`);}
 function record(paid=0){if(!G||G.logged||!(G.right||G.slips))return;G.logged=1;K.log({kind:'newtonDone',wishes:now().n,right:G.right,slips:G.slips,kinds:G.kinds,missed:G.missed,acorns:paid,fun,secs:Math.round((Date.now()-G.t0)/1000)});}
 const home=()=>{location.href=K.menu;};
-function menu(){G=null;W=null;$('panel').hidden=true;bubble('');const d=now(),left=DAY-d.n,pz=K.prize('newton');fun=d.n>=DAY;hud();const mid=d.n>0&&left>0;
-  K.card(`<h1>Newton Jr.</h1><p>${left<=0?'All his wishes came true today. He still loves to play.':mid?`He has ${left} more ${left===1?'wish':'wishes'} today.`:age()?'He has 5 new wishes today. Can you help him?':'This little newt needs you! Help him with 5 wishes a day.'}</p><p class="prize">${pz||canPay()?`Grant all 5 with a leaf left and win ${pz||10} acorns`:'Play for fun!'}</p>${K.goBtn(mid?'Keep going':'Play')}`,'low start');$('again').onclick=begin;if(YOUNG){const t=left>0?'Newton Junior needs you! Tap the green button.':'Newton Junior is happy! Tap the green button to play.';talk(t);$('ear').onclick=()=>talk(t);}}
+function menu(){G=null;W=null;$('panel').hidden=true;bubble('');const d=now(),left=DAY-d.n,pz=K.prize('newton');fun=d.n>=DAY;hud();const mid=(d.n>0||d.slips>0)&&left>0;
+  K.card(`<h1>Newton Jr.</h1><p>${left<=0?'All his wishes came true today. He still loves to play.':mid?`He has ${left} more ${left===1?'wish':'wishes'} today.`:age()?'He has 5 new wishes today. Can you help him?':'This little newt needs you! Help him with 5 wishes a day.'}</p><p class="prize">${(pz&&worth()>0)||canPay()?`${mid?`${worth()} acorns left to win`:`Grant all 5 and win ${worth()} acorns`}. Each wrong answer loses ${COST}`:'Play for fun!'}</p>${K.goBtn(mid?'Keep going':'Play')}`,'low start');$('again').onclick=begin;if(YOUNG){const t=left>0?'Newton Junior needs you! Think first. Every wrong answer loses acorns. Tap the green button.':'Newton Junior is happy! Tap the green button to play.';talk(t);$('ear').onclick=()=>talk(t);}}
 /* leaving in the middle of the five keeps the first try; coming back does not start a new one */
-const TK='newton.try:'+kid,mine=()=>{const o=K.rd(TK,null);return o&&o.n===today?o.t:null;},canPay=()=>!!mine()&&now().slips<3&&now().n<DAY;
+const TK='newton.try:'+kid,mine=()=>{const o=K.rd(TK,null);return o&&o.n===today?o.t:null;},canPay=()=>!!mine()&&worth()>0&&now().n<DAY;
 function use(){if(G.try||fun)return;const t=mine();if(t){G.try=t;return;}if(!K.prize('newton'))return;G.try=OAK.firstTry(kid,'newton')||{won:1};if(!G.try.won)K.wr(TK,{n:today,t:G.try});}
 
 /* ================= art ================= */
