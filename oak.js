@@ -126,7 +126,7 @@ function award(k,n,why,on){const s=load(),K=kidOf(s,k),d=on||day();  // on: the 
   if((K.awards||[]).some(a=>a.why===why&&a.day===d))return false;
   K.acorns=(K.acorns||0)+n;(K.awards=K.awards||[]).push({why,n,day:d,at:Date.now()});const D=K.days[d]=K.days[d]||{};D._bonus=(D._bonus||0)+n;save(s);return true;}
 /* Games pay without a parent, because winning is the proof (Andres 2026-12-27): only the first try of the day counts, and only if it is won.
-   They can play again as often as they like, for fun. The try is used up by her first move, so leaving or reloading doesn't bring it back. */
+   After that a game is for fun, once every 4 hours (see rest). The try is used up by her first move, so leaving or reloading doesn't bring it back. */
 /* the four arcade games take turns, one a day */
 const ARCADE=[['munch','Berry Patch'],['stars','Star Catch'],['stack','Stack Up'],['river','River Run']],arcade=n=>{const a=ARCADE[(dayNum()+(n||0))%4];return{id:a[0],name:a[1]};};
 // game pictures, shared by the Math menu and Agatha's page
@@ -136,9 +136,15 @@ stack:'<rect x="7" y="38" width="22" height="20" rx="4" fill="#5a9d58"/><rect x=
 river:'<path d="M4 14c10-6 18 5 28 0s18 5 28 0v36c-10 6-18-5-28 0s-18-5-28 0z" fill="#4a93b8"/><rect x="8" y="24" width="36" height="16" rx="8" fill="#9a6a3c"/><ellipse cx="42" cy="32" rx="6" ry="8" fill="#e2b47c"/><ellipse cx="42" cy="32" rx="2.6" ry="3.8" fill="none" stroke="#9a6a3c" stroke-width="2"/><path d="M50 44h8M6 48h9" stroke="#b9dcea" stroke-width="3" stroke-linecap="round"/>'};
 ART.newton='<path d="M17 24C12 20 9 15 9 8M14 30C8 28 4 24 2 18M47 24c5-4 8-9 8-16M50 30c6-2 10-6 12-12" fill="none" stroke="#e2805a" stroke-width="5.5" stroke-linecap="round"/><path d="M32 11c14 0 23 9 23 20 0 9-6 15-12 18l4 10H17l4-10C15 46 9 40 9 31c0-11 9-20 23-20z" fill="#4fa58c"/><path d="M13 39c7 5 31 5 38 0-3 6-8 9-12 10l3 10H22l3-10c-4-1-9-4-12-10z" fill="#f6d79a"/><circle cx="22" cy="28" r="7" fill="#fff"/><circle cx="42" cy="28" r="7" fill="#fff"/><circle cx="23" cy="29" r="4" fill="#1f2b26"/><circle cx="41" cy="29" r="4" fill="#1f2b26"/><path d="M27 42c3 3 7 3 10 0" fill="none" stroke="#1f2b26" stroke-width="2.6" stroke-linecap="round"/>';
 const saved=key=>{try{return JSON.parse(localStorage.getItem(key))||{};}catch(e){return{seen:1};}};
-const newArcade=k=>{const s=saved('oakArcade:'+k).seen;return s!==1&&!(s||{})[arcade().id];},newNewton=k=>!saved('oakNewton:'+k).seen;
-/* Newton Jr. naps for 4 hours after his fifth wish (Andres, Dec 28 2026: it was endless). When he wakes up, or null; a wake time more than 4 hours off means the clock was moved, so it does not count */
-const NAP=4*36e5,nap=k=>{const t=+saved('oakNewton:'+k).rest||0,n=Date.now();if(!(t>n&&t<=n+NAP))return null;const d=new Date(t);return{t,at:d.getDate()===new Date(n).getDate()?'at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'tomorrow'};};
+const newArcade=k=>{const s=saved('oakArcade:'+k).seen;return s!==1&&!(s||{})[arcade().id]&&!rest(k);},newNewton=k=>!saved('oakNewton:'+k).seen&&!rest(k);
+/* One game, then every game rests for 4 hours (Andres, Dec 28 2026: "they've spent an hour just on the games"). The clock starts at her first move, and the game under way may be finished.
+   Newton Jr. can be left and come back to until his fifth wish; that wish starts the 4 hours again. Car Drill, Training Camp and Block Houses are practice, so they stay open.
+   rest: when games open again, or null. A time more than 4 hours off means the clock was moved, so it does not count */
+const NAP=4*36e5;
+function rest(k,id){const n=Date.now(),p=kidOf(load(),k).gamePlay||{},ok=t=>t>n&&t<=n+NAP?+t:0,N=ok(saved('oakNewton:'+k).rest),t=Math.max(ok(p.till),N);
+  if(!t||id==='newton'&&p.id==='newton'&&ok(p.till)&&N<=p.at)return null;const d=new Date(t);return{t,at:d.getDate()===new Date(n).getDate()?'at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'tomorrow'};}
+const nap=k=>rest(k,'newton'),restLine=k=>{const z=rest(k);return z?'<p>Games are resting now. The next one opens '+z.at+'.</p>':'';};
+function played(G,k,id){if(!G||G.on)return;G.on=1;if(rest(k))return;const s=load(),n=Date.now();kidOf(s,k).gamePlay={id,at:n,till:n+NAP};save(s);}   // her first move in a game
 const GAME={stalk:10,heist:10,blocks:10,car:5,arcade:10,newton:10},whyOf=id=>id==='car'?'car':'game:'+id;
 function prize(k,id){const K=kidOf(load(),k);return (K.tries||{})[id]===dayNum()||awardedToday(k,whyOf(id))?0:GAME[id];}   // what a win would pay right now
 function firstTry(k,id){if(!prize(k,id))return null;const t={k,id,day:day()},s=load(),K=kidOf(s,k);(K.tries=K.tries||{})[id]=dayNum();save(s);return prize(k,id)?null:t;}   // null: not the first try, or it couldn't be written down
@@ -164,5 +170,5 @@ const CITE={'fine-2026-12-23':{day:'2026-12-23',n:500}};
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.slice(0,10).split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));
   Object.values(s.kids).forEach(K=>new Set((K.fines||[]).map(f=>f.id)).forEach(id=>{const c=CITE[id];if(!c)return;const[y,m,dd]=c.day.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)n-=c.n;}));return n;}
-window.OAK={sale,catchUp,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,NAP,nap,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={sale,catchUp,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,NAP,nap,rest,restLine,played,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();

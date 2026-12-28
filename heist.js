@@ -53,8 +53,9 @@ const list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.le
 let keys=false;   // focus only moves for keyboard and switch players, so a tap never leaves a ring that looks like a hint
 addEventListener('keydown',()=>{keys=true;},true);addEventListener('pointerdown',()=>{keys=false;},true);
 const prize=()=>window.OAK?OAK.prize(kid,'heist'):0;   // acorns for all 12 jars on the first try of the day
-const used=()=>{if(G.pz&&!G.try)G.try=OAK.firstTry(kid,'heist')||{won:1};};
-function start(){G={pz:prize(),paid:0,job:0,haul:[],peak:0,pts:0,slips:0,took:0,right:0,missed:[],phase:'in',t0:Date.now(),bestWas:best(),mostWas:most(),wake:0,wakeTo:0,told:{},crown:0};parts=[];$('sheet').textContent='';$('sheet').className='';next();const f=$('bags').firstElementChild;if(f&&keys)f.focus({preventScroll:true});}
+const rests=()=>window.OAK?OAK.rest(kid):null;let waker=0;
+const used=()=>{if(window.OAK)OAK.played(G,kid,'heist');if(G.pz&&!G.try)G.try=OAK.firstTry(kid,'heist')||{won:1};};
+function start(){if(rests())return menu();G={pz:prize(),paid:0,job:0,haul:[],peak:0,pts:0,slips:0,took:0,right:0,missed:[],phase:'in',t0:Date.now(),bestWas:best(),mostWas:most(),wake:0,wakeTo:0,told:{},crown:0};parts=[];$('sheet').textContent='';$('sheet').className='';next();const f=$('bags').firstElementChild;if(f&&keys)f.focus({preventScroll:true});}
 function next(){J=make(G.job);setup();}
 /* the same jar again after a spill, or a new one */
 function setup(){G.loot=null;J.fill=J.show=J.have;J.left=J.max=burn(J);J.x=0;J.lid=0;J.seq=[];J.bags.forEach(b=>{b.in=false;b.t=0;});G.phase='in';G.wakeTo=0;G.inT=0;hud();place();
@@ -95,10 +96,11 @@ function record(){if(!G||G.logged||!(G.job||G.slips))return;G.logged=true;log({a
 const acts=(a,b)=>`<div class="acts">${a}${b}</div>`;
 function over(){if(!G)return;save();record();G.phase='over';hud();place();hush();$('say').textContent='';const n=G.haul.length,s=$('sheet');s.className='sheet low';
   const seen=new Set(),miss=G.missed.filter(m=>!seen.has(m.j)&&seen.add(m.j)).map(m=>`<li>${m.j.have?fr(m.j.have,m.j.d)+' + ':''}${m.a.map(a=>fr(a.n,a.d)).join(' + ')} = ${m.j.to<m.j.d?fr(m.j.to,m.j.d):'1 full jar'}</li>`).join('');
-  s.innerHTML=`<div class="card"><h1>${G.pts>G.mostWas&&G.mostWas?'Your best heist yet':G.job>=ALL?'You cleaned out the den':'He’s wide awake!'}</h1><div class="fig">${n}</div><p>${n===1?'jar':'jars'} carried home${G.took?`, ${G.took} taken back`:''}, ${G.pts.toLocaleString('en-US')} points${G.mostWas&&G.pts<=G.mostWas?`. Your best is ${G.mostWas.toLocaleString('en-US')}`:''}</p>${G.paid?`<p class="prize">You won ${G.paid} acorns</p>`:G.try?'<p>No acorns this time. Try again tomorrow.</p>':''}${miss?`<ul class="miss" aria-label="These would have worked"><li class="cap">These would have worked</li>${miss}</ul>`:''}${acts('<button class="go alt" id="other">Done</button>','<button class="go" id="again">Sneak back in</button>')}</div>`;
-  $('again').onclick=start;$('other').onclick=leave;if(keys)$('again').focus({preventScroll:true});}
+  s.innerHTML=`<div class="card"><h1>${G.pts>G.mostWas&&G.mostWas?'Your best heist yet':G.job>=ALL?'You cleaned out the den':'He’s wide awake!'}</h1><div class="fig">${n}</div><p>${n===1?'jar':'jars'} carried home${G.took?`, ${G.took} taken back`:''}, ${G.pts.toLocaleString('en-US')} points${G.mostWas&&G.pts<=G.mostWas?`. Your best is ${G.mostWas.toLocaleString('en-US')}`:''}</p>${G.paid?`<p class="prize">You won ${G.paid} acorns</p>`:G.try?'<p>No acorns this time. Try again tomorrow.</p>':''}${miss?`<ul class="miss" aria-label="These would have worked"><li class="cap">These would have worked</li>${miss}</ul>`:''}${window.OAK?OAK.restLine(kid):''}${acts('','<button class="go" id="again">Done</button>')}</div>`;
+  $('again').onclick=leave;if(keys)$('again').focus({preventScroll:true});}
 const leave=()=>{location.href='math.html?kid='+kid;};
-function menu(){const pz=prize();G=null;J=null;hud();place();hush();const s=$('sheet'),m=most();s.className='sheet low';
+function menu(){const pz=prize();G=null;J=null;hud();place();hush();const s=$('sheet'),m=most(),z=rests();s.className='sheet low';clearTimeout(waker);
+  if(z){s.innerHTML=`<div class="card"><h1>Games are resting</h1><p>You had your game. The next one opens ${z.at}.</p>${acts('','<button class="go" id="again">Back</button>')}</div>`;$('again').onclick=leave;waker=setTimeout(menu,z.t-Date.now()+500);return;}
   s.innerHTML=`<div class="card"><h1>Acorn Heist</h1><p>Pour in pouches until each jar is exactly full. Spill, or let the candle burn out, and the raccoon wakes up and takes a jar back. Wake him three times and the heist is over.</p><p class="prize">${pz?`Fill all ${ALL} jars on your first try and win ${pz} acorns`:'Today’s first try is done. Play for fun!'}</p>${m?`<p>Your best: ${m.toLocaleString('en-US')} points</p>`:''}${acts('','<button class="go" id="again">Sneak in</button>')}</div>`;$('again').onclick=start;if(keys)$('again').focus({preventScroll:true});}
 
 /* ---------- where things stand ---------- */

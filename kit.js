@@ -59,7 +59,7 @@ const uncard=()=>{const s=$('sheet');s.className='';s.textContent='';};
 const PLAY='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.500.850l12-7.500a1 1 0 0 0 0-1.700l-12-7.500A1 1 0 0 0 7 4.500z" fill="currentColor"/></svg>',EAR='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600"/></svg>';
 const goBtn=t=>YOUNG?`<div class="acts"><button class="go ear" id="ear" aria-label="Hear it again">${EAR}</button><button class="go" id="again">${PLAY}<span>${t}</span></button></div>`:`<button class="go wide" id="again">${t}</button>`;
 /* the first try of the day, for acorns with no parent PIN */
-const prize=id=>window.OAK?OAK.prize(kid,id):0,used=(G,id)=>{if(G.pz&&!G.try)G.try=OAK.firstTry(kid,id)||{won:1};},pay=G=>G.try?(G.paid=OAK.winGame(G.try)):0;
+const prize=id=>window.OAK?OAK.prize(kid,id):0,used=(G,id)=>{if(window.OAK)OAK.played(G,kid,id);if(G.pz&&!G.try)G.try=OAK.firstTry(kid,id)||{won:1};},pay=G=>G.try?(G.paid=OAK.winGame(G.try)):0;
 
 /* ---------- canvas ---------- */
 const cv=$('c'),x=cv&&cv.getContext('2d'),V={W:0,H:0,now:0};

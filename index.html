@@ -85,7 +85,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
 .subj .ic{position:relative;flex:none;width:64px;height:64px;border-radius:18px;background:var(--st);display:grid;place-items:center}
 .subj .ic>svg{width:46px;height:46px}
 .subj .check{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px}.subj .check svg{width:24px;height:24px;display:block}
-.subj .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.subj .tx b{font:700 19px/1.15 var(--disp)}.blurb{font-size:13px;color:var(--soft)}
+.subj.asleep .ic,.subj.asleep .tx b{opacity:.45}.subj .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.subj .tx b{font:700 19px/1.15 var(--disp)}.blurb{font-size:13px;color:var(--soft)}
 .pay{flex:none;align-self:flex-start;height:26px;padding:0 9px;border-radius:99px;background:var(--gold-soft);color:#9a6500;font:900 13px/26px var(--ui)}
 .pay.got{background:var(--green);color:#fff}
 .subj.next{border:3px solid var(--gold);box-shadow:0 0 0 3px var(--gold-soft),0 5px 0 var(--gold-lip)}
@@ -281,15 +281,15 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
 <a class="skip" href="#app">Skip to lessons</a>
 <h1 id="seoh1" class="sr-only">Ortiz Academy of Knowledge</h1>
 <main id="app" tabindex="-1" aria-live="polite"></main>
-<script src="oak.js?v=18"></script><script src="sale.js?v=7"></script>
+<script src="oak.js?v=19"></script><script src="sale.js?v=7"></script>
 <script src="lesson-loader.js?v=1"></script>
 <script src="lessons_extra.js?v=3"></script>
 <script src="lessons_moh.js?v=2"></script>
 <script src="subject-loader.js?v=1"></script>
 <script src="motion.js?v=6"></script>
-<script src="sheet.js?v=1"></script><script src="school.js?v=43"></script>
+<script src="sheet.js?v=1"></script><script src="school.js?v=44"></script>
 <script src="pic.js?v=3"></script>
-<script src="curriculum.js?v=34"></script>
+<script src="curriculum.js?v=35"></script>
 <script src="sci-diag.js?v=2"></script>
 <script src="phonics.js?v=5"></script>
 <script src="sprout.js?v=3"></script>

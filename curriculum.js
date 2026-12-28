@@ -102,8 +102,12 @@ function applyFines(){FINES.forEach(F=>{const s=OAK.load(),K=s.kids[F.kid];if(!K
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}});}
 /* Jobs a parent approved by word (Andres 2026-12-28). Paid like any job in Earn: once a day each, and two iPads never pay the same one twice.
    Only on a device with the family code, where the real acorns are. */
+/* Lessons waiting in the basket that a parent approved by word, from a photo of it (Andres 2026-12-28, 10:32). Only these, only as they stood then:
+   same day, subject and acorns. Anything finished later still waits for the PIN. */
+const OKAYED=[{kid:'cady',by:Date.UTC(2026,11,28,15,33),list:['12-26 science 18','12-26 worldview 12','12-26 reading 8','12-26 history 12','12-28 reading 8','12-28 science 20','12-28 history 10','12-28 worldview 12','12-28 bible 10']}];
 const TOLD=[{kid:'soren',day:'2026-12-28',why:'job:dining',n:15},{kid:'soren',day:'2026-12-28',why:'job:dishes',n:10}];
-function toldJobs(){let on=false;try{on=!!localStorage.getItem('oakSync.code');}catch(e){}if(on)TOLD.forEach(j=>OAK.award(j.kid,j.n,j.why,j.day));}
+function toldJobs(){let on=false;try{on=!!localStorage.getItem('oakSync.code');}catch(e){}if(!on)return;TOLD.forEach(j=>OAK.award(j.kid,j.n,j.why,j.day));
+  OKAYED.forEach(o=>OAK.waiting(o.kid).forEach(w=>{if(w.at&&w.at<=o.by&&o.list.includes([w.day.slice(5,10),w.sub,w.n].join(' ')))OAK.release(o.kid,w.day,w.sub,w.at);}));}
 /* Levels: each subject keeps its own level per kid. Home level = the kid's grade (Soren 1, Ada 3, Cady 4).
    Every quiz adds 2 challenge questions one grade up. 3 strong lessons in a row (all core right, half the
    challenges right) move the kid up a level; 2 fails in a row move them down one, so nobody keeps failing. */

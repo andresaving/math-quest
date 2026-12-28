@@ -20,24 +20,24 @@ const top=()=>V.W<700?136:88,wide=()=>V.W>V.H*.95;
 let said='';
 function rule(show,say){$('rule').hidden=!show;$('rule').innerHTML=show?K.html(show)+(YOUNG?K.EAR:''):'';said=say||'';if(YOUNG&&say)talk(say);}
 function hud(){$('count').hidden=!G;K.tries(G?Math.max(0,3-G.slips):null);if(G)$('count').textContent=A.count(G.n);}
-function start(){G={pz:K.prize('arcade'),paid:0,n:0,slips:0,right:0,missed:[],phase:'play',t0:Date.now(),was:best()};K.uncard();K.untell();A.start();hud();}
+function start(){if(rests())return menu();G={pz:K.prize('arcade'),paid:0,n:0,slips:0,right:0,missed:[],phase:'play',t0:Date.now(),was:best()};K.uncard();K.untell();A.start();hud();}
 const use=()=>K.used(G,'arcade');
 function scored(){G.n++;hud();if(G.n===A.goal){G.crown=1;K.pay(G);keep();K.win();const t=G.paid?`You did it on your first try! You won ${G.paid} acorns.`:'You did it! Keep going for fun.';K.tell(t,3400);talk(t);}}
 /* say why, let her read it, then go on */
 function miss(text,note,go,ms=2300){use();G.slips++;if(note)G.missed.push(note);G.phase='read';K.oops();hud();K.tell(text,0);talk(spoken(text)+'.');later(ms,()=>{K.untell();if(G.slips>=3)return over();G.phase='play';if(go)go();});}
 function keep(){const s=K.rd(KEY,{}),b=s.best=s.best||{};if(G.n>(b[today]||0)){b[today]=G.n;K.wr(KEY,s);}}
 function record(){if(!G||G.logged||!(G.right||G.slips))return;G.logged=1;K.log({kind:'arcadeDone',game:today,n:G.n,goal:A.goal,right:G.right,slips:G.slips,acorns:G.paid,missed:G.missed,secs:Math.round((Date.now()-G.t0)/1000)});}
-const acts=(a,b)=>`<div class="acts"><button class="go alt" id="out">${a}</button><button class="go" id="again">${b}</button></div>`;
-function wire(){$('again').onclick=start;$('out').onclick=()=>{location.href=K.menu;};}
 function over(){keep();record();G.phase='over';rule('');hud();K.untell();const m=[...new Set(G.missed)].slice(-4);
-  K.card(`<h1>${G.crown?`You did it, ${K.NAMES[kid]}`:G.n&&G.n>G.was?'Your best yet':'Good try'}</h1><div class="fig">${G.n}</div><p>${A.unit(G.n)}${G.was>G.n?`. Your best is ${G.was}`:''}</p>${G.paid?`<p class="prize">You won ${G.paid} acorns</p>`:G.try?'<p>No acorns this time. A new game tomorrow.</p>':''}${m.length?`<ul class="miss" aria-label="To remember">${m.map(t=>`<li>${K.html(t)}</li>`).join('')}</ul>`:''}${acts('Done','Play again')}`);wire();
-  if(YOUNG)talk(G.paid?`Good job! You won ${G.paid} acorns.`:'Good try! Tap the green button to play again.');}
+  K.card(`<h1>${G.crown?`You did it, ${K.NAMES[kid]}`:G.n&&G.n>G.was?'Your best yet':'Good try'}</h1><div class="fig">${G.n}</div><p>${A.unit(G.n)}${G.was>G.n?`. Your best is ${G.was}`:''}</p>${G.paid?`<p class="prize">You won ${G.paid} acorns</p>`:G.try?'<p>No acorns this time. A new game tomorrow.</p>':''}${m.length?`<ul class="miss" aria-label="To remember">${m.map(t=>`<li>${K.html(t)}</li>`).join('')}</ul>`:''}${window.OAK?OAK.restLine(kid):''}<button class="go wide" id="again">Done</button>`);$('again').onclick=leave;
+  if(YOUNG)talk((G.paid?`Good job! You won ${G.paid} acorns.`:'Good try!')+' Games are resting now.');}
 /* the game in one picture, for the two who do not read yet */
 const HAND='<svg class="hand" viewBox="0 0 40 48" aria-hidden="true"><path d="M13 24V8a4 4 0 0 1 8 0v12l10 2.500c3 .800 5 3 4.500 6.500l-1.500 9c-.700 4-3.500 7-8 7h-6c-3 0-5-1.200-7-3.500L4 32c-3-4 1.500-7.500 5-4.500z" fill="#fff6e6" stroke="#3b2a1c" stroke-width="2.500" stroke-linejoin="round"/></svg>';
 function demo(){const ag=kid==='agatha',q=ag?':3':'5',a=ag?':3':'2 + 3',no=ag?':2':'4 + 2',tag=t=>`<span class="tag">${K.html(t)}</span>`,thing=(t,c,h='')=>`<span class="thing ${c}">${K.html(t)}${h}</span>`;
   if(today==='stack')return`<div class="demo" aria-hidden="true"><span class="post">${thing(ag?'2':'4','blk b2')}${thing(ag?'3':'6','blk b1')}</span><svg class="arr" viewBox="0 0 40 24"><path d="M3 12h30M24 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>${tag(ag?'5':'10')}</div>`;
   const c={munch:'bry',stars:'str',river:'log'}[today],asks=today==='river'?a:q,right=today==='river'?(ag?'3':'5'):a,wrong=today==='river'?(ag?'2':'6'):no;return`<div class="demo" aria-hidden="true">${tag(asks)}<svg class="arr" viewBox="0 0 40 24"><path d="M3 12h30M24 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>${thing(right,c,HAND)}${thing(wrong,c+' dim')}</div>`;}
-function menu(){G=null;rule('');hud();K.untell();A.idle&&A.idle();const pz=K.prize('arcade');
+const rests=()=>window.OAK?OAK.rest(kid):null,leave=()=>{location.href=K.menu;};let wake=0;
+function menu(){G=null;rule('');hud();K.untell();A.idle&&A.idle();const pz=K.prize('arcade'),z=rests();clearTimeout(wake);
+  if(z){K.card(`<h1>Games are resting</h1><p>You had your game. The next one opens ${z.at}.</p>${YOUNG?`<div class="acts"><button class="go ear" id="ear" aria-label="Hear it again">${K.EAR}</button><button class="go" id="again">Back</button></div>`:'<button class="go wide" id="again">Back</button>'}`,'low start');$('again').onclick=leave;wake=setTimeout(menu,z.t-Date.now()+500);if(YOUNG){const t='Games are resting. Come back later.';talk(t);$('ear').onclick=()=>talk(t);}return;}
   K.card(`<p class="kick">Today’s game</p><h1>${A.name}</h1>${YOUNG?demo():`<p class="how">${A.how}</p>`}<p class="prize">${pz?`${A.win} on your first try and win ${pz} acorns`:'Today’s first try is done. Play for fun!'}</p>${K.goBtn('Play')}<p class="soon">Tomorrow: ${GAMES[soon].name}</p>`,'low start');$('again').onclick=start;if(YOUNG){const t=A.how+' Tap the green button to play.';talk(t);$('ear').onclick=()=>talk(t);}}
 const FROM=pace(0,0,0);
 
