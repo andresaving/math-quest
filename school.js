@@ -691,18 +691,5 @@ const boot=()=>{
   if(qk&&KIDS[qk])school(qk);else picker();
   if(qk&&KIDS[qk]&&qprint==='writing')setTimeout(()=>{open(qk,'writing');setTimeout(()=>window.print(),900);},500);
   if(window.OakMotion)OakMotion.intro();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-/* An iPad left open overnight kept running yesterday's app. Whenever the tab comes back (and every 5 minutes), look at the
-   live page; if it asks for newer files, reload, but only from the home screens and never with a PIN pad or sheet up. */
-(function(){let stale=false,busy=false;
-  const go=()=>{if(!stale||document.hidden||[...document.querySelectorAll('[role=dialog]')].some(e=>e.getClientRects().length)||!document.querySelector('#app .hero-scene,#app .kid'))return;
-    stale=false;const u=new URL(location.href);u.searchParams.set('u',Date.now());location.replace(u);};
-  async function check(){if(stale||busy||!navigator.onLine)return go();busy=true;
-    try{const t=await(await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'})).text();
-      const have=new Set([...document.querySelectorAll('script[src],link[href]')].map(e=>e.getAttribute('src')||e.getAttribute('href')));
-      const want=[...t.matchAll(/(?:src|href)="([^"]+\?v=\d+)"/g)].map(m=>m[1]),miss=want.filter(x=>!have.has(x)).join();
-      if(miss&&sessionStorage.getItem('oakUpd')!==miss){sessionStorage.setItem('oakUpd',miss);stale=true;}}catch(e){}
-    busy=false;go();}
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setTimeout(check,1200);   // a fresh open can still get a 10-minute-old saved page
-  setInterval(check,3e5);setInterval(go,5000);window.OAK_CHECK=check;})();
 window.addEventListener('pageshow',e=>{if(e.persisted){const k=new URLSearchParams(location.search).get('kid');if(k&&KIDS[k])school(k);}});
 })();

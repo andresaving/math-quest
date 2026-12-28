@@ -37,7 +37,7 @@ const free=()=>{const a=document.getElementById('app'),e=document.elementFromPoi
   return !!window.SCHOOL_APP&&!!a&&!!a.querySelector('.hero-scene,.kid')&&!!e&&(a.contains(e)||e===document.body||e===document.documentElement)&&![...document.querySelectorAll('[role=dialog]')].some(d=>d.getClientRects().length);};
 let w=0;function go(){clearTimeout(w);const p=JSON.parse(sessionStorage.getItem('oakWidget.go')||'null');if(!p)return;
   if(Date.now()-p.at>30e3){sessionStorage.removeItem('oakWidget.go');return;}
-  if(!free()){w=setTimeout(go,400);return;}
+  if(window.OAK_RELOADING||!free()){w=setTimeout(go,400);return;}
   sessionStorage.removeItem('oakWidget.go');
   if(p.s&&OAK.subjectsFor(p.k).includes(p.s))SCHOOL_APP.open(p.k,p.s);else SCHOOL_APP.school(p.k);}
 window.OAK_WIDGET_GO=(k,s)=>{if(!KIDS.includes(k))return;sessionStorage.setItem('oakWidget.go',JSON.stringify({k,s:s||'',at:Date.now()}));go();};

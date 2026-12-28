@@ -100,6 +100,10 @@ function applyFines(){FINES.forEach(F=>{const s=OAK.load(),K=s.kids[F.kid];if(!K
   const raw=(K.acorns||0)+(K.got||0)-(K.spent||0),n=raw-F.to;K.spent=(K.spent||0)+n;(K.fines=K.fines||[]).push({id:F.id,n,at:Date.now()});OAK.save(s);
   try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'fine',kid:F.kid,before:raw,balance:OAK.balance(K),total:K.acorns,date:new Date().toISOString()}));
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}});}
+/* Jobs a parent approved by word (Andres 2026-12-28). Paid like any job in Earn: once a day each, and two iPads never pay the same one twice.
+   Only on a device with the family code, where the real acorns are. */
+const TOLD=[{kid:'soren',day:'2026-12-28',why:'job:dining',n:15},{kid:'soren',day:'2026-12-28',why:'job:dishes',n:10}];
+function toldJobs(){let on=false;try{on=!!localStorage.getItem('oakSync.code');}catch(e){}if(on)TOLD.forEach(j=>OAK.award(j.kid,j.n,j.why,j.day));}
 /* Levels: each subject keeps its own level per kid. Home level = the kid's grade (Soren 1, Ada 3, Cady 4).
    Every quiz adds 2 challenge questions one grade up. 3 strong lessons in a row (all core right, half the
    challenges right) move the kid up a level; 2 fails in a row move them down one, so nobody keeps failing. */
@@ -321,6 +325,6 @@ function lazyLesson(k,s){
   clear();
   OAK_DATA.show(app,()=>OAK_SUBJECTS.ensure(s),()=>OakMotion.run(()=>lesson(k,s)),()=>U.school(k));
 }
-paperDays();voidApprovals();applyFines();
+paperDays();voidApprovals();applyFines();toldJobs();
 U.reading=reading;U.lesson=lazyLesson;U.READING=READING;U.levelSettings=levelSettings;U.levelOf=levelOf;
 })();

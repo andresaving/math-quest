@@ -43,7 +43,7 @@ const seen=()=>{try{return !!sessionStorage.getItem(KEY);}catch(e){return true;}
 const widgetTap=()=>{try{return !!sessionStorage.getItem('oakWidget.go');}catch(e){return false;}};
 const atHome=()=>!!document.querySelector('#app .sale-board');
 /* once each time the app is opened, from a home screen with nothing on top; a tapped widget goes first */
-function home(){clearTimeout(wait);if(tv||seen()||!O.sale()||!atHome()||document.hidden)return;
+function home(){clearTimeout(wait);if(window.OAK_RELOADING){wait=setTimeout(home,300);return;}if(tv||seen()||!O.sale()||!atHome()||document.hidden)return;
   if(widgetTap()||[...document.querySelectorAll('[role=dialog],[role=alertdialog],dialog[open]')].some(d=>d.getClientRects().length)){wait=setTimeout(home,600);return;}
   play(false);}
 function play(tapped){

@@ -147,6 +147,30 @@ addEventListener('online',()=>later(500));setInterval(()=>{if(!document.hidden)r
 addEventListener('pageshow',e=>{if(e.persisted&&on())location.reload();});   // a page brought back from memory would hold old progress
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 
+/* ---------- always the newest version ----------
+   Nobody should ever have to close the app (Andres 2026-12-28). Every time it is opened again it reloads from a resting screen: the
+   picker, a child's day or the math home. In the middle of a lesson or a game it waits, so no work is lost, and a newer version
+   loads as soon as she is back at a resting screen. It fetches the page first, so without Wi-Fi the open page simply stays. */
+const resting=()=>!!document.querySelector('#app .hero-scene,#app .kid,#app .hello,#app .phome')&&!/train\.html/.test(location.pathname)&&![...document.querySelectorAll('[role=dialog],[role=alertdialog],dialog[open]')].some(e=>e.getClientRects().length);
+let stale=false,checking=false,want=false;   // stale: a newer version is out. want: the app was just opened again
+const reload=()=>{window.OAK_RELOADING=true;const u=new URL(location.href);u.searchParams.set('u',Date.now());location.replace(u);};
+async function newest(opened){
+  if(!navigator.onLine)return;
+  if(opened===true)want=window.OAK_RELOADING=true;   // the ad and a tapped widget wait for the new page
+  if(checking)return;checking=true;
+  let going=false;const a=new AbortController(),t=setTimeout(()=>a.abort(),5000);
+  try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store',signal:a.signal});if(!r.ok)throw 0;const x=await r.text();
+    const have=new Set([...document.querySelectorAll('script[src],link[href]')].map(e=>e.getAttribute('src')||e.getAttribute('href')));
+    const miss=[...x.matchAll(/(?:src|href)="([^"]+\?v=\d+)"/g)].map(m=>m[1]).filter(f=>!have.has(f)).join();
+    if(miss&&sessionStorage.getItem('oakUpd')!==miss){sessionStorage.setItem('oakUpd',miss);stale=true;}
+    if((want||stale)&&!document.hidden&&resting()){going=true;reload();}}catch(e){}
+  clearTimeout(t);checking=want=false;if(!going)window.OAK_RELOADING=false;}
+const settleIn=()=>{if(stale&&!document.hidden&&resting())newest();};
+let away=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else newest(away>0&&Date.now()-away>2000&&resting());});
+setTimeout(newest,1200);   // a fresh open can still get a 10-minute-old saved page
+setInterval(newest,3e5);setInterval(settleIn,3000);window.OAK_CHECK=newest;
+
 /* ---------- the card in For Mom & Dad ---------- */
 const NAME={cady:'Cady',ada:'Ada',soren:'Soren',agatha:'Agatha'};
 /* ask the Sheet now, from a screen that redraws itself; true if saved and up to date */
