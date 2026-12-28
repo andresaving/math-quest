@@ -90,6 +90,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .bank svg{width:20px;height:22px;overflow:visible}.bank svg.off{opacity:1;filter:none;transform:none}.bank svg.off path{fill:none;stroke:var(--t2);stroke-width:1.5;opacity:.45}
 .bank.hit{animation:hit .5s}.bank.hit b{animation:red 1.6s}@keyframes hit{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}@keyframes red{0%,60%{color:#ef6a50}}html.day .bank.hit b{animation-name:redday}@keyframes redday{0%,60%{color:#b3341c}}
 .fall{position:fixed;z-index:6;pointer-events:none;animation:fall 1.1s cubic-bezier(.5,0,.9,.6) both}.fall svg{display:block;width:100%}@keyframes fall{18%{transform:translateY(-14px) scale(1.7) rotate(-14deg);opacity:1}to{transform:translateY(62vh) scale(1.7) rotate(200deg);opacity:0}}
+.sofar{order:-1;flex-basis:100%;margin:0;text-align:center;font:600 34px/1.2 'Literata',Georgia,serif;font-variant-numeric:tabular-nums;color:var(--sun)}html.day .sofar{color:#8a5d00}@media (max-width:520px),(max-height:520px){.sofar{font-size:25px}}
+.fix{flex-basis:100%;display:flex;justify-content:center;gap:10px}.panel .fix button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;font:600 18px/1 Figtree,system-ui,sans-serif}.fix svg{width:22px;height:22px}.fix button:not(:disabled) svg{color:var(--sun)}.panel .fix button:not(:disabled){border-color:var(--t2)}
+@media (max-height:520px){.fix{flex-basis:auto;flex-direction:column;gap:6px}.panel .fix button{min-height:44px}}
+@media (min-width:700px) and (min-height:700px){.panel .fix button{min-height:56px;padding:0 24px;font-size:21px}}
 .panel.wait button{opacity:.45}.panel.wait button[aria-pressed=true]{opacity:1}
 @media (max-width:520px){.bank{padding:0 10px;gap:8px}.bank span{display:grid;grid-template-columns:repeat(5,auto);gap:2px 4px}.bank svg{width:15px;height:17px}}
 @media (prefers-reduced-motion:reduce){.bank.hit,.bank.hit b{animation:none}}
@@ -107,6 +111,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <main id="sheet"></main>
 <script src="oak.js?v=17"></script>
 <script src="kit.js?v=2"></script>
-<script src="newton.js?v=3"></script>
+<script src="newton.js?v=4"></script>
 </body>
 </html>

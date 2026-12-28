@@ -4,6 +4,8 @@
 (function(){
 'use strict';
 const O=window.OAK;if(!O||!O.sale)return;
+/* The ad is put away (Andres, Dec 28 2026: the kids kept asking to play it again). true brings it back, video and all. */
+const SHOW_AD=false;
 const root=document.documentElement,AD='ad/fire-sale.mp4?v=5',POSTER='ad/fire-sale.jpg',KEY='oakAd',AWAY=20*60e3;
 const el=(t,c,html)=>{const e=document.createElement(t);if(c)e.className=c;if(html!=null)e.innerHTML=html;return e;};
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -32,9 +34,9 @@ function board(k){
     return `<li class="${state}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${BURST}"/></svg><b>${x}X</b><span>${DAY[n]} day${state==='now'?'<em>Now</em>':state==='sold'?'<em>Done</em>':state==='next'?'<em>Open</em>':''}</span></li>`;};
   b.innerHTML=tube('#e3131b','l')+`<div class="sale-tx"><p class="sale-top">Professor Hoot\u2019s end of year</p><h2>Acorn Fire Sale</h2><p class="sale-must">All acorns must go!</p>
 <ul class="sale-prices">${[2,3,4].map(price).join('')}</ul><p class="sale-fine">Finish ${hasPiano?'everything but piano':'today\u2019s school'} to open the next day, right away! Up to 4 days in one. Ends December\u00a031.</p></div>`+tube('#1450c8','r');
-  const tv=el('button','sale-tv',`<img src="${POSTER}" alt="" width="320" height="240"><span>Watch the ad</span>`);tv.addEventListener('click',()=>play(true));
+  if(SHOW_AD){const tv=el('button','sale-tv',`<img src="${POSTER}" alt="" width="320" height="240"><span>Watch the ad</span>`);tv.addEventListener('click',()=>play(true));
   b.querySelector('.sale-tx').after(tv);
-  setTimeout(home,500);
+  setTimeout(home,500);}
   return b;}
 
 /* ---------- the TV ad ---------- */
@@ -43,11 +45,11 @@ const seen=()=>{try{return !!sessionStorage.getItem(KEY);}catch(e){return true;}
 const widgetTap=()=>{try{return !!sessionStorage.getItem('oakWidget.go');}catch(e){return false;}};
 const atHome=()=>!!document.querySelector('#app .sale-board');
 /* once each time the app is opened, from a home screen with nothing on top; a tapped widget goes first */
-function home(){clearTimeout(wait);if(window.OAK_RELOADING){wait=setTimeout(home,300);return;}if(tv||seen()||!O.sale()||!atHome()||document.hidden)return;
+function home(){clearTimeout(wait);if(!SHOW_AD)return;if(window.OAK_RELOADING){wait=setTimeout(home,300);return;}if(tv||seen()||!O.sale()||!atHome()||document.hidden)return;
   if(widgetTap()||[...document.querySelectorAll('[role=dialog],[role=alertdialog],dialog[open]')].some(d=>d.getClientRects().length)){wait=setTimeout(home,600);return;}
   play(false);}
 function play(tapped){
-  if(tv||!O.sale())return;mark(true);
+  if(!SHOW_AD||tv||!O.sale())return;mark(true);
   try{window.OAKVOICE&&OAKVOICE.stop();}catch(e){}
   const back=document.activeElement,app=document.getElementById('app');
   tv=el('div','sale-ad');tv.setAttribute('role','dialog');tv.setAttribute('aria-modal','true');tv.setAttribute('aria-label','Professor Hoot\u2019s Acorn Fire Sale ad');

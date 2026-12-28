@@ -43,6 +43,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .miss{list-style:none;margin:0 0 20px;padding:12px 0 0;border-top:1px solid var(--hair);font:600 22px/1.9 'Literata',Georgia,serif;font-variant-numeric:tabular-nums}
 .acts{display:flex;gap:12px}.go{flex:1;height:56px;border-radius:14px;background:var(--go);color:#fff;font-weight:600;font-size:19px}
 .go.alt{background:none;border:1px solid var(--hair);color:var(--t1)}
+#fix{position:fixed;z-index:2;left:50%;transform:translateX(-50%);display:flex;gap:10px}#fix[hidden]{display:none}#fix.side{left:auto;right:12px;transform:translateY(-50%);flex-direction:column}
+#fix button{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 16px;border-radius:14px;background:var(--card);border:1px solid var(--hair);color:var(--t1);font:600 18px/1 Figtree,system-ui,sans-serif;white-space:nowrap}#fix button:active{transform:scale(.97)}#fix button:disabled{color:var(--t2);opacity:.6}#fix svg{width:22px;height:22px}#fix button:not(:disabled) svg{color:var(--sun)}#fix button:not(:disabled){border-color:var(--t2)}
+@media (min-width:700px) and (min-height:700px){#fix button{height:60px;padding:0 22px;font-size:21px}}
+@media (max-height:520px){#fix button{height:44px}}
 @media (max-width:520px){.pts{right:10px}.card{padding:20px 16px}.say{font-size:20px;padding:10px 16px}.bar{gap:8px;padding-left:10px;padding-right:10px}.count{font-size:17px;padding:0 12px}}
 @media (max-height:520px){.say{top:10px;font-size:18px;padding:8px 14px;max-width:46vw}.sheet{padding-top:66px}.card{padding:14px 18px}.fig{font-size:48px}}
 @media (min-width:521px){.say{max-width:calc(100% - 340px)}}
@@ -62,9 +66,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <header class="bar"><button class="sq" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="count" id="count" hidden></div><div class="tries" id="tries" role="img" hidden></div></header>
 <div class="pts" id="pts" hidden></div>
 <div id="bags"></div>
+<div id="fix" hidden><button data-u="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button><button data-u="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900"/><path d="M4 3v5h5"/></svg>Start over</button></div>
 <div class="say" id="say" role="status"></div>
 <main id="sheet"></main>
 <script src="oak.js?v=17"></script>
-<script src="heist.js?v=4"></script>
+<script src="heist.js?v=5"></script>
 </body>
 </html>

@@ -295,6 +295,7 @@ function lesson(k,s){
         onRetry:()=>{record(false);lesson(k,s);}}));
       say(k,pass?'You passed! '+nOk+' of '+rows.length+'.':nOk+' of '+rows.length+'. Not yet. Let\'s read it again and try again.');body.scrollIntoView({behavior:'instant',block:'start'});return;}
     const it=qs[qi];let tried=false,locked=false,heard=null;const PRE_K=!!KIDS[k].pre,pp=PRE_K&&typeof picSvg==='function'?it.opts.map(picSvg):[],PICS=pp.length&&pp.every(Boolean)&&new Set(pp).size===pp.length?pp:null;const optSay=(oi,o)=>PICS||!PRE_K?o:SHAPES[oi%4].name+': '+o;const readAll=()=>it.q+' '+(PRE_K?it.opts.map((o,oi)=>optSay(oi,o)).join('. '):it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));
+    const again=h('p',{class:'again',role:'status'});
     const opts=h('div',{class:'opts'+(PICS?' pics':PRE_K?' shapes':'')},...it.opts.map((o,oi)=>h('div',{class:'opt-row'},h('button',{class:'opt',style:PRE_K&&!PICS?'--marker:'+['100,153,182','224,164,58','101,150,106','215,109,99'][oi%4]:null,'aria-pressed':PRE_K?'false':null,'aria-label':PRE_K?optSay(oi,o):null,on:{click:e=>{
       if(locked)return;
       if(PRE_K){
@@ -305,12 +306,12 @@ function lesson(k,s){
         }
         btn.classList.remove('heard');btn.setAttribute('aria-pressed','false');heard=null;
       }
-      if(o===it.right){locked=true;marks[qi]={q:it.q,ok:!tried,note:'Answer: '+it.right};if(!tried){if(it.kind==='core')first++;else if(it.kind==='ch')firstCh++;}
+      if(o===it.right){locked=true;again.textContent='';marks[qi]={q:it.q,ok:!tried,note:'Answer: '+it.right};if(!tried){if(it.kind==='core')first++;else if(it.kind==='ch')firstCh++;}
         if(it.kind==='rev'&&!tried)setProg(k,p=>{const st=lvState(p,s,k);st.miss=st.miss.filter(m=>m.q!==it.q);});e.currentTarget.classList.add('ok');tone(880,0,.1,'triangle',.08);setTimeout(()=>{qi++;quiz();},650);}
       else{if(!tried&&it.kind!=='rev')setProg(k,p=>{const st=lvState(p,s,k);if(!st.miss.some(m=>m.q===it.q))st.miss.push({id:les.id,q:it.src.q,a:it.src.a});st.miss=st.miss.slice(-12);});
-        tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);}}}},...(PRE_K?(PICS?[h('span',{class:'opt-pic','aria-hidden':'true',html:PICS[oi]})]:[h('span',{class:'opt-shape','aria-hidden':'true',html:SHAPES[oi%4].svg})]):[h('span',{class:'opt-n'},String(oi+1))]),h('span',{class:'opt-label'},o)))));
+        tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);again.textContent='Not that one. Pick another answer.';say(k,again.textContent);}}}},...(PRE_K?(PICS?[h('span',{class:'opt-pic','aria-hidden':'true',html:PICS[oi]})]:[h('span',{class:'opt-shape','aria-hidden':'true',html:SHAPES[oi%4].svg})]):[h('span',{class:'opt-n'},String(oi+1))]),h('span',{class:'opt-label'},o)))));
     const tagT=it.kind==='ch'?'Challenge, grade '+(g+1):it.kind==='rev'?'Review':null;
-    body.append(h('div',{class:'card qa lesson-quiz'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+((qi+1)/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('div',{class:'q-row'},h('p',{class:'q sm'},it.q),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,readAll())}},ico('spk')):null),opts));
+    body.append(h('div',{class:'card qa lesson-quiz'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+((qi+1)/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('div',{class:'q-row'},h('p',{class:'q sm'},it.q),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,readAll())}},ico('spk')):null),opts,again));
     say(k,readAll());body.scrollIntoView({behavior:'instant',block:'start'});
   }
 }

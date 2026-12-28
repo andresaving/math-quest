@@ -57,7 +57,7 @@ const used=()=>{if(G.pz&&!G.try)G.try=OAK.firstTry(kid,'heist')||{won:1};};
 function start(){G={pz:prize(),paid:0,job:0,haul:[],peak:0,pts:0,slips:0,took:0,right:0,missed:[],phase:'in',t0:Date.now(),bestWas:best(),mostWas:most(),wake:0,wakeTo:0,told:{},crown:0};parts=[];$('sheet').textContent='';$('sheet').className='';next();const f=$('bags').firstElementChild;if(f&&keys)f.focus({preventScroll:true});}
 function next(){J=make(G.job);setup();}
 /* the same jar again after a spill, or a new one */
-function setup(){G.loot=null;J.fill=J.show=J.have;J.left=J.max=burn(J);J.x=0;J.lid=0;J.bags.forEach(b=>{b.in=false;b.t=0;});G.phase='in';G.wakeTo=0;G.inT=0;hud();place();
+function setup(){G.loot=null;J.fill=J.show=J.have;J.left=J.max=burn(J);J.x=0;J.lid=0;J.seq=[];J.bags.forEach(b=>{b.in=false;b.t=0;});G.phase='in';G.wakeTo=0;G.inT=0;hud();place();
   const new_=J.to<J.d&&!G.told.string?'string':'l'+J.lv,say={l1:'Tap a pouch to pour. Fill the jar to the top!',l2:'This jar takes two pouches',l3:'Some pouches use another name for the same amount',l4:'Two pouches, and one has another name',l5:'No more lines on the jar. Trust the numbers',string:'Stop at the red string'}[new_];
   let ms=450;if(!G.told[new_]){G.told[new_]=1;tell(say,2600);ms=1500;}else if(J.gold)tell('A gold jar! Double points',1700);
   const j=J;later(ms,()=>{if(J===j&&G.phase==='in'){G.phase='wait';place();}});}
@@ -70,19 +70,21 @@ const hush=()=>$('say').classList.remove('on');
 
 /* tap a pouch: in it goes. Tap the empty pouch: back it comes. */
 function tap(i){if(!G||G.phase!=='wait')return;const b=J.bags[i];if(!b)return;hush();
-  if(b.in){b.in=false;J.fill-=b.v;tone(420,.12,300,.07);place();return;}
-  used();b.in=true;b.t=0;G.phase='pour';J.pour={i,t:0};tone(260,.1,380,.07);place();}
+  if(b.in){b.in=false;J.seq=J.seq.filter(k=>k!==i);J.fill-=b.v;tone(420,.12,300,.07);place();return;}
+  used();J.seq.push(i);b.in=true;b.t=0;G.phase='pour';J.pour={i,t:0};tone(260,.1,380,.07);place();}
+/* Andres, Dec 28 2026: "they don't know how to undo or reset". Always on screen, and neither wakes him */
+$('fix').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!G||G.phase!=='wait'||!J.seq.length)return;hush();do{const g=J.bags[J.seq.pop()];g.in=false;J.fill-=g.v;}while(b.dataset.u==='all'&&J.seq.length);tone(420,.12,300,.07);place();};
 function poured(){const b=J.bags[J.pour.i],was=J.fill;J.pour=null;J.fill+=b.v;for(let k=0;k<4;k++)setTimeout(()=>tone(700+k*70+R(0,60),.05,0,.05,'triangle'),k*45);
   if(J.fill>J.to){spill(b,was);return;}
   if(J.fill===J.to){full();return;}
-  G.phase='wait';place();if(!G.told.back){G.told.back=1;tell('Not full yet. Tap a pouch again to take it back',2600);}}
+  G.phase='wait';place();if(!G.told.back){G.told.back=1;tell('Not full yet. Undo takes the last pouch back out',2600);}}
 function full(){G.phase='win';G.right++;const used=J.bags.filter(b=>b.in).length,p=(10*used+(J.lv>=3?10:0)+(J.blind?10:0))*(J.gold?2:1);G.pts+=p;G.job++;G.haul.push(J.gold?2:1);G.peak=Math.max(G.peak,G.haul.length);
   [0,4,7].forEach((k,i)=>setTimeout(()=>tone(392*Math.pow(2,k/12),.28,0,.1,'triangle'),i*90));J.winT=0;const L=lay();puff(L.jx,L.jt,12,'#f2c14e',1);hud();place();save();
   if(G.job===ALL&&!G.crown){G.crown=1;if(G.try)G.paid=OAK.winGame(G.try);tell(G.paid?`All 12 jars on your first try! You won ${G.paid} acorns`:'You cleaned out the den! Now for his secret stash',2600);}else tell(`${[...(J.have?[fr(J.have,J.d)]:[]),...J.bags.filter(b=>b.in).map(b=>fr(b.n,b.d))].join(' + ')} = ${J.to<J.d?fr(J.to,J.d):'1 full jar'}`,1500);
   later(G.job===ALL?2700:1600,next);}
 const plain=b=>b.d===J.d?'':`${fr(b.n,b.d)} is ${fr(b.v,J.d)}. <br>`;
 function wake(){used();G.slips++;G.took+=G.haul.length?1:0;G.wakeTo=1;tone(110,.5,55,.12,'sawtooth');tone(82,.6,46,.09,'square');if(G.haul.length){const p=spot(lay(),G.haul.length-1);G.loot={t:-.5,x:p.x,y:p.y,w:p.w,g:G.haul.pop()===2};later(520,()=>tone(240,.2,120,.08,'square'));}hud();place();}
-function settle(again){later(again?4200:4600,()=>{hush();if(G.slips>=TRIES){over();return;}if(again)setup();else next();});}
+function settle(again){later(again?4200:4600,()=>{hush();if(G.slips>=TRIES){over();return;}if(again){setup();tell('Same jar, fresh start. Try again!',2200);}else next();});}
 function spill(b,was){G.phase='spill';const end=J.to<J.d?`. Stop at ${fr(J.to,J.d)}`:', more than full';
   G.missed.push({q:`${was}/${J.d} + ${b.n}/${b.d}`,to:`${J.to}/${J.d}`,got:`${J.fill}/${J.d}`,a:J.ans,j:J});const L=lay();for(let i=0;i<(calm||J.fill<=J.d?0:16);i++)parts.push({x:L.jx+R(-20,20),y:L.jt,vx:R(-190,190),vy:-R(80,300),r:R(6,9),c:'acorn',t:0,d:1.3});
   tell(`${plain(b)}${was?`${fr(was,J.d)} + ${fr(b.v,J.d)} = `:''}${fr(J.fill,J.d)}${end}`,0);wake();settle(true);}
@@ -100,9 +102,10 @@ function menu(){const pz=prize();G=null;J=null;hud();place();hush();const s=$('s
   s.innerHTML=`<div class="card"><h1>Acorn Heist</h1><p>Pour in pouches until each jar is exactly full. Spill, or let the candle burn out, and the raccoon wakes up and takes a jar back. Wake him three times and the heist is over.</p><p class="prize">${pz?`Fill all ${ALL} jars on your first try and win ${pz} acorns`:'Today’s first try is done. Play for fun!'}</p>${m?`<p>Your best: ${m.toLocaleString('en-US')} points</p>`:''}${acts('','<button class="go" id="again">Sneak in</button>')}</div>`;$('again').onclick=start;if(keys)$('again').focus({preventScroll:true});}
 
 /* ---------- where things stand ---------- */
-function lay(){const fl=H*.665,jh=Math.min(H*.38,W*.44),jw=jh*.6,jx=W*.4,n=J?J.bags.length:4,gap=Math.min(18,W*.02),bw=Math.min((W-24-gap*(n-1))/n,H*.235,176),bh=Math.min(bw*1.12,H*.27),x0=W/2-(bw*n+gap*(n-1))/2,by=Math.min(H-bh-14,H*.735);
-  return{fl,jh,jw,jx,jb:fl+6,jt:fl+6-jh,bw,bh,by,bx:i=>x0+i*(bw+gap),rx:W*.8,rs:Math.min(H*.42,W*.4)/200,cx:W*.6,sx:W*.4-jw*.5-Math.min(H*.1,W*.1),ss:Math.min(H*.2,W*.2)/92,sh:{x:W*.045,y:H*.33,w:Math.min(W*.24,W*.4-jw*.62-W*.045)}};}
-function place(){const e=$('bags');if(!G||!J||G.phase==='over'){e.textContent='';return;}const L=lay();
+function lay(){const fl=H*.665,jh=Math.min(H*.38,W*.44),jw=jh*.6,jx=W*.4,n=J?J.bags.length:4,gap=Math.min(18,W*.02),side=W>H,room=side?(W>=700&&H>=700?200:172):0,bw=Math.min((W-24-room-gap*(n-1))/n,H*.235,176),bh=Math.min(bw*1.12,H*.27),tw=bw*n+gap*(n-1),x0=Math.min(W/2-tw/2,side?W-tw-room:W),by=Math.min(H-bh-(side?14:78),H*.735);
+  return{side,fl,jh,jw,jx,jb:fl+6,jt:fl+6-jh,bw,bh,by,bx:i=>x0+i*(bw+gap),rx:W*.8,rs:Math.min(H*.42,W*.4)/200,cx:W*.6,sx:W*.4-jw*.5-Math.min(H*.1,W*.1),ss:Math.min(H*.2,W*.2)/92,sh:{x:W*.045,y:H*.33,w:Math.min(W*.24,W*.4-jw*.62-W*.045)}};}
+function place(){const e=$('bags'),f=$('fix');f.hidden=!G||!J||G.phase==='over';if(f.hidden){e.textContent='';return;}const L=lay();
+  f.className=L.side?'side':'';f.style.top=L.side?`${L.by+L.bh/2}px`:`${L.by+L.bh+12}px`;for(const b of f.children)b.disabled=G.phase!=='wait'||!J.seq.length;
   if(e.children.length!==J.bags.length){const had=e.contains(document.activeElement);e.innerHTML=J.bags.map((_,i)=>`<button class="bag" data-i="${i}"></button>`).join('');if(had&&keys)e.firstElementChild.focus({preventScroll:true});}
   [...e.children].forEach((b,i)=>{const g=J.bags[i];b.style.cssText=`left:${L.bx(i)}px;top:${L.by}px;width:${L.bw}px;height:${L.bh}px`;b.setAttribute('aria-label',g.in?`Take back ${g.n}/${g.d}`:`Pour in ${g.n}/${g.d}. The jar has ${J.fill}/${J.d}${J.to<J.d?`. Stop at the string, ${J.to}/${J.d}`:''}`);});}
 let downAt=-1e4;   // the click after a touch is the same tap; a click with no touch is VoiceOver, a switch or a keyboard

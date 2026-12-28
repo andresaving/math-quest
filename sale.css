@@ -22,7 +22,8 @@
 .oak .tube{display:block;width:84px;height:auto;align-self:end;overflow:visible}
 .oak .sale-board :focus-visible{outline:3px solid var(--k)!important;outline-offset:3px}
 @media (min-width:1000px){.oak .sale-board{grid-template-columns:104px 1fr 220px 104px}.oak .sale-board h2{font-size:clamp(60px,6.1vw,76px)}.oak .tube{width:100px}.oak .sale-must{font-size:28px}.oak .sale-top{font-size:22px}.oak .sale-prices{gap:26px;margin-top:6px!important}.oak .sale-prices li{width:112px}.oak .sale-prices svg{width:104px;height:104px}.oak .sale-prices b{top:30px;font-size:48px;line-height:44px}.oak .sale-fine{font-size:17px}}
-@media (max-width:767px){.oak .sale-board{grid-template-columns:1fr;gap:6px;padding:10px 10px 8px;border-width:5px}.oak .sale-board h2{font-size:clamp(34px,11vw,50px)}.oak .sale-top{font-size:15px}.oak .sale-must{margin:6px 0 2px!important;font-size:16px}
+.oak .sale-board:not(:has(.sale-tv)){grid-template-columns:84px 1fr 84px}@media (min-width:1000px){.oak .sale-board:not(:has(.sale-tv)){grid-template-columns:104px 1fr 104px}}
+@media (max-width:767px){.oak .sale-board,.oak .sale-board:not(:has(.sale-tv)){grid-template-columns:1fr;gap:6px;padding:10px 10px 8px;border-width:5px}.oak .sale-board h2{font-size:clamp(34px,11vw,50px)}.oak .sale-top{font-size:15px}.oak .sale-must{margin:6px 0 2px!important;font-size:16px}
 .oak .sale-prices{gap:0}.oak .sale-prices li{width:74px}.oak .sale-prices svg{width:54px;height:54px}.oak .sale-prices b{top:11px;font-size:25px;line-height:32px}.oak .sale-prices span{font-size:16px}.oak .sale-fine{margin-top:4px!important;font-size:14px}
 .oak .tube{position:absolute;top:62px;width:44px}.oak .tube.l{left:4px}.oak .tube.r{right:4px}.oak .sale-tv{width:100%;padding:0;border-radius:4px;transform:none}.oak .sale-tv img{display:none}}
 /* price tags on the subjects */
