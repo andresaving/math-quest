@@ -90,18 +90,21 @@ function doPost(e) {
 
     const safety = ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT']
       .map(c => ({ category: c, threshold: 'BLOCK_LOW_AND_ABOVE' }));
-    const payload = JSON.stringify({ systemInstruction: { parts: [{ text: system_(kid, topic, work_(body.work)) }] }, contents, safetySettings: safety,
-        generationConfig: { temperature: 0.4, maxOutputTokens: 1024 } });
-    const call = m => UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+    const payload_ = think => JSON.stringify({ systemInstruction: { parts: [{ text: system_(kid, topic, work_(body.work)) }] }, contents, safetySettings: safety,
+        generationConfig: Object.assign({ temperature: 0.4, maxOutputTokens: 3000 }, think ? { thinkingConfig: { thinkingBudget: 512 } } : {}) });
+    const call = (m, think) => UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { 'x-goog-api-key': key }, payload: payload });
-    let res = call(MODEL);
-    if ([400, 404, 429, 500, 503].indexOf(res.getResponseCode()) >= 0) { Utilities.sleep(700); res = call(FALLBACK); }
+      headers: { 'x-goog-api-key': key }, payload: payload_(think) });
+    let res = call(MODEL, true);
+    if ([400, 404, 429, 500, 503].indexOf(res.getResponseCode()) >= 0) { Utilities.sleep(400); res = call(FALLBACK, false); }
     const j = JSON.parse(res.getContentText() || '{}');
     if (res.getResponseCode() !== 200 || j.error) return out_({ error: 'upstream', code: res.getResponseCode(), status: (j.error && j.error.status) || '', msg: String((j.error && j.error.message) || '').slice(0, 160) });
     const a = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts
       ? j.candidates[0].content.parts.map(p => p.text || '').join('').trim() : '';
-    return out_({ a: a || 'Hoo, that is a great one to ask Mom or Dad.' });
+    // an empty reply is only "ask Mom or Dad" when Gemini held it back; otherwise the app asks again or shows the lesson's own hint
+    const c0 = (j.candidates && j.candidates[0]) || {}, held = (j.promptFeedback && j.promptFeedback.blockReason) || /SAFETY|PROHIBITED|BLOCKLIST/.test(c0.finishReason || '');
+    if (!a && !held) return out_({ error: 'empty', why: String(c0.finishReason || '') });
+    return out_({ a: a.replace(/[*_#`]+/g, '') || 'Hoo, that is a great one to ask Mom or Dad.' });
   } catch (err) {
     return out_({ error: 'relay' });
   }
