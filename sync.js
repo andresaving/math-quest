@@ -59,7 +59,8 @@ function merge(b,r,l,key){
     // the same lesson approved on two devices is paid once
     const twice=(a,c,d)=>a&&c&&!d;
     if(twice(l.ok,r.ok,B.ok)&&'acorns' in o)o.acorns=Math.max(l.acorns||0,r.acorns||0);
-    if(obj(l.days)&&obj(r.days)&&typeof o.acorns==='number'){let dup=0;const bd=obj(B.days)?B.days:{};Object.keys(l.days).forEach(d=>{const x=l.days[d],y=r.days[d],z=bd[d]||{};if(!obj(x)||!obj(y))return;
+    // sameDay first: one device may have filed the day away as '~1' already (12/28: five lessons were paid three times)
+    if(obj(l.days)&&obj(r.days)&&typeof o.acorns==='number'){let dup=0;const[bd,rd_,ld]=sameDay(obj(B.days)?B.days:{},r.days,l.days);Object.keys(ld).forEach(d=>{const x=ld[d],y=rd_[d],z=bd[d]||{};if(!obj(x)||!obj(y))return;
       if(twice(x._allOk,y._allOk,z._allOk))dup+=x._allB||0;Object.keys(x).forEach(s=>{if(obj(x[s])&&obj(y[s])&&twice(x[s].ok,y[s].ok,(z[s]||{}).ok))dup+=x[s].okN||0;});});o.acorns-=dup;}
     // the same game, drill or job paid on two devices on one day is paid once; different ones all count, in the day's bonus too (the Family Grove adds it up)
     if(!sameP&&typeof o.acorns==='number'&&typeof l.acorns==='number'&&typeof r.acorns==='number'){const had=new Set(list(B.awards).map(paidFor)),mine=new Map(list(l.awards).map(a=>[paidFor(a),a])),dup={};

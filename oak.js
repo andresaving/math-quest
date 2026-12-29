@@ -14,7 +14,7 @@ const KEY='oakSchool.v1';
 const SUBJ={            // [floor, target] minutes per kid
   math:   {name:'Math',             t:{cady:[10,25],ada:[6,15],soren:[3,8]}},
   science:{name:'Science',          t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
-  reading:{name:'Reading',          t:{cady:[8,20],ada:[5,15],soren:[3,8]}},
+  reading:{name:'Reading',          t:{cady:[8,30],ada:[5,15],soren:[3,8]}},
   writing:{name:'Writing',          t:{cady:[8,20],ada:[5,15],soren:[3,10]}},
   history:{name:'History',          t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
   worldview:{name:'Worldview',      t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
@@ -69,6 +69,7 @@ function finish(k,sub,o={}){
   const mins=(now-r.start)/6e4;
   r.tries=(r.tries||0)+1;
   if(!r.done){r.done=now;r.mins=Math.round(mins*10)/10;got+=PAY.done;out.done=1;}
+  if(pass&&!o.old)r.fwd=now;   // the lesson she is really up to, not an old one done over
   if(pass&&!r.passed){r.passed=now;got+=PAY.pass;out.passed=1;
     const t=tgt(k,sub);if(r.tries===1&&mins>=t.floor&&mins<=t.target&&o.prompt!==false){r.prompt=1;got+=PAY.prompt;out.prompt=1;}}
   if(o.pct!=null)r.pct=Math.max(r.pct||0,Math.round(o.pct*100));
@@ -107,8 +108,12 @@ function sendBack(k,d,sub,at){const s=load(),K=kidOf(s,k),D=(K.days||{})[d],r=D&
   save(s);return true;}
 /* extra school days: only after the whole day before is done; one a date, or three during the fire sale */
 function round(k){return today(k)._round||1;}
-function canNextRound(k){const D=today(k);return !!D._all&&(D._round||1)<(sale()?4:2);}
-function nextRound(k){const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk],r=(D&&D._round)||1;if(!D||!D._all||r>=(sale()?4:2))return false;
+function moreRounds(k){const D=today(k);return !!D._all&&(D._round||1)<(sale()?4:2);}
+/* Cady's extra days open only once today's math lesson is really passed (Andres 2026-12-28: turn up the heat) */
+const MATH_FIRST=['cady'];
+function mathFirst(k){const m=today(k).math;return MATH_FIRST.includes(k)&&moreRounds(k)&&!(m&&m.fwd);}
+function canNextRound(k){return moreRounds(k)&&!mathFirst(k);}
+function nextRound(k){const s=load(),K=kidOf(s,k),dk=day(),D=K.days[dk],r=(D&&D._round)||1;if(!D||!D._all||r>=(sale()?4:2)||mathFirst(k))return false;
   K.days[dk+'~'+r]=D;K.days[dk]={_round:r+1,_seen:0};save(s);return true;}
 /* acorn shop: spending never touches K.acorns (lifetime, drives the tree) */
 const back=K=>(K.bought||[]).reduce((n,b)=>n+(b.back&&!b.used?+b.cost||0:0),0);  // app time a parent said no to: worked out from the receipt, so it can never be paid back twice
@@ -170,5 +175,5 @@ const CITE={'fine-2026-12-23':{day:'2026-12-23',n:500}};
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.slice(0,10).split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));
   Object.values(s.kids).forEach(K=>new Set((K.fines||[]).map(f=>f.id)).forEach(id=>{const c=CITE[id];if(!c)return;const[y,m,dd]=c.day.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)n-=c.n;}));return n;}
-window.OAK={sale,catchUp,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,NAP,nap,rest,restLine,played,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={sale,catchUp,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,NAP,nap,rest,restLine,played,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,mathFirst,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 })();

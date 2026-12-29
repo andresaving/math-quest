@@ -420,7 +420,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 .mq .intro-top .back-btn svg{width:24px;height:24px}
 @media(min-width:700px){.mq .wrap.math-intro{padding-left:24px;padding-right:24px}.mq .intro-top h1{font-size:26px}}
 </style>
-<script src="sync.js?v=9"></script><script src="widget.js?v=4"></script>
+<script src="sync.js?v=10"></script><script src="widget.js?v=4"></script>
 <script src="voice.js?v=4"></script>
 <link rel="stylesheet" href="motion.css?v=3"><link rel="stylesheet" href="sale.css?v=2">
 <script src="motion.js?v=6"></script>
@@ -429,7 +429,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 <body class="mq">
 <main class="wrap" id="app"></main>
 
-<script id="lessons" type="application/json">{"revision":"d17e3ccdbab89b592fae"}</script>
+<script id="lessons" type="application/json">{"revision":"79dc3a178c30ac34fb96"}</script>
 <script src="lesson-loader.js?v=1"></script>
 <script id="core">
 /* ===== Core: pure logic (no DOM). Skills, question generators, answer checking, plan builder. ===== */
@@ -709,7 +709,7 @@ function buildPlan(results,{start,target,breaks=true}){
 if(typeof module!=='undefined')module.exports={SKILLS,SK,PARTS,LADDER,parseAns,check,buildPlan,sprintFacts,factQ,scoreSprint,nextMonday,statusOf};
 </script>
 
-<script src="oak.js?v=19"></script><script src="sale.js?v=7"></script>
+<script src="oak.js?v=20"></script><script src="sale.js?v=8"></script>
 <script id="ui">
 /* ===== UI ===== */
 const KEY='cadyMathMap.v1';
@@ -1465,7 +1465,7 @@ function show(){
       ${s.part==='bonus'?'<div class="bonustag">🍕 Bonus · doesn\'t count, just for fun</div>':''}${qSupply(p)?`<p class="supply sm">✏️ ${qSupply(p)}</p>`:''}<div class="qmain ${s.words||String(p.q).length>40?'words':''}">${mt(p.q)}</div>${p.pic?`<div class="ppic">${pic(fb&&p.pic.t==='pizza'?{...p.pic,show:1}:p.pic)}</div>`:''}
       ${fb?(fb.ok?`<div class="banner good pop"><b>${fb.self?'Great!':s.part==='exit'?'Hit! 💥':'Yes! ✓'}</b> ${fb.self?'':`<span class="gm">${L.g.last&&L.g.last.pts?`+${L.g.last.pts} stars. `:''}${esc(L.g.last&&L.g.last.msg||'')}</span>`} ${fb.self?'':''}${p.sol?`<br><span class="muted">${mt(p.sol)}</span>`:''}</div>`
           :`<div class="banner warn">Not quite. Your answer: <b>${esc(fb.ans)}</b>${L.g.last&&L.g.last.msg?` <span class="gm">${esc(L.g.last.msg)}</span>`:''}<div class="scr" id="scr"><div class="scl" data-say="The answer is ${esc(String(p.a))}.">The answer is <b>${mt(ansShow(p))}</b>.</div>${sents(p.sol).map(t=>`<div class="scl muted" data-say="${esc(t)}">${mt(t)}</div>`).join('')}</div></div>`)
-        :`<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="${KIDS[L.k]&&KIDS[L.k].pad&&!p.spell?'numeric':'text'}" placeholder="${p.spell?'Type it in words':p.pic&&p.pic.t==='pizza'?(/\[\s*\]|more or less|yes or no/.test(p.q)?'Type your answer':'Type like 3/8'):'Type your answer'}">${p.spell?`<p class="spellnote${L.nudge?' warn':''}">⌨️ ${L.nudge?'Use letters, not digits. Like <b>sixty-four</b>, not 64.':'Spell the number in words, like <b>sixty-four</b>.'}</p>`:''}
+        :`<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="${KIDS[L.k]&&KIDS[L.k].pad&&!p.spell?'numeric':'text'}" placeholder="${p.spell?'Type it in words':p.pic&&p.pic.t==='pizza'?(/\[\s*\]|more or less|yes or no/.test(p.q)?'Type your answer':'Type like 3/8'):'Type your answer'}">${p.spell?`<p class="spellnote${L.nudge?' warn':''}">⌨️ ${L.nudge?'Use letters, not digits. Like <b>sixty-four</b>, not 64.':'Spell the number in words, like <b>sixty-four</b>.'}</p>`:L.nudge?`<p class="spellnote warn">Type a number. If you don\'t know, tap <b>I\'m stuck</b>.</p>`:''}
           ${s.hint&&p.hint?`<details class="hint"><summary>Need a hint?</summary>${mt(p.hint)}</details>`:''}`}
       ${fb&&L.g.sec?`<div class="banner secb">🎯 ${esc(L.g.sec)}</div>`:''}<div class="actions">${fb?`<button class="btn" id="next">Next →</button>`
         :`<button class="btn" id="check" disabled>Check</button><button class="btn ghost" id="skip">I'm stuck. Show me</button>`}</div></div>`;
@@ -1501,8 +1501,11 @@ function show(){
     if(!L.g.cele){L.g.cele=1;savePos();sfx.fanfare();confetti(220);}}
   window.scrollTo(0,0);
 }
+function notNumber(right,raw){return /^-?\d[\d,.\/ ]*$/.test(String(right).trim())&&(!/\d/.test(raw)||/\d[a-z;]+\d/i.test(raw)||raw.length>24)&&!lcheck(right,raw);}
 function answer(raw){
-  if(raw!==null&&L.sc[L.i].p.spell&&/\d/.test(raw)){L.nudge=1;show();return;}L.nudge=0;
+  if(raw!==null&&L.sc[L.i].p.spell&&/\d/.test(raw)){L.nudge=1;show();return;}
+  // letters where a number goes are not an answer: say so, and do not mark it (Cady, Dec 28)
+  if(raw!==null&&!L.sc[L.i].p.spell&&notNumber(L.sc[L.i].p.a,raw)){L.nudge=1;show();return;}L.nudge=0;
   const s=L.sc[L.i],ok=raw!==null&&(s.p.spell?spellOk(s.p.a,raw):lcheck(s.p.a,raw)),ms=Date.now()-(L.t0||Date.now());L.t0=0;
   const sc=s.part==='bonus'?(L.bonusSc=L.bonusSc||{right:0,of:0}):(L.score[s.part]=L.score[s.part]||{right:0,of:0});sc.of++;if(ok)sc.right++;
   L.g.sec=null;if(ok||s.part!=='bonus')gameAnswer(s,ok,ms,raw===null);else L.g.last={pts:0,msg:'Bonus, no worries! '};const nx=L.sc[L.i+1];if(!nx||nx.part!==s.part)sectionEnd(s);
@@ -1511,12 +1514,13 @@ function answer(raw){
   if(L.sc[L.i+1]&&L.sc[L.i+1].t==='done')finishLesson();
   show();if(!calm())OakMotion.feedback($('.qcard'),ok);}
 function finishLesson(){
+  const upTo=nextDay(L.k),old=doneOf(L.k,L.d)&&upTo!=null;   // read before this result is saved
   S.lessons[L.k]=S.lessons[L.k]||{};
   S.lessons[L.k][L.d]={date:new Date().toISOString(),exit:L.score.exit||{right:0,of:0},score:L.score};
   L.pct=pctOf(L.score);L.pass=!!passOf(L.k,L.d,S.lessons[L.k][L.d]);
   if(!L.pass){S.tries=S.tries||{};S.tries[L.k+'|'+L.d]=(S.tries[L.k+'|'+L.d]||0)+1;}
   gameFinish();
-  try{if(window.OAK)OAK.finish(L.k,'math',{pass:L.pass,pct:L.pct});}catch(e){}
+  try{if(window.OAK)OAK.finish(L.k,'math',{pass:L.pass,pct:L.pct,old});}catch(e){}
   save();logLesson({kind:'lessonDone',kid:L.k,day:L.d,title:L.l.title,score:L.score,stars:L.g.stars,pct:Math.round(L.pct*100),passed:L.pass});
 }
 

@@ -31,9 +31,9 @@ function board(k){
   const r=k?O.round(k):0,all=k?!!O.today(k)._all:false,hasPiano=!k||O.subjectsFor(k).includes('piano');
   const b=el('section','sale-board'+(k?' small':''));b.setAttribute('aria-label','Acorn Fire Sale');
   const price=n=>{const x=O.times(n),state=r>n||(r===n&&all)?'sold':r===n?'now':r+1===n&&all?'next':'';
-    return `<li class="${state}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${BURST}"/></svg><b>${x}X</b><span>${DAY[n]} day${state==='now'?'<em>Now</em>':state==='sold'?'<em>Done</em>':state==='next'?'<em>Open</em>':''}</span></li>`;};
+    return `<li class="${state}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${BURST}"/></svg><b>${x}X</b><span>${DAY[n]} day${state==='now'?'<em>Now</em>':state==='sold'?'<em>Done</em>':state==='next'&&!OAK.mathFirst(k)?'<em>Open</em>':''}</span></li>`;};
   b.innerHTML=tube('#e3131b','l')+`<div class="sale-tx"><p class="sale-top">Professor Hoot\u2019s end of year</p><h2>Acorn Fire Sale</h2><p class="sale-must">All acorns must go!</p>
-<ul class="sale-prices">${[2,3,4].map(price).join('')}</ul><p class="sale-fine">Finish ${hasPiano?'everything but piano':'today\u2019s school'} to open the next day, right away! Up to 4 days in one. Ends December\u00a031.</p></div>`+tube('#1450c8','r');
+<ul class="sale-prices">${[2,3,4].map(price).join('')}</ul><p class="sale-fine">Finish ${hasPiano?'everything but piano':'today\u2019s school'}${k==='cady'?' and pass math':''} to open the next day, right away! Up to 4 days in one. Ends December\u00a031.</p></div>`+tube('#1450c8','r');
   if(SHOW_AD){const tv=el('button','sale-tv',`<img src="${POSTER}" alt="" width="320" height="240"><span>Watch the ad</span>`);tv.addEventListener('click',()=>play(true));
   b.querySelector('.sale-tx').after(tv);
   setTimeout(home,500);}

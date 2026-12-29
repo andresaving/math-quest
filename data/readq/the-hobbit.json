@@ -1,0 +1,1240 @@
+{
+"title": "The Hobbit",
+"chapters": {
+"1": {
+"name": "An Unexpected Party",
+"items": [
+{
+"q": "What does Gandalf do to Bilbo's green front door right before leaving after their first conversation?",
+"ch": [
+"He knocks three times on the brass knob to seal a promise.",
+"He hangs a small wooden charm from the round doorknob.",
+"He scratches a strange mark on the wood with his staff.",
+"He paints a tiny silver rune above the painted doorframe."
+],
+"a": 2
+},
+{
+"q": "Which dwarf is the very first guest to arrive at Bilbo's house for tea on Wednesday?",
+"ch": [
+"Dwalin, who has a blue beard tucked into a golden belt.",
+"Thorin, who wears a sky-blue hood with a silver tassel.",
+"Balin, who has a white beard and wears a scarlet hood.",
+"Bombur, who arrives carrying a large wooden tavern drum."
+],
+"a": 0
+},
+{
+"q": "What surprises Bilbo after the dwarves sing a noisy song about breaking his dishes and spilling his wine?",
+"ch": [
+"They leave all the dirty plates stacked in his front hall.",
+"They clear and wash everything neatly without breaking a dish.",
+"They accidentally break his best teapot and offer to pay.",
+"They carry the plates outside and hide them in his garden."
+],
+"a": 1
+},
+{
+"q": "What two items belonging to Thorin's grandfather does Gandalf hand over during the meeting?",
+"ch": [
+"A silver horn and a list of the stolen jewels.",
+"A golden ring and a folded letter sealed in wax.",
+"An ancient sword and a compass made of dwarf-gold.",
+"A map of the mountain and a key to a secret door."
+],
+"a": 3
+},
+{
+"q": "Why does Gandalf insist that the dwarves bring Bilbo along as the fourteenth member of their group?",
+"ch": [
+"To serve as their burglar and avoid the unlucky number thirteen.",
+"Because Bilbo knows the secret trails through the eastern hills.",
+"Because Bilbo is the only one who can read the ancient map runes.",
+"To carry their extra supplies and cook their meals on the road."
+],
+"a": 0
+},
+{
+"q": "According to Thorin's story, who drove the dwarves out of the Lonely Mountain and stole their treasure?",
+"ch": [
+"A goblin king from the Misty Mountains.",
+"A band of wood-elves from the forest.",
+"A great fire-breathing dragon named Smaug.",
+"A fierce tribe of giants from the north."
+],
+"a": 2
+}
+]
+},
+"2": {
+"name": "Roast Mutton",
+"items": [
+{
+"q": "Where does Bilbo find the dwarves' letter telling him to meet them at the Green Dragon Inn?",
+"ch": [
+"Tucked underneath his round green front door.",
+"Pinned to the kitchen table with a small knife.",
+"Hanging from the shiny brass doorknob outside.",
+"Resting in plain sight on his mantelpiece."
+],
+"a": 3
+},
+{
+"q": "Because Gandalf rushes him out the door so quickly, which everyday item does Bilbo keep wishing he had brought?",
+"ch": [
+"His favorite copper cooking pot.",
+"A clean pocket-handkerchief.",
+"A thick wool travel blanket.",
+"His carved wooden smoking pipe."
+],
+"a": 1
+},
+{
+"q": "Why do the dwarves send Bilbo ahead alone when they spot a red light glowing through the rainy woods?",
+"ch": [
+"They want him to scout the camp since he is their burglar.",
+"He is the only traveler whose pony has not wandered away.",
+"Gandalf told them Bilbo should always lead the group at night.",
+"They hope he can borrow dry firewood from whoever is there."
+],
+"a": 0
+},
+{
+"q": "How does the troll William catch Bilbo trying to steal from him beside the fire?",
+"ch": [
+"Bilbo sneezes loudly from the thick smoke of the campfire.",
+"Bilbo trips over a wet root and bumps into William's boot.",
+"William's magical purse talks aloud when Bilbo pulls it out.",
+"Another troll spots Bilbo hiding behind a large wooden barrel."
+],
+"a": 2
+},
+{
+"q": "How does Gandalf save Bilbo and the dwarves from being cooked and eaten by the trolls?",
+"ch": [
+"He casts a quiet spell that puts all three trolls to sleep.",
+"He sets the campfire blazing so the dwarves can burn their ropes.",
+"He drives a herd of wild ponies through the clearing at night.",
+"He mimics their voices until sunrise turns them to stone."
+],
+"a": 3
+},
+{
+"q": "Besides food and pots of gold, what useful gear do Bilbo, Thorin, and Gandalf take from the trolls' cave?",
+"ch": [
+"Warm wool cloaks, sturdy boots, and three leather packs.",
+"Ancient blades, including a small knife for Bilbo's belt.",
+"Silver shields and iron helmets forged by dwarf smiths.",
+"Heavy coils of rope and lanterns that never go out."
+],
+"a": 1
+}
+]
+},
+"3": {
+"name": "A Short Rest",
+"items": [
+{
+"q": "What greets Bilbo and the dwarves as they ride down into the hidden valley at dusk?",
+"ch": [
+"Elves in the trees singing a playful song that teases them.",
+"Armed guards demanding to know the reason for their journey.",
+"Giant owls hooting loud warnings from the tops of the pines.",
+"Silver bells ringing from a tall stone tower across the stream."
+],
+"a": 0
+},
+{
+"q": "What is the name of the hidden elven valley where Elrond's Last Homely House stands?",
+"ch": [
+"Bywater",
+"Dale",
+"Rivendell",
+"Gondolin"
+],
+"a": 2
+},
+{
+"q": "About how long do Bilbo and the dwarves stay resting and preparing at the Last Homely House?",
+"ch": [
+"Only a single night.",
+"At least fourteen days.",
+"Nearly three full months.",
+"Exactly four short days."
+],
+"a": 1
+},
+{
+"q": "What does Elrond discover when he examines the swords Thorin and Gandalf took from the trolls' cave?",
+"ch": [
+"They were forged by Thorin's grandfather inside the mountain.",
+"They are cursed troll blades that shatter in bright sunlight.",
+"They belong to valley elves who lost them during a hunt.",
+"They are ancient Elvish blades made in Gondolin for goblin-wars."
+],
+"a": 3
+},
+{
+"q": "What special condition is needed to read the secret moon-letters Elrond spots on Thorin's map?",
+"ch": [
+"Light from a moon of the same shape and season as when written.",
+"Holding the parchment near a hot fire until the ink turns red.",
+"Dipping the corner of the map into clear water from the river.",
+"Viewing the map through green glass while facing the sunrise."
+],
+"a": 0
+},
+{
+"q": "According to the moon-letters Elrond reads aloud, what will reveal the keyhole to the Lonely Mountain's secret door?",
+"ch": [
+"A bright full moon rising over the eastern peak on Midsummer's Eve.",
+"The shadow of a lone pine tree pointing straight north at noon.",
+"The setting sun's last light on Durin's Day when the thrush knocks.",
+"A bolt of lightning striking an iron ring hidden beneath the moss."
+],
+"a": 2
+}
+]
+},
+"4": {
+"name": "Over Hill and Under Hill",
+"items": [
+{
+"q": "While caught in a fierce thunderstorm in the Misty Mountains, what frightening sight do the travelers see?",
+"ch": [
+"A flock of giant eagles fighting over a rocky mountain peak.",
+"Stone-giants hurling huge rocks at one another in the storm.",
+"A pack of white wolves chasing their runaway ponies downhill.",
+"A glowing stream of lava pouring down the dark cliffside."
+],
+"a": 1
+},
+{
+"q": "Which two dwarves does Thorin send ahead to search for a dry shelter from the storm?",
+"ch": [
+"Balin and Dwalin",
+"Oin and Gloin",
+"Bifur and Bofur",
+"Fili and Kili"
+],
+"a": 3
+},
+{
+"q": "What happens right after Bilbo wakes up from a nightmare inside the mountain cave?",
+"ch": [
+"A crack opens in the back wall and goblins rush out to grab them.",
+"A boulder rolls across the front entrance and seals them inside.",
+"Rainwater floods the stone floor and washes away all their packs.",
+"The ponies break loose and gallop back down the mountain trail."
+],
+"a": 0
+},
+{
+"q": "What makes the Great Goblin fly into a rage while questioning Thorin and the dwarves?",
+"ch": [
+"Thorin refuses to reveal where the dwarves hid their treasure.",
+"The goblins discover Elrond's map tucked inside Bilbo's coat.",
+"He recognizes Thorin's sword as a famous goblin-slaying blade.",
+"One of the dwarves accidentally knocks over his stone throne."
+],
+"a": 2
+},
+{
+"q": "How does Gandalf rescue the dwarves and Bilbo from the Great Goblin's cavern?",
+"ch": [
+"He disguises himself as a goblin guard and unlocks their chains.",
+"He puts out the lights, slays the Great Goblin, and leads them out.",
+"He collapses the cavern roof so the goblins cannot follow them.",
+"He bargains with the Great Goblin using gold from the trolls' cave."
+],
+"a": 1
+},
+{
+"q": "How does Bilbo end up left behind alone in the dark goblin tunnels?",
+"ch": [
+"Bilbo takes a wrong turn at a fork while running ahead of the group.",
+"A heavy wooden gate slams shut between Bilbo and the thirteen dwarves.",
+"Bilbo stops to pick up his dropped knife and loses sight of the others.",
+"Goblins grab Dori, knocking Bilbo off his shoulders to hit his head."
+],
+"a": 3
+}
+]
+},
+"5": {
+"name": "Riddles in the Dark",
+"items": [
+{
+"q": "What does Bilbo accidentally find while crawling through the pitch-black tunnel after waking up?",
+"ch": [
+"A leather pouch dropped by one of the fleeing dwarves.",
+"A small brass lantern with a flint and tinderbox.",
+"A cold metal ring lying on the dark tunnel floor.",
+"A silver key tucked into a crack in the stone wall."
+],
+"a": 2
+},
+{
+"q": "What happens when Bilbo draws his small knife in the dark tunnel?",
+"ch": [
+"The blade glows faintly with a pale light.",
+"The handle grows warm to warn him of danger.",
+"The blade hums softly whenever water is near.",
+"The metal turns black so goblins cannot see it."
+],
+"a": 0
+},
+{
+"q": "What bargain do Bilbo and Gollum make before starting their riddle game beside the underground lake?",
+"ch": [
+"Bilbo wins Gollum's boat, or Gollum takes Bilbo's glowing knife.",
+"Gollum leads Bilbo to the dwarves, or Bilbo serves him forever.",
+"Gollum trades Bilbo some fish, or Bilbo stays on the rock island.",
+"Gollum shows Bilbo the way out, or Gollum gets to eat Bilbo."
+],
+"a": 3
+},
+{
+"q": "What unusual question does Bilbo ask at the end of the riddle game that Gollum fails to answer even with three guesses?",
+"ch": [
+"He asks how many dwarves were traveling with him.",
+"He asks what he has hidden inside his pocket.",
+"He asks what kind of creature he really is.",
+"He asks how many steps lead back up to the cave."
+],
+"a": 1
+},
+{
+"q": "When Bilbo catches up to Gollum blocking the narrow passage near the exit, why does Bilbo leap over him instead of using his knife?",
+"ch": [
+"He feels sudden pity and thinks striking him while invisible is unfair.",
+"He hears goblin footsteps right behind him and has no time to stop.",
+"His small knife slips from his hand and falls into a deep crack.",
+"He fears that hurting Gollum will make the magic ring stop working."
+],
+"a": 0
+},
+{
+"q": "What does Bilbo lose as he squeezes through the nearly shut back door past the goblin guards?",
+"ch": [
+"His leather boots, which get wedged in the heavy doorway.",
+"The dark-green hood that Dwalin had lent him earlier.",
+"His small Elvish knife, which drops on the stone floor.",
+"Several brass buttons torn off his clothes in the gap."
+],
+"a": 3
+}
+]
+},
+"6": {
+"name": "Out of the Frying-Pan into the Fire",
+"items": [
+{
+"q": "How does Bilbo surprise Gandalf and the dwarves when he finds them on the eastern side of the mountains?",
+"ch": [
+"He rolls a small boulder down the slope so they look up and spot him.",
+"He calls out from behind a pine tree and waves his hood in the air.",
+"He walks invisibly right past Balin on lookout and suddenly appears among them.",
+"He slides down a steep bank of scree and lands in the middle of their camp."
+],
+"a": 2
+},
+{
+"q": "What important detail does Bilbo leave out when he tells the others how he escaped the goblin caves?",
+"ch": [
+"He does not mention that he found a magic ring that makes him invisible.",
+"He does not mention that he met a strange creature living beside an underground lake.",
+"He does not mention that he had to play a riddle game to save his life.",
+"He does not mention that he lost his brass buttons squeezing through the back door."
+],
+"a": 0
+},
+{
+"q": "When the wild wolves rush into the clearing, how does Bilbo manage to get up into a pine tree?",
+"ch": [
+"Gandalf lifts him onto a low branch using his wooden staff as a lever.",
+"Thorin lowers a length of rope from the treetop and pulls him upward.",
+"Bilbo scrambles up a pile of fallen rocks and leaps onto the nearest trunk.",
+"Dori climbs back down so Bilbo can stand on his shoulders and be pulled up."
+],
+"a": 3
+},
+{
+"q": "How does Gandalf try to drive the wolves away from the base of the trees?",
+"ch": [
+"He shakes the branches so heavy snow and dead limbs crash down on them.",
+"He lights pine-cones with magical colored fire and throws them down at the wolves.",
+"He blows a loud blast on an elven horn to startle the pack into fleeing.",
+"He sends showers of blinding sparks from his staff to scorch the grass around them."
+],
+"a": 1
+},
+{
+"q": "What do the goblins do when they arrive and see the travelers trapped in the pine trees?",
+"ch": [
+"They pile brushwood and ferns around the trunks and set the trees on fire.",
+"They fetch heavy axes from the mountain tunnels to chop the pine trees down.",
+"They shoot flaming arrows up into the branches to force the dwarves to jump.",
+"They form a tight ring around the clearing and wait until morning to climb up."
+],
+"a": 0
+},
+{
+"q": "How does Bilbo avoid being left behind when the eagles swoop down to rescue the company?",
+"ch": [
+"He climbs onto Gandalf's back just before the Lord of the Eagles lifts them both.",
+"He leaps from a burning branch onto the feathered back of a passing eagle.",
+"He grabs hold of Dori's legs just as an eagle lifts Dori out of the tree.",
+"He ties his belt to Thorin's cloak so the same eagle carries them both away."
+],
+"a": 2
+}
+]
+},
+"7": {
+"name": "Queer Lodgings",
+"items": [
+{
+"q": "Where do the eagles set the company down after flying them away from the mountains?",
+"ch": [
+"In a grassy meadow beside a wooden bridge at the edge of the forest.",
+"On the Carrock, a great rocky outcrop rising in the middle of the river.",
+"Inside a sheltered cave high on the eastern cliffs overlooking the valley.",
+"On a sandy riverbank near a village of woodsmen who trade with the dwarves."
+],
+"a": 1
+},
+{
+"q": "Why does Gandalf have the dwarves walk up to Beorn's house in small groups instead of all together?",
+"ch": [
+"He wants some of the dwarves to stay hidden outside in case Beorn attacks them.",
+"He hopes Beorn will only notice the tall dwarves and ignore Bilbo altogether.",
+"He thinks the narrow garden gate is too small for thirteen dwarves to pass through.",
+"Beorn dislikes crowds of strangers and might lose his temper if everyone arrived at once."
+],
+"a": 3
+},
+{
+"q": "What is unusual about the meal served to the travelers inside Beorn's wooden hall?",
+"ch": [
+"Beorn's clever dogs and ponies bring out the tables and serve the food themselves.",
+"The guests must eat standing up because Beorn has no chairs in his hall.",
+"Every dish is cooked over a magical blue fire that gives off no smoke.",
+"Beorn serves only roasted meats and refuses to allow bread or honey at table."
+],
+"a": 0
+},
+{
+"q": "Why does Beorn leave his house and stay away for a whole day while the company waits?",
+"ch": [
+"He rides north to warn the Wood-elves that a band of dwarves is approaching.",
+"He goes hunting in the foothills to gather enough meat for the travelers' journey.",
+"He travels toward the mountains to check whether Gandalf's story about the goblins is true.",
+"He visits the eagles' eyrie to ask whether the goblins are still chasing the company."
+],
+"a": 2
+},
+{
+"q": "What warning does Beorn give the travelers about the black stream they will find inside Mirkwood?",
+"ch": [
+"The current is so swift that any boat crossing it will be swept into waterfalls.",
+"Giant fish live beneath the surface and pull careless travelers under the water.",
+"The water is boiling hot from underground springs and will scald anyone who wades in.",
+"They must not drink from it or bathe in it, because it is enchanted."
+],
+"a": 3
+},
+{
+"q": "What happens right after the company reaches the dark entrance of Mirkwood?",
+"ch": [
+"Beorn rides up to guide them through the first mile of tangled trees.",
+"Gandalf leaves them to handle urgent business elsewhere, and they send Beorn's ponies back.",
+"Thorin decides to camp outside the trees for a week until the weather clears.",
+"Two Wood-elves step from the shadows and offer to lead them along the path."
+],
+"a": 1
+}
+]
+},
+"8": {
+"name": "Flies and Spiders",
+"items": [
+{
+"q": "How do the travelers get the boat from the far side of the enchanted black stream?",
+"ch": [
+"Fili throws a rope with an iron hook to catch the boat and pull it across.",
+"Kili shoots an arrow tied to a string into the boat's wooden seat to reel it in.",
+"Bilbo puts on his magic ring and swims across to untie the rope himself.",
+"Dwalin fells a dead pine tree across the banks so they can walk over and fetch it."
+],
+"a": 0
+},
+{
+"q": "What happens to Bombur when a black deer leaps across the stream?",
+"ch": [
+"He drops the pack holding their last loaves of bread into the rushing current.",
+"He twists his ankle on the muddy bank and has to lean on Bifur and Bofur.",
+"He is knocked into the enchanted water and falls into a deep sleep for days.",
+"He chases the deer into the dark bushes and gets lost for an entire night."
+],
+"a": 2
+},
+{
+"q": "What does Bilbo see when he climbs to the top of a tall tree to look for the edge of Mirkwood?",
+"ch": [
+"A distant column of smoke rising from the campfires of the Wood-elves.",
+"The snowy peak of the Lonely Mountain shining brightly just beyond the next ridge.",
+"A wide silver river cutting straight through the woods a short walk ahead.",
+"Sunlight, fluttering black butterflies, and an endless stretch of treetops in every direction."
+],
+"a": 3
+},
+{
+"q": "Why do Bilbo and the dwarves finally break their promise and leave the forest path?",
+"ch": [
+"A fallen oak blocks the trail so completely that they cannot climb over it.",
+"They are starving and follow the glow of fires and the sound of Wood-elves feasting.",
+"They hear wolves howling behind them and run into the thicket to hide.",
+"Bombur insists he remembers a shortcut through the trees from his dream."
+],
+"a": 1
+},
+{
+"q": "What does Bilbo decide to name his small sword after using it to kill his first giant spider?",
+"ch": [
+"Sting",
+"Biter",
+"Needle",
+"Thorn"
+],
+"a": 0
+},
+{
+"q": "How does Bilbo lure the giant spiders away from the trees where the dwarves are hanging?",
+"ch": [
+"He lights a pile of dry twigs so the rising smoke drives the spiders out.",
+"He imitates the hunting horn of the Wood-elves to make the spiders scatter.",
+"He throws stones at them and sings teasing songs while invisible so they chase his voice.",
+"He cuts a bundle of food loose and drags it noisily across the forest floor."
+],
+"a": 2
+}
+]
+},
+"9": {
+"name": "Barrels Out of Bond",
+"items": [
+{
+"q": "How does Bilbo manage to get inside the Elvenking's underground palace?",
+"ch": [
+"He hides inside a sack of forest apples carried through the gate by the guards.",
+"He climbs down a narrow chimney shaft that opens into the palace kitchen.",
+"He pretends to be a lost messenger and asks the guards to lead him to Thorin.",
+"He wears his magic ring and slips in behind the elves before the great doors shut."
+],
+"a": 3
+},
+{
+"q": "Why does the Elvenking lock the dwarves in separate dungeon cells?",
+"ch": [
+"They try to steal silver goblets from his feasting hall when brought before him.",
+"They refuse to tell him why they are traveling through his forest.",
+"They get into a fierce sword fight with the elves who capture them in the woods.",
+"They accuse the Wood-elves of taking their ponies and supplies at the border."
+],
+"a": 1
+},
+{
+"q": "What does Bilbo discover in the deepest cellars of the palace that gives him an escape plan?",
+"ch": [
+"Empty barrels are dropped through trapdoors into a stream that flows out of the palace.",
+"A forgotten stone tunnel leads straight from the wine cellar to the edge of the woods.",
+"Wooden supply carts leave the back gate every morning on their way to Lake-town.",
+"The river gate is left unlocked at midnight while the guards change shifts."
+],
+"a": 0
+},
+{
+"q": "How does Bilbo get the keys to unlock the dwarves' prison cells?",
+"ch": [
+"He finds a spare iron ring of keys hanging behind a tapestry in the kitchen.",
+"He slips the keys out of the Elvenking's pocket during a noisy evening feast.",
+"He takes them from the chief guard after the guard and butler fall asleep from drinking strong wine.",
+"He tricks a young cellar guard into dropping them by rattling a barrel in the dark."
+],
+"a": 2
+},
+{
+"q": "How does Bilbo himself escape down the underground stream when the elves push the barrels through the trapdoor?",
+"ch": [
+"He squeezes into the largest barrel alongside Bombur and pulls the lid shut.",
+"He hides in a small wooden crate of apples that the elves load onto the water.",
+"He swims invisibly behind the floating barrels until they reach the river gate.",
+"He jumps onto the outside of the last barrel and clings to it because no one can fasten a lid over him."
+],
+"a": 3
+},
+{
+"q": "What do the raft-elves do with the barrels after they float out of the palace and down the Forest River?",
+"ch": [
+"They haul the barrels onto wagons and drive them overland to the lake.",
+"They tie the barrels together into rafts and pole them down the river toward the Long Lake.",
+"They stack the barrels on the riverbank to dry out before refilling them with fruit.",
+"They load the barrels onto a large sailing barge bound for the Lonely Mountain."
+],
+"a": 1
+}
+]
+},
+"10": {
+"name": "A Warm Welcome",
+"items": [
+{
+"q": "How is Lake-town built on the Long Lake?",
+"ch": [
+"It rests on a rocky island surrounded by tall stone walls and watchtowers.",
+"It is made of floating wooden houseboats chained together along the western shore.",
+"It stands on great wooden piles driven into the lakebed and connects to shore by a wooden bridge.",
+"It sits on a high cliff above the water with long stairways leading down to the docks."
+],
+"a": 2
+},
+{
+"q": "Why are Bilbo and the dwarves able to climb out of the barrels without the raft-elves noticing?",
+"ch": [
+"The raft-elves have gone into the town to feast and leave the rafts unguarded.",
+"A thick evening fog rolls across the lake and hides the docks from view.",
+"The raft-elves fall asleep on the wooden pier after poling all day long.",
+"A loud argument breaks out at the bridge and draws all the guards away."
+],
+"a": 0
+},
+{
+"q": "What does Thorin tell the guards at the bridge when he marches into Lake-town?",
+"ch": [
+"He claims to be a wealthy merchant from the west bringing fine wine to trade.",
+"He says the Elvenking sent him ahead with an urgent warning about the dragon.",
+"He asks for shelter as a shipwrecked traveler whose boats were lost in the river.",
+"He announces himself as the King under the Mountain and asks to see the Master."
+],
+"a": 3
+},
+{
+"q": "Why do the townspeople celebrate so joyfully when they hear who Thorin is?",
+"ch": [
+"They hope the dwarves will rebuild the ruined stone walls around the lake.",
+"They remember old songs saying the rivers will run with gold when the King under the Mountain returns.",
+"They believe Thorin has brought chests of jewels from the Elvenking's palace to share.",
+"They think a large army of dwarves is marching close behind him to protect the town."
+],
+"a": 1
+},
+{
+"q": "What happens to Bilbo during the first few days of the company's stay in Lake-town?",
+"ch": [
+"He sprains his ankle on the slippery wooden bridge and has to stay in bed.",
+"He loses his magic ring in the hall and spends two days searching for it.",
+"He catches a miserable cold from his wet ride on the barrels and can hardly speak.",
+"He is put to work repairing the torn cloaks and boots for all thirteen dwarves."
+],
+"a": 2
+},
+{
+"q": "How do the people of Lake-town help the company set out on the final leg of their journey to the Lonely Mountain?",
+"ch": [
+"They provide boats packed with supplies and send ponies to wait for them on the northern shore.",
+"They lend them a squad of armed archers to escort them all the way to the mountain gate.",
+"They build a sturdy sailing ship to carry the dwarves and their gear straight up the river.",
+"They draw a detailed map of the dragon's lair and give each dwarf a new steel shield."
+],
+"a": 0
+}
+]
+},
+"11": {
+"name": "On the Doorstep",
+"items": [
+{
+"q": "How does the land look as the dwarves and Bilbo ride closer to the Lonely Mountain?",
+"ch": [
+"It is covered in thick pine forests and winding streams",
+"It is filled with busy farms and stone cottages",
+"It is scorched, barren, and empty with almost no living plants",
+"It is buried under deep snow and frozen lakes"
+],
+"a": 2
+},
+{
+"q": "Which companions does Thorin send to spy out the land near the Front Gate?",
+"ch": [
+"Balin, Fili, Kili, and Bilbo",
+"Oin, Gloin, Bombur, and Bilbo",
+"Dori, Nori, Ori, and Bilbo",
+"Thorin, Dwalin, Bofur, and Bilbo"
+],
+"a": 0
+},
+{
+"q": "What happens when the dwarves try to force open the smooth rock wall on the hidden ledge?",
+"ch": [
+"They carve out a narrow crack big enough to crawl through",
+"They trigger a rockslide that blocks their path back down",
+"They discover a wooden latch hidden beneath thick moss",
+"Their picks and tools cannot mark the stone and some even break"
+],
+"a": 3
+},
+{
+"q": "What sound catches Bilbo's attention while he sits quietly on the doorstep one evening?",
+"ch": [
+"A raven calling loudly from the top of the cliff",
+"A large thrush cracking snail shells against a flat stone",
+"A distant rumble of thunder rolling across the valley",
+"A sudden creak coming from behind the smooth rock wall"
+],
+"a": 1
+},
+{
+"q": "How is the hidden keyhole in the rock wall finally revealed?",
+"ch": [
+"Thorin washes away dirt on the wall with water from his flask",
+"Bilbo presses a loose stone that slides open a small panel",
+"A last beam of setting sunlight hits the rock and splits off a flake",
+"The dwarves build a campfire that warms the stone until it cracks"
+],
+"a": 2
+},
+{
+"q": "What does Thorin use to unlock the secret entrance into the Lonely Mountain?",
+"ch": [
+"The key he had kept on a chain around his neck",
+"A silver dagger he found in the trolls' cave earlier",
+"A heavy iron lever carried up from Lake-town",
+"The golden ring Bilbo had found beneath the mountains"
+],
+"a": 0
+}
+]
+},
+"12": {
+"name": "Inside Information",
+"items": [
+{
+"q": "Who walks partway down the dark tunnel with Bilbo on his very first trip inside the mountain?",
+"ch": [
+"Thorin, who wants to check the state of his family's hall",
+"Balin, who is especially fond of Bilbo and offers to keep him company",
+"Fili, who hopes to spot the dragon from a safe distance",
+"Bombur, who carries extra food in case Bilbo gets hungry"
+],
+"a": 1
+},
+{
+"q": "What single item does Bilbo take from Smaug's treasure pile on his first visit?",
+"ch": [
+"A silver crown set with bright green emeralds",
+"A small leather pouch overflowing with gold coins",
+"A jeweled dagger lying beside the dragon's tail",
+"A heavy golden cup with two handles"
+],
+"a": 3
+},
+{
+"q": "What does Smaug hunt down outside the mountain after he finds that something is missing from his hoard?",
+"ch": [
+"The company's ponies in the valley below",
+"A herd of deer drinking at the river",
+"The thrush that sits beside the doorstep",
+"The Lake-men who rowed the company north"
+],
+"a": 0
+},
+{
+"q": "Why does Bilbo answer Smaug with riddles instead of telling the dragon his real name?",
+"ch": [
+"He wants to make Smaug laugh so the dragon will fall asleep",
+"He hopes to stall until the dwarves can sneak past Smaug",
+"He knows it is unwise to give a dragon his true name",
+"He thinks Smaug will let him go if he wins a riddle game"
+],
+"a": 2
+},
+{
+"q": "What important secret does Bilbo notice when Smaug rolls over to show off his jeweled underside?",
+"ch": [
+"One of Smaug's wings is badly torn and cannot flap well",
+"Smaug's claws are worn down from digging through stone",
+"A broken spear tip is still stuck beneath Smaug's chin",
+"There is a bare patch without armor on Smaug's left chest"
+],
+"a": 3
+},
+{
+"q": "What happens right after Bilbo urges the dwarves to retreat into the tunnel and shut the secret door?",
+"ch": [
+"A sudden blizzard buries the ledge in deep snow",
+"Smaug smashes the mountainside with his tail, blocking the entrance",
+"Thorin accidentally drops the key down the dark tunnel",
+"The dwarves hear footsteps approaching from the lower hall"
+],
+"a": 1
+}
+]
+},
+"13": {
+"name": "Not at Home",
+"items": [
+{
+"q": "Why do the dwarves and Bilbo finally decide to go down into the mountain's lower hall?",
+"ch": [
+"The secret door is blocked behind them and they cannot bear to wait any longer",
+"They hear the sound of Lake-men calling for them from the Front Gate",
+"Thorin sees a bright light shining up from the treasure chamber",
+"Bilbo remembers leaving his walking stick near the dragon's mound"
+],
+"a": 0
+},
+{
+"q": "What special treasure does Bilbo find glowing in the dark and hide in his pocket without telling Thorin?",
+"ch": [
+"A golden harp that once belonged to the King under the Mountain",
+"A silver necklace set with stars of white crystal",
+"The Arkenstone, a radiant jewel known as the Heart of the Mountain",
+"A sealed iron box containing old maps of the dwarves' tunnels"
+],
+"a": 2
+},
+{
+"q": "What piece of armor does Thorin give Bilbo as an early share of the treasure?",
+"ch": [
+"A round oak shield trimmed with bands of beaten gold",
+"A small shirt of shining mail originally made for a young elf-prince",
+"A pair of steel boots forged by the dwarves of old",
+"A tall brass helmet decorated with white feathers"
+],
+"a": 1
+},
+{
+"q": "Which way does Thorin lead the company to get out of the Lonely Mountain?",
+"ch": [
+"Up a narrow chimney shaft that opens near the peak",
+"Through a flooded river cave beneath the treasure hall",
+"Back up the secret tunnel after digging through the rubble",
+"Through the dark inner halls and out through the Front Gate"
+],
+"a": 3
+},
+{
+"q": "What plain food, made by the Lake-men for long journeys, does the company have to live on?",
+"ch": [
+"Honey-cakes, sticky and sweet and wrapped in leaves",
+"Cram, a dry biscuit that takes a lot of chewing",
+"Smoked fish, packed in small wooden barrels",
+"Seed-cake, baked with butter and caraway"
+],
+"a": 1
+},
+{
+"q": "Where does Balin lead the group so they can rest safely out of sight of the Front Gate?",
+"ch": [
+"To a sheltered cave behind a waterfall on the River Running",
+"To a ruined stone house at the edge of old Dale",
+"To an old stone lookout chamber high on Ravenhill",
+"To a clump of dead trees where they had left their ponies"
+],
+"a": 2
+}
+]
+},
+"14": {
+"name": "Fire and Water",
+"items": [
+{
+"q": "What do most people in Lake-town mistakenly believe when they first see a bright glow around the Lonely Mountain?",
+"ch": [
+"That a lightning storm has set the mountain slopes on fire",
+"That the Wood-elves are marching north carrying flaming torches",
+"That the mountain is erupting like a burning volcano",
+"That the dwarves have returned and are already forging gold inside"
+],
+"a": 3
+},
+{
+"q": "What special weapon does Bard have left after all his other arrows are gone?",
+"ch": [
+"A heavy iron spear forged in the halls of Dale",
+"A single black arrow handed down from his ancestor, the old Lord of Dale",
+"A silver-tipped arrow gifted to him by the Elvenking",
+"A flaming dart dipped in lamp oil from the town's docks"
+],
+"a": 1
+},
+{
+"q": "How does Bard learn where to aim his final shot at Smaug?",
+"ch": [
+"He spots a dull gap in the scales when Smaug flies past the moon",
+"A messenger from the dwarves shouts the secret from a boat",
+"An old thrush perches on his shoulder and tells him about the bare spot",
+"He remembers an old legend written in the town's record book"
+],
+"a": 2
+},
+{
+"q": "What happens to Lake-town when Smaug is struck by Bard's final arrow?",
+"ch": [
+"The dying dragon crashes onto the wooden town, destroying it as he sinks",
+"Smaug turns back toward the mountain and falls into the River Running",
+"The dragon's wings catch fire and he lands harmlessly on the far shore",
+"Smaug drops a shower of jewels into the water before flying out of sight"
+],
+"a": 0
+},
+{
+"q": "How does the Master of Lake-town calm the angry survivors who want to make Bard king instead of him?",
+"ch": [
+"He promises to pay for every burned house out of his own gold",
+"He warns them that the Elvenking will attack if they replace him",
+"He offers to sail south immediately to buy new timber and grain",
+"He blames the dwarves for waking Smaug and points out that the treasure is unguarded"
+],
+"a": 3
+},
+{
+"q": "Who turns aside to bring food, supplies, and workers to help the survivors before marching with them to the Mountain?",
+"ch": [
+"Beorn and a band of woodsmen from the edges of the forest",
+"The Elvenking of Mirkwood and his marching host",
+"Dain Ironfoot and a troop of dwarves from the Iron Hills",
+"Gandalf and a company of riders from across the river"
+],
+"a": 1
+}
+]
+},
+"15": {
+"name": "The Gathering of the Clouds",
+"items": [
+{
+"q": "Who brings the dwarves and Bilbo the news that Smaug has been killed?",
+"ch": [
+"A messenger sent ahead by the Master of Lake-town",
+"The old thrush who had helped them find the keyhole",
+"Roäc, an ancient raven whose family had long been friends with the dwarves",
+"A scout from Mirkwood who climbs up to Ravenhill at dawn"
+],
+"a": 2
+},
+{
+"q": "What does Roäc advise Thorin to do when he hears that Men and Elves are marching toward the Mountain?",
+"ch": [
+"Make peace with Bard and share the treasure instead of fighting a war",
+"Hide all the gold in the deepest tunnels and abandon the mountain",
+"Set traps along the river to stop the army from crossing into Dale",
+"Send Bilbo out alone to steal the army's food supplies at night"
+],
+"a": 0
+},
+{
+"q": "Whom does Thorin send raven messengers to ask for armed help?",
+"ch": [
+"Beorn in his wooden hall near the forest",
+"The dwarves still living in the Blue Mountains far to the west",
+"Gandalf, hoping the wizard is still nearby in Mirkwood",
+"His cousin Dain in the Iron Hills"
+],
+"a": 3
+},
+{
+"q": "How do the dwarves prepare the Front Gate before the Men and Elves arrive?",
+"ch": [
+"They dig a deep trench and fill it with sharpened wooden stakes",
+"They build a thick stone wall across the entrance and block the river into a pool",
+"They roll huge boulders down the slopes to seal the entire valley",
+"They hang heavy iron chains across the archway and light watch fires"
+],
+"a": 1
+},
+{
+"q": "Why does Thorin refuse to give Bard any of the treasure during their talk at the gate?",
+"ch": [
+"He insists he will not bargain or give anything while an armed army stands outside",
+"He claims that Smaug carried most of the gold away before dying",
+"He says the dwarves have not yet finished counting the hoard inside",
+"He demands that Bard first capture and hand over the Elvenking"
+],
+"a": 0
+},
+{
+"q": "What does Bard announce after Thorin refuses to share the treasure?",
+"ch": [
+"That the Men and Elves will burn the bridges and return to the lake",
+"That his archers will attack the stone wall at midnight",
+"That the Mountain is besieged and no one may come in or go out",
+"That he will wait only until morning before digging a tunnel underneath"
+],
+"a": 2
+}
+]
+},
+"16": {
+"name": "A Thief in the Night",
+"items": [
+{
+"q": "How does Bilbo get a chance to leave the Mountain alone at night?",
+"ch": [
+"He offers to take Bombur's turn on watch so Bombur can sleep.",
+"He slips out while the dwarves are feasting in the great hall.",
+"He asks Balin to distract the guards at the Front Gate.",
+"He sneaks through the secret side door while everyone sleeps."
+],
+"a": 0
+},
+{
+"q": "How does Bilbo get down from the stone wall at the Front Gate?",
+"ch": [
+"He climbs down a wooden ladder left by the dwarves.",
+"He puts on his magic ring and climbs down a rope.",
+"He squeezes through a narrow gap near the river.",
+"He jumps into a deep pile of snow below the wall."
+],
+"a": 1
+},
+{
+"q": "Who is sitting with Bard in his tent when the guards bring Bilbo inside?",
+"ch": [
+"The Master of Lake-town",
+"Roac the old raven",
+"The Elvenking",
+"Beorn the skin-changer"
+],
+"a": 2
+},
+{
+"q": "What does Bilbo hand to Bard to help bargain with Thorin?",
+"ch": [
+"A golden goblet from Smaug's hoard",
+"The key to the secret side door",
+"A map showing where the treasure lies",
+"The Arkenstone, the Heart of the Mountain"
+],
+"a": 3
+},
+{
+"q": "Who surprises Bilbo by stepping out of the shadows in the tent to praise him?",
+"ch": [
+"Gandalf",
+"Balin",
+"Elrond",
+"Dain"
+],
+"a": 0
+},
+{
+"q": "What does Bilbo do when Bard and the Elvenking offer to let him stay safely in their camp?",
+"ch": [
+"He stays in the camp until the dwarves surrender.",
+"He refuses and returns to the Mountain to stand by his friends.",
+"He decides to head home to the Shire with Gandalf.",
+"He agrees to stay only until the next morning."
+],
+"a": 1
+}
+]
+},
+"17": {
+"name": "The Clouds Burst",
+"items": [
+{
+"q": "How does Thorin react when Bilbo admits he gave the Arkenstone to Bard?",
+"ch": [
+"He laughs and tells Bilbo it was only a fake stone.",
+"He locks Bilbo inside a deep chamber under the Mountain.",
+"He grabs Bilbo in fury and threatens to throw him from the wall.",
+"He immediately opens the gate to hand over the gold."
+],
+"a": 2
+},
+{
+"q": "Who arrives leading five hundred dwarves from the Iron Hills?",
+"ch": [
+"Balin, Thorin's oldest friend",
+"Thrain, Thorin's missing father",
+"Gloin, the leader of the scouts",
+"Dain, Thorin's cousin"
+],
+"a": 3
+},
+{
+"q": "What stops the Dwarves, Men, and Elves from fighting one another?",
+"ch": [
+"Gandalf steps between them to warn of an approaching army of Goblins and Wargs.",
+"A sudden snowstorm covers the valley and forces both sides to take shelter.",
+"Thorin rides out from the gate and agrees to divide the treasure equally.",
+"The Eagles swoop down between the armies and demand a truce."
+],
+"a": 0
+},
+{
+"q": "Which five groups fight in the Battle of Five Armies?",
+"ch": [
+"Trolls and Goblins against Men, Elves, and Eagles",
+"Goblins and Wargs against Elves, Men, and Dwarves",
+"Goblins and Spiders against Dwarves, Elves, and Bears",
+"Wargs and Bats against Men, Dwarves, and Wizards"
+],
+"a": 1
+},
+{
+"q": "How do Thorin and his twelve companions join the battle?",
+"ch": [
+"They slip out of the secret side door to ambush the goblins.",
+"They shoot arrows from the high windows above the gate.",
+"They knock down their stone wall and charge straight into the fight.",
+"They wait until the battle is nearly over before marching out."
+],
+"a": 2
+},
+{
+"q": "What happens to Bilbo right after he spots the Eagles flying in and shouts to the others?",
+"ch": [
+"An Eagle swoops down and carries him to safety.",
+"He drops his magic ring and cannot find it in the rocks.",
+"A goblin grabs him and drags him down the hillside.",
+"A falling stone strikes his helmet and knocks him out."
+],
+"a": 3
+}
+]
+},
+"18": {
+"name": "The Return Journey",
+"items": [
+{
+"q": "Why does nobody see Bilbo at first when he wakes up on the hillside after the battle?",
+"ch": [
+"He is buried under a pile of fallen branches.",
+"He is still wearing his magic ring and is invisible.",
+"A thick fog covers the entire mountainside.",
+"He has crawled into a small cave to stay warm."
+],
+"a": 1
+},
+{
+"q": "What does Thorin do when Bilbo visits him in his tent before he dies?",
+"ch": [
+"He apologizes for his anger and parts from Bilbo in friendship.",
+"He asks Bilbo to become the new leader of the dwarves.",
+"He refuses to speak to Bilbo about the Arkenstone.",
+"He gives Bilbo his sword and tells him to return to Lake-town."
+],
+"a": 0
+},
+{
+"q": "Who arrived in the form of a giant bear to carry Thorin from the fighting and defeat Bolg?",
+"ch": [
+"Gandalf",
+"Bard",
+"Dain",
+"Beorn"
+],
+"a": 3
+},
+{
+"q": "What two treasures are buried with Thorin deep under the Mountain?",
+"ch": [
+"His golden crown and his silver harp",
+"The map of the Mountain and his iron shield",
+"The Arkenstone and his sword Orcrist",
+"A chest of emeralds and his battle-axe"
+],
+"a": 2
+},
+{
+"q": "How much of the treasure does Bilbo choose to take home with him?",
+"ch": [
+"Fourteen wagonloads of gold, silver, and jewels",
+"Only two small chests, one of silver and one of gold",
+"Nothing at all except his magic ring and sword",
+"A single bag of emeralds from the Elvenking"
+],
+"a": 1
+},
+{
+"q": "What gift does Bilbo give the Elvenking to repay him for the food and drink he took earlier?",
+"ch": [
+"A necklace of silver and pearls",
+"A golden cup from the dragon's hoard",
+"A small chest of dwarf-made rings",
+"A coat of shining silver-steel mail"
+],
+"a": 0
+}
+]
+},
+"19": {
+"name": "The Last Stage",
+"items": [
+{
+"q": "What does Bilbo learn at Rivendell about where Gandalf had gone while away from the company?",
+"ch": [
+"He had traveled to the Shire to watch over Bag End.",
+"He had sailed across the sea to ask the Elves for help.",
+"He had searched the Misty Mountains for more goblins.",
+"He had helped a council of wizards drive out the Necromancer."
+],
+"a": 3
+},
+{
+"q": "What do Bilbo and Gandalf stop to dig up on their way west from Rivendell?",
+"ch": [
+"The ponies' saddles they had left near the river",
+"A chest of dwarf weapons hidden in the hills",
+"The trolls' gold they had buried earlier in the journey",
+"The silver spoons Bilbo had hidden before leaving home"
+],
+"a": 2
+},
+{
+"q": "What surprise greets Bilbo when he finally arrives back at Bag End?",
+"ch": [
+"His neighbors throw a huge welcome-home party in his garden.",
+"His neighbors think he is dead and are auctioning off his things.",
+"The dwarves have already arrived and rebuilt his front door.",
+"His hobbit-hole has been turned into a museum for travelers."
+],
+"a": 1
+},
+{
+"q": "Which relatives are busy measuring Bilbo's rooms to move in and are annoyed to see him alive?",
+"ch": [
+"The Sackville-Bagginses",
+"The Tooks of Great Smials",
+"The Brandybucks of Buckland",
+"The Cottons of Bywater"
+],
+"a": 0
+},
+{
+"q": "What does Bilbo eventually do with his dwarf-made coat of mail after returning home?",
+"ch": [
+"He sells it to buy back his missing silver spoons.",
+"He wears it every time he walks through Hobbiton.",
+"He sends it back to Dain at the Lonely Mountain.",
+"He lends it to a museum."
+],
+"a": 3
+},
+{
+"q": "Which two old friends visit Bilbo at Bag End years later to bring news of Dale and the Mountain?",
+"ch": [
+"Bard and Dain",
+"Elrond and Bombur",
+"Gandalf and Balin",
+"Beorn and Gloin"
+],
+"a": 2
+}
+]
+}
+}
+}
