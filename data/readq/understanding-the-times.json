@@ -1,0 +1,3295 @@
+{
+"title": "Understanding the Times",
+"chapters": {
+"1": {
+"name": "The Battle for Hearts and Minds",
+"items": [
+{
+"q": "What is a worldview?",
+"ch": [
+"A private opinion that has no effect on daily decisions.",
+"A set of core beliefs used to explain all of life.",
+"A list of political laws passed by a nation's lawmakers.",
+"A map showing how borders changed over the last century."
+],
+"a": 1
+},
+{
+"q": "Why do ideas about God, truth, and human nature matter so much in daily life?",
+"ch": [
+"They shape our choices, laws, schools, and whole cultures.",
+"They change how fast a country builds roads and factories.",
+"They only affect scholars who write books at major universities.",
+"They decide which language people speak in their hometown."
+],
+"a": 0
+},
+{
+"q": "Why can every major worldview be called religious, even one that denies God?",
+"ch": [
+"It asks its followers to pray to a personal Creator daily.",
+"It teaches that angels and spirits guide human government.",
+"It requires its followers to meet in a church every Sunday.",
+"It rests on starting beliefs accepted by faith, not proof."
+],
+"a": 3
+},
+{
+"q": "Which three worldviews does this book set side by side as the main rivals in the modern West?",
+"ch": [
+"Biblical Christianity, Secular Humanism, and Marxism/Leninism.",
+"Biblical Christianity, ancient Greek polytheism, and Stoicism.",
+"Marxism/Leninism, Egyptian sun worship, and classical Spartan law.",
+"Secular Humanism, medieval feudalism, and Roman imperial rule."
+],
+"a": 0
+},
+{
+"q": "Besides Christianity, Secular Humanism and Marxism, which newer worldview does this book also describe?",
+"ch": [
+"Modern Isolationism, also called the Neutrality pact.",
+"Cosmic Humanism, also called the New Age movement.",
+"Early Scholasticism, also called the Monastic school.",
+"Classical Mercantilism, also called the Guild system."
+],
+"a": 1
+},
+{
+"q": "What does it mean to say the struggle between worldviews is a battle for hearts and minds?",
+"ch": [
+"Worldviews try to settle medical debates about the human body.",
+"Worldviews only fight over who controls armies and territory.",
+"Worldviews compete for what people love, trust, and believe.",
+"Worldviews argue mainly over which sports and hobbies are best."
+],
+"a": 2
+},
+{
+"q": "Why do major worldviews give answers across ten subjects such as ethics, biology, law, and history?",
+"ch": [
+"A full worldview explains every part of reality, not just worship.",
+"Government rules force every philosophy to cover ten school topics.",
+"The ten subjects are the only fields where people ever disagree.",
+"Most worldviews ignore science and law unless forced to add them."
+],
+"a": 0
+},
+{
+"q": "How does a worldview's belief about God affect its view of ethics, or right and wrong?",
+"ch": [
+"It shapes whether people look to God or only to humans for moral rules.",
+"It only changes which holidays a nation celebrates each December.",
+"It determines how many pages a country's legal code must contain.",
+"It has no real effect because ethics is always separate from theology."
+],
+"a": 0
+},
+{
+"q": "In 1 Chronicles 12:32, why were the men of Issachar praised as a model for believers?",
+"ch": [
+"They built the tallest stone walls around the city of Judah.",
+"They understood the times and knew what Israel ought to do.",
+"They invented a new calendar for tracking the harvest seasons.",
+"They refused to learn anything about the surrounding nations."
+],
+"a": 1
+},
+{
+"q": "In Colossians 2:8, what danger does the apostle Paul warn Christians to watch out for?",
+"ch": [
+"Studying the natural world that God created and sustains.",
+"Paying taxes to earthly rulers who govern the Roman provinces.",
+"Being taken captive by hollow philosophy rooted in human tradition.",
+"Learning how to read and write in more than one ancient language."
+],
+"a": 2
+}
+]
+},
+"2": {
+"name": "Religious Worldviews in Conflict",
+"items": [
+{
+"q": "What does Secular Humanism teach about God and the universe?",
+"ch": [
+"Every rock, tree, and person is part of one divine cosmic spirit.",
+"Nature is self-existing, and humans must solve problems without God.",
+"The universe was created by two equal gods who fight each other.",
+"A personal Creator made the universe and still governs every event."
+],
+"a": 1
+},
+{
+"q": "What are Humanist Manifesto I (1933) and Humanist Manifesto II (1973)?",
+"ch": [
+"Official church creeds adopted by Protestant pastors in the 1900s.",
+"Peace treaties signed by European nations after the two World Wars.",
+"Economic reports written by Soviet leaders to plan factory output.",
+"Key statements setting out the beliefs of Secular Humanism."
+],
+"a": 3
+},
+{
+"q": "Why did Humanist Manifesto I (1933), signed by John Dewey and others, describe humanism as religious?",
+"ch": [
+"It called for every public school to teach the Westminster Catechism.",
+"It aimed to replace traditional religion with a faith in humanity.",
+"It urged citizens to attend church services at least twice a week.",
+"It argued that scientists had proved the existence of ancient gods."
+],
+"a": 1
+},
+{
+"q": "How did thinkers like Julian Huxley and Paul Kurtz advance Secular Humanism?",
+"ch": [
+"They led revivals calling Western nations back to Biblical Scripture.",
+"They wrote the first constitution for the Soviet Union under Lenin.",
+"They argued that human reason is unreliable and should be abandoned.",
+"They promoted evolution and human reason as guides in place of God."
+],
+"a": 3
+},
+{
+"q": "Who wrote The Communist Manifesto in 1848 to lay out the core ideas of Marxism?",
+"ch": [
+"John Dewey and Julian Huxley.",
+"Paul Kurtz and Charles Darwin.",
+"Karl Marx and Friedrich Engels.",
+"Vladimir Lenin and Joseph Stalin."
+],
+"a": 2
+},
+{
+"q": "What does Marxism/Leninism teach about matter, God, and human history?",
+"ch": [
+"Human history repeats in endless cycles with no final goal or direction.",
+"Only matter exists, there is no God, and class struggle drives history.",
+"Peaceful cooperation between owners and workers always drives history.",
+"God created all things and directs human history toward His kingdom."
+],
+"a": 1
+},
+{
+"q": "What did Vladimir Lenin add to Karl Marx's ideas in the early 1900s?",
+"ch": [
+"He argued that workers should avoid politics and form monasteries.",
+"He replaced atheism with a new version of traditional Christianity.",
+"He organized a disciplined party to seize power by revolution.",
+"He rejected Marx's books and defended free markets and private land."
+],
+"a": 2
+},
+{
+"q": "How does Cosmic Humanism, or the New Age movement, differ from Biblical Christianity in its view of God?",
+"ch": [
+"It teaches that matter is all that exists and no spiritual realm is real.",
+"It teaches that all is one and everything is god, not a personal Creator.",
+"It teaches that God created the world and then stopped caring about it.",
+"It teaches that God is a personal Father who reveals Himself in Scripture."
+],
+"a": 1
+},
+{
+"q": "Where does Biblical Christianity begin when answering life's biggest questions?",
+"ch": [
+"With the belief that economic forces alone decide what people think.",
+"With the personal, sovereign God who reveals Himself in Scripture.",
+"With the claim that nature is eternal and has no personal Creator.",
+"With the rule that human opinion is the highest standard of truth."
+],
+"a": 1
+},
+{
+"q": "Why are Secular Humanism, Marxism/Leninism, Cosmic Humanism, and Biblical Christianity in deep conflict?",
+"ch": [
+"They come from different continents and cannot be translated clearly.",
+"They were invented in different centuries and never exist together.",
+"They all agree on God and morality but disagree only on tax rates.",
+"They give opposite answers about God, truth, morality, and human nature."
+],
+"a": 3
+}
+]
+},
+"3": {
+"name": "Theology, Secular Humanism",
+"items": [
+{
+"q": "Why does Secular Humanism still have a theology even though it rejects belief in God?",
+"ch": [
+"Secular Humanists worship nature as a personal living spirit.",
+"Humanists accept the Old Testament but reject the New Testament.",
+"Denying that God exists is itself a belief about God.",
+"Secular Humanism teaches that many lesser gods rule the earth."
+],
+"a": 2
+},
+{
+"q": "What did Humanist Manifesto I (1933) teach about the origin of the universe?",
+"ch": [
+"The universe was shaped by two equal forces of good and evil.",
+"No one can ever study how the physical universe came to be.",
+"God created the universe and then stepped back from it.",
+"The universe is self-existing and was not created."
+],
+"a": 3
+},
+{
+"q": "According to Humanist Manifesto II (1973), why must humans rely on themselves for their future?",
+"ch": [
+"Because angels stopped guiding human nations long ago.",
+"Because God commands people to earn His favor alone.",
+"Because prayer works only for private family matters.",
+"Because no deity will step in to save humanity."
+],
+"a": 3
+},
+{
+"q": "What is the main difference between atheism and agnosticism?",
+"ch": [
+"Atheism rejects only Christianity, while agnosticism rejects every faith.",
+"Atheism believes in an impersonal force, while agnosticism believes in many gods.",
+"Atheism says God does not exist, while agnosticism says we cannot know.",
+"Atheism is a political system, while agnosticism is a branch of natural science."
+],
+"a": 2
+},
+{
+"q": "How did philosopher John Dewey, a signer of Humanist Manifesto I, view religious faith?",
+"ch": [
+"He argued that public schools should teach the Westminster Confession of Faith.",
+"He believed religious faith should be banned by law in every Western country.",
+"He taught that only ancient Greek myths could guide modern democratic societies.",
+"He wanted a shared faith focused on human ideals rather than the supernatural."
+],
+"a": 3
+},
+{
+"q": "Why did biologist Julian Huxley describe his Humanist outlook as a religion without revelation?",
+"ch": [
+"He argued that the Bible was inspired by God but lost its original meaning.",
+"He taught that churches should drop sermons and keep only traditional music.",
+"He wanted people to seek meaning through science and evolution, not God's Word.",
+"He believed God speaks through dreams rather than through the written Bible."
+],
+"a": 2
+},
+{
+"q": "What role did Paul Kurtz play in the modern Secular Humanist movement?",
+"ch": [
+"He led a Christian revival that opposed atheism in American universities.",
+"He helped draft Humanist Manifesto II and founded Secular Humanist groups.",
+"He wrote the first English translation of the Communist Manifesto in 1973.",
+"He served as a Supreme Court justice who outlawed prayer in public schools."
+],
+"a": 1
+},
+{
+"q": "How does Secular Humanism view the Bible and accounts of miracles?",
+"ch": [
+"It teaches that miracles happened in ancient times but stopped today.",
+"It sees the Bible as God's Word mixed with a few scientific errors.",
+"It treats the Bible as a human book and rejects miracles.",
+"It accepts the miracles of Jesus but rejects Genesis as history."
+],
+"a": 2
+},
+{
+"q": "Why do Secular Humanists place humanity at the center of their worldview?",
+"ch": [
+"They think animals and plants have no real value in the universe.",
+"They teach that human souls are eternal sparks of the divine.",
+"They believe God gave humans total rule and then ceased to exist.",
+"They see human reason and experience as the highest authority."
+],
+"a": 3
+},
+{
+"q": "How does the opening of the Bible in Genesis 1:1 directly oppose Secular Humanist theology?",
+"ch": [
+"It declares that God existed before the universe and created it.",
+"It states that God and the physical universe came into being together.",
+"It explains that the universe evolved slowly from eternal matter.",
+"It teaches that humanity created the idea of God to explain nature."
+],
+"a": 0
+}
+]
+},
+"4": {
+"name": "Theology, Marxism/Leninism",
+"items": [
+{
+"q": "Why does Marxism-Leninism reject the existence of God?",
+"ch": [
+"It teaches that only physical matter exists, with no spiritual realm.",
+"It teaches that God exists but cares only for wealthy landowners.",
+"It teaches that God created the universe and then withdrew from history.",
+"It teaches that many spirits control nature instead of one Creator."
+],
+"a": 0
+},
+{
+"q": "Which two thinkers co-authored the Communist Manifesto in 1848 and laid the atheist foundation of Marxism?",
+"ch": [
+"John Dewey and Julian Huxley.",
+"Vladimir Lenin and Paul Kurtz.",
+"Charles Darwin and Thomas Hobbes.",
+"Karl Marx and Friedrich Engels."
+],
+"a": 3
+},
+{
+"q": "Why did Karl Marx compare religion to a numbing drug for suffering workers?",
+"ch": [
+"He believed churches sold harmful medicines to fund their buildings.",
+"He argued that reading Scripture caused people to lose their memory.",
+"He thought hope in heaven dulled their pain and kept them from revolting.",
+"He claimed that pastors secretly worked for foreign military armies."
+],
+"a": 2
+},
+{
+"q": "How does Karl Marx's view of God's origin reverse what the Bible teaches in Genesis 1:27?",
+"ch": [
+"Marx claimed angels shaped humanity, while the Bible says God spoke us into being.",
+"Marx claimed humans invented God, while the Bible says God made humans in His image.",
+"Marx claimed God evolved from nature, while the Bible says He created nature first.",
+"Marx claimed God made only rulers, while the Bible says He made all people."
+],
+"a": 1
+},
+{
+"q": "What is a major difference between how Secular Humanism and Marxism-Leninism promote atheism?",
+"ch": [
+"Humanists rely on persuasion, while Marxist-Leninist states used government power.",
+"Humanists accept the New Testament, while Marxist-Leninists accept the Old Testament.",
+"Humanists forbid all churches by law, while Marxist-Leninist states protected them.",
+"Humanists focus only on science, while Marxist-Leninists never discuss the natural world."
+],
+"a": 0
+},
+{
+"q": "What did Vladimir Lenin say the Communist Party itself must do about religion?",
+"ch": [
+"It must teach that communism and church fit well together.",
+"It must actively fight all religion with its teaching.",
+"It must invite Christian pastors to lead local councils.",
+"It must stay silent and treat faith as a private matter."
+],
+"a": 1
+},
+{
+"q": "What followed for Christians and churches after Marxist-Leninists took power in the Soviet Union?",
+"ch": [
+"The state protected religious freedom as long as churches paid land taxes.",
+"The state handed public schools over to local Protestant and Catholic pastors.",
+"The state promoted atheism, closed many churches, and persecuted believers.",
+"The state made Russian Orthodoxy the official religion of the Soviet Union."
+],
+"a": 2
+},
+{
+"q": "According to Marxist theory, why will religion eventually disappear in a communist society?",
+"ch": [
+"Scientists will prove that the universe has a personal Creator instead.",
+"Workers will become so wealthy that they will stop caring about the future.",
+"All ancient religious books will be forgotten after a few generations.",
+"Ending private property and class oppression will remove the need for it."
+],
+"a": 3
+},
+{
+"q": "Why did Lenin and Marx criticize Christian teachings like forgiving enemies and trusting God for justice?",
+"ch": [
+"They argued those teachings make workers passive under unfair rulers.",
+"They believed those teachings encourage workers to start violent riots.",
+"They thought those teachings apply only to kings and military generals.",
+"They claimed those teachings were invented by factory owners in England."
+],
+"a": 0
+},
+{
+"q": "How does Colossians 1:16-17 contradict Marxist materialism?",
+"ch": [
+"It teaches that God created only the invisible world of spirits and not matter.",
+"It teaches that Christ created and sustains all things, visible and invisible.",
+"It teaches that physical matter is eternal and cannot be created or destroyed.",
+"It teaches that human labor is the only force that shapes history and society."
+],
+"a": 1
+}
+]
+},
+"5": {
+"name": "Theology, Biblical Christianity",
+"items": [
+{
+"q": "What is the main difference between Biblical theism and deism?",
+"ch": [
+"Theism teaches that God cannot be known, while deism teaches He speaks in Scripture.",
+"Theism teaches that God still rules His world, while deism says He stepped back.",
+"Theism teaches that God is part of nature, while deism says He is above nature.",
+"Theism teaches that there are many gods, while deism teaches there is only one god."
+],
+"a": 1
+},
+{
+"q": "What does the Christian teaching of the Trinity say about God?",
+"ch": [
+"There is one supreme God, the Father, who created the Son and the Spirit to serve Him.",
+"There is one God who appears as one Person wearing three different masks over time.",
+"There is one God who exists eternally as three Persons: Father, Son, and Holy Spirit.",
+"There are three separate gods who work together in harmony as one heavenly council."
+],
+"a": 2
+},
+{
+"q": "In Genesis 1:1, God made the universe out of nothing. How does this differ from pantheism?",
+"ch": [
+"God depends on the universe to exist, whereas pantheism says God exists completely alone.",
+"God shaped pre-existing matter, whereas pantheism says the universe began from nothing.",
+"God made only the spiritual world, whereas pantheism says God made only physical things.",
+"God is distinct from His creation, whereas pantheism says God and the universe are one."
+],
+"a": 3
+},
+{
+"q": "Christian theology says God is both transcendent and immanent. What do these two words mean?",
+"ch": [
+"He is high above all creation, yet He is also near and active within it.",
+"He is completely unknowable by reason, yet He can be seen directly with human eyes.",
+"He is all-powerful in heaven, yet He chooses not to know future human choices.",
+"He is unchanging in His nature, yet He slowly grows wiser as human history unfolds."
+],
+"a": 0
+},
+{
+"q": "What is the difference between general revelation and special revelation in Biblical Christianity?",
+"ch": [
+"General revelation comes through human reason alone; special revelation comes through scientific tests.",
+"General revelation is for all Christians; special revelation is only for church leaders and pastors.",
+"General revelation is seen in creation; special revelation is given in Scripture and Christ.",
+"General revelation is found in the Old Testament; special revelation is found only in the New Testament."
+],
+"a": 2
+},
+{
+"q": "Why does Biblical Christianity teach that right and wrong do not change over time?",
+"ch": [
+"Church councils voted on moral rules that can never be discussed again.",
+"Nature itself rewards every good action with immediate physical health.",
+"Moral law reflects God's own holy and unchanging character.",
+"Human societies agreed on one permanent code of laws long ago."
+],
+"a": 2
+},
+{
+"q": "What does Biblical Christianity teach about who Jesus Christ is, as seen in John 1:1 and 1:14?",
+"ch": [
+"He is an ordinary human teacher who earned divine status through His good deeds.",
+"He is a divine spirit who only appeared to have a human body while walking on earth.",
+"He is the highest angel God created before making the earth and the visible stars.",
+"He is the eternal Son of God who took on human nature, fully God and fully man."
+],
+"a": 3
+},
+{
+"q": "Why does Biblical Christianity teach that people cannot earn salvation by their own good works?",
+"ch": [
+"God only expects good works from people who lived before the time of Christ.",
+"People are born morally perfect and therefore never need forgiveness from God.",
+"Good works are unimportant to God and have no place in the Christian life.",
+"Every person has sinned against a holy God and needs Christ's saving work."
+],
+"a": 3
+},
+{
+"q": "In Biblical Christianity, who is the Holy Spirit?",
+"ch": [
+"An impersonal force or energy that flows through all living things on earth.",
+"A poetic name for the human conscience when a person chooses to do what is right.",
+"The chief messenger angel whom God sends to guard churches and teach Scripture.",
+"The third Person of the Trinity, who is fully God and works in believers."
+],
+"a": 3
+},
+{
+"q": "What does the Christian teaching of God's providence say about how history unfolds?",
+"ch": [
+"History moves by blind chance alone, and God only steps in at the very end of time.",
+"Good and evil are two equal gods locked in an endless battle with an uncertain outcome.",
+"God upholds and governs all creatures and events to fulfill His wise purposes.",
+"God knows what will happen in the future, but He never intervenes in human affairs."
+],
+"a": 2
+}
+]
+},
+"6": {
+"name": "Philosophy, Secular Humanism",
+"items": [
+{
+"q": "In philosophy, what is the core claim of naturalism?",
+"ch": [
+"Both a spiritual realm and a physical realm exist in equal balance.",
+"God created the physical universe and then left it to run by itself.",
+"The physical universe and its natural laws are all that exist.",
+"Only human minds exist, while physical objects are illusions of thought."
+],
+"a": 2
+},
+{
+"q": "Why does Secular Humanism reject the idea of miracles?",
+"ch": [
+"It holds that God exists but promised never to perform miracles after ancient times.",
+"It holds that no supernatural power exists outside nature to interrupt natural law.",
+"It holds that miracles happen often but are too sacred for scientists to investigate.",
+"It holds that nature has no regular laws, so unusual events cannot be told apart."
+],
+"a": 1
+},
+{
+"q": "What did Humanist Manifesto I (1933) say about the origin of the universe?",
+"ch": [
+"The universe is self-existing and was not created by a supernatural God.",
+"The universe was formed by competing spiritual forces in ancient history.",
+"The universe was created by God, who then guided life through evolution.",
+"The universe has no real existence outside the thoughts of human beings."
+],
+"a": 0
+},
+{
+"q": "How does Secular Humanism say people should test whether a claim is true?",
+"ch": [
+"By relying on private mystical feelings rather than public experiments.",
+"By comparing every new idea with divine revelation given in Scripture.",
+"By using human reason, careful observation, and the scientific method.",
+"By accepting ancient traditions without questioning them through testing."
+],
+"a": 2
+},
+{
+"q": "How did American philosopher John Dewey, a signer of Humanist Manifesto I, view truth and ideas?",
+"ch": [
+"As unchanging eternal laws placed in the human mind by a divine Creator.",
+"As pure mathematical rules that can be known without any human experience.",
+"As practical tools tested by how well they solve real-world problems.",
+"As personal guesses that can never be tested or improved by inquiry."
+],
+"a": 2
+},
+{
+"q": "What follows from Secular Humanism's naturalism about the human soul and life after death?",
+"ch": [
+"Human souls separate from the body at death and wait for a final divine judgment.",
+"Only people who follow reason and science receive an immortal soul after death.",
+"Humans are wholly physical beings with no immortal soul that survives death.",
+"Human souls are eternal spirits that return to earth in new bodies after death."
+],
+"a": 2
+},
+{
+"q": "What did biologist Julian Huxley mean when he promoted evolutionary humanism?",
+"ch": [
+"Evolution ended with the first humans, so society should never change its ways.",
+"Humanity arose through evolution and must now guide its own future by reason.",
+"Human beings should stop using science and return to living like early animals.",
+"God directs biological evolution step by step toward a planned heavenly kingdom."
+],
+"a": 1
+},
+{
+"q": "What core message did Paul Kurtz help express in Humanist Manifesto II (1973)?",
+"ch": [
+"Governments should ban all philosophical debate so that society can stay peaceful.",
+"No deity will save humanity, so people must take responsibility for saving themselves.",
+"Human reason is too weak to solve world problems without help from supernatural powers.",
+"Traditional religions should unite with science to worship one universal Creator."
+],
+"a": 1
+},
+{
+"q": "What is the main difference between Secular Humanism and Biblical Christianity on human purpose?",
+"ch": [
+"Humanists say life can have no purpose at all, while Christians say only kings have purpose.",
+"Humanists say purpose is set by fate in the stars, while Christians say it is set by luck.",
+"Humanists say people create their own purpose, while Christians say God gives it.",
+"Humanists say purpose comes from Scripture, while Christians say it comes from nature."
+],
+"a": 2
+},
+{
+"q": "Why does Secular Humanism teach that human knowledge and values can change over time?",
+"ch": [
+"Humanist leaders vote every ten years to replace all earlier scientific discoveries.",
+"Secular Humanists believe there is no reliable difference between true and false claims.",
+"Natural laws themselves keep changing unpredictably from one century to the next.",
+"They grow out of human experience and new evidence rather than fixed divine decrees."
+],
+"a": 3
+}
+]
+},
+"7": {
+"name": "Philosophy, Marxism/Leninism",
+"items": [
+{
+"q": "What does Marxism/Leninism mean by materialism?",
+"ch": [
+"People should work hard to buy and enjoy many fine goods.",
+"Matter is an illusion created by the human mind and senses.",
+"Matter is all that exists, with no God or spiritual realm.",
+"Spirit and matter are equal partners that shape the world."
+],
+"a": 2
+},
+{
+"q": "How did Karl Marx's dialectic differ from Georg Wilhelm Friedrich Hegel's dialectic?",
+"ch": [
+"Marx taught that history never changes, while Hegel taught it progresses.",
+"Marx studied only ancient Greece, while Hegel studied modern factories.",
+"Marx based change on physical matter, while Hegel based it on ideas.",
+"Marx thought change was peaceful, while Hegel thought it was violent."
+],
+"a": 2
+},
+{
+"q": "In dialectical materialism, how does change move forward from one stage to the next?",
+"ch": [
+"Random accidents slowly break complex things back into dust.",
+"A thesis clashes with an antithesis to form a new synthesis.",
+"A single force grows steadily without facing any opposition.",
+"A higher spiritual power guides matter toward a fixed goal."
+],
+"a": 1
+},
+{
+"q": "What idea from the philosopher Ludwig Feuerbach did Karl Marx adopt?",
+"ch": [
+"Ideas exist in a heavenly realm before anything appears in nature.",
+"The human soul lives forever after the physical body stops working.",
+"Every nation should be ruled by a wise king with absolute authority.",
+"Nature and matter are real, while God is an invention of human minds."
+],
+"a": 3
+},
+{
+"q": "Who was Karl Marx's longtime partner who co-wrote the Communist Manifesto and helped apply dialectical materialism to nature?",
+"ch": [
+"Friedrich Engels",
+"Georg Wilhelm Hegel",
+"Ludwig Feuerbach",
+"Vladimir Lenin"
+],
+"a": 0
+},
+{
+"q": "According to Marxist philosophy, what is the relationship between the human mind and the physical body?",
+"ch": [
+"The mind is a product of the physical brain and its material surroundings.",
+"The mind and body are separate realities that never affect each other.",
+"The mind is an immortal spirit that existed before the body was formed.",
+"The mind creates the physical body through pure thought and willpower."
+],
+"a": 0
+},
+{
+"q": "When Karl Marx applied dialectical materialism to human history, what did he say drives major historical change?",
+"ch": [
+"The brilliant speeches of kings, generals, and philosophers.",
+"Economic conditions and struggles between social classes.",
+"The prayers and moral choices of individual church leaders.",
+"Changes in weather patterns and natural disasters over time."
+],
+"a": 1
+},
+{
+"q": "Why did Vladimir Lenin write in defense of strict materialism?",
+"ch": [
+"He wanted to prove that Christianity and Marxism teach the same view of nature.",
+"He wanted to show that workers should wait peacefully without taking action.",
+"He wanted to argue that human ideas are more fundamental than physical matter.",
+"He wanted to reject views that doubted a real physical world outside the mind."
+],
+"a": 3
+}
+]
+},
+"8": {
+"name": "Philosophy, Biblical Christianity",
+"items": [
+{
+"q": "What does Biblical Christianity mean by supernaturalism?",
+"ch": [
+"God exists above nature and created the physical universe.",
+"Nature and God are the exact same thing with two names.",
+"Physical matter is eternal and slowly produces living minds.",
+"Hidden magical forces control the world apart from any Creator."
+],
+"a": 0
+},
+{
+"q": "How does Biblical Christianity's view of reality differ from materialism?",
+"ch": [
+"It teaches that matter came first and later gave rise to God.",
+"It teaches that the eternal God existed before physical matter.",
+"It teaches that physical matter is evil and does not truly exist.",
+"It teaches that only human thoughts are real and nature is a dream."
+],
+"a": 1
+},
+{
+"q": "In John 1, what does calling Jesus Christ the Word, or Logos, teach about reality?",
+"ch": [
+"Jesus was only a wise teacher who studied Greek philosophy.",
+"Eternal wisdom and order belong to God and are revealed in Christ.",
+"The universe is ruled by an impersonal force without a mind.",
+"Human language invented the idea of God over many centuries."
+],
+"a": 1
+},
+{
+"q": "According to Biblical Christianity, why can human beings study nature and expect to find regular laws?",
+"ch": [
+"Ancient philosophers agreed on the rules of nature and passed them down to scientists.",
+"Matter has been colliding by chance for so long that it eventually settled into neat patterns.",
+"Human minds impose order on a chaotic universe that has no real structure of its own.",
+"A rational, faithful God designed the world with order and made human minds to understand it."
+],
+"a": 3
+},
+{
+"q": "What does Biblical Christianity teach about how the physical universe began, as in Genesis 1 and Hebrews 11:3?",
+"ch": [
+"God reshaped eternal matter that already existed beside Him.",
+"The universe broke off from God's own substance like a spark.",
+"The universe has always existed with no beginning at all.",
+"God created the universe out of nothing by His word."
+],
+"a": 3
+},
+{
+"q": "How does Biblical Christianity view the relationship between faith and reason?",
+"ch": [
+"Reason alone can save people, so faith is only for those who cannot study.",
+"They work together, because God gave reason and His truth is never absurd.",
+"They are enemies, because faith requires believing things that make no sense.",
+"Faith applies only to private feelings, while reason applies only to science."
+],
+"a": 1
+},
+{
+"q": "What is the difference between general revelation (as in Romans 1:20) and special revelation?",
+"ch": [
+"General revelation is found in the Old Testament, while special revelation is found in the New Testament.",
+"General revelation is for all nations, while special revelation is only for pastors and scholars.",
+"General revelation shows God through creation, while special revelation speaks through Scripture and Christ.",
+"General revelation uses human reason alone, while special revelation rejects clear thinking altogether."
+],
+"a": 2
+},
+{
+"q": "Because human beings are made in God's image (Genesis 1:27), what follows about human nature?",
+"ch": [
+"People have souls that are good, while their physical bodies are always evil.",
+"People have both a body and a rational soul with moral responsibility.",
+"People are purely physical machines whose thoughts are only brain chemicals.",
+"People are tiny pieces of God who share His infinite power and knowledge."
+],
+"a": 1
+},
+{
+"q": "How does Biblical supernaturalism differ from both pantheism and deism?",
+"ch": [
+"God exists only in human imagination, yet He inspires good moral behavior.",
+"God is distinct from creation, yet He actively upholds and governs it.",
+"God made the world long ago, and then He left it to run entirely on its own.",
+"God is part of nature itself, and He never intervenes in human history."
+],
+"a": 1
+},
+{
+"q": "Why does Biblical Christianity teach that truth is unchanging rather than shifting with history?",
+"ch": [
+"Truth is locked inside ancient traditions that can never be questioned.",
+"Truth is rooted in the unchanging character and mind of God.",
+"Truth is decided by the strongest government in each century.",
+"Truth is whatever most people in a society agree feels right."
+],
+"a": 1
+}
+]
+},
+"9": {
+"name": "Ethics, Secular Humanism",
+"items": [
+{
+"q": "What does ethical relativism teach about right and wrong?",
+"ch": [
+"They are fixed forever by the laws of nature alone.",
+"They are decided only by ancient religious traditions.",
+"They depend on the person, culture, or situation.",
+"They never change once a government writes them down."
+],
+"a": 2
+},
+{
+"q": "According to Humanist Manifesto II (1973), where do moral values come from?",
+"ch": [
+"Human experience, reason, and practical needs.",
+"Direct revelation from God in the Holy Scriptures.",
+"Unchanging spiritual laws built into the universe.",
+"Strict decrees passed down by world governments."
+],
+"a": 0
+},
+{
+"q": "What is the main difference between Secular Humanist ethics and Biblical Christian ethics?",
+"ch": [
+"Humanists ban all written rules, while Christians forbid using human reason.",
+"Humanists follow old church traditions, while Christians rely on science.",
+"Humanists care only about the past, while Christians care only about nature.",
+"Humanists say people create ethics, while Christians say God sets them."
+],
+"a": 3
+},
+{
+"q": "How did the philosopher John Dewey believe people should test a moral rule?",
+"ch": [
+"By seeing whether it works well to solve human problems.",
+"By measuring whether it stays unchanged for a hundred years.",
+"By checking whether it matches the Ten Commandments exactly.",
+"By asking whether ancient Greek philosophers agreed with it."
+],
+"a": 0
+},
+{
+"q": "Why did the biologist Julian Huxley argue that moral rules must change over time?",
+"ch": [
+"He believed people forget old rules after a few generations.",
+"He believed ethics should evolve as human society develops.",
+"He believed moral rules should copy the instincts of wild animals.",
+"He believed each new king should write a brand-new moral code."
+],
+"a": 1
+},
+{
+"q": "What did the Secular Humanist Paul Kurtz mean by autonomous ethics?",
+"ch": [
+"Every person should live completely alone without society.",
+"Computers and machines should make moral choices for us.",
+"Moral choices should be guided only by sudden strong feelings.",
+"People decide right and wrong by reason, without God."
+],
+"a": 3
+},
+{
+"q": "What problem follows from ethical relativism when two nations disagree about what is right?",
+"ch": [
+"Both nations must immediately combine their governments into one state.",
+"Neither nation is allowed to write any laws for its own citizens.",
+"There is no higher, unchanging standard to prove which side is right.",
+"Both nations have to ask religious leaders to settle the argument."
+],
+"a": 2
+},
+{
+"q": "Why does Biblical Christianity teach that God's moral laws, such as those in Exodus 20, never change?",
+"ch": [
+"They reflect God's own holy and unchanging character.",
+"They were discovered by scientists studying human evolution.",
+"They were voted on by ancient Israel and cannot be repealed.",
+"They apply only to people who lived in the Old Testament era."
+],
+"a": 0
+}
+]
+},
+"10": {
+"name": "Ethics, Marxism/Leninism",
+"items": [
+{
+"q": "What does proletariat morality teach makes an action morally right?",
+"ch": [
+"It preserves the traditions and customs of older generations.",
+"It obeys the unchanging moral commands of God in Scripture.",
+"It helps the working class succeed in its revolution.",
+"It brings the greatest personal comfort to each individual."
+],
+"a": 2
+},
+{
+"q": "Why did Karl Marx reject traditional moral rules as truly universal?",
+"ch": [
+"He claimed no human society had ever tried to live by fixed laws.",
+"He claimed ordinary workers were too busy to learn moral rules.",
+"He claimed traditional rules were too strict on wealthy business owners.",
+"He claimed the ruling class used them to protect its own power."
+],
+"a": 3
+},
+{
+"q": "What did Vladimir Lenin teach young Communists about morality in 1920?",
+"ch": [
+"Communist morality must serve the class struggle of the workers.",
+"Communist morality must follow the Golden Rule toward every class.",
+"Communist morality must keep the old church laws in place for order.",
+"Communist morality must let each citizen choose private moral rules."
+],
+"a": 0
+},
+{
+"q": "What did Karl Marx and Friedrich Engels argue about eternal moral truths in the Communist Manifesto?",
+"ch": [
+"Moral truths stay the same even when governments rise and fall.",
+"Moral ideas change whenever a society's economic system changes.",
+"Moral truths are written by God on every human heart at birth.",
+"Moral ideas are shaped mainly by climate and local geography."
+],
+"a": 1
+},
+{
+"q": "What is a key difference between Secular Humanist ethics and Marxist-Leninist ethics?",
+"ch": [
+"Humanism obeys the Bible, while Marxism obeys only ancient Greek philosophy.",
+"Humanism forbids all government laws, while Marxism supports free markets.",
+"Humanism stresses individual reason, while Marxism puts the revolution first.",
+"Humanism rejects modern science, while Marxism teaches that God guides history."
+],
+"a": 2
+},
+{
+"q": "Why do Marxists believe that a society's moral rules change from one era to another?",
+"ch": [
+"Moral rules change mainly because new religious prophets appear.",
+"Morality grows out of the economic system and how goods are owned.",
+"Each generation votes to replace old laws with random new customs.",
+"Human biology changes so quickly that old rules stop working."
+],
+"a": 1
+},
+{
+"q": "Why did Friedrich Engels say there was no single moral code shared by everyone in his time?",
+"ch": [
+"Most people believed morality belonged only to kings and soldiers.",
+"Different economic classes had clashing interests and moral codes.",
+"People spoke too many different languages to agree on moral words.",
+"Governments refused to print moral codes in newspapers or books."
+],
+"a": 1
+},
+{
+"q": "What followed from the Marxist-Leninist rule that whatever helps the revolution is moral?",
+"ch": [
+"Revolutionaries had to obey every law made by the existing government.",
+"Lying or breaking promises could be called right if it aided the cause.",
+"Communist leaders had to treat wealthy owners and workers exactly alike.",
+"Workers were forbidden to join any political party or labor union."
+],
+"a": 1
+},
+{
+"q": "Why does Marxism-Leninism reject Biblical Christian morality?",
+"ch": [
+"It argues that Christianity encourages too many violent revolutions.",
+"It teaches that God gave a different set of rules to every nation.",
+"It denies God and says religious morality keeps workers from revolting.",
+"It claims that the Bible says nothing about how people should live."
+],
+"a": 2
+},
+{
+"q": "How does Biblical Christianity differ from Marxism-Leninism on how people should be treated?",
+"ch": [
+"Christianity teaches that Christians should ignore the needs of the poor.",
+"Christianity teaches that economic class decides whether a person is good.",
+"Christianity teaches that only wealthy citizens deserve fair treatment.",
+"Christianity teaches moral duties to all neighbors, not just one class."
+],
+"a": 3
+}
+]
+},
+"11": {
+"name": "Ethics, Biblical Christianity",
+"items": [
+{
+"q": "In Biblical Christianity, why are moral laws unchanging?",
+"ch": [
+"They were written down by ancient kings and judges.",
+"They flow from the unchanging character of God.",
+"They are agreed upon by the majority of every nation.",
+"They are proven by scientific experiments in nature."
+],
+"a": 1
+},
+{
+"q": "What is the difference between ethical absolutes and moral relativism?",
+"ch": [
+"Absolutes bind all people always, while relativism changes by culture.",
+"Absolutes deal with public laws, while relativism deals with manners.",
+"Absolutes are written in science books, while relativism is in history.",
+"Absolutes apply only to leaders, while relativism applies to citizens."
+],
+"a": 0
+},
+{
+"q": "According to Biblical Christianity, what are the two main ways God makes His moral law known?",
+"ch": [
+"Through economic systems and through scientific journals.",
+"Through human conscience and through Scripture.",
+"Through dreams in childhood and through human traditions.",
+"Through political treaties and through court rulings."
+],
+"a": 1
+},
+{
+"q": "Why does Biblical Christianity teach that conscience alone is not a sufficient guide to right and wrong?",
+"ch": [
+"Conscience only warns about legal crimes and ignores private thoughts.",
+"Human sin weakens and distorts the conscience, so we need Scripture.",
+"Conscience only works in adults and never speaks to young children.",
+"Human conscience disappears completely once a person learns to read."
+],
+"a": 1
+},
+{
+"q": "In Romans 2:14-15, what does the apostle Paul say about people who do not have the written law of God?",
+"ch": [
+"They are excused from all moral responsibility.",
+"They must invent their own moral code from scratch.",
+"They cannot tell right from wrong until they hear a prophet.",
+"The work of God's law is written on their hearts."
+],
+"a": 3
+},
+{
+"q": "In Matthew 22:37-40, how did Jesus summarize all of God's moral law?",
+"ch": [
+"Love God completely and love your neighbor as yourself.",
+"Follow the customs of your elders and keep the peace.",
+"Avoid all contact with unbelievers and live in the desert.",
+"Obey the Roman government and pay every required tax."
+],
+"a": 0
+},
+{
+"q": "Why does Biblical Christianity teach that every human being has lasting value and dignity?",
+"ch": [
+"Every person can contribute labor to the economy.",
+"Every person is made in the image of God.",
+"Every person is granted rights by a democratic vote.",
+"Every person has the power to reason about science."
+],
+"a": 1
+},
+{
+"q": "How does Biblical Christian ethics differ from Secular Humanist ethics?",
+"ch": [
+"Christianity relies on feelings, while Humanism relies on ancient books.",
+"Christianity rejects all written rules, while Humanism lists strict laws.",
+"Christianity grounds morality in God, while Humanism grounds it in man.",
+"Christianity focuses only on nations, while Humanism ignores society."
+],
+"a": 2
+},
+{
+"q": "How does Biblical Christian ethics differ from Marxist-Leninist ethics?",
+"ch": [
+"Christianity changes rules each decade; Marxism keeps ancient traditions.",
+"Christianity denies private property; Marxism defends church authority.",
+"Christianity teaches violent revolution; Marxism teaches quiet prayer.",
+"Christianity holds universal laws; Marxism judges by class struggle."
+],
+"a": 3
+},
+{
+"q": "In Reformed Christian teaching, why do believers seek to obey God's moral law if obedience does not earn salvation?",
+"ch": [
+"They obey out of love and gratitude to God for saving them.",
+"They obey to prove they are better than their neighbors.",
+"They obey to force God to grant them earthly wealth and health.",
+"They obey because the law replaces the need for faith in Christ."
+],
+"a": 0
+}
+]
+},
+"12": {
+"name": "Biology, Secular Humanism",
+"items": [
+{
+"q": "What central idea did Charles Darwin propose in 1859 to explain the variety of living things?",
+"ch": [
+"All life developed from common ancestors by natural selection.",
+"Living organisms are shaped only by the weather in a single year.",
+"Plants and animals appeared suddenly from rocks in ancient floods.",
+"Every species was created separately and never changes over time."
+],
+"a": 0
+},
+{
+"q": "How does natural selection work in Darwinian evolution?",
+"ch": [
+"Organisms with helpful traits survive and pass them to offspring.",
+"Parents pass down only the skills they learned during their lifetime.",
+"Every organism in a species survives equally regardless of its traits.",
+"Animals choose which new body parts they want to grow next year."
+],
+"a": 0
+},
+{
+"q": "Why is Darwinian evolution so important to the worldview of Secular Humanism?",
+"ch": [
+"It demonstrates that human beings are unrelated to any other animals.",
+"It shows that all living creatures have stayed identical since birth.",
+"It explains how living things came to be so varied without a Creator.",
+"It proves that ancient religious texts are completely accurate."
+],
+"a": 2
+},
+{
+"q": "What did the Modern Synthesis (neo-Darwinism) add to Charles Darwin's original theory?",
+"ch": [
+"The belief that every species was specially created by God.",
+"The claim that living things stop changing once they find food.",
+"The idea that fossils are only shaped rocks and not old remains.",
+"Genetics and random mutations as the source of new traits."
+],
+"a": 3
+},
+{
+"q": "What does Humanist Manifesto I (1933) affirm about the origin of the universe and humanity?",
+"ch": [
+"The universe is self-existing, and humans arose by a natural process.",
+"God created the universe from nothing, and He shaped humanity directly.",
+"The universe began recently, and humans arrived from another planet.",
+"Humanity existed before the universe and designed the laws of nature."
+],
+"a": 0
+},
+{
+"q": "According to Secular Humanist biology, how did the very first living cell begin?",
+"ch": [
+"It formed naturally from non-living chemicals over a long time.",
+"It has existed unchanged from eternity without any beginning.",
+"It was spoken into existence by an eternal, all-powerful God.",
+"It was built in a laboratory by ancient human scientists."
+],
+"a": 0
+},
+{
+"q": "What did the Secular Humanist biologist Julian Huxley teach about humanity's place in evolution?",
+"ch": [
+"Science should not study biology because life is purely spiritual.",
+"Humans evolved naturally and can now guide their own future.",
+"Humans were placed outside nature and can never change again.",
+"Evolution ended forever once the first mammals appeared on earth."
+],
+"a": 1
+},
+{
+"q": "In Secular Humanist biology, how are human beings understood in relation to other animals?",
+"ch": [
+"Humans are made in God's image and placed separately over creation.",
+"Humans are descended from plants rather than from earlier mammals.",
+"Humans are unique spiritual beings with no physical link to animals.",
+"Humans are advanced animals sharing common ancestors with other life."
+],
+"a": 3
+},
+{
+"q": "Why do Secular Humanist biologists reject the idea of purposeful design by God in nature?",
+"ch": [
+"They hold that natural laws and chance explain living things alone.",
+"They teach that God designed rocks and stars but never made animals.",
+"They believe that living creatures show no order or pattern at all.",
+"They argue that studying living organisms is impossible for science."
+],
+"a": 0
+},
+{
+"q": "What is the main difference between Secular Humanist biology and Biblical Christianity on origins?",
+"ch": [
+"Humanism says life never changes; Christianity says species change daily.",
+"Humanism teaches unguided evolution; Christianity teaches creation by God.",
+"Humanism rejects all study of fossils; Christianity relies only on fossils.",
+"Humanism teaches sudden creation; Christianity teaches gradual evolution."
+],
+"a": 1
+}
+]
+},
+"13": {
+"name": "Biology, Marxism/Leninism",
+"items": [
+{
+"q": "Why did Karl Marx and Friedrich Engels welcome Charles Darwin's theory of evolution?",
+"ch": [
+"It proved that every living species stays completely unchanged forever.",
+"It explained how species developed through nature alone, without a Creator.",
+"It showed that all animals live in peace without any struggle for food.",
+"It argued that governments should own every farm and factory on earth."
+],
+"a": 1
+},
+{
+"q": "Why do Marxist thinkers often prefer punctuated equilibrium over slow, gradual evolution?",
+"ch": [
+"Gradual evolution claims that animals only change when people train them well.",
+"Punctuated equilibrium teaches that God created each kind of animal separately.",
+"Sudden bursts of rapid change match the Marxist idea of revolutionary leaps.",
+"Punctuated equilibrium denies that fossils can ever be found in rock layers."
+],
+"a": 2
+},
+{
+"q": "What is the main difference between traditional Darwinism and punctuated equilibrium?",
+"ch": [
+"Traditional Darwinism teaches that non-living rocks turn directly into large birds.",
+"Punctuated equilibrium says that living things never change at all over long ages.",
+"Traditional Darwinism claims that every new species appears overnight in one day.",
+"Punctuated equilibrium proposes long stability broken by rapid bursts of change."
+],
+"a": 3
+},
+{
+"q": "Which scientists developed the theory of punctuated equilibrium in the 1970s?",
+"ch": [
+"Charles Lyell and Isaac Newton",
+"Stephen Jay Gould and Niles Eldredge",
+"Gregor Mendel and Louis Pasteur",
+"Karl Marx and Vladimir Lenin"
+],
+"a": 1
+},
+{
+"q": "Why did Soviet biochemist Alexander Oparin propose that life began in a chemical soup?",
+"ch": [
+"He wanted to prove that Genesis 1 describes how the first cells formed.",
+"Materialism requires life to arise naturally from non-living matter.",
+"Soviet leaders ordered him to show that plants cannot grow without soil.",
+"He believed that living bacteria arrived on earth inside frozen comets."
+],
+"a": 1
+},
+{
+"q": "What did Soviet agronomist Trofim Lysenko claim about how plants and animals pass on traits?",
+"ch": [
+"Living things only pass on traits through fixed genes discovered by Mendel.",
+"Traits gained during an organism's life can be passed to its offspring.",
+"Plants and animals cannot pass any traits at all to the next generation.",
+"New traits only appear when scientists breed animals inside warm greenhouses."
+],
+"a": 1
+},
+{
+"q": "What followed when Joseph Stalin made Trofim Lysenko's ideas the official biology of the Soviet Union?",
+"ch": [
+"Soviet farms quickly produced the largest grain harvests in world history.",
+"Many scientists who taught Mendelian genetics were fired or imprisoned.",
+"The Soviet government invited Western geneticists to run its universities.",
+"Gregor Mendel's writings were printed in every Soviet school textbook."
+],
+"a": 1
+},
+{
+"q": "Why did Karl Marx oppose using survival of the fittest to defend capitalism?",
+"ch": [
+"Marx wanted wealthy factory owners to keep all profits without any government rules.",
+"Marx taught that human beings are entirely separate from the natural world.",
+"Marx argued that human society should move beyond harsh economic competition.",
+"Marx believed that Darwin had completely rejected the idea of natural selection."
+],
+"a": 2
+},
+{
+"q": "According to Friedrich Engels, what played the key role in turning ancient apes into human beings?",
+"ch": [
+"Learning to sail wooden ships across oceans",
+"Using hands for labor and making tools",
+"Receiving a spiritual soul from a Creator",
+"Living alone in cold mountains without groups"
+],
+"a": 1
+},
+{
+"q": "How does Marxism/Leninism view the origin and nature of human beings?",
+"ch": [
+"Humans were placed on earth unchanged at the very start of time.",
+"Humans are purely material beings produced by natural evolution.",
+"Humans are spiritual beings created in the image of a personal God.",
+"Humans are eternal spirits who existed long before the physical earth."
+],
+"a": 1
+}
+]
+},
+"14": {
+"name": "Biology, Biblical Christianity",
+"items": [
+{
+"q": "According to Genesis 1, how did God create the different plants and animals?",
+"ch": [
+"He made one single cell and let it slowly turn into every animal.",
+"He shaped animals out of stars that had fallen onto the dry land.",
+"He allowed nature itself to invent new kinds without His direction.",
+"He made each group of living things according to its own kind."
+],
+"a": 3
+},
+{
+"q": "According to Genesis 1:26-27, what makes human beings different from all animals?",
+"ch": [
+"God gave human beings stronger bodies than every animal.",
+"God created human beings before He made the sun or land.",
+"God told human beings never to study plants or animals.",
+"God created human beings in His own image and likeness."
+],
+"a": 3
+},
+{
+"q": "Why did William Paley compare a living organism to a pocket watch found on the ground?",
+"ch": [
+"Both watches and animals can form by chance when wind blows over sand and rock.",
+"Complex parts working together for a purpose point to an intelligent Designer.",
+"Both watches and living creatures are made out of metal and glass springs.",
+"A pocket watch can repair itself and produce smaller watches over time."
+],
+"a": 1
+},
+{
+"q": "What do Psalm 19:1 and Romans 1:20 teach about studying the natural world?",
+"ch": [
+"The natural world hides God's existence so people must guess blindly.",
+"The created world clearly reveals God's power and divine nature.",
+"Nature itself is divine and should be worshiped instead of a Creator.",
+"Studying plants and stars is unhelpful for people who follow Christ."
+],
+"a": 1
+},
+{
+"q": "In the debate over origins, what do people mean by microevolution and macroevolution?",
+"ch": [
+"Microevolution takes billions of years; macroevolution happens within one lifetime.",
+"Microevolution is small change within a species; macroevolution is change into new and different groups.",
+"Microevolution is change in plants; macroevolution is change in animals and people.",
+"Microevolution happens only in bacteria; macroevolution happens only in large animals."
+],
+"a": 1
+},
+{
+"q": "What did Louis Pasteur's swan-neck flask experiments show?",
+"ch": [
+"Germs could never grow in broth again once it had been boiled one time.",
+"Germs grew by themselves in boiled broth that was sealed off from the air.",
+"Germs grew in boiled broth only when germs from outside could reach it.",
+"Germs grew in boiled broth only when it was kept in complete darkness."
+],
+"a": 2
+},
+{
+"q": "Why do many creationists point to the sudden appearance of complex animals in the fossil record?",
+"ch": [
+"It proves that no fossils of sea creatures have ever been found in stone layers.",
+"It fits sudden creation better than slow, step-by-step transitions between kinds.",
+"It shows that simple single-celled organisms never existed anywhere on earth.",
+"It demonstrates that fossils only form when animals live near active volcanoes."
+],
+"a": 1
+},
+{
+"q": "What does the biblical teaching of creation out of nothing (Hebrews 11:3) mean?",
+"ch": [
+"The physical universe created itself slowly out of empty space with no Creator.",
+"God reshaped physical matter that had already existed forever without a beginning.",
+"God brought the entire universe into being by His word, not from eternal matter.",
+"God only created invisible spirits and left angels to make the physical earth."
+],
+"a": 2
+},
+{
+"q": "In Biblical Christianity, what explains why death and decay exist in a world God made very good?",
+"ch": [
+"The Fall of mankind into sin in Genesis 3 brought a curse upon creation.",
+"God lacked the power to keep His creation healthy after the sixth day.",
+"God used millions of years of death and disease to design the first humans.",
+"An evil rival god created all animals while the true God made only plants."
+],
+"a": 0
+}
+]
+},
+"15": {
+"name": "Psychology, Secular Humanism",
+"items": [
+{
+"q": "In Secular Humanist psychology, what does monism teach about what a human being is?",
+"ch": [
+"A person gains a soul only after reaching adulthood.",
+"A person has both a physical body and a lasting soul.",
+"A person is mostly a spirit trapped inside a body.",
+"A person is only physical, with no separate soul."
+],
+"a": 3
+},
+{
+"q": "What do Secular Humanist psychologists like Abraham Maslow and Carl Rogers teach about human nature?",
+"ch": [
+"People are basically good by nature.",
+"People are born with a sinful nature.",
+"People are naturally selfish and violent.",
+"People have no real nature of their own."
+],
+"a": 0
+},
+{
+"q": "If people are naturally good, why do Secular Humanists say people still do harmful things?",
+"ch": [
+"Unseen spiritual forces push them toward bad behavior.",
+"Bad social conditions and surroundings corrupt them.",
+"They freely choose to disobey a holy Creator.",
+"They inherit a broken moral nature from their parents."
+],
+"a": 1
+},
+{
+"q": "In Abraham Maslow's hierarchy of needs, why must basic needs like food and safety be met first?",
+"ch": [
+"Physical survival is more important than love or belonging forever.",
+"Society will not allow hungry people to study or learn new skills.",
+"Urgent needs usually fill our attention until they are mostly met.",
+"Basic needs are the only needs that human beings ever truly have."
+],
+"a": 2
+},
+{
+"q": "What does the term self-actualization mean in Abraham Maslow's psychology?",
+"ch": [
+"Denying your own desires in order to serve other people first",
+"Training your body to react automatically to outside signals",
+"Obeying strict social rules so that a community stays orderly",
+"Developing your inner potential to become your fullest self"
+],
+"a": 3
+},
+{
+"q": "Why did Carl Rogers teach that a counselor should show unconditional positive regard to a client?",
+"ch": [
+"Counselors cannot tell whether a client's actions are right or wrong.",
+"Accepting clients freely helps them trust their inner goodness.",
+"Praising every choice makes clients obey the counselor's advice.",
+"Clients will leave therapy if anyone ever disagrees with them."
+],
+"a": 1
+},
+{
+"q": "What do Humanist Manifestos I and II teach about whether a person's soul lives on after death?",
+"ch": [
+"Every human soul returns to earth in a different physical body.",
+"There is no proof of an immortal soul or life after death.",
+"The soul continues to exist as a separate spirit in the universe.",
+"Only people who reach self-actualization keep their souls."
+],
+"a": 1
+},
+{
+"q": "Why did Abraham Maslow and Carl Rogers call humanistic psychology the Third Force?",
+"ch": [
+"They founded the third major psychology department in the United States.",
+"They believed every human mind is divided into three competing parts.",
+"They offered a third path alongside psychoanalysis and behaviorism.",
+"They combined three ancient Greek philosophies into one new system."
+],
+"a": 2
+},
+{
+"q": "How does the Secular Humanist goal of self-actualization differ from the Biblical view of human purpose?",
+"ch": [
+"It values helping neighbors, while Scripture values living alone in prayer.",
+"It focuses on earning wealth, while Scripture focuses on gaining wisdom.",
+"It teaches that people have no purpose, while Scripture teaches hard work.",
+"It centers on fulfilling oneself, while Scripture centers on glorifying God."
+],
+"a": 3
+},
+{
+"q": "What is a major difference between Secular Humanist psychology and the Bible on why people do wrong?",
+"ch": [
+"Humanists blame surroundings, while the Bible points to a sinful heart.",
+"Humanists deny that people ever do wrong, while the Bible lists many sins.",
+"Humanists blame inherited traits, while the Bible blames lack of education.",
+"Humanists blame bad laws, while the Bible blames poor economic conditions."
+],
+"a": 0
+}
+]
+},
+"16": {
+"name": "Psychology, Marxism/Leninism",
+"items": [
+{
+"q": "In Marxist-Leninist psychology, what is the human mind?",
+"ch": [
+"An immortal spirit that God places inside the body",
+"A hidden spark of goodness that guides every person",
+"An independent soul that can exist apart from matter",
+"A product of the physical brain and material world"
+],
+"a": 3
+},
+{
+"q": "What did Russian scientist Ivan Pavlov show in his famous experiments with dogs?",
+"ch": [
+"Animals naturally share food with others when they feel secure.",
+"Animals can be conditioned to react automatically to a signal.",
+"Animals make moral choices when they are given enough training.",
+"Animals think in the same abstract way that human beings think."
+],
+"a": 1
+},
+{
+"q": "Why did Vladimir Lenin and Soviet leaders strongly support Ivan Pavlov's work on conditioning?",
+"ch": [
+"It proved that every human being is born with a desire to own private property.",
+"It showed that religious beliefs are built into the structure of the human brain.",
+"It suggested that changing people's surroundings could reshape how they think.",
+"It demonstrated that people work harder when they are left completely on their own."
+],
+"a": 2
+},
+{
+"q": "According to Karl Marx, what mainly shapes a person's ideas and beliefs?",
+"ch": [
+"The unchanging moral law written on every heart",
+"Their material surroundings and economic class",
+"Their personal choice to seek eternal truth",
+"The inner drive toward personal self-actualization"
+],
+"a": 1
+},
+{
+"q": "What followed from the Soviet belief that conditioning could reshape human nature?",
+"ch": [
+"Leaders invited churches to teach moral character to young workers.",
+"Leaders tried to mold citizens into a selfless New Soviet Man.",
+"Leaders stopped trying to influence what citizens read or believed.",
+"Leaders ended public schools so children could educate themselves."
+],
+"a": 1
+},
+{
+"q": "How does strict behaviorism explain why a person acts a certain way?",
+"ch": [
+"An inner soul weighs right and wrong before making a free choice.",
+"Past conditioning and outside signals trigger their responses.",
+"A person's hidden inner goodness naturally guides their behavior.",
+"Inherited memories from earlier generations control their actions."
+],
+"a": 1
+},
+{
+"q": "What is a key difference between Secular Humanist psychology and Marxist-Leninist psychology?",
+"ch": [
+"Humanists deny that environment matters, while Marxists study only dreams.",
+"Humanists believe in a soul, while Marxists believe in only the body.",
+"Humanists support strict state control, while Marxists reject all rules.",
+"Humanists trust inner growth, while Marxists stress outside conditioning."
+],
+"a": 3
+},
+{
+"q": "What basic belief about human beings do Secular Humanism and Marxism-Leninism share?",
+"ch": [
+"Both teach that Ivan Pavlov's dog experiments explain all human thought.",
+"Both teach monism, saying people are purely physical with no soul.",
+"Both teach that people were created in God's image with an immortal soul.",
+"Both teach that private property is the main cause of human selfishness."
+],
+"a": 1
+},
+{
+"q": "According to Marxism, what would happen to crime and selfishness once class divisions and private property ended?",
+"ch": [
+"They would fade away because their economic causes would be gone.",
+"They would grow worse unless every citizen practiced religious fasting.",
+"They would disappear only after scientists discovered a new medicine.",
+"They would stay the same because human nature can never be changed."
+],
+"a": 0
+},
+{
+"q": "How does the Biblical view of how people truly change differ from the Marxist-Leninist view?",
+"ch": [
+"Scripture teaches that God renews the heart by His Spirit, not just outside conditioning.",
+"Scripture teaches that better laws alone change people, while Marxists rely on education.",
+"Scripture teaches that people cannot change at all, while Marxists believe they can grow.",
+"Scripture teaches that wealth improves character, while Marxists teach that poverty helps."
+],
+"a": 0
+}
+]
+},
+"17": {
+"name": "Psychology, Biblical Christianity",
+"items": [
+{
+"q": "In Biblical Christianity, what does dualism mean about how human beings are made?",
+"ch": [
+"People are spirits who only appear to live in physical bodies.",
+"People have both a physical body and an immaterial soul.",
+"People are purely physical bodies shaped by their surroundings.",
+"People have two competing minds that battle each other daily."
+],
+"a": 1
+},
+{
+"q": "Why does Genesis 1:26-27 matter for a Christian view of human psychology?",
+"ch": [
+"It teaches that only a few leaders receive a rational mind from God.",
+"It teaches that the human soul is completely identical to God Himself.",
+"It teaches that every person bears God's image and has real worth.",
+"It teaches that human beings gradually evolved from lower animal life."
+],
+"a": 2
+},
+{
+"q": "According to Biblical Christianity, what followed from Adam's disobedience in Genesis 3?",
+"ch": [
+"Human beings lost their physical bodies and became pure spirits.",
+"People gained higher wisdom and no longer needed guidance from God.",
+"Only Adam suffered, while later generations were born completely pure.",
+"Human nature became fallen, bringing sin and guilt to all people."
+],
+"a": 3
+},
+{
+"q": "How does the Christian view of guilt differ from seeing guilt as only an unhelpful feeling?",
+"ch": [
+"Christianity sees guilt as real moral blame before a holy God.",
+"Christianity sees guilt as a chemical imbalance caused by poor habits.",
+"Christianity sees guilt as a habit invented by strict ancient rulers.",
+"Christianity sees guilt as something that vanishes with higher income."
+],
+"a": 0
+},
+{
+"q": "In Biblical Christianity, what is the true cure for sin and real guilt?",
+"ch": [
+"Changing the economic system so nobody feels tempted to do wrong.",
+"Forgiveness and peace with God through faith in Jesus Christ.",
+"Following strict outward rules until good deeds outweigh bad ones.",
+"Building higher self-esteem by focusing only on personal strengths."
+],
+"a": 1
+},
+{
+"q": "What is the main difference between Christian psychology and Secular Humanist psychology on human nature?",
+"ch": [
+"Christians deny that people have minds, while Humanists affirm a soul.",
+"Christians teach that society causes evil, while Humanists blame Adam.",
+"Christians see people as fallen, while Humanists see them as basically good.",
+"Christians reject personal choice, while Humanists teach total depravity."
+],
+"a": 2
+},
+{
+"q": "How does Biblical dualism disagree with Marxist and materialist views of the human mind?",
+"ch": [
+"It holds that human thoughts are controlled entirely by class status.",
+"It holds that the soul is real and not just physical brain activity.",
+"It holds that physical training alone can fix every mental struggle.",
+"It holds that the body does not exist and only thoughts are real."
+],
+"a": 1
+},
+{
+"q": "What does Romans 2:14-15 teach about the human conscience?",
+"ch": [
+"God gave people an inner moral witness that accuses or excuses them.",
+"Only people who memorize the Old Testament have any working conscience.",
+"People have no sense of right and wrong until a government writes laws.",
+"The conscience is always perfect and can never be dulled by bad habits."
+],
+"a": 0
+},
+{
+"q": "After a believer is forgiven in Christ, how does Biblical Christianity say real inner change happens?",
+"ch": [
+"The believer leaves society behind to avoid all contact with others.",
+"The believer relies on self-centered pride to overcome every weakness.",
+"The believer stops feeling any sorrow, fear, or temptation at once.",
+"The Holy Spirit renews the believer's heart and mind over time."
+],
+"a": 3
+},
+{
+"q": "According to the Reformed Christian view, why can self-centered fulfillment never give lasting peace?",
+"ch": [
+"People have no lasting identity after their physical bodies wear out.",
+"People are not allowed to feel joy or gratitude in this life.",
+"People were created to glorify God and enjoy Him forever.",
+"People need complete financial equality before they can feel calm."
+],
+"a": 2
+}
+]
+},
+"18": {
+"name": "Sociology, Secular Humanism",
+"items": [
+{
+"q": "How does Secular Humanist sociology view traditional institutions like the family, church, and state?",
+"ch": [
+"As ancient laws that work best when kept completely unchanged forever.",
+"As human inventions that should be remade or replaced over time.",
+"As permanent orders given by God that people should never alter.",
+"As natural instincts shared equally by humans and all wild animals."
+],
+"a": 1
+},
+{
+"q": "Why do Secular Humanists argue that people have the right to redesign traditional social institutions?",
+"ch": [
+"They deny a Creator with fixed laws and trust human reason instead.",
+"They believe Scripture commands each generation to invent new laws.",
+"They teach that human nature is too sinful for any rules to succeed.",
+"They think only royal families have the wisdom to rule modern states."
+],
+"a": 0
+},
+{
+"q": "What did Humanist Manifesto I (1933) claim about traditional religions and churches?",
+"ch": [
+"Traditional religions no longer fit a modern scientific worldview.",
+"Traditional churches should run all public schools and city courts.",
+"Traditional religions are the only reliable guide to scientific truth.",
+"Traditional churches should merge into one global Christian kingdom."
+],
+"a": 0
+},
+{
+"q": "How did John Dewey, a signer of Humanist Manifesto I, think public schools should be used?",
+"ch": [
+"As a private system run strictly by parents without state support.",
+"As a way to preserve traditional customs without allowing any change.",
+"As a place for churches to teach Bible history and church creeds.",
+"As a main tool for reshaping society and training modern citizens."
+],
+"a": 3
+},
+{
+"q": "What role did Paul Kurtz play in the Secular Humanist movement in 1973?",
+"ch": [
+"He founded the Communist Party and wrote the Communist Manifesto.",
+"He led a campaign to make the Bible the foundation of national law.",
+"He helped draft Humanist Manifesto II to guide modern humanist goals.",
+"He wrote a well-known defense of traditional churches against secularism."
+],
+"a": 2
+},
+{
+"q": "What was Julian Huxley's goal as a leading Secular Humanist and first head of UNESCO?",
+"ch": [
+"To keep nations isolated so each culture could avoid outside contact.",
+"To strengthen separate national churches and protect local traditions.",
+"To spread scientific humanism and unite people across nations.",
+"To replace modern science with ancient philosophy in world schools."
+],
+"a": 2
+},
+{
+"q": "Because Humanist Manifesto II viewed traditional national sovereignty as a barrier to peace, what did it call for?",
+"ch": [
+"Ending all international organizations to protect local customs.",
+"Giving each country's church final authority over foreign policy.",
+"Building a world community with global cooperation and governance.",
+"Dividing large nations into tiny independent villages without treaties."
+],
+"a": 2
+},
+{
+"q": "What is the main difference between Biblical Christianity and Secular Humanism on the traditional family?",
+"ch": [
+"Christians reject family ties, while Humanists defend lifelong covenants.",
+"Christians see family as God-ordained, while Humanists see it as changeable.",
+"Christians say families began recently, while Humanists say God made them.",
+"Christians let the state define family, while Humanists look to Genesis."
+],
+"a": 1
+},
+{
+"q": "How does Secular Humanism's view of the church differ from the Biblical Christian view?",
+"ch": [
+"Humanists believe Christ founded the church, while Christians deny this.",
+"Humanists worship in traditional churches, while Christians avoid them.",
+"Humanists see churches as outdated, while Christians see Christ's body.",
+"Humanists teach that churches should rule states, while Christians disagree."
+],
+"a": 2
+},
+{
+"q": "In Secular Humanist sociology, what follows when traditional family and church roles are weakened?",
+"ch": [
+"Families automatically grow stronger without needing outside support.",
+"Local pastors gain greater power to run public schools and courts.",
+"Society returns to ancient tribal customs without any formal laws.",
+"Secular agencies and the state take on larger roles in guiding life."
+],
+"a": 3
+}
+]
+},
+"19": {
+"name": "Sociology, Marxism/Leninism",
+"items": [
+{
+"q": "Why did Karl Marx and Friedrich Engels say the old family, church, and state would pass away?",
+"ch": [
+"They believed modern machines would make human communities unnecessary.",
+"They believed ancient laws required governments to dissolve every century.",
+"They believed most citizens would soon choose to live completely alone.",
+"They believed these arose from private property and class divisions."
+],
+"a": 3
+},
+{
+"q": "In Marxist sociology, what is the difference between the bourgeoisie and the proletariat?",
+"ch": [
+"The bourgeoisie owns factories and land, while the proletariat works for wages.",
+"The bourgeoisie teaches in universities, while the proletariat trades goods overseas.",
+"The bourgeoisie serves in the army, while the proletariat runs the courts.",
+"The bourgeoisie lives in rural villages, while the proletariat governs large cities."
+],
+"a": 0
+},
+{
+"q": "In his famous study of society, what did Friedrich Engels say led to the rise of the traditional family?",
+"ch": [
+"The invention of written alphabets and printed books.",
+"The growth of private property and inheritance.",
+"The signing of peace treaties between rival tribes.",
+"The spread of sea trade between distant empires."
+],
+"a": 1
+},
+{
+"q": "Why did Karl Marx and Friedrich Engels propose public education for all children in the Communist Manifesto?",
+"ch": [
+"They wanted factory owners to choose which children learned to read.",
+"They wanted parents to keep children at home until they reached adulthood.",
+"They wanted society, not private families, to shape the next generation.",
+"They wanted churches to train every child in ancient Latin and Greek."
+],
+"a": 2
+},
+{
+"q": "According to Karl Marx and Vladimir Lenin, what is the main role of the state in a class society?",
+"ch": [
+"It is a neutral referee that protects every class with equal fairness.",
+"It is a charity created by wealthy merchants to feed poor city workers.",
+"It is a tool the ruling class uses to keep control over other classes.",
+"It is a temporary council formed only when a nation faces foreign war."
+],
+"a": 2
+},
+{
+"q": "What did Vladimir Lenin teach would happen to the state after classes finally disappeared?",
+"ch": [
+"It would gradually wither away because it would no longer be needed.",
+"It would be replaced by a federation of independent national churches.",
+"It would grow much larger to manage every farm and village forever.",
+"It would be handed back to hereditary kings chosen by local councils."
+],
+"a": 0
+},
+{
+"q": "Why did Karl Marx and Vladimir Lenin view religion as an obstacle to a workers' revolution?",
+"ch": [
+"They taught it forced workers to destroy factories and modern machinery.",
+"They taught it comforted workers and made them accept unfair conditions.",
+"They taught it required every nation to abolish all money and bank accounts.",
+"They taught it prevented workers from ever learning how to read or write."
+],
+"a": 1
+},
+{
+"q": "In Marxist-Leninist sociology, what mainly shapes a person's beliefs and values?",
+"ch": [
+"The fixed moral laws written into every human conscience.",
+"Free personal choices made completely apart from economic life.",
+"A person's economic class and material living conditions.",
+"An unchanging soul created directly in the image of God."
+],
+"a": 2
+},
+{
+"q": "Why did the early Soviet government take marriage out of the church and expand public childcare?",
+"ch": [
+"To encourage large private farms owned by individual peasant families.",
+"To strengthen local parishes and give priests authority over city schools.",
+"To weaken traditional religious ties and bring more women into industry.",
+"To restore the old family customs of the Russian royal court and nobles."
+],
+"a": 2
+},
+{
+"q": "In Marxist-Leninist theory, what is the difference between socialism and final communism?",
+"ch": [
+"Socialism still uses a workers' state, while final communism has no state or classes.",
+"Socialism abolishes all factories, while final communism brings back private business.",
+"Socialism ends all public schools, while final communism ends all industrial labor.",
+"Socialism relies on church leaders, while final communism relies on elected monarchs."
+],
+"a": 0
+}
+]
+},
+"20": {
+"name": "Sociology, Biblical Christianity",
+"items": [
+{
+"q": "In Biblical Christian sociology, what are the three main institutions that God ordained for human society?",
+"ch": [
+"The guild, the university, and the royal court.",
+"The family, the church, and the civil state.",
+"The village council, the army, and the trading post.",
+"The factory, the labor union, and the central bank."
+],
+"a": 1
+},
+{
+"q": "According to Genesis 1 and 2, which social institution did God establish first?",
+"ch": [
+"The local church, with elders and deacons in charge.",
+"Civil government, to punish crime among the nations.",
+"Public schools, to train children outside their homes.",
+"Marriage and the family, before the Fall into sin."
+],
+"a": 3
+},
+{
+"q": "According to passages such as Deuteronomy 6 and Ephesians 6, who has the primary duty to teach and raise children?",
+"ch": [
+"Their parents in the home, under God's authority.",
+"Government officials in state-run boarding schools.",
+"Local judges appointed by the regional court system.",
+"Employers who hire young people to learn a new trade."
+],
+"a": 0
+},
+{
+"q": "In Romans 13, what job does God give to civil rulers and the state?",
+"ch": [
+"To abolish private property and divide all wealth.",
+"To replace parents in raising and feeding children.",
+"To preach the gospel and baptize new believers.",
+"To punish wrongdoing and uphold public justice."
+],
+"a": 3
+},
+{
+"q": "What is the main difference between the job of the church and the job of the state in Biblical Christianity?",
+"ch": [
+"The church preaches God's Word and cares for souls, while the state enforces civil justice.",
+"The church commands the national army, while the state writes hymns and teaches Sunday school.",
+"The church collects national taxes, while the state chooses pastors and leads public worship.",
+"The church runs all farms and factories, while the state oversees marriage vows and baptism."
+],
+"a": 0
+},
+{
+"q": "Why does Biblical Christianity say a government's authority is limited, as shown in Acts 5:29?",
+"ch": [
+"Rulers lose all legal power whenever any citizen disagrees with taxes.",
+"Rulers answer to God, so people must obey Him if a law commands sin.",
+"Citizens are only required to obey laws that were written by pastors.",
+"God never gave civil governments any real authority over human beings."
+],
+"a": 1
+},
+{
+"q": "How does Biblical Christianity view personal responsibility, as taught in Ezekiel 18 and Romans 14?",
+"ch": [
+"Only a person's economic class is responsible for good or evil.",
+"Children are always punished by civil courts for their parents' sins.",
+"Each person is accountable to God for his or her own actions.",
+"Society alone is to blame whenever an individual breaks the law."
+],
+"a": 2
+},
+{
+"q": "Why does Biblical Christianity teach that changing economic systems alone cannot remove evil from society?",
+"ch": [
+"Because economic systems are completely unrelated to human choices.",
+"Because laws and governments have no effect at all on public behavior.",
+"Because God forbade Christians from ever helping the poor or working hard.",
+"Because sin comes from the human heart, not just from social conditions."
+],
+"a": 3
+},
+{
+"q": "According to Galatians 3:28 and James 2, how should Christians of different social classes treat one another in the church?",
+"ch": [
+"As equals united in Christ, without showing favoritism to the rich.",
+"As rival classes who must fight until the wealthy lose all property.",
+"As separate groups who should worship in different church buildings.",
+"As employers and servants who keep their workplace ranks in worship."
+],
+"a": 0
+},
+{
+"q": "Why does Biblical Christianity say the family, church, and state should each stay within its own God-given role?",
+"ch": [
+"Because God plans for the state to absorb the family and church over time.",
+"Because God designed each one for a distinct purpose to serve human good.",
+"Because the three institutions are rivals that are meant to destroy each other.",
+"Because Scripture gives no guidance about how home, church, or state work."
+],
+"a": 1
+}
+]
+},
+"21": {
+"name": "Law, Secular Humanism",
+"items": [
+{
+"q": "What is the main idea of positive law in Secular Humanism?",
+"ch": [
+"Judges must base every court ruling on the Ten Commandments and biblical history.",
+"Human governments make law, and there is no higher law from God above the state.",
+"Laws are built into nature by a Creator and never change from one century to another.",
+"Every citizen decides which laws to obey based on private feelings and personal conscience."
+],
+"a": 1
+},
+{
+"q": "Why do Secular Humanists say that laws should change as society changes?",
+"ch": [
+"They believe God reveals new legal codes to each generation of leaders.",
+"They believe each local town should invent a completely separate legal system.",
+"They believe ancient Roman laws are the only rules that still work today.",
+"They believe humanity evolves, so laws must adapt to new social needs."
+],
+"a": 3
+},
+{
+"q": "How does Secular Humanism's view of human rights differ from the view in the Declaration of Independence?",
+"ch": [
+"Secular Humanism claims that God gives rights directly to churches rather than people.",
+"Secular Humanism teaches that rights belong only to kings, not to ordinary citizens.",
+"Secular Humanism argues that human beings have no legal rights in any modern country.",
+"Secular Humanism sees rights as created by human society, not endowed by a Creator."
+],
+"a": 3
+},
+{
+"q": "How did the American philosopher John Dewey think laws and social rules should be judged?",
+"ch": [
+"By their practical results in helping society solve current problems.",
+"By whether they follow the strict economic plan of the Communist Party.",
+"By whether they preserve the exact customs of medieval European kingdoms.",
+"By whether they match the unchanging moral laws found in the Old Testament."
+],
+"a": 0
+},
+{
+"q": "If the state is the highest source of law, what problem arises when a government passes a cruel law?",
+"ch": [
+"Judges are required by positive law to ask religious leaders to veto the new statute.",
+"Citizens automatically gain the legal right to write their own separate constitution.",
+"There is no higher law above the state to declare that the government's law is unjust.",
+"The government loses its ability to collect taxes or run a national court system."
+],
+"a": 2
+},
+{
+"q": "What kind of legal order did Humanist Manifesto II call for to solve global problems?",
+"ch": [
+"A global dictatorship led by a single working-class political party.",
+"Independent Christian nations governed by the Westminster Confession.",
+"The end of all written laws in favor of small, self-governing villages.",
+"International law and a world community guided by human reason."
+],
+"a": 3
+},
+{
+"q": "What is the main difference between positive law and natural law?",
+"ch": [
+"Positive law applies only to criminal cases, while natural law applies only to family disputes.",
+"Positive law is written by elected judges, while natural law is written by military leaders.",
+"Positive law protects the environment, while natural law regulates trade between nations.",
+"Positive law comes from human lawmakers, while natural law rests on an unchanging moral order."
+],
+"a": 3
+},
+{
+"q": "In a Secular Humanist approach to law, how do courts often view a constitution written long ago?",
+"ch": [
+"As a sacred text whose words carry the same authority as Scripture.",
+"As a living document whose meaning should change with modern society.",
+"As a set of religious rules meant only for people who attend church.",
+"As a temporary contract that expires automatically after fifty full years."
+],
+"a": 1
+},
+{
+"q": "How does the Biblical Christian view of law differ from Secular Humanism's positive law?",
+"ch": [
+"It teaches that human lawmakers may freely ignore God's standards.",
+"It teaches that civil courts should be replaced by church pastors.",
+"It teaches that God's moral law stands above every human government.",
+"It teaches that believers should never obey any civil government on earth."
+],
+"a": 2
+}
+]
+},
+"22": {
+"name": "Law, Marxism/Leninism",
+"items": [
+{
+"q": "According to Karl Marx and Friedrich Engels, what is the real purpose of law in a capitalist country?",
+"ch": [
+"To let every citizen vote directly on each court decision.",
+"To give equal justice to both business owners and workers.",
+"To protect the wealth and power of the ruling class.",
+"To enforce the moral commands that God revealed in Scripture."
+],
+"a": 2
+},
+{
+"q": "Why did Karl Marx argue that a nation's laws cannot be truly neutral?",
+"ch": [
+"He taught that every legal system is secretly controlled by leaders of major world religions.",
+"He taught that laws always grow out of the economic system to serve whoever controls wealth.",
+"He taught that human beings are naturally sinful and therefore cannot write fair statutes.",
+"He taught that judges are too poorly trained to understand how written laws actually work."
+],
+"a": 1
+},
+{
+"q": "After a communist revolution, who holds the authority to make and enforce law in Marxism-Leninism?",
+"ch": [
+"Independent courts chosen by private business owners.",
+"Religious leaders elected by local church congregations.",
+"An international council of philosophers and scientists.",
+"The working class, led by the Communist Party."
+],
+"a": 3
+},
+{
+"q": "How did Vladimir Lenin describe the role of law during the dictatorship of the proletariat?",
+"ch": [
+"As a voluntary agreement that citizens may ignore whenever they wish.",
+"As a tool of power to defeat the old ruling class and build socialism.",
+"As a strict limit that keeps the Communist Party from changing society.",
+"As a permanent set of rules borrowed from the United States Constitution."
+],
+"a": 1
+},
+{
+"q": "What did Karl Marx and Friedrich Engels predict would happen to the state and its laws in the final stage of communism?",
+"ch": [
+"They would grow stronger forever to keep workers from owning property.",
+"They would return to the exact legal system of ancient capitalist nations.",
+"They would gradually disappear once class divisions no longer existed.",
+"They would be replaced by a single king ruling over the entire world."
+],
+"a": 2
+},
+{
+"q": "How does Marxist-Leninist positive law differ from Secular Humanist positive law?",
+"ch": [
+"Marxism-Leninism forbids written constitutions, while Secular Humanism requires them in every nation.",
+"Marxism-Leninism gives courts full independence, while Secular Humanism puts courts under one party.",
+"Marxism-Leninism teaches that law comes from God, while Secular Humanism teaches that law comes from man.",
+"Marxism-Leninism treats law as a weapon of class struggle, not just a tool for democratic reform."
+],
+"a": 3
+},
+{
+"q": "Why does Marxism-Leninism reject the idea of permanent, God-given rights?",
+"ch": [
+"It denies that God exists and views rights as expressions of class interest.",
+"It teaches that God gave rights only to workers and never to any other group.",
+"It argues that human beings are too weak to understand what rights really mean.",
+"It claims that rights belong only to nations and never to individual human beings."
+],
+"a": 0
+},
+{
+"q": "What followed in the Soviet Union when law was treated as a tool of the Communist Party?",
+"ch": [
+"Private citizens gained stronger legal protection for their family businesses.",
+"Courts served the Party's goals instead of checking the government's power.",
+"The Communist Party disbanded the police and closed all national prisons.",
+"Judges regularly struck down Party policies that violated individual freedom."
+],
+"a": 1
+},
+{
+"q": "According to the Communist Manifesto, what major change should law make regarding private property?",
+"ch": [
+"It should divide all farmland equally so every family owns a private business.",
+"It should protect large private factories from ever being taxed by the state.",
+"It should end private ownership of factories and land used to produce wealth.",
+"It should transfer all national factories to foreign banks and global investors."
+],
+"a": 2
+},
+{
+"q": "How does the Bible's teaching on justice in Leviticus 19:15 differ from Marxist-Leninist class law?",
+"ch": [
+"God commands judges to favor the poor working class even when they break the law.",
+"God commands judges to ignore written laws and decide cases by majority vote.",
+"God commands judges to favor the wealthy ruling class in every legal dispute.",
+"God commands judges to treat rich and poor impartially, not to favor one class."
+],
+"a": 3
+}
+]
+},
+"23": {
+"name": "Law, Biblical Christianity",
+"items": [
+{
+"q": "In Biblical Christianity, who is the ultimate source of moral law?",
+"ch": [
+"Citizens voting in a free national election",
+"Judges who interpret laws in national courts",
+"Elected lawmakers who write each constitution",
+"God, who created the universe and rules over it"
+],
+"a": 3
+},
+{
+"q": "What is the difference between divine law and natural law in Christian teaching?",
+"ch": [
+"Divine law is revealed in Scripture, while natural law is known through creation and conscience.",
+"Divine law applies only to churches, while natural law applies only to animals and plants.",
+"Divine law changes with each century, while natural law is written by elected judges and kings.",
+"Divine law is passed by Christian governments, while natural law is voted on by local communities."
+],
+"a": 0
+},
+{
+"q": "Why does it matter in Christian thought that human rights come from God rather than the state?",
+"ch": [
+"Citizens never have to pay taxes or obey any local traffic laws.",
+"Only people who belong to a Christian church can own property or vote.",
+"A government cannot rightfully take away rights it did not give.",
+"Courts are allowed to rewrite the constitution whenever public opinion shifts."
+],
+"a": 2
+},
+{
+"q": "In 1644, Scottish theologian Samuel Rutherford wrote a famous book titled Lex, Rex. What does that Latin title mean for rulers?",
+"ch": [
+"The law is king, so even rulers must obey God's law.",
+"The church is king, so pastors should command every army.",
+"The people are law, so no written constitution is needed.",
+"The king is law, so rulers may change laws at will."
+],
+"a": 0
+},
+{
+"q": "What did the English legal scholar William Blackstone teach about human laws that contradict God's law?",
+"ch": [
+"They are valid as long as Parliament approves them by vote.",
+"They remain binding until the monarch retires from office.",
+"They apply to ordinary citizens but not to judges or nobles.",
+"They have no true moral authority and are invalid."
+],
+"a": 3
+},
+{
+"q": "How does the Biblical view of law differ from legal positivism?",
+"ch": [
+"Biblical law rests on God's unchanging standard, while legal positivism says law comes from human authorities alone.",
+"Biblical law allows judges to invent new morals, while legal positivism forbids any changes to old court decisions.",
+"Biblical law applies only to ancient Israel, while legal positivism seeks to restore the Ten Commandments in courts.",
+"Biblical law relies on majority opinion, while legal positivism relies on ancient religious scriptures and traditions."
+],
+"a": 0
+},
+{
+"q": "How does the U.S. Declaration of Independence reflect the Christian view of rights?",
+"ch": [
+"It declares that human rights are created by Congress and the courts.",
+"It states that people receive unalienable rights from their Creator.",
+"It argues that rights evolve as human science and technology advance.",
+"It teaches that rights belong only to nations with a written monarchy."
+],
+"a": 1
+},
+{
+"q": "According to Romans 13:1-4, why did God establish civil government?",
+"ch": [
+"To gather wealth so the nation can conquer its neighbors",
+"To replace the church and teach people how to be saved",
+"To punish wrongdoers and protect people who do good",
+"To control every detail of family life and private belief"
+],
+"a": 2
+},
+{
+"q": "According to Acts 5:29, what must Christians do when a human law directly commands them to disobey God?",
+"ch": [
+"Use violent revolution immediately to overthrow the local courts",
+"Stop praying in public until lawmakers pass a brand-new statute",
+"Obey the government first, because civil rulers are always right",
+"Obey God rather than men, because His authority is higher"
+],
+"a": 3
+},
+{
+"q": "Why does Biblical law, as in Leviticus 19:15, forbid judges from favoring the rich or the powerful?",
+"ch": [
+"All people bear God's image and deserve equal justice.",
+"Rich citizens are not allowed to testify in civil trials.",
+"God only expects lawmakers, not ordinary citizens, to obey Him.",
+"Judges are required to give every verdict in favor of the poor."
+],
+"a": 0
+}
+]
+},
+"24": {
+"name": "Politics, Secular Humanism",
+"items": [
+{
+"q": "What is the main long-term political goal of Secular Humanism?",
+"ch": [
+"A democratic world government that unites all nations",
+"A return to small city-states that never trade with outsiders",
+"The complete abolition of all laws, courts, and governments",
+"A network of independent kingdoms ruled by local churches"
+],
+"a": 0
+},
+{
+"q": "Why do Secular Humanists argue that the world needs a global government?",
+"ch": [
+"They want every country to adopt the exact same language and holidays.",
+"They think local towns cannot run schools or fix neighborhood roads.",
+"They teach that the Bible commands all nations to merge into one empire.",
+"They believe problems like war and poverty require global solutions."
+],
+"a": 3
+},
+{
+"q": "What political step did Humanist Manifesto II (1973) call for?",
+"ch": [
+"Dissolving the United Nations so each country can stand completely alone",
+"Requiring every national constitution to recognize a state religion",
+"Building a world community with world law and transnational government",
+"Replacing elected legislatures with hereditary monarchs across Europe"
+],
+"a": 2
+},
+{
+"q": "Why do many Secular Humanists want to limit national sovereignty?",
+"ch": [
+"They want private corporations to replace every national army.",
+"They argue that citizens should never vote in local elections.",
+"They believe nations are too small to collect income taxes.",
+"They see competing sovereign nations as a major cause of war."
+],
+"a": 3
+},
+{
+"q": "Who was Julian Huxley, a leading twentieth-century humanist?",
+"ch": [
+"An American president who drafted the United Nations Charter",
+"A Russian revolutionary who wrote the Communist Manifesto",
+"A British biologist who served as the first head of UNESCO",
+"A Scottish theologian who defended the rule of Biblical law"
+],
+"a": 2
+},
+{
+"q": "Why did Julian Huxley promote international education through UNESCO?",
+"ch": [
+"He planned to teach every student to reject international treaties.",
+"He hoped a shared scientific outlook would unite humanity.",
+"He wanted to train missionaries for churches around the world.",
+"He sought to end all scientific research in public universities."
+],
+"a": 1
+},
+{
+"q": "How did American philosopher John Dewey, a signer of Humanist Manifesto I, view democracy?",
+"ch": [
+"As a private club reserved only for wealthy business owners",
+"As a government ruled strictly by clergy and church councils",
+"As a shared way of life guided by human reason and science",
+"As a temporary system that should give way to a dictatorship"
+],
+"a": 2
+},
+{
+"q": "What did American philosopher Paul Kurtz help write and promote in Secular Humanist politics?",
+"ch": [
+"The Magna Carta, calling for limits on the power of English monarchs",
+"Humanist Manifesto II, calling for secular democracy and global cooperation",
+"The Federalist Papers, calling for a strong constitutional republic",
+"The Communist Manifesto, calling for armed revolution by factory workers"
+],
+"a": 1
+},
+{
+"q": "How does Secular Humanism's vision of world unity differ from Marxism-Leninism's?",
+"ch": [
+"Secular Humanists favor peaceful democratic cooperation, while Marxism-Leninism teaches class revolution.",
+"Secular Humanists want independent monarchies, while Marxism-Leninism wants free-market capitalism.",
+"Secular Humanists favor armed worker uprisings, while Marxism-Leninism favors peaceful church councils.",
+"Secular Humanists reject international courts, while Marxism-Leninism rejects all global cooperation."
+],
+"a": 0
+},
+{
+"q": "Why are Biblical Christians generally more cautious than Secular Humanists about creating one world government?",
+"ch": [
+"Because Christians believe people are naturally good and need no civil laws at all.",
+"Because Scripture forbids nations from signing any trade agreements or peace treaties.",
+"Because Christians oppose helping people who live in poor countries around the world.",
+"Because humans are sinful, concentrating power in one global state risks tyranny."
+],
+"a": 3
+}
+]
+},
+"25": {
+"name": "Politics, Marxism/Leninism",
+"items": [
+{
+"q": "In Marxist theory, what is the main purpose of the state in a capitalist society?",
+"ch": [
+"To balance power among several equal branches of government",
+"To keep peace fairly between workers and business owners",
+"To guard the church and enforce traditional moral laws",
+"To protect the interests and property of the ruling class"
+],
+"a": 3
+},
+{
+"q": "Why did Karl Marx and Vladimir Lenin say workers needed a \"dictatorship of the proletariat\" after a revolution?",
+"ch": [
+"To restore the power of traditional kings who would protect the poor",
+"To crush the old ruling class and guide society toward communism",
+"To hold free multi-party elections and write a permanent constitution",
+"To divide farmland into small private plots for each working family"
+],
+"a": 1
+},
+{
+"q": "In the Communist Manifesto, who are the \"proletariat\"?",
+"ch": [
+"Elected lawmakers who write national tax codes",
+"Factory owners who control land and machinery",
+"Independent farmers who sell crops at markets",
+"Wage workers who do not own factories or land"
+],
+"a": 3
+},
+{
+"q": "According to Friedrich Engels and Karl Marx, why would the state eventually \"wither away\" under full communism?",
+"ch": [
+"Without separate economic classes, no group needs a state to rule another",
+"Foreign empires would conquer every country and merge them into one kingdom",
+"Citizens would vote in a referendum to replace the state with local churches",
+"Private companies would take over the courts, police, and national defense"
+],
+"a": 0
+},
+{
+"q": "How did Vladimir Lenin's idea of a \"vanguard party\" add to Karl Marx's view of revolution?",
+"ch": [
+"Lenin taught that workers should avoid politics and wait for peaceful reform",
+"Lenin taught that a small, disciplined party must lead workers to revolution",
+"Lenin taught that every town should govern itself without any national party",
+"Lenin taught that only wealthy factory owners could organize a new government"
+],
+"a": 1
+},
+{
+"q": "Why did the Communist Manifesto call on workers of all countries to unite?",
+"ch": [
+"Marxism views class loyalty as more important than national borders",
+"Marxism argues that national borders are ordained by God for order",
+"Marxism urges workers to defend their home country's royal traditions",
+"Marxism teaches that every nation should keep its own isolated economy"
+],
+"a": 0
+},
+{
+"q": "In Marxist-Leninist political theory, what is the difference between the socialist stage and the final communist stage?",
+"ch": [
+"Socialism allows private banks, while communism lets kings collect all taxes",
+"Socialism has no government at all, while communism builds a strong police force",
+"Socialism is run by churches, while communism is run by competing trade unions",
+"Socialism still uses a workers' state, while communism has no state or classes"
+],
+"a": 3
+},
+{
+"q": "After Vladimir Lenin and the Bolsheviks took power in Russia in 1917, what happened to the power of the state?",
+"ch": [
+"The Communist Party built a strict one-party state instead of seeing it fade",
+"The new government quickly disbanded its army and ended all central authority",
+"The Bolsheviks shared power equally with rival parties in a free parliament",
+"The Russian state broke into independent cities with private market economies"
+],
+"a": 0
+},
+{
+"q": "What did Vladimir Lenin mean by \"democratic centralism\" inside the Communist Party?",
+"ch": [
+"Party leaders had to share authority equally with independent court judges",
+"Local voters could freely remove national leaders through regular elections",
+"Members could debate before a vote, but all had to obey the final decision",
+"Every region could ignore central laws whenever local workers disagreed"
+],
+"a": 2
+},
+{
+"q": "Why does Marxist-Leninist politics reject a constitutional system of competing parties and private property rights?",
+"ch": [
+"It believes religious leaders should have the final veto over every new law",
+"It prefers a hereditary monarchy where one royal family holds all authority",
+"It views those institutions as tools that keep the capitalist class in power",
+"It teaches that written laws are too hard for ordinary citizens to understand"
+],
+"a": 2
+}
+]
+},
+"26": {
+"name": "Politics, Biblical Christianity",
+"items": [
+{
+"q": "According to Romans 13, where does civil government get its rightful authority?",
+"ch": [
+"From ancient customs passed down by ancestors",
+"From the strongest army that conquers a land",
+"From God, who ordains governing authorities",
+"From an agreement made by wealthy landowners"
+],
+"a": 2
+},
+{
+"q": "In Romans 13, what two main duties does God give to civil rulers?",
+"ch": [
+"To collect all private property and divide it equally among citizens",
+"To punish those who do wrong and commend those who do right",
+"To end all poverty by setting wages and prices for every business",
+"To choose local church pastors and write official statements of faith"
+],
+"a": 1
+},
+{
+"q": "Why does Biblical Christianity teach that human governments must have limits on their power?",
+"ch": [
+"Only church elders have the right to make and enforce civil laws",
+"Civil government is evil in itself and should be abolished quickly",
+"Rulers are sinful human beings who answer to God's higher law",
+"The Bible forbids nations from having courts, judges, or police"
+],
+"a": 2
+},
+{
+"q": "In Acts 5:29, what principle did the apostles state when rulers ordered them to stop preaching about Christ?",
+"ch": [
+"Citizens should ignore all civil laws once they join a local church",
+"People must obey God rather than human rulers when the two conflict",
+"Christians must obey every command of the state without any exception",
+"Believers should use armed force whenever a ruler passes an unfair tax"
+],
+"a": 1
+},
+{
+"q": "In Reformed Christian political thought, how do the roles of the church and the civil state differ?",
+"ch": [
+"Both the church and the state share the exact same task of making civil laws",
+"The church runs the courts and army, while the state only collects taxes",
+"The church preaches the gospel, while the state bears the sword for justice",
+"The church has no public voice, while the state decides Christian doctrine"
+],
+"a": 2
+},
+{
+"q": "Why did many Protestant and Reformed thinkers favor dividing government power among different branches?",
+"ch": [
+"Because the Bible commands every country to copy the Roman Senate exactly",
+"Because dividing power ensures that no laws can ever be enforced by courts",
+"Because people are naturally good and need no protection from bad leaders",
+"Because human sin makes unchecked power dangerous in any ruler's hands"
+],
+"a": 3
+},
+{
+"q": "What does Biblical justice require from judges and rulers when they decide legal cases?",
+"ch": [
+"Treating rich and poor alike under the same moral standard",
+"Changing the rules in every case based on popular opinion polls",
+"Showing special favor to the poor even when they break the law",
+"Protecting wealthy citizens first because they pay more taxes"
+],
+"a": 0
+},
+{
+"q": "In Biblical Christianity, how is true political freedom different from doing whatever one wants?",
+"ch": [
+"True freedom means the state controls every choice to keep people safe",
+"True freedom requires removing all civil rulers, courts, and written laws",
+"True freedom means each person decides for himself what is right and wrong",
+"True freedom lives under God's moral law and respects others' rights"
+],
+"a": 3
+},
+{
+"q": "What does the famous Reformed legal principle \"Lex, Rex\" (\"the law is king\"), argued by Samuel Rutherford, mean?",
+"ch": [
+"Nations should abolish all kings and never have a single leader",
+"Written laws apply only to ordinary citizens and not to judges",
+"Even the highest ruler is under the law and not above it",
+"The king's personal wishes automatically become the highest law"
+],
+"a": 2
+},
+{
+"q": "Besides obeying lawful commands and paying taxes, what does 1 Timothy 2 instruct Christians to do for their rulers?",
+"ch": [
+"Move away from cities and form separate nations with no civil leaders",
+"Refuse to serve as judges, soldiers, or public officials in any government",
+"Pay taxes only when the ruler belongs to the same Christian church",
+"Pray for kings and all in authority so people may live peaceful, godly lives"
+],
+"a": 3
+}
+]
+},
+"27": {
+"name": "Economics, Secular Humanism",
+"items": [
+{
+"q": "What kind of economic system did Humanist Manifesto I (1933) call for?",
+"ch": [
+"A hands-off free market with almost no government rules",
+"A private market managed by churches and local charities",
+"A socialized economy run for shared needs",
+"A barter system based on small family farms and guilds"
+],
+"a": 2
+},
+{
+"q": "What is the main difference between socialism and economic interventionism?",
+"ch": [
+"Socialism puts major industries under public ownership, while interventionism regulates private ones",
+"Socialism only operates in rural areas, while interventionism only operates in large cities",
+"Socialism bans all paper money, while interventionism prints currency for every citizen",
+"Socialism lowers taxes on large businesses, while interventionism raises taxes on small farms"
+],
+"a": 0
+},
+{
+"q": "How did Humanist Manifesto II (1973) differ from Humanist Manifesto I on economics?",
+"ch": [
+"It called for ending all government taxes and public welfare programs",
+"It left room for mixed economies instead of backing only socialism",
+"It demanded that every private business be seized by the military",
+"It urged nations to stop trading with each other and close borders"
+],
+"a": 1
+},
+{
+"q": "Why do Secular Humanists often criticize a profit-driven free market?",
+"ch": [
+"They claim it forces governments to run too many local shops",
+"They teach that the Bible forbids people from earning a wage",
+"They argue it widens wealth gaps and neglects common needs",
+"They believe it stops scientists from building new technology"
+],
+"a": 2
+},
+{
+"q": "What economic approach did British economist John Maynard Keynes promote during downturns?",
+"ch": [
+"Letting every bank fail without any outside interference",
+"Replacing private wages with equal rations of grain and coal",
+"Cutting all government budgets until prices drop to zero",
+"Increasing government spending to boost jobs and demand"
+],
+"a": 3
+},
+{
+"q": "What does the term \"laissez-faire\" mean in economics?",
+"ch": [
+"A hands-off policy where the government stays out of the market",
+"A rule requiring every factory to be owned by its own workers",
+"A tax system that takes half of all income to fund public schools",
+"A plan where the central government sets every price and wage"
+],
+"a": 0
+},
+{
+"q": "In a welfare state, how does the government try to reduce poverty?",
+"ch": [
+"It cancels all laws about contracts and private ownership",
+"It forbids private citizens from saving money in a bank",
+"It gives every family an equal plot of government farmland",
+"It taxes higher earners to fund public aid and services"
+],
+"a": 3
+},
+{
+"q": "Why did American philosopher John Dewey support government planning in the economy?",
+"ch": [
+"He hoped to close public schools and send children to farm labor",
+"He thought human reason and state action should fix social ills",
+"He argued that only private churches should run national industries",
+"He wanted kings and nobles to take charge of American factories"
+],
+"a": 1
+},
+{
+"q": "Why do Secular Humanists like Paul Kurtz usually reject Soviet-style communism even when they support government planning?",
+"ch": [
+"They believe dictatorships cannot collect taxes from workers",
+"They want democratic freedom alongside economic regulation",
+"They oppose all public education and government welfare aid",
+"They think communism allows too much private business ownership"
+],
+"a": 1
+},
+{
+"q": "What did Humanist Manifesto II urge regarding wealth across different nations?",
+"ch": [
+"Richer nations should share wealth and plan aid to help poorer ones",
+"Richer nations should stop all foreign trade to protect local jobs",
+"Poorer nations should pay higher tariffs before joining world groups",
+"Every country should adopt the exact same language and local customs"
+],
+"a": 0
+}
+]
+},
+"28": {
+"name": "Economics, Marxism/Leninism",
+"items": [
+{
+"q": "In The Communist Manifesto (1848), what did Karl Marx and Friedrich Engels say sums up the theory of communism?",
+"ch": [
+"Ending the private ownership of productive property",
+"Letting private banks set interest rates for everyone",
+"Giving every worker a small private business to run",
+"Dividing all farmland equally among church leaders"
+],
+"a": 0
+},
+{
+"q": "According to Karl Marx, what is the difference between the bourgeoisie and the proletariat?",
+"ch": [
+"The bourgeoisie serve in the army, while the proletariat teach in universities",
+"The bourgeoisie trade with foreign nations, while the proletariat print paper money",
+"The bourgeoisie live on small farms, while the proletariat run city governments",
+"The bourgeoisie own factories and land, while the proletariat work for wages"
+],
+"a": 3
+},
+{
+"q": "Why did Karl Marx argue that business profits under capitalism are unfair?",
+"ch": [
+"He believed profits could only come from conquering neighboring nations",
+"He thought factory owners paid workers too much for their daily labor",
+"He claimed workers create the value while owners keep the extra gain",
+"He argued that machines should be banned from all modern factories"
+],
+"a": 2
+},
+{
+"q": "What does Marxism mean by the \"means of production\"?",
+"ch": [
+"The personal clothes, books, and food in a family home",
+"The printed laws passed by an elected parliament",
+"The gold coins stored in a national treasury vault",
+"The land, factories, and tools used to make goods"
+],
+"a": 3
+},
+{
+"q": "In Marxist theory, what is supposed to happen after workers overthrow the capitalist class?",
+"ch": [
+"The state takes over the economy, leading later to a classless society",
+"The government sells all public roads and schools to private companies",
+"The workers elect a new king to protect private banks and large estates",
+"Every factory shuts down so people can return to hunting and gathering"
+],
+"a": 0
+},
+{
+"q": "How did Vladimir Lenin change Marx's plan for bringing about a communist revolution?",
+"ch": [
+"He argued that only wealthy factory owners could start the revolution",
+"He urged workers to wait peacefully for kings to give up their thrones",
+"He taught that a tight-knit party must lead workers to seize power",
+"He wanted to keep private farms and free markets inside the Soviet Union"
+],
+"a": 2
+},
+{
+"q": "How does a communist command economy decide what goods to produce and at what price?",
+"ch": [
+"Buyers and sellers bargain freely in open markets across the country",
+"Private business owners adjust their prices based on customer demand",
+"Central government planners set quotas and prices for the whole nation",
+"Local town councils vote each week on what each family may purchase"
+],
+"a": 2
+},
+{
+"q": "What followed when the Soviet Union forced farmers off private land into state-run collective farms?",
+"ch": [
+"Farmers gained full legal ownership of their land and kept all profits",
+"Most factories closed because workers moved back to private family farms",
+"Crop harvests doubled within a year and ended hunger across Europe",
+"Food output dropped sharply, leading to shortages and severe famine"
+],
+"a": 3
+},
+{
+"q": "Why do critics say removing private property weakens a person's incentive to work carefully?",
+"ch": [
+"People work harder when they can keep and steward what they earn",
+"Without private property, no one is allowed to live in a large city",
+"Workers cannot learn how to use tools unless they live on a farm",
+"Governments always pay higher wages than private businesses ever can"
+],
+"a": 0
+}
+]
+},
+"29": {
+"name": "Economics, Biblical Christianity",
+"items": [
+{
+"q": "In Biblical Christian economics, what does it mean to call people stewards of property?",
+"ch": [
+"God owns everything, and people manage His gifts faithfully.",
+"The government owns all land, and citizens rent it for life.",
+"Churches own every business and divide the profits equally.",
+"People own property completely and answer to no one for it."
+],
+"a": 0
+},
+{
+"q": "Why does the Eighth Commandment against stealing (Exodus 20:15) support the idea of private property?",
+"ch": [
+"It commands every family to own the exact same amount of land.",
+"It requires civil rulers to take property from the wealthy.",
+"Theft is only possible when goods belong to someone else.",
+"It forbids Christians from ever lending money or goods to others."
+],
+"a": 2
+},
+{
+"q": "According to Genesis 1 and 2, why do Christians view honest work as good rather than as a curse?",
+"ch": [
+"God promised that faithful believers would never face hard work.",
+"Work only became necessary after people built the first cities.",
+"Hard labor allows people to earn their own salvation from God.",
+"God gave Adam meaningful work before sin entered the world."
+],
+"a": 3
+},
+{
+"q": "In Acts 5, Peter told Ananias that his land belonged to him before he sold it. What does this show about sharing in the early church?",
+"ch": [
+"Giving to the needy was voluntary, not forced by law.",
+"Christians were forbidden from owning houses or farmland.",
+"The Roman government collected offerings for the apostles.",
+"Church leaders took all private property from new believers."
+],
+"a": 0
+},
+{
+"q": "How did the Old Testament law of gleaning (Leviticus 19) tell farmers to care for the poor?",
+"ch": [
+"Stop planting crops whenever their neighbors ran short of grain.",
+"Leave the edges of their fields unharvested so the poor could gather food.",
+"Turn their entire harvest over to the king so officials could divide it.",
+"Sell their land every year and give the silver coins to the temple."
+],
+"a": 1
+},
+{
+"q": "What does 1 Timothy 6:10 teach about money and wealth?",
+"ch": [
+"Money itself is sinful, so believers should avoid using coins.",
+"Wealth is a sure sign that God favors one person over another.",
+"The love of money is a root of all kinds of evil, not money itself.",
+"Earning a profit in trade always breaks God's moral law."
+],
+"a": 2
+},
+{
+"q": "Why does the book of Proverbs (such as Proverbs 11:1) condemn dishonest scales and weights?",
+"ch": [
+"Only temple priests were allowed to weigh grain and silver.",
+"God requires truthful, fair exchange in buying and selling.",
+"Scripture teaches that merchants should never charge a price.",
+"All trade between different nations was banned in Israel."
+],
+"a": 1
+},
+{
+"q": "In Jesus' parable of the talents (Matthew 25), what did the master expect his servants to do with the money he entrusted to them?",
+"ch": [
+"Use it wisely and productively to earn a return for him.",
+"Give it all away immediately without keeping any record.",
+"Spend it on feasts to show off their master's great wealth.",
+"Bury it safely in the ground until the day he returned."
+],
+"a": 0
+},
+{
+"q": "What is a central difference between Biblical Christian economics and Marxist economics?",
+"ch": [
+"Christianity teaches that the state owns all farms, while Marxism rejects states.",
+"Christianity upholds private property, while Marxism seeks to abolish it.",
+"Christianity rejects all trade, while Marxism relies on free market prices.",
+"Christianity forbids helping the poor, while Marxism requires private charity."
+],
+"a": 1
+},
+{
+"q": "In Biblical Christian economics, what is the main economic duty of civil government?",
+"ch": [
+"To protect property and punish theft and fraud fairly.",
+"To ban private businesses from saving or investing profits.",
+"To own all factories and set every worker's daily wage.",
+"To replace churches and families in caring for the poor."
+],
+"a": 0
+}
+]
+},
+"30": {
+"name": "History, Secular Humanism",
+"items": [
+{
+"q": "What is the central idea of the Secular Humanist view of history?",
+"ch": [
+"God directs every historical event toward a final judgment He has set.",
+"Human history is moving steadily backward from an ancient golden age.",
+"Humanity has evolved to the point where people can guide their own progress.",
+"History repeats the exact same cycle of empires with no real change."
+],
+"a": 2
+},
+{
+"q": "What did the biologist and humanist Julian Huxley mean when he said humans now direct evolution?",
+"ch": [
+"Only random mutations in nature can change human societies over time.",
+"People have stopped changing and no longer need science or medicine.",
+"Human intelligence and culture can now shape our future progress.",
+"Animals will soon overtake humans as the leaders of earth's history."
+],
+"a": 2
+},
+{
+"q": "How does the Secular Humanist view of history differ from the Biblical Christian view?",
+"ch": [
+"Humanists see no divine plan, while Christians see God guiding history.",
+"Humanists reject written records, while Christians rely only on legends.",
+"Humanists study ancient empires, while Christians ignore past events.",
+"Humanists believe history will end soon, while Christians expect no end."
+],
+"a": 0
+},
+{
+"q": "According to Humanist Manifesto II (1973), whom must human beings rely on to solve the world's great problems?",
+"ch": [
+"A personal Creator who intervenes in history to rescue people.",
+"Themselves, using human reason, science, and cooperation.",
+"A single worldwide dictator who enforces strict military rule.",
+"Unseen forces of fate that control every nation automatically."
+],
+"a": 1
+},
+{
+"q": "Why did the American philosopher John Dewey place such strong emphasis on education in shaping history?",
+"ch": [
+"He wanted schools to teach students to obey ancient religious creeds.",
+"He taught that education could stop society from ever changing again.",
+"He believed schooling equips people to solve social problems wisely.",
+"He argued that only wealthy elites should learn to read and vote."
+],
+"a": 2
+},
+{
+"q": "How does Secular Humanism's view of historical progress differ from Marxism's?",
+"ch": [
+"Humanism rejects democracy, while Marxism defends free private markets.",
+"Humanism opposes modern science, while Marxism builds on scientific study.",
+"Humanism relies on God's providence, while Marxism rejects all religion.",
+"Humanism favors peaceful reform, while Marxism expects class revolution."
+],
+"a": 3
+},
+{
+"q": "How do Secular Humanists generally explain the role of traditional religion in human history?",
+"ch": [
+"As an earlier human stage that science and reason should now replace.",
+"As a modern invention that did not exist in ancient civilizations.",
+"As a timeless revelation from God that never needs to change.",
+"As a force that had almost no effect on art, law, or culture."
+],
+"a": 0
+},
+{
+"q": "What kind of political future did Secular Humanists like Paul Kurtz and the signers of Humanist Manifesto II hope history would move toward?",
+"ch": [
+"A return to small, isolated kingdoms ruled by hereditary monarchs.",
+"The complete end of all laws, courts, and organized governments.",
+"A peaceful world community with international cooperation.",
+"Permanent rivalry among nations competing for military empires."
+],
+"a": 2
+},
+{
+"q": "Why do Secular Humanists reject the idea of fixed, unchanging moral laws across all of history?",
+"ch": [
+"They claim that no human society has ever written moral rules.",
+"They argue that right and wrong do not matter in society.",
+"They believe values evolve as people face new conditions.",
+"They teach that ancient laws are always better than new ones."
+],
+"a": 2
+},
+{
+"q": "Since Secular Humanists believe neither God nor fixed economic laws guarantee the future, what follows about human progress?",
+"ch": [
+"Human civilization is guaranteed to improve no matter what people do.",
+"Science should be halted so society does not risk making mistakes.",
+"Studying history is pointless because people cannot learn from the past.",
+"Progress depends on the wise, responsible choices people make."
+],
+"a": 3
+}
+]
+},
+"31": {
+"name": "History, Marxism/Leninism",
+"items": [
+{
+"q": "What does historical materialism teach is the main force that drives human history?",
+"ch": [
+"Geographic features and shifts in the climate",
+"Religious beliefs and the spread of new ideas",
+"Great leaders and the choices they make in war",
+"Economic conditions and how goods are made"
+],
+"a": 3
+},
+{
+"q": "Karl Marx and Friedrich Engels wrote the Communist Manifesto in 1848. According to it, what is the history of all existing societies the history of?",
+"ch": [
+"Competition between different world religions",
+"Struggle between opposing economic classes",
+"Cooperation between rulers and their citizens",
+"Progress from small tribes to large empires"
+],
+"a": 1
+},
+{
+"q": "In Marxist history, what is the difference between the bourgeoisie and the proletariat?",
+"ch": [
+"The bourgeoisie live in the countryside, while the proletariat live in cities",
+"The bourgeoisie serve in the government, while the proletariat serve in armies",
+"The bourgeoisie hold religious offices, while the proletariat teach in schools",
+"The bourgeoisie own factories and land, while the proletariat work for wages"
+],
+"a": 3
+},
+{
+"q": "Karl Marx borrowed the idea of historical conflict from the philosopher Georg Hegel, but he changed it in a major way. What was the difference?",
+"ch": [
+"Hegel said history repeats in circles, while Marx said it moves in a line",
+"Hegel said history has no goal, while Marx said it has many random endings",
+"Hegel said ideas drive history, while Marx said material economics drive it",
+"Hegel said kings control history, while Marx said elected parliaments do"
+],
+"a": 2
+},
+{
+"q": "In Marxist theory, how does the economic base relate to the superstructure of laws, art, and religion?",
+"ch": [
+"Strong governments design the economy to match their religious beliefs",
+"The economic system and religion develop without affecting each other",
+"Laws, art, and religion determine how a society makes its goods",
+"The economic system shapes a society's laws, art, and religion"
+],
+"a": 3
+},
+{
+"q": "According to Karl Marx, through which order of economic stages does history move on its way to communism?",
+"ch": [
+"From capitalism to feudalism, then to democracy and socialism",
+"From democracy to communism, then to feudalism and capitalism",
+"From feudalism to capitalism, then socialism and communism",
+"From socialism to capitalism, then to feudalism and communism"
+],
+"a": 2
+},
+{
+"q": "Why did Karl Marx argue that capitalism would eventually destroy itself?",
+"ch": [
+"It encourages kings and nobles to take back control of all private property",
+"It concentrates wealth in a few hands while uniting a large working class",
+"It runs out of natural resources before factories can produce enough goods",
+"It forbids workers from moving to cities where the large factories are built"
+],
+"a": 1
+},
+{
+"q": "Karl Marx expected a worker revolution to happen first in advanced industrial nations. What did Vladimir Lenin add to Marxist teaching so revolution could succeed in Russia?",
+"ch": [
+"Farmers and workers should ask the king to pass fairer laws for everyone",
+"Workers should wait patiently and win power only through peaceful elections",
+"A small, disciplined party of leaders must organize and guide the workers",
+"Factory owners should be persuaded to give away their wealth to the poor"
+],
+"a": 2
+},
+{
+"q": "In Marxist theory, what is the purpose of the temporary stage called the dictatorship of the proletariat?",
+"ch": [
+"Foreign armies govern the nation until new trade agreements are signed",
+"Elected judges divide all farmland equally among the royal families",
+"A single factory owner rules the country until the economy recovers",
+"The working class holds state power until class divisions disappear"
+],
+"a": 3
+},
+{
+"q": "What did Karl Marx and Friedrich Engels teach would happen to the state once full communism was reached?",
+"ch": [
+"It would gradually wither away because class conflict would end",
+"It would divide the world back into small, competing feudal kingdoms",
+"It would hand all government authority over to the local churches",
+"It would grow into a permanent world monarchy ruled by one family"
+],
+"a": 0
+}
+]
+},
+"32": {
+"name": "History, Biblical Christianity",
+"items": [
+{
+"q": "How does the Biblical view of history differ from ancient views that saw time as an endless repeating circle?",
+"ch": [
+"History resets itself every time a great empire collapses",
+"History has no real beginning and never reaches an ending",
+"History moves forward from creation toward final judgment",
+"History is a series of random events with no real direction"
+],
+"a": 2
+},
+{
+"q": "In 1 Corinthians 15, what does the apostle Paul say would be true if Jesus Christ did not actually rise from the dead?",
+"ch": [
+"Christian churches would simply need to focus more on the Old Testament laws",
+"Christian faith would be useless, and believers would still be in their sins",
+"Christian believers would still enter heaven because Jesus taught good morals",
+"Christian teaching would still save people as long as they loved their neighbors"
+],
+"a": 1
+},
+{
+"q": "Why does Biblical Christianity insist that the resurrection of Jesus Christ happened in real space and time, rather than just as a spiritual symbol?",
+"ch": [
+"Spiritual symbols were forbidden by the leaders of the early Christian church",
+"The Roman government required every new religion to list exact historical dates",
+"Ancient readers could not understand symbols unless they were written as history",
+"Salvation depends on what God truly did in history, not just on inspiring ideas"
+],
+"a": 3
+},
+{
+"q": "After Jesus was crucified, His disciples hid in fear. What major change followed His resurrection that Christians point to as historical evidence?",
+"ch": [
+"They stopped worshiping God in Jerusalem and wrote new laws for the empire",
+"They boldly preached that He had risen and accepted suffering for that message",
+"They moved to distant countries and kept His teachings secret from outsiders",
+"They formed an army to overthrow the Roman governor and rebuild the temple"
+],
+"a": 1
+},
+{
+"q": "In 1 Corinthians 15, besides the apostles, who does Paul say saw the risen Christ at one time?",
+"ch": [
+"More than five hundred believers, most of whom were still alive",
+"Only two women who were told never to speak about what they saw",
+"The Roman emperor and his advisors inside the palace in Rome",
+"Every citizen living in the city of Jerusalem on the day of Passover"
+],
+"a": 0
+},
+{
+"q": "In the Old Testament story of Joseph (Genesis 50:20), what does his response to his brothers teach about how God guides history?",
+"ch": [
+"God sovereignly uses even wicked human actions to bring about His good plan",
+"God only steps into history when people choose to obey His commandments",
+"God lets evil events happen outside His control and fixes them afterward",
+"God waits until human plans fail before He decides what will happen next"
+],
+"a": 0
+},
+{
+"q": "What is the main difference between how Biblical Christianity and Marxism explain the driving force of history?",
+"ch": [
+"Christianity says only kings shape history, while Marxism says only farmers shape it",
+"Christianity says the sovereign God guides history, while Marxism says economics do",
+"Christianity says human reason guides history, while Marxism says military power does",
+"Christianity says history has no clear goal, while Marxism says it ends in judgment"
+],
+"a": 1
+},
+{
+"q": "According to the Bible, what entered human history in Genesis 3, and how did God respond right away?",
+"ch": [
+"Sin and death entered through Adam, and God promised a future Savior",
+"War and poverty entered through Cain, and God ended His care for the world",
+"Sickness entered through Abraham, and God left people to rescue themselves",
+"Ignorance entered through Noah, and God commanded people to build schools"
+],
+"a": 0
+},
+{
+"q": "Why do Christians view the coming, death, and resurrection of Jesus Christ as the turning point of all human history?",
+"ch": [
+"Through His work, God reconciles sinful people to Himself and defeats death",
+"Through His life, Jesus ended all wars between nations and united every empire",
+"Through His teachings, Jesus showed people how to earn salvation by good works",
+"Through His miracles, Jesus proved that human beings do not need a Savior"
+],
+"a": 0
+},
+{
+"q": "How does the Biblical view of the end of history differ from the Marxist vision of a future communist society?",
+"ch": [
+"History ends when all nations agree to share their wealth under one government",
+"History ends with Christ's return, final judgment, and a new creation by God",
+"History ends when human beings finally build a perfect world without any sin",
+"History never truly ends because every generation repeats the same mistakes"
+],
+"a": 1
+}
+]
+}
+}
+}

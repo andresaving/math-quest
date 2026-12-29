@@ -104,6 +104,7 @@ function sendBack(k,d,sub,at){const s=load(),K=kidOf(s,k),D=(K.days||{})[d],r=D&
     delete D._allB;delete D._hold;delete D._seen;
     if(d===day()&&D._pre&&(D._round||1)<2&&K.lastAll===d)[K.streak,K.lastAll,K.best]=D._pre;delete D._pre;}
   if(b){if(b.fin!=null){const q=p.reading;if(q&&q.log)q.log=q.log.filter(x=>!(x.fin&&x.b===b.fin));}
+    else if(b.bk){const q=p[b.bk];if(q&&q.fin){delete q.fin[b.ch];if(q.ch)q.ch[b.ch]=b.pg||0;}else if(q&&q.ch===b.ch+1){q.ch=b.ch;q.pg=b.pg||0;}}   // a book chapter: the bookmark goes back too, she reads again, then its quiz
     else if(b.x){if(p.extraDone)delete p.extraDone[b.x];}
     else if(sub==='reading'){const q=p.reading;if(q&&q.b===b.to[0]&&q.c===b.to[1]){q.b=b.b;q.c=b.c;if(q.done&&b.t)q.done=q.done.filter(t=>t!==b.t);delete q.all;}}
     else if(sub==='phonics'){try{const key='oakPhonics:'+k,q=JSON.parse(localStorage.getItem(key));if(q&&q.n===b.n+1){q.n=b.n;localStorage.setItem(key,JSON.stringify(q));}}catch(e){}}

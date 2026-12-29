@@ -1,0 +1,950 @@
+{
+"title": "Dangerous Journey",
+"chapters": {
+"1": {
+"name": "The Slough of Despond",
+"items": [
+{
+"q": "Why does Christian want to leave the City of Destruction?",
+"ch": [
+"He heard that a terrible plague was spreading through the streets.",
+"He read that the city will be destroyed by fire.",
+"He was banished by the rulers of the city for breaking laws.",
+"He wants to find a richer town for his family."
+],
+"a": 1
+},
+{
+"q": "What does the heavy burden on Christian's back represent?",
+"ch": [
+"His guilt and sin before God",
+"His sorrow over leaving his friends",
+"His fear of traveling all alone",
+"His lack of money for the long trip"
+],
+"a": 0
+},
+{
+"q": "Where does Evangelist tell Christian to go when they first meet?",
+"ch": [
+"Toward the high palace at the top of the mountain",
+"Toward the river that runs along the edge of the city",
+"Toward the village of Morality beyond the hill",
+"Toward the shining light and the Wicket Gate"
+],
+"a": 3
+},
+{
+"q": "What is the difference between Obstinate and Pliable when they catch up to Christian?",
+"ch": [
+"Obstinate refuses to go, while Pliable agrees to travel with him.",
+"Obstinate tries to fight him, while Pliable quietly walks away.",
+"Obstinate offers to carry his pack, while Pliable asks for his money.",
+"Obstinate wants to hear the book, while Pliable laughs at the story."
+],
+"a": 0
+},
+{
+"q": "Why does Pliable decide to walk with Christian at first?",
+"ch": [
+"He hopes to find a shorter road back to his own farm.",
+"He wants the wonderful rewards Christian describes.",
+"He is afraid that Obstinate will report him to the king.",
+"He feels a heavy burden of sin on his own back."
+],
+"a": 1
+},
+{
+"q": "What happens to Pliable after he and Christian fall into the Slough of Despond?",
+"ch": [
+"He swims across the mud and waits for Christian ahead.",
+"He sinks deeper than Christian and calls for Help.",
+"He climbs out on the homeward side and goes back.",
+"He grabs Christian's pack and pulls them both to dry land."
+],
+"a": 2
+},
+{
+"q": "Why does Christian have a harder time getting out of the Slough of Despond than Pliable?",
+"ch": [
+"The heavy burden on his back weighs him down.",
+"He tries to swim back toward the City of Destruction.",
+"He hurts his ankle when they slip off the muddy bank.",
+"He refuses to reach out when a stranger offers a hand."
+],
+"a": 0
+},
+{
+"q": "What does Mr. Worldly Wiseman tell Christian to do about his burden?",
+"ch": [
+"Turn off the path and visit Mr. Legality for help.",
+"Throw the burden into the deep mud of the Slough.",
+"Wait by the side of the road until Evangelist returns.",
+"Go back to his own family and forget about the book."
+],
+"a": 0
+},
+{
+"q": "What happens when Christian turns aside to find Mr. Legality?",
+"ch": [
+"A thick fog covers the road so he cannot see ahead.",
+"A high, overhanging hill threatens to fall on him.",
+"A rushing river blocks the path and washes away the bridge.",
+"Robbers jump out from the woods and steal his book."
+],
+"a": 1
+},
+{
+"q": "Why does Evangelist warn Christian against following Mr. Worldly Wiseman's advice?",
+"ch": [
+"Mr. Worldly Wiseman only wants to lead him into a bandit trap.",
+"The village of Morality is too far away from the main road.",
+"Keeping rules by himself cannot remove his burden of sin.",
+"Mr. Legality charges too much money to help poor travelers."
+],
+"a": 2
+}
+]
+},
+"2": {
+"name": "The Interpreter's House",
+"items": [
+{
+"q": "How does Goodwill treat Christian when he knocks at the Wicket Gate?",
+"ch": [
+"He makes Christian wait outside until he passes a difficult test.",
+"He welcomes Christian in and points him to the narrow way.",
+"He gives Christian a map and sends him back to the City of Destruction.",
+"He tells Christian to come back after removing his own burden."
+],
+"a": 1
+},
+{
+"q": "Why does Christian visit the House of the Interpreter before continuing his journey?",
+"ch": [
+"To hide from Obstinate and Pliable until they leave.",
+"To buy food and fresh supplies for the road ahead.",
+"To ask the Interpreter to carry his heavy burden for a while.",
+"To learn spiritual lessons that will help him on the way."
+],
+"a": 3
+},
+{
+"q": "In Bunyan's story, who does the Interpreter represent?",
+"ch": [
+"A wise earthly king who rules the surrounding land",
+"The Holy Spirit, who teaches believers God's truth",
+"A prophet who warns travelers about the Slough of Despond",
+"An angel who guards the entrance to the Celestial City"
+],
+"a": 1
+},
+{
+"q": "What happens to Christian's heavy burden when he comes to the Cross?",
+"ch": [
+"It shrinks into a small pouch that he carries easily.",
+"It turns into a bright cloak that covers his torn rags.",
+"It is taken away by Goodwill and locked inside a strong box.",
+"It falls from his back and rolls into an open tomb."
+],
+"a": 3
+},
+{
+"q": "Why does Christian's burden disappear at the Cross instead of at Mr. Legality's hill?",
+"ch": [
+"Mr. Legality was away from home when Christian tried to visit him.",
+"Christian had not yet learned how to read the parchment roll clearly.",
+"Christ's sacrifice forgives sin, while keeping laws cannot.",
+"Christian was too tired to climb all the way up the steep hill."
+],
+"a": 2
+},
+{
+"q": "What does Christian receive after his burden is taken away at the Cross?",
+"ch": [
+"A sturdy wooden staff and a fresh loaf of warm bread",
+"Clean new clothes and a parchment roll to keep safe",
+"A fast horse and a bag of silver coins for the road",
+"A heavy iron shield and a bright lantern for the dark"
+],
+"a": 1
+},
+{
+"q": "Why is the parchment roll given to Christian at the Cross so important?",
+"ch": [
+"He needs it to pay for lodging along the narrow road.",
+"He uses it to prove his name to the rulers of Vanity Fair.",
+"He must present it at the gate of the Celestial City.",
+"He reads it to find secret shortcuts around steep mountains."
+],
+"a": 2
+},
+{
+"q": "Who are the three men Christian finds asleep in chains beside the road?",
+"ch": [
+"Timorous, Mistrust, and Hypocrisy",
+"Simple, Sloth, and Presumption",
+"Envy, Superstition, and Pickthank",
+"Obstinate, Pliable, and Worldly Wiseman"
+],
+"a": 1
+},
+{
+"q": "How do Simple, Sloth, and Presumption respond when Christian wakes them to warn of danger?",
+"ch": [
+"They jump up quickly and run ahead of him on the path.",
+"They make excuses and go right back to sleep.",
+"They thank him and ask him to unlock their chains.",
+"They grow angry and chase him back toward the Cross."
+],
+"a": 1
+},
+{
+"q": "How is Christian's attitude toward his journey different after leaving the Cross?",
+"ch": [
+"He feels proud that he solved his own problem at last.",
+"He thinks the road ahead will now be completely smooth and safe.",
+"He decides to move slowly so he can enjoy the scenery.",
+"He travels with joy and relief instead of heavy dread."
+],
+"a": 3
+}
+]
+},
+"3": {
+"name": "The Hill Difficulty",
+"items": [
+{
+"q": "How do Formalist and Hypocrisy enter the narrow road?",
+"ch": [
+"They sneak past Goodwill while he is talking to another traveler.",
+"They follow a hidden tunnel that starts at the Slough of Despond.",
+"They climb over the wall instead of using the Wicket Gate.",
+"They walk straight through the gate after showing a fake parchment."
+],
+"a": 2
+},
+{
+"q": "Why does Christian tell Formalist and Hypocrisy that they are in trouble even though they are on the road?",
+"ch": [
+"They left their friends behind in the City of Destruction.",
+"They walked too slowly to reach Palace Beautiful before dark.",
+"They forgot to bring warm cloaks for the cold mountain air.",
+"They did not enter through the gate appointed by the Lord."
+],
+"a": 3
+},
+{
+"q": "At the bottom of the Hill Difficulty, how does Christian's choice differ from Formalist and Hypocrisy's choice?",
+"ch": [
+"Christian turns back for help, while they build a camp at the base.",
+"Christian waits for morning, while they climb the hill in the dark.",
+"Christian runs ahead by himself, while they stop to argue with Watchful.",
+"Christian climbs the steep hill, while they take easier side paths."
+],
+"a": 3
+},
+{
+"q": "What happens to Formalist and Hypocrisy after they choose the easier roads around the Hill Difficulty?",
+"ch": [
+"They reach the top of the hill much faster than Christian.",
+"They meet Evangelist, who leads them back to the Wicket Gate.",
+"They get lost on dangerous paths and never reach the city.",
+"They turn around at once and follow Christian up the steep climb."
+],
+"a": 2
+},
+{
+"q": "What mistake does Christian make when he stops to rest at the Pleasant Arbor?",
+"ch": [
+"He eats too much fruit and becomes very sick.",
+"He forgets which direction leads up to the hilltop.",
+"He leaves his new cloak hanging on a tree branch.",
+"He falls asleep and drops his parchment roll."
+],
+"a": 3
+},
+{
+"q": "What happens as a result of Christian having to go back to the Pleasant Arbor for his roll?",
+"ch": [
+"He loses his way in a sudden storm and sleeps in a cave.",
+"He runs into Obstinate waiting at the bottom of the hill.",
+"Night falls before he reaches Palace Beautiful.",
+"He misses the turn that leads to the narrow road."
+],
+"a": 2
+},
+{
+"q": "Why are Timorous and Mistrust running back down the Hill Difficulty?",
+"ch": [
+"They realized they had dropped their rolls in the arbor.",
+"They saw lions ahead and were too afraid to go on.",
+"They heard a fierce storm coming over the mountains.",
+"They were chased away from the gate of Palace Beautiful."
+],
+"a": 1
+},
+{
+"q": "Why does Christian keep going toward Palace Beautiful instead of turning back with Timorous and Mistrust?",
+"ch": [
+"He wants to ask Watchful for a shorter road back to his old home.",
+"He believes he is strong enough to fight the lions alone.",
+"Going back means certain death, while going forward brings hope.",
+"He thinks the two men are lying to trick him off the path."
+],
+"a": 2
+},
+{
+"q": "Who calls out to encourage Christian when he sees the lions blocking the way to Palace Beautiful?",
+"ch": [
+"The Interpreter, who taught him earlier",
+"Evangelist, his guide from the beginning",
+"Goodwill, the keeper of the Wicket Gate",
+"Watchful, the porter at the gate"
+],
+"a": 3
+},
+{
+"q": "Why are the lions outside Palace Beautiful unable to harm Christian?",
+"ch": [
+"They are chained, and he stays in the middle of the path.",
+"Christian throws them food from his pack to distract them.",
+"They are fast asleep when he quietly tiptoes past them.",
+"Watchful drives them back inside a cage with a bright torch."
+],
+"a": 0
+}
+]
+},
+"4": {
+"name": "The Fight with Apollyon",
+"items": [
+{
+"q": "Before Christian leaves the House Beautiful, what do his friends there give him for the road ahead?",
+"ch": [
+"Full battle armor, including a shield and sword",
+"A fast horse and a thick cloak for the cold night",
+"Fresh food and a silver horn to call for rescue",
+"A map of the valley and a lantern for the darkness"
+],
+"a": 0
+},
+{
+"q": "Why does Christian decide to stand his ground and fight Apollyon instead of running away?",
+"ch": [
+"He sees that the road behind him is blocked",
+"He wants to prove his strength to the King",
+"He is too tired from climbing the hill to run",
+"He has no armor covering his back"
+],
+"a": 3
+},
+{
+"q": "Why does Apollyon claim that Christian still belongs to him?",
+"ch": [
+"Christian signed a promise to serve him long ago",
+"Christian took his armor from Apollyon's fortress",
+"Christian was born in Apollyon's own territory",
+"Christian broke the King's laws inside House Beautiful"
+],
+"a": 2
+},
+{
+"q": "How does Christian answer when Apollyon reminds him of his past mistakes on the journey?",
+"ch": [
+"He blames Pliable and the others for leading him astray",
+"He admits them but trusts his King to forgive him",
+"He promises to pay the King back with harder work",
+"He denies making any mistakes since the Cross"
+],
+"a": 1
+},
+{
+"q": "When Apollyon offers to reward Christian for turning back, why does Christian refuse?",
+"ch": [
+"He knows serving Apollyon ends in death",
+"He fears the ladies at House Beautiful will scold him",
+"He already carries enough gold for the trip",
+"He thinks Apollyon will lose his kingdom very soon"
+],
+"a": 0
+},
+{
+"q": "How does Christian stop the fiery darts that Apollyon throws at him?",
+"ch": [
+"He ducks behind a large boulder",
+"He catches them on his shield",
+"He cuts them apart with his sword",
+"He puts them out with his cloak"
+],
+"a": 1
+},
+{
+"q": "What happens right after Apollyon knocks Christian down and Christian drops his sword?",
+"ch": [
+"Christian rolls away and climbs back up to House Beautiful",
+"Apollyon laughs and leaves Christian alone on the ground",
+"Christian reaches out, grabs his sword, and wounds Apollyon",
+"A shining angel flies down and drives Apollyon from the valley"
+],
+"a": 2
+},
+{
+"q": "What does Apollyon do after Christian strikes him with the sword?",
+"ch": [
+"He drops his weapons and begs for mercy",
+"He runs back to the City of Destruction",
+"He sinks into a deep crack in the earth",
+"He spreads his dragon wings and flies away"
+],
+"a": 3
+},
+{
+"q": "After Apollyon leaves, what happens to Christian's wounds before he walks on?",
+"ch": [
+"They are healed so he can continue his journey",
+"He has to return to House Beautiful for bandages",
+"He washes them in a cold stream to stop the pain",
+"He carries them unhealed until he reaches the city"
+],
+"a": 0
+},
+{
+"q": "Christian's armor from House Beautiful pictures the spiritual armor in Ephesians 6:10-18. What is the main purpose of that armor?",
+"ch": [
+"Avoiding every hardship and sorrow along the narrow path",
+"Standing firm against evil and spiritual temptation",
+"Winning fame and honor from other travelers on the road",
+"Showing people in the world that pilgrims are wealthy"
+],
+"a": 1
+}
+]
+},
+"5": {
+"name": "The Valley of the Shadow of Death",
+"items": [
+{
+"q": "Why is the path through the Valley of the Shadow of Death so hard to stay on?",
+"ch": [
+"Thick thorn bushes grow completely across the stone bridge",
+"A deep ditch is on one side and a dangerous bog on the other",
+"Steep cliffs rise on both sides and block the narrow trail",
+"A wide, rushing river floods the road from end to end"
+],
+"a": 1
+},
+{
+"q": "When Christian passes the mouth of hell in the Valley of the Shadow of Death, why does he put away his sword?",
+"ch": [
+"He drops his sword into the ditch in the dark",
+"The narrow trail leaves no room to swing a blade",
+"A sword cannot stop flames and unseen spirits",
+"His sword was broken in the fight with Apollyon"
+],
+"a": 2
+},
+{
+"q": "After Christian puts away his sword in the Valley of the Shadow of Death, what weapon does he use instead?",
+"ch": [
+"Blowing a trumpet to scatter them",
+"Shining a bright lantern ahead",
+"Holding up his heavy iron shield",
+"Calling out to God in prayer"
+],
+"a": 3
+},
+{
+"q": "Why is Christian so troubled by the wicked whispers he hears in the Valley of the Shadow of Death?",
+"ch": [
+"He thinks the evil thoughts come from his own mind",
+"He worries the whispers will wake up Apollyon nearby",
+"He believes the voice belongs to his friend Evangelist",
+"He cannot tell which direction the path turns next"
+],
+"a": 0
+},
+{
+"q": "What happens when Christian hears a voice ahead of him reciting Psalm 23 in the dark valley?",
+"ch": [
+"He turns back toward House Beautiful to find a safer trail",
+"He stops walking because he fears a wicked spirit is tricking him",
+"He takes courage, knowing God is with him and a friend is ahead",
+"He hides in a cave until the strange voice passes out of sight"
+],
+"a": 2
+},
+{
+"q": "How does the rising sun help Christian in the second half of the Valley of the Shadow of Death?",
+"ch": [
+"It warms him after walking through deep mountain snow",
+"It melts the chains blocking the gate at the far end",
+"It lets him see the traps and pits along the path",
+"It dries up the muddy bog so he can walk across it"
+],
+"a": 2
+},
+{
+"q": "Who is the pilgrim Christian catches up with just after leaving the Valley of the Shadow of Death?",
+"ch": [
+"Hopeful",
+"Goodwill",
+"Pliable",
+"Faithful"
+],
+"a": 3
+},
+{
+"q": "When Christian and Faithful talk about their journeys so far, what do they discover?",
+"ch": [
+"Christian and Faithful fought the exact same monsters together",
+"Faithful never met any trouble or temptation after leaving home",
+"Faithful took an easier shortcut that skipped the Wicket Gate",
+"Each pilgrim faced different trials along the same road"
+],
+"a": 3
+},
+{
+"q": "Before Christian and Faithful reach Vanity Fair, who meets them on the road to warn them about what lies ahead?",
+"ch": [
+"Interpreter",
+"Apollyon",
+"Watchful",
+"Evangelist"
+],
+"a": 3
+},
+{
+"q": "Evangelist tells Christian and Faithful that one of them will die in Vanity Fair. Why does he say the one who dies will actually be better off?",
+"ch": [
+"He will never have to answer questions before the town judge",
+"He will be allowed to return home to the City of Destruction",
+"He will reach the Celestial City sooner and skip later troubles",
+"He will be remembered with a gold statue in the town square"
+],
+"a": 2
+}
+]
+},
+"6": {
+"name": "Vanity Fair",
+"items": [
+{
+"q": "Why must Christian and Faithful walk through the town of Vanity and its fair?",
+"ch": [
+"They lost the main trail during a heavy storm at night",
+"They need to buy fresh food and sturdy shoes for the trip",
+"The road to the Celestial City goes straight through it",
+"They hope to sell their old clothes to pay for lodging"
+],
+"a": 2
+},
+{
+"q": "Why do the people at Vanity Fair grow angry with Christian and Faithful?",
+"ch": [
+"The pilgrims try to steal gold and jewels from the merchants",
+"The pilgrims look different and refuse to buy the fair's wares",
+"The pilgrims knock over the wooden booths in the market square",
+"The pilgrims demand free meals from the rulers of the city"
+],
+"a": 1
+},
+{
+"q": "When the merchants ask Christian and Faithful what they will buy at Vanity Fair, what do the pilgrims answer?",
+"ch": [
+"They say they buy only the truth",
+"They say they will buy land near the city",
+"They say they want silver and fine robes",
+"They say they need horses for the road"
+],
+"a": 0
+},
+{
+"q": "How do the rulers of Vanity Fair treat Christian and Faithful after arresting them?",
+"ch": [
+"They make them work in the town's silver mines",
+"They send them straight back to House Beautiful",
+"They beat them and lock them in a public cage",
+"They fine them a bag of gold and let them go"
+],
+"a": 2
+},
+{
+"q": "At Faithful's trial in Vanity Fair, why do witnesses like Envy, Superstition, and Pickthank speak against him?",
+"ch": [
+"They saw Faithful cheat a merchant out of his money at the fair",
+"They are angry because Faithful refused to pay the gate toll",
+"They hate the truth and want to protect the town's wicked ways",
+"They want Faithful to stay in Vanity Fair and become their king"
+],
+"a": 2
+},
+{
+"q": "What is Faithful's main reason for disagreeing with the laws and religion of Vanity Fair?",
+"ch": [
+"They are different from the customs of his hometown",
+"They cost too much money for poor pilgrims",
+"They go directly against God's Word",
+"They are too old-fashioned for travelers"
+],
+"a": 2
+},
+{
+"q": "Right after Faithful is put to death in Vanity Fair, what happens to him?",
+"ch": [
+"The town judge feels sorry and gives him a royal funeral",
+"A chariot and horses carry him straight to the Celestial City",
+"Evangelist arrives with soldiers to rescue him from the crowd",
+"Christian buries him outside the city wall and stays to mourn"
+],
+"a": 1
+},
+{
+"q": "How does the behavior of Christian and Faithful at Vanity Fair affect Hopeful?",
+"ch": [
+"He leaves Vanity Fair to warn the City of Destruction",
+"He decides to become a pilgrim and join Christian on the journey",
+"He buys a sword at the fair to fight the cruel judge and jury",
+"He grows afraid of the town's rulers and hides in his house"
+],
+"a": 1
+},
+{
+"q": "How does Christian get away from Vanity Fair after Faithful's death?",
+"ch": [
+"Hopeful pays a large sum of gold to buy Christian's freedom",
+"Christian agrees to buy wares from the fair so they release him",
+"God overrules things so Christian escapes and continues his trip",
+"The jury changes its mind and sets Christian free with gifts"
+],
+"a": 2
+},
+{
+"q": "After leaving Vanity Fair, why do Christian and Hopeful refuse to follow Demas to the silver mine on the Hill of Lucre?",
+"ch": [
+"They plan to come back for the silver after reaching heaven",
+"They think the silver mine is already empty of treasure",
+"They have no tools with them to dig into the rocky hill",
+"They know love of money is a trap that ruins pilgrims"
+],
+"a": 3
+}
+]
+},
+"7": {
+"name": "Doubting Castle",
+"items": [
+{
+"q": "Why do Christian and Hopeful leave the main road and climb over the stile into the meadow?",
+"ch": [
+"They are chasing a thief who stole Christian's parchment scroll.",
+"They see a bright lantern waving to them from a small cottage.",
+"They think the meadow will be an easier way along the road.",
+"They are trying to hide from soldiers sent out by Vanity Fair."
+],
+"a": 2
+},
+{
+"q": "What happens soon after Christian and Hopeful walk into the meadow?",
+"ch": [
+"The grass turns into a deep muddy swamp like the Slough.",
+"A tall brick wall blocks them from walking any farther on.",
+"A fierce storm hits in the dark and they lose their way.",
+"Friendly shepherds meet them and invite them to eat supper."
+],
+"a": 2
+},
+{
+"q": "Who finds Christian and Hopeful sleeping on his land and locks them in a dungeon?",
+"ch": [
+"Demas, the keeper of the silver mine nearby",
+"Giant Despair, the owner of Doubting Castle",
+"Apollyon, the fierce ruler of the deep valley",
+"Lord Hate-good, the judge from Vanity Fair"
+],
+"a": 1
+},
+{
+"q": "Why do Christian and Hopeful feel they cannot blame anyone else when Giant Despair captures them?",
+"ch": [
+"They had ignored a warning written on a signpost by Evangelist.",
+"They had promised the giant they would work in his castle.",
+"They know they were in the wrong for leaving the right road.",
+"They had thrown away their armor before crossing the stile."
+],
+"a": 2
+},
+{
+"q": "Who is Diffidence in the story of Doubting Castle?",
+"ch": [
+"A fellow prisoner who shares her bread with them",
+"The giant's servant who guards the outer iron gate",
+"A messenger who warns them about the coming storm",
+"Giant Despair's wife, who gives him harsh advice"
+],
+"a": 3
+},
+{
+"q": "How does Hopeful's attitude in the dungeon differ from Christian's?",
+"ch": [
+"Hopeful stays steady and urges Christian to be patient and pray.",
+"Hopeful wants to dig a tunnel under the floor while Christian sleeps.",
+"Hopeful plans to fight Giant Despair alone using Christian's sword.",
+"Hopeful decides to tell the giant they will never travel again."
+],
+"a": 0
+},
+{
+"q": "How does Hopeful help Christian fight off gloom while they are trapped in Doubting Castle?",
+"ch": [
+"He promises to carry Christian on his back once the door opens.",
+"He reminds Christian how God rescued him from earlier dangers.",
+"He draws a map of the castle grounds on the stone dungeon wall.",
+"He sings loud marching songs to drown out the giant's heavy steps."
+],
+"a": 1
+},
+{
+"q": "What does Christian suddenly remember he has with him after they spend time praying in the dungeon?",
+"ch": [
+"A parchment map from the Interpreter showing a secret door",
+"A bright lantern from House Beautiful to blind the giant",
+"A key called Promise that can open any lock in the castle",
+"A silver horn from Goodwill to call for help from outside"
+],
+"a": 2
+},
+{
+"q": "What does the key called Promise stand for in Christian's escape from Doubting Castle?",
+"ch": [
+"A clever plan that Christians invent when they feel discouraged",
+"A solemn vow that pilgrims make never to feel afraid again",
+"The strength a person finds by trusting in his own good works",
+"God's sure promises in His Word that free believers from despair"
+],
+"a": 3
+},
+{
+"q": "What stops Giant Despair from catching Christian and Hopeful as they run from the castle?",
+"ch": [
+"He loses his strength in the bright light of the sun.",
+"The rising floodwaters wash away the bridge behind them.",
+"He trips over the iron gate and drops his heavy club.",
+"Watchful and the shepherds arrive to drive him back inside."
+],
+"a": 0
+}
+]
+},
+"8": {
+"name": "The Dark River",
+"items": [
+{
+"q": "What wonderful sight do Christian and Hopeful glimpse for the first time from the Delectable Mountains?",
+"ch": [
+"The ruined towers of Doubting Castle in the valley",
+"The distant gate and glory of the Celestial City",
+"The burning smoke rising from the City of Destruction",
+"The bright walls of House Beautiful far behind them"
+],
+"a": 1
+},
+{
+"q": "Why does Christian worry about Ignorance when they meet him on the road?",
+"ch": [
+"Ignorance has lost his parchment scroll in the Enchanted Ground.",
+"Ignorance trusts his own way instead of following God's Word.",
+"Ignorance wants to turn back to Vanity Fair to buy silver.",
+"Ignorance refuses to speak to anyone until he reaches the gate."
+],
+"a": 1
+},
+{
+"q": "What happens to Christian and Hopeful when they follow the Flatterer off the right road?",
+"ch": [
+"They fall into a deep mud pit that ruins their clothes.",
+"They wander back to the gates of Giant Despair's castle.",
+"They lose their swords in a dark cave filled with bats.",
+"They get tangled in a net and cannot free themselves."
+],
+"a": 3
+},
+{
+"q": "Why is Atheist walking in the opposite direction from Christian and Hopeful?",
+"ch": [
+"He forgot his key of Promise at the foot of the mountains.",
+"He is hurrying back to warn his family about a coming storm.",
+"He is looking for Ignorance to guide him to the Wicket Gate.",
+"He claims there is no Celestial City and is turning back."
+],
+"a": 3
+},
+{
+"q": "Why is the Enchanted Ground dangerous for pilgrims nearing the end of their journey?",
+"ch": [
+"Its air makes travelers sleepy so they might stop walking.",
+"Its thick fog hides fierce lions that roam without chains.",
+"Its rivers flood without warning and sweep bridges away.",
+"Its thorny bushes tear the armor right off their shoulders."
+],
+"a": 0
+},
+{
+"q": "How do Christian and Hopeful keep themselves from falling asleep on the Enchanted Ground?",
+"ch": [
+"They take turns ringing a brass bell the Shepherds gave them.",
+"They stay awake by talking together about God and His grace.",
+"They run as fast as they can without stopping to catch breath.",
+"They splash cold water from a nearby stream onto their faces."
+],
+"a": 1
+},
+{
+"q": "What stands between Christian and Hopeful and the gate of the Celestial City?",
+"ch": [
+"A tall, locked wall guarded by chained lions",
+"A deep, dark river that stands for death",
+"A wide, burning desert with no water at all",
+"A high, rocky mountain covered in thick ice"
+],
+"a": 1
+},
+{
+"q": "How is Christian's crossing of the dark river different from Hopeful's?",
+"ch": [
+"Christian walks on dry stones while Hopeful loses his footing.",
+"Christian swims across quickly while Hopeful waits for a boat.",
+"Christian turns back to the shore while Hopeful reaches the gate.",
+"Christian sinks in fear and darkness while Hopeful stays calm."
+],
+"a": 3
+},
+{
+"q": "What truth does Hopeful tell Christian to comfort him in the dark river?",
+"ch": [
+"The river is shallow near the bank if he walks slowly.",
+"His own good deeds will keep him floating above the waves.",
+"Hard troubles in the river do not mean God has left him.",
+"A boatman will soon come by to carry them both across."
+],
+"a": 2
+},
+{
+"q": "What happens once Christian and Hopeful reach the far side of the dark river?",
+"ch": [
+"The gates of heaven open and they enter the Celestial City in joy.",
+"They must go back to Doubting Castle to find a lost certificate.",
+"They wait outside the golden gate until Christian's family arrives.",
+"They are sent back across the river to guide other lost travelers."
+],
+"a": 0
+}
+]
+},
+"9": {
+"name": "Christiana's Story",
+"items": [
+{
+"q": "Why does Christiana decide to leave the City of Destruction and begin her journey?",
+"ch": [
+"Giant Despair chases her family away from their quiet village.",
+"Her house burns down during a storm that hits the city at night.",
+"Evangelist warns her that her neighbor Mercy has already left.",
+"She regrets her sin and receives an invitation from the Prince."
+],
+"a": 3
+},
+{
+"q": "Who sets out on the journey to the Celestial City with Christiana?",
+"ch": [
+"Her children and her young neighbor Mercy",
+"Evangelist and a pilgrim named Faithful",
+"Her brother Pliable and his friend Hopeful",
+"Watchful the porter and two young shepherds"
+],
+"a": 0
+},
+{
+"q": "How is the start of Christiana's journey different from the start of Christian's?",
+"ch": [
+"She skips the Wicket Gate and walks straight to House Beautiful.",
+"She travels with her family and Mercy instead of setting out alone.",
+"She wears full armor from the start before leaving her own home.",
+"She takes a fast ship across the dark river instead of walking on foot."
+],
+"a": 1
+},
+{
+"q": "What frightening creature barks at Christiana and Mercy near the Wicket Gate?",
+"ch": [
+"A fierce dog known as the hound of hell",
+"A winged dragon sent out by Apollyon",
+"A roaring lion that has broken its chain",
+"A giant wolf hiding behind the stone wall"
+],
+"a": 0
+},
+{
+"q": "Who is sent from the House of the Interpreter to guide and protect Christiana's group?",
+"ch": [
+"Mr. Worldly Wiseman, a clever town counselor",
+"Goodwill, the kind keeper of the Wicket Gate",
+"Mr. Great-heart, a strong and brave defender",
+"Hopeful, the faithful friend who walked with Christian"
+],
+"a": 2
+},
+{
+"q": "Why does God provide Mr. Great-heart to walk with Christiana and her group?",
+"ch": [
+"He gives His pilgrims the extra help and protection they need.",
+"Christiana had lost her invitation letter and needed a new one.",
+"The main road had been washed out and only Great-heart knew it.",
+"The Wicket Gate was locked and only a knight could open it up."
+],
+"a": 0
+},
+{
+"q": "What does Christiana's group find as they travel past the places of Christian's hardest battles?",
+"ch": [
+"They turn off the main road so the children will not see those places.",
+"They find Apollyon waiting at the same spot to fight them all over again.",
+"They discover that all the dangerous valleys have turned into gardens.",
+"They pass Apollyon's valley and the dark valley safely with Great-heart."
+],
+"a": 3
+},
+{
+"q": "How is Vanity Fair different when Christiana's group passes through compared to Christian's visit?",
+"ch": [
+"The merchants give away all their gold and jewels to the pilgrims.",
+"The entire fair has been burned down and no one lives there now.",
+"The people arrest Mr. Great-heart and lock him in an iron cage.",
+"The town is calmer and does not put them on trial like before."
+],
+"a": 3
+},
+{
+"q": "What happens when Christiana's group reaches Doubting Castle?",
+"ch": [
+"Great-heart and the group defeat Giant Despair, and the children help.",
+"They get locked in the dungeon until Mercy finds a second key of Promise.",
+"Giant Despair welcomes them inside because he has repented of his sin.",
+"They sneak past the castle at midnight while Giant Despair is asleep."
+],
+"a": 0
+},
+{
+"q": "How does Christiana's long journey finally end?",
+"ch": [
+"She settles in the Delectable Mountains to help guide future travelers.",
+"She crosses the dark river of death to join Christian and her Prince.",
+"She returns to the City of Destruction to bring back her old neighbors.",
+"She waits on the near bank of the river until her children grow older."
+],
+"a": 1
+}
+]
+}
+}
+}

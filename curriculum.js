@@ -7,6 +7,9 @@ const U=window.SCHOOL_APP,{ico,h,clear,sheet,say,holdBtn,pwBtn,finished,tone,app
 const READING={
  cady:{mode:'self',books:[
   {t:'On the Edge of the Dark Sea of Darkness',a:'Andrew Peterson',q:'wingfeather-1',ch:0,finale:[[46,47,49,50],[35,37,38,39]]},
+  /* the copy with the Memoria Press student guide; the whole of it by the end of that week (Andres 2026-12-29) */
+  {t:'Dangerous Journey',a:'The Story of Pilgrim\'s Progress, arranged by Oliver Hunkin',q:'dangerous-journey',ch:9,due:'2027-01-02',guide:1,
+    names:['The Slough of Despond','The Interpreter\'s House','The Hill Difficulty','The Fight with Apollyon','The Valley of the Shadow of Death','Vanity Fair','Doubting Castle','The Dark River','Christiana\'s Story']},
   {t:'The Hobbit',a:'J. R. R. Tolkien',q:'the-hobbit',ch:19},
   {t:'Caddie Woodlawn',a:'Carol Ryrie Brink',ch:24},
   {t:'Misty of Chincoteague',a:'Marguerite Henry',ch:0},
@@ -62,13 +65,18 @@ function paperDays(){PAPER.forEach(P=>Object.entries(P.kids).forEach(([k,d])=>{
     Object.entries(d.at||{}).forEach(([s,n])=>{p[s]=Math.max(p[s]||0,n);});
     (d.extra||[]).forEach(id=>{(p.extraDone=p.extraDone||{})[id]=1;});
     for(let i=0;i<(d.read||0);i++){const B=READING[k].books,b=B[Math.min(p.reading.b,B.length-1)];
-      if(b.ch&&p.reading.c>=b.ch){p.reading.done=p.reading.done||[];if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(p.reading.b<B.length-1){p.reading.b++;p.reading.c=1;}}else p.reading.c++;}});
+      if(b.ch&&p.reading.c>=b.ch){p.reading.done=p.reading.done||[];if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(p.reading.b<B.length-1){p.reading.b++;p.reading.c=markOf(k,p);}}else p.reading.c++;}});
   if(d.phonics)try{const K='oakPhonics:'+k,x=JSON.parse(localStorage.getItem(K)||'null')||{n:0,log:[]};if(x.n<d.phonics){x.n=d.phonics;localStorage.setItem(K,JSON.stringify(x));}}catch(e){}}));}
 /* Harder lessons from a date on, once per device: Cady answers these fast and right, below her own grade (Andres 2026-12-28).
    It only ever raises a level. Two failed lessons in a row still bring it back down. */
 const LIFT=[{id:'lift-2026-12-28',kid:'cady',to:{worldview:1,science:2,history:2}}];
 function liftLevels(){LIFT.forEach(V=>{if((prog(V.kid).p.lift||{})[V.id])return;
   setProg(V.kid,p=>{(p.lift=p.lift||{})[V.id]=1;Object.entries(V.to).forEach(([s,t])=>{const st=lvState(p,s,V.kid);if(st.t<t){st.t=t;st.h=[];}});});});}
+/* a book moved to the front of the line: if she had begun the one it displaced, her place there is kept (Andres 2026-12-29) */
+const markOf=(k,p)=>{const B=READING[k].books;while(p.reading.b<B.length-1&&(p.reading.done||[]).includes(B[p.reading.b].t))p.reading.b++;const b=B[Math.min(p.reading.b,B.length-1)];return(p.reading.at||{})[b.t]||1;};
+const QUEUE=[{id:'dangerous-journey',kid:'cady',b:1,was:'The Hobbit'}];
+function queueBooks(){QUEUE.forEach(V=>{if((prog(V.kid).p.queued||{})[V.id])return;
+  setProg(V.kid,p=>{(p.queued=p.queued||{})[V.id]=1;const q=p.reading;if(q.b===V.b&&q.c>1){(q.at=q.at||{})[V.was]=q.c;q.c=1;}else if(q.b>V.b){(q.at=q.at||{})[READING[V.kid].books[q.b+1]?READING[V.kid].books[q.b+1].t:'']=q.c;q.b=V.b;q.c=1;}(q.log||[]).forEach(e=>{if(e.b>=V.b)e.b++;});});});}
 /* Approvals a parent asked to cancel, because a child typed the PIN (Andres 2026-12-23). Runs once per device, and only undoes
    what the PIN approved that day before `until`: subjects, jobs, bonuses, shop tickets and gifts. Work the app graded itself
    (Math, a passed chapter quiz, the car drill) stays. The subjects open again so they can be done and checked properly. */
@@ -195,9 +203,12 @@ window.OAK_TIME={
    Worldview: Understanding the Times (Harvest House, 891 pages). Each lesson's area is one section of the book; its three chapters are read in
    turn, Biblical Christianity first. Science: the family's own book for that topic; a topic with no book at home goes straight to the lesson.
    Chapter names are from the publisher's contents list; no page numbers are guessed. The clock is the locked one above.
-   prog.utt = {ch:{chapter: page the bookmark is on}, fin:{chapter: finished}}: numbers only ever grow, so two iPads merge cleanly. */
-const UTT={t:'Understanding the Times',a:'David A. Noebel',pages:891,mins:{cady:15,ada:10},
+   prog.utt = {ch:{chapter: page the bookmark is on}, fin:{chapter: finished}}: numbers only ever grow, so two iPads merge cleanly.
+   quiz (Andres 2026-12-29: "create quizzes from each chapter"): she starts with the two opening chapters, stays with a chapter until it is finished,
+   and on that day its quiz is the lesson. Only a passed quiz (fin 2) finishes a chapter for her; n counts the days she spent in it. */
+const UTT={key:'utt',quiz:{cady:1},q:'understanding-the-times',t:'Understanding the Times',a:'David A. Noebel',pages:891,mins:{cady:15,ada:10},
   secs:['Theology','Philosophy','Ethics','Biology','Psychology','Sociology','Law','Politics','Economics','History']};
+UTT.ch=['The Battle for Hearts and Minds','Religious Worldviews in Conflict',...UTT.secs.flatMap(a=>['Secular Humanism','Marxism/Leninism','Biblical Christianity'].map(w=>a+', '+w))];
 const SCI_MINS={cady:10,ada:8},SCI_BOOKS={
   works:['See Inside How Things Work','Usborne'],plants:['The Secret World of Plants',''],bugs:['Everything You Need to Know About Bugs',''],sea:['the DK book about ocean life',''],
   earth:['Earth','DK'],space:['Universe','DK'],made:['The Amazing Story of Creation','Duane Gish']};
@@ -207,11 +218,11 @@ const SCI_AT={1:'works',2:'earth',3:'plants',4:'space',5:'sea',6:'made',7:'plant
   108:'made',109:'made',111:'made',118:'sea',119:'bugs',120:'bugs',121:'sea',177:'works',178:'made',179:'space',180:'made'};
 function bookFor(k,s,les,i){
   if(les.extra||les.assign)return null;
-  if(s==='worldview'&&UTT.mins[k]){const u=prog(k).p.utt||{},ch=u.ch||{},fin=u.fin||{},i0=UTT.secs.indexOf(les.area),first=3+i0*3;
+  if(s==='worldview'&&UTT.mins[k]){const u=prog(k).p.utt||{},ch=u.ch||{},fin=u.fin||{},i0=UTT.secs.indexOf(les.area),first=3+i0*3,quiz=!!UTT.quiz[k],read=x=>(fin[x]||0)>=(quiz?2:1);
     // today's section first; when that is read, the opening chapters, then whatever is left
-    const order=[...(i0<0?[]:[first+2,first,first+1]),...Array.from({length:32},(_,x)=>x+1)],c=order.find(x=>!fin[x])||order[0],at=fin[c]?0:ch[c]||0,n=c<3?-1:Math.floor((c-3)/3);
+    const order=[...(quiz?[1,2]:[]),...(i0<0?[]:[first+2,first,first+1]),...Array.from({length:32},(_,x)=>x+1)],c=(quiz&&order.find(x=>ch[x]&&!read(x)))||order.find(x=>!read(x))||(quiz?0:order[0]);if(!c)return null;const at=read(c)?0:ch[c]||0,n=c<3?-1:Math.floor((c-3)/3);
     const name=n<0?['The Battle for Hearts and Minds','Religious Worldviews in Conflict'][c-1]:['Secular Humanism','Marxism/Leninism','Biblical Christianity'][(c-3)%3];
-    return{t:UTT.t,by:UTT.a,mins:UTT.mins[k],aloud:!RIGOR[k],pages:UTT.pages,c,at,tag:n<0?'The opening chapters':'Section '+(n+1)+': '+UTT.secs[n],head:'Chapter '+c+': '+name,
+    return{quiz,t:UTT.t,by:UTT.a,mins:UTT.mins[k],aloud:!RIGOR[k],pages:UTT.pages,c,at,tag:n<0?'The opening chapters':'Section '+(n+1)+': '+UTT.secs[n],head:'Chapter '+c+': '+name,
       where:at?'Open it to your bookmark, page '+at+'.':'Find Chapter '+c+' in the table of contents and start there.'};}
   if(s==='science'&&SCI_MINS[k]){const b=SCI_BOOKS[SCI_AT[i+1]||SCI_UNIT[les.unit]];if(!b)return null;const rev=/^Review/.test(les.title),what=rev?(les.unit==='Year Review'?'the pages you liked best this year':'the pages you liked best about '+les.unit.toLowerCase()):'"'+les.title+'"';
     return{t:b[0],by:b[1],mins:SCI_MINS[k],at:0,tag:'Science',head:rev?'Look back':les.title,
@@ -220,20 +231,23 @@ function bookFor(k,s,les,i){
 const bookDue=(k,s)=>{const t=tRead(TK(k,s));return !(t.m!=null&&(t.pg||t.pin));};
 /* what goes to Mom or Dad with the finished lesson */
 const bookSaid=(k,s)=>{const t=tRead(TK(k,s));return t.pg&&t.bk?t.bk+(t.said?': '+t.said:'.'):'';};
+/* "Did you finish the chapter?": yes opens its quiz, not yet opens the writing box */
+function doneAsk(c,name,yes,tellIt,first){tellIt.hidden=true;const no=h('button',{class:'big ghost',on:{click:()=>{no.hidden=true;tellIt.hidden=false;first.focus({preventScroll:true});tellIt.scrollIntoView({block:'center'});}}},'Not yet');
+  return[h('p',{class:'q sm',style:'margin-top:18px'},'Did you finish chapter '+c+', '+name+'?'),h('p',{class:'hint'},'If you did, the chapter quiz is your lesson today.'),h('div',{class:'t-btns'},h('button',{class:'big gold',on:{click:yes}},'Yes, give me the quiz'),no),tellIt];}
 function bookStep(k,s,b,go){
   clear();app.append(sheet(k));app.querySelector('.top h1').textContent=OAK.SUBJ[s].name;
   const q=TK(k,s),own=!!RIGOR[k],card=h('div',{class:'card book'}),after=h('div',{class:'card qa'});after.hidden=true;
   const how=b.aloud?'Sit with Mom or Dad. Read it out loud together for '+b.mins+' minutes.':'Put the iPad down and read on your own for '+b.mins+' minutes.'+(own?'':' Ask for help with hard words.');
   const pageAsk=()=>{after.hidden=false;const inp=h('input',{type:'number',inputmode:'numeric',min:1,max:b.pages||999,'aria-label':'The page you stopped on'}),msg=h('p',{class:'hint','aria-live':'polite'},b.c?'Put your bookmark there. You start on that page next time.':'Type the last page you read.');let sure=0;
-    const end=b.c?h('input',{type:'checkbox'}):null;
-    const save=said=>{const n=Math.round(+inp.value);
+    const end=b.c&&!b.quiz?h('input',{type:'checkbox'}):null;
+    const save=(said,x={})=>{const n=Math.round(+inp.value);
       if(!(n>=1&&n<=(b.pages||999))){msg.textContent='Type the page number printed in the book.';inp.focus();return false;}
       if(b.at&&n<b.at){msg.textContent='You started on page '+b.at+'. Look at the page number again.';inp.focus();return false;}
       if(b.at&&n-b.at>40&&sure!==n){sure=n;msg.textContent='That is '+(n-b.at)+' pages. Check the number, then tap the button again.';return false;}
-      if(b.c)setProg(k,p=>{const u=p.utt=p.utt||{};(u.ch=u.ch||{})[b.c]=n;if(end.checked)(u.fin=u.fin||{})[b.c]=1;});
-      const t=tRead(q);t.pg=n;t.bk=b.t.replace(/^the /,'The ')+(b.c?', chapter '+b.c:'')+(b.at?', pages '+b.at+' to '+n:', page '+n)+(b.c&&end.checked?', chapter finished':'');if(said)t.said=said;tSave(q,t);go();return true;};
+      let days=1;if(b.c)setProg(k,p=>{const u=p.utt=p.utt||{};(u.ch=u.ch||{})[b.c]=n;if(end&&end.checked)(u.fin=u.fin||{})[b.c]=1;if(b.quiz)days=(u.n=u.n||{})[b.c]=(u.n[b.c]||0)+1;});
+      const t=tRead(q);t.pg=n;t.bk=b.t.replace(/^the /,'The ')+(b.c?', chapter '+b.c:'')+(b.at?', pages '+b.at+' to '+n:', page '+n)+(end&&end.checked?', chapter finished':b.quiz&&!x.quiz?', still in it on day '+days:'');if(x.quiz){t.quiz=b.c;t.from=b.at;}if(said)t.said=said;tSave(q,t);go();return true;};
     const ask=b.c?'What did the book say today? Tell one thing it taught.':'What did you find in the book? Tell one thing you learned.';let foot;
-    if(own){const B=sayBox({ask,min:12,button:'Go to the lesson',go:text=>{if(!save(text))B[2].disabled=false;}});foot=[h('p',{class:'q sm',style:'margin-top:18px'},ask),...B];}
+    if(own){const B=sayBox({ask,min:12,button:'Go to the lesson',go:text=>{if(!save(text))B[2].disabled=false;}});foot=[h('p',{class:'q sm',style:'margin-top:18px'},ask),...B];if(b.quiz)foot=doneAsk(b.c,UTT.ch[b.c-1],()=>save('',{quiz:1}),h('div',{},...foot),B[0]);}
     else foot=[h('p',{class:'hint'},'Tell Mom or Dad one thing it taught.'),h('button',{class:'big gold',on:{click:()=>save('')}},'Go to the lesson')];
     after.replaceChildren(h('label',{class:'fld'},h('span',{class:'q sm'},'What page did you stop on?'),inp),msg,...(end?[h('label',{class:'fld row'},end,h('span',{},'I finished this whole chapter'))]:[]),...foot);
     after.scrollIntoView({block:'start'});say(k,'What page did you stop on?');};
@@ -243,6 +257,68 @@ function bookStep(k,s,b,go){
   app.append(card,...(T?T.finish:[]),after);
   const skip=pwBtn('Mom or Dad: no book today',()=>{const t=tStop(q);Object.assign(t,{m:ranOf(t)/60e3,g:b.mins,pin:1});tSave(q,t);go();},'big ghost');app.append(skip);
   if(got)pageAsk();else say(k,'Get '+b.t+' from the shelf. '+b.where+' '+how);
+}
+/* ---------- Church history, on paper: Cady only (Andres 2026-12-29: "I LOVE this book. Make it part of Cady's curriculum as church history") ----------
+   On its days Church History in Plain Language is the whole History lesson. Copy in the house: Thomas Nelson, 2nd edition.
+   prog.shelley = {ch: the chapter being read, pg: the bookmark, from, day, n: days in this chapter, end}. Only a passed quiz moves the chapter on. */
+const SHELLEY={key:'shelley',t:'Church History in Plain Language',a:'Bruce L. Shelley',pages:520,mins:{cady:20},quiz:{cady:1},q:'church-history',days:[2,4],whole:1,
+  ch:["Away with the King!", "Wineskins", "Only worthless people", "If the Tiber floods", "Arguing about the event", "The rule of books", "The school for sinners", "Apostles to intellectuals", "Laying her sceptre down", "Splitting important hairs", "Emmanuel!", "Exiles from life", "The sage of the ages", "Peter as pontifex maximus", "Somewhere between heaven and earth", "Bending the necks of victors", "God's consul", "The search for unity", "Lifted in a mystic manner", "The nectar of learning", "A song to Lady Poverty", "Sleeping men and the law of necessity", "Judgment in the process of time", "A wild boar in the vineyard", "Radical discipleship", "Thrust into the game", "The curse upon the crown", "\"Another Man\" at Manresa", "Opening the rock", "The rule of the saints", "Unwilling to die for an old idea", "Aiming at the foundations", "The heart and its reasons", "A brand from the burning", "A new order of the ages", "The restoration of fortresses", "A new social frontier", "To earth's remotest people", "The destiny of a nation", "A bridge for intelligent moderns", "Nothing to lose but chains", "Graffiti on a wall of shame", "Rootless immigrants in a sick society", "New creeds for breakfast", "The medicine of mercy"]};
+const BOOKS={worldview:UTT,history:SHELLEY};   // chapter questions: data/readq/<q>.json
+const bookAt=(k,B)=>prog(k).p[B.key]||{},chOf=(k,B)=>bookAt(k,B).ch||1;
+const courseDue=(k,s)=>s==='history'&&!!SHELLEY.mins[k]&&SHELLEY.days.includes(new Date().getDay())&&!bookAt(k,SHELLEY).end&&bookDue(k,s);
+/* she said this chapter is finished: its quiz is open until it is passed (sent back: she reads again first, then the same chapter quiz) */
+const quizDue=(k,s)=>{const B=BOOKS[s];if(!B||!B.quiz[k])return 0;const c=tRead(TK(k,s)).quiz;return c&&(B===UTT?((bookAt(k,B).fin||{})[c]||0)<2:c===chOf(k,B))?c:0;};
+/* what goes to Mom or Dad with the finished lesson */
+const courseSaid=(k,s)=>{const t=tRead(TK(k,s));return t.pg?BOOKS[s].t+', pages '+t.from+' to '+t.pg+(t.said?': '+t.said:'.'):'';};
+function courseStep(k,s,go){
+  const B=BOOKS[s],c=chOf(k,B),cName=B.ch[c-1]||'';
+  clear();app.append(sheet(k));app.querySelector('.top h1').textContent=OAK.SUBJ[s].name;
+  const q=TK(k,s),mins=B.mins[k],last=bookAt(k,B).pg||0,T0=tRead(q),at=T0.from&&!T0.pg?(T0.from>1?T0.from:0):last,card=h('div',{class:'card book'}),after=h('div',{class:'card qa'});after.hidden=true;
+  const where=at?'Open it to your bookmark, page '+at+'.':'Start at chapter 1.';
+  const how='Put the iPad down and read on your own for '+mins+' minutes.';
+  const pageAsk=()=>{after.hidden=false;const inp=h('input',{type:'number',inputmode:'numeric',min:1,max:B.pages,'aria-label':'The page you stopped on',value:T0.from&&!T0.pg&&last?last:''}),msg=h('p',{class:'hint','aria-live':'polite'},'Put your bookmark there. You start on that page next time.');let sure=0;
+    const save=(said,x={})=>{const n=Math.round(+inp.value),from=at||1;
+      if(!(n>=1&&n<=B.pages)){msg.textContent='Type the page number printed in the book.';inp.focus();return false;}
+      if(n<from){msg.textContent='You started on page '+from+'. Look at the page number again.';inp.focus();return false;}
+      if(n-from>40&&sure!==n){sure=n;msg.textContent='That is '+(n-from)+' pages. Check the number, then tap the button again.';return false;}
+      const day=OAK.dayNum();let days=1;
+      setProg(k,p=>{const was=p[B.key]||{},b=p[B.key]={pg:n,from,day};if(c){b.ch=at||!last||T0.from?c:1;days=b.n=(was.day!==day?1:0)+(was.n||0)||1;}if(x.end)b.end=1;});
+      const t=tRead(q);t.pg=n;t.from=from;if(x.quiz)t.quiz=c;if(said)t.said=(cName&&!x.end?'(still in chapter '+c+', day '+days+') ':'')+said;tSave(q,t);
+      if(!x.quiz)finished(k,s,{pass:true,hold:1,say:courseSaid(k,s)});else go();return true;};
+    const ask='What did the book say today? Tell one thing it taught.';let foot;
+    const Y=sayBox({ask,min:25,button:'Finish',go:text=>{if(!save(text))Y[2].disabled=false;}}),tellIt=h('div',{},h('p',{class:'q sm',style:'margin-top:18px'},ask),...Y);
+    if(cName)foot=doneAsk(c,cName,()=>save('',{quiz:1}),tellIt,Y[0]);
+    else foot=[tellIt,h('button',{class:'big ghost',on:{click:()=>{if(!Y[2].disabled)save(Y[0].value.trim(),{end:1});else Y[1].textContent='First write what the book said today.';}}},'I finished the whole book')];
+    after.replaceChildren(h('label',{class:'fld'},h('span',{class:'q sm'},'What page did you stop on?'),inp),msg,...foot);
+    after.scrollIntoView({block:'start'});say(k,'What page did you stop on?');};
+  const got=tRead(q).m!=null,T=got?null:OAK_TIME.card(k,s,{noun:'Reading',mins,hint:'Get the book first. The clock starts when you tap Start.',ready:'I read it',go:pageAsk});
+  card.append(h('p',{class:'tag'},'Today\'s lesson'),h('p',{class:'q'},'Get '+B.t+' from the shelf.'),h('p',{class:'hint'},B.a+'. The real book, not the iPad.'),
+    h('p',{class:'chap'},cName?'Chapter '+c+': '+cName:'Page '+at),h('p',{class:'hint'},where+' '+how),h('p',{class:'hint',style:'margin-top:10px'},'If something is confusing or bothers you, stop and ask Mom or Dad.'),...(T?T.clock:[]));
+  app.append(card,...(T?T.finish:[]),after);
+  const skip=pwBtn('Mom or Dad: no book today',()=>{const t=tStop(q);Object.assign(t,{m:ranOf(t)/60e3,g:mins,pin:1});tSave(q,t);go();},'big ghost');app.append(skip);
+  if(got)pageAsk();else say(k,'Get '+B.t+' from the shelf. '+where+' '+how);
+}
+/* the chapter quiz: one try at each question, 80% to pass. The misses are named, never answered: she looks them up in the book. */
+function bookQuiz(k,s,c,go){
+  const B=BOOKS[s],name=B.ch[c-1],box=h('div',{});clear();app.append(sheet(k),box);app.querySelector('.top h1').textContent=OAK.SUBJ[s].name;
+  const card=(...x)=>{box.replaceChildren(h('div',{class:'card qa lesson-quiz'},...x.filter(Boolean)));box.scrollIntoView({block:'start'});},tag=()=>h('p',{class:'tag'},'Chapter '+c+': '+name);
+  const notYet=()=>h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>{const q=TK(k,s),t=tRead(q);delete t.quiz;if(B.whole)delete t.pg;tSave(q,t);go();}}},'I have not finished the chapter yet');
+  const load=()=>fetch('data/readq/'+B.q+'.json?v=1',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(D=>{if(!box.isConnected)return;const C=D&&D.chapters&&D.chapters[c];
+    if(!C)return card(tag(),h('p',{class:'q sm'},'The questions could not load. Check the Wi-Fi, then try again.'),h('button',{class:'big gold',on:{click:load}},'Try again'),notYet());run(C.items);});
+  const run=items=>{const qs=shuffle(items),miss=[];let i=0;
+    const one=()=>{if(i>=qs.length)return score();const it=qs[i],right=it.ch[it.a],order=shuffle(it.ch),fb=h('p',{class:'hint rq-fb','aria-live':'polite'}),next=h('button',{class:'big gold',style:'margin-top:16px',on:{click:()=>{i++;one();}}},i+1<qs.length?'Next question':'See how I did');next.hidden=true;
+      const opts=h('div',{class:'opts'},...order.map((o,n)=>h('div',{class:'opt-row'},h('button',{class:'opt',on:{click:e=>{if(!next.hidden)return;const ok=o===right;e.currentTarget.classList.add(ok?'ok':'bad');opts.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+        if(ok)tone(880,0,.1,'triangle',.08);else{miss.push(it);if(onQ)onQ.tried=o;if(miss.length>1)blink();tone(200,0,.15,'sine',.06);}fb.textContent=ok?'That\'s right.':'Not that one. Look it up in the book when you finish.';next.hidden=false;next.focus({preventScroll:true});}}},h('span',{class:'opt-n'},String(n+1)),h('span',{class:'opt-label'},o)))));
+      card(h('div',{class:'prog'},h('i',{style:'width:'+((i+1)/qs.length*100)+'%'})),tag(),h('p',{class:'q sm'},it.q),opts,fb,next);onQ={el:opts,s:OAK.SUBJ[s].name+', '+B.t+', '+name,q:it.q,a:right,ch:order};};
+    const score=()=>{const n=qs.length,got=n-miss.length,need=Math.ceil(n*.8-1e-9);
+      if(got>=need){const ask='What did this chapter teach? Tell it in your own words.';
+        return card(tag(),h('p',{class:'q'},got+' of '+n+' right'),h('p',{class:'q sm'},ask),h('p',{class:'hint'},'Write it in whole sentences.'),...sayBox({ask,min:25,about:[name,...items.map(x=>x.q+' '+x.ch[x.a])].join(' '),button:'Finish',go:text=>{
+          setProg(k,p=>{const b=p[B.key]=p[B.key]||{};if(B===UTT)(b.fin=b.fin||{})[c]=2;else{b.ch=c+1;b.n=0;}});
+          finished(k,s,{pass:true,hold:1,pct:got/n,back:{bk:B.key,ch:c,pg:(f=>f>1?f:0)(tRead(TK(k,s)).from||0)},say:(B===UTT?bookSaid:courseSaid)(k,s)+' CHAPTER '+c+' QUIZ: '+got+' of '+n+'. '+text});}}));}
+      blink();const again=h('button',{class:'big gold',on:{click:()=>run(items)}},'Try the quiz again');
+      card(tag(),h('p',{class:'q'},got+' of '+n+' right'),h('p',{class:'hint'},'You need '+need+'. Find these in the chapter, then take the quiz again.'),h('ol',{class:'hunt-list'},...miss.map(x=>h('li',{},x.q))),again,notYet());hold(again,AGAIN_MS,'','Look in the book first');};
+    one();};
+  load();
 }
 
 /* Hoot's owl blinks when a lesson is going badly, and knows which question is on the screen */
@@ -262,18 +338,23 @@ function reading(k){
   const bi=fin?at-1:at,bk=plan.books[bi],c=fin?0:p.reading.c;
   const read=(p.reading.done||[]).filter(t=>!fin||t!==bk.t);
   const tgt=OAK.tgt(k,'reading').target,unit=bk.unit||'chapter';
-  const what=fin?'Finish the book':bk.ch?(unit==='reading'?'Reading '+c+' of '+bk.ch:'Chapter '+c+' of '+bk.ch):(unit==='poem'?'A few poems':unit==='fable'?'Two fables':'Chapter '+c);
-  const how=fin?'Read to the very last page. Then answer 10 questions about how it ends. '+plan.books[at].t+' is next.':plan.mode==='self'?'Read it on your own. About '+tgt+' minutes.':KIDS[k].pre?'Snuggle up. Mom or Dad reads it to you.':'Mom or Dad reads it with you. You read a page too!';
+  // a book with a finish date: the chapters left, shared out over the days left
+  const daysLeft=bk.due?Math.max(1,Math.round((new Date(bk.due+'T12:00')-new Date(OAK.day()+'T12:00'))/864e5)+1):0,upTo=bk.due&&!fin?Math.min(bk.ch,c+Math.ceil((bk.ch-c+1)/daysLeft)-1):c;
+  if(bk.due&&!fin&&!(p.reading.from||{})[bk.t]){app.append(sheet(k),h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
+      h('p',{class:'q sm',style:'margin-top:18px'},'Which chapter do you read next?'),h('div',{class:'opts'},...bk.names.map((n,i)=>h('div',{class:'opt-row'},h('button',{class:'opt',on:{click:()=>{setProg(k,p=>{(p.reading.from=p.reading.from||{})[bk.t]=i+1;p.reading.c=i+1;});reading(k);}}},h('span',{class:'opt-n'},String(i+1)),h('span',{class:'opt-label'},n)))))));
+    app.querySelector('.top h1').textContent='Reading';return say(k,'Which chapter do you read next?');}
+  const what=fin?'Finish the book':bk.due?(upTo>c?'Chapters '+c+' to '+upTo+' of '+bk.ch:'Chapter '+c+' of '+bk.ch+': '+bk.names[c-1]):bk.ch?(unit==='reading'?'Reading '+c+' of '+bk.ch:'Chapter '+c+' of '+bk.ch):(unit==='poem'?'A few poems':unit==='fable'?'Two fables':'Chapter '+c);
+  const how=fin?'Read to the very last page. Then answer 10 questions about how it ends. '+plan.books[at].t+' is next.':bk.due?'Read '+(upTo>c?'these chapters':'this chapter')+' on your own'+(bk.guide?', then do the same '+(upTo>c?'chapters':'chapter')+' in the student guide':'')+'. The whole book is due '+new Date(bk.due+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'.':plan.mode==='self'?'Read it on your own. About '+tgt+' minutes.':KIDS[k].pre?'Snuggle up. Mom or Dad reads it to you.':'Mom or Dad reads it with you. You read a page too!';
   // tell it back: one question at a time out loud, then a grown-up marks each answer; that mark is the record
   const pr=NARRATE[ageOf(k)],day=OAK.dayNum();let qs=[...Array(10).keys()].map(i=>pr[(day*3+i)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
   const log=p.reading.log||[],prev=log[log.length-1];
   if(prev&&prev.day!==day)qs=[KIDS[k].pre?'What happened in the story last time?':'Before today: what happened in the last chapter you read?',...qs.slice(0,9)];
   let qi=0;const marks=[];const tell=h('div',{class:'card qa'});tell.style.display='none';
-  const advance=()=>setProg(k,p=>{const b=READING[k].books[Math.min(p.reading.b,READING[k].books.length-1)];
+  const advance=()=>setProg(k,p=>{if(upTo>c)p.reading.c=upTo;const b=READING[k].books[Math.min(p.reading.b,READING[k].books.length-1)];
     const last=p.reading.b>=READING[k].books.length-1;p.reading.done=p.reading.done||[];
-    if(b.ch&&p.reading.c>=b.ch){if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(last)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}}else p.reading.c++;});
+    if(b.ch&&p.reading.c>=b.ch){if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(last)p.reading.all=true;else{p.reading.b++;p.reading.c=markOf(k,p);}}else p.reading.c++;});
   const place=()=>{const{p}=prog(k);return[p.reading.b,p.reading.c];},step=fn=>{fn();return{b:bi,c,t:bk.t,to:place()};};   // where a sent-back chapter returns to
-  const wholeBook=()=>setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=1;}});
+  const wholeBook=()=>setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=markOf(k,p);}});
   const logIt=n=>setProg(k,p=>{(p.reading.log=p.reading.log||[]).push({b:bi,c,day,got:n,of:qs.length});if(p.reading.log.length>60)p.reading.log.splice(0,p.reading.log.length-60);});
   const parentMark=()=>{tell.innerHTML='';
     const recent=log.slice(-5).map(x=>x.got+' of '+x.of);
@@ -297,8 +378,8 @@ function reading(k){
       ok?h('button',{class:'big gold',on:{click:()=>done(advance,'told')}},'Finish'):h('button',{class:'big gold',on:{click:()=>{logIt(got);qi=0;marks.length=0;OakMotion.soft(drawQ,tell);}}},'Try the questions again'),
       ok&&!bk.ch?h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>done(wholeBook,'book')}},'I finished this whole book'):null,
       ok?null:h('div',{style:'height:10px'}),ok?null:pwBtn('Tell it to Mom or Dad instead',parentMark,'big ghost')].filter(Boolean));};
-  const writeIt=(lead,pct)=>{tell.innerHTML='';const ask=unit==='chapter'?'What happened in this chapter? Tell who, what and why.':'What did you read today? Tell it in your own words.';
-    const go=(fn,note)=>text=>finished(k,'reading',{pass:true,hold:1,pct,note,say:text,back:step(fn)}),box=sayBox({ask,min:pct==null?40:25,button:'Finish',go:t=>go(advance,pct==null?'told':'')(t)}),ta=box[0];
+  const writeIt=(lead,pct)=>{tell.innerHTML='';const ask=upTo>c?'What happened in these chapters? Tell who, what and why.':unit==='chapter'?'What happened in this chapter? Tell who, what and why.':'What did you read today? Tell it in your own words.';
+    const from=(p.reading.from||{})[bk.t],go=(fn,note)=>text=>finished(k,'reading',{pass:true,hold:1,pct,note,say:(bk.due?bk.t+', '+(upTo>c?'chapters '+c+' to '+upTo:'chapter '+c)+(from>1?' (started at chapter '+from+')':'')+(bk.guide?'. Check the student guide too':'')+'. ':'')+text,back:step(fn)}),box=sayBox({ask,min:pct==null?40:25,button:'Finish',go:t=>go(advance,pct==null?'told':'')(t)}),ta=box[0];
     tell.append(...[h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},ask),h('p',{class:'hint'},lead+'Write it in whole sentences.'),...box,
       bk.ch?null:(()=>{const w=h('button',{class:'big ghost',style:'margin-top:10px',disabled:true,on:{click:()=>go(wholeBook,'book')(ta.value.trim().replace(/\s+/g,' '))}},'I finished this whole book');ta.addEventListener('input',()=>{w.disabled=box[2].disabled;});return w;})()].filter(Boolean));
     say(k,ask);tell.scrollIntoView({block:'start'});};
@@ -340,7 +421,10 @@ function reading(k){
   const byParent=()=>pwBtn('Mom or Dad: they finished the book',()=>{finDone(null);finished(k,'reading',{pass:true,pin:1});},'big ghost');
   const startQuiz=()=>bankFor().then(B=>{if(!tell.isConnected)return;
     if(fin){tell.style.display='';if(B)runQuiz(endQuiz(B));else{tell.innerHTML='';tell.append(h('p',{class:'q sm'},'The questions could not load. Check the Wi-Fi, then try again.'),h('button',{class:'big gold',on:{click:startQuiz}},'Try again'),byParent());}tell.scrollIntoView({block:'start'});return;}
-    const C=B&&B.chapters&&B.chapters[String(c)],items=C&&C.items&&C.items.length?C.items:null;
+    let C=B&&B.chapters&&B.chapters[String(c)];
+    // several chapters at once: ten questions shared between them; the day the book ends, half come from the whole book
+    if(C&&bk.due){const all=(a,b)=>shuffle([...Array(b-a+1).keys()]).flatMap(i=>shuffle((B.chapters[a+i]||{items:[]}).items).map((x,j)=>[j,x])).sort((m,n)=>m[0]-n[0]).map(x=>x[1]),end=upTo>=bk.ch&&c>1;C={items:[...all(c,upTo).slice(0,end?5:10),...(end?all(1,c-1).slice(0,5):[])]};}
+    const items=C&&C.items&&C.items.length?C.items:null;
     tell.style.display='';if(items)runQuiz(items);else if(RIGOR[k])writeIt('',null);else drawQ();tell.scrollIntoView({block:'start'});});
   const T=OAK_TIME.card(k,'reading',{noun:'Reading',hint:'Get the book first. The clock starts when you tap Start.',ready:KIDS[k].pre?'We read it':'I read it, now tell it back',go:startQuiz});
   app.append(sheet(k),
@@ -361,6 +445,8 @@ function lesson(k,s){
   if(!L.length){app.append(h('div',{class:'card'},h('p',{class:'q'},'Lessons are on their way.'),h('button',{class:'big gold',on:{click:()=>finished(k,s,{pass:true,hold:1})}},'I finished')));return;}
   const i=p[s]%L.length,XL=((window.LESSONS_EXTRA||{})[s]||[]).find(x=>!(p.extraDone||{})[x.id]&&(!x.kids||x.kids.includes(k))),les=XL||L[i],st=lvState(p,s,k),tier=TIERS[st.t],lv=les[tier]||les.mid,g=les.gr&&les.gr[tier]?les.gr[tier]:les.v2?{small:1,mid:4,big:6}[tier]:GRADE[tier],home=TIERS.indexOf(ageOf(k));
   const paper=bookFor(k,s,les,i);if(paper&&bookDue(k,s))return bookStep(k,s,paper,()=>lesson(k,s));   // the paper book comes first
+  if(courseDue(k,s))return courseStep(k,s,()=>lesson(k,s));
+  {const c=quizDue(k,s);if(c)return bookQuiz(k,s,c,()=>lesson(k,s));}
   const mk=(x,kind)=>({q:x.q,right:x.a[0],opts:shuffle(x.a),kind,src:x});
   const rev=st.miss.filter(m=>m.id!==les.id).slice(0,2).map(m=>mk(m,'rev'));
   const qs=[...rev,...lv.q.map(x=>mk(x,'core')),...(lv.ch||[]).map(x=>mk(x,'ch'))];
@@ -487,6 +573,6 @@ function lazyLesson(k,s){
   clear();
   OAK_DATA.show(app,()=>OAK_SUBJECTS.ensure(s),()=>OakMotion.run(()=>lesson(k,s)),()=>U.school(k));
 }
-paperDays();liftLevels();voidApprovals();applyFines();toldJobs();applyFixes();
+queueBooks();paperDays();liftLevels();voidApprovals();applyFines();toldJobs();applyFixes();
 U.reading=reading;U.lesson=lazyLesson;U.READING=READING;U.levelSettings=levelSettings;U.levelOf=levelOf;
 })();
