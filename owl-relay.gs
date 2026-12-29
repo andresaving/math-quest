@@ -104,7 +104,7 @@ function doPost(e) {
     // an empty reply is only "ask Mom or Dad" when Gemini held it back; otherwise the app asks again or shows the lesson's own hint
     const c0 = (j.candidates && j.candidates[0]) || {}, held = (j.promptFeedback && j.promptFeedback.blockReason) || /SAFETY|PROHIBITED|BLOCKLIST/.test(c0.finishReason || '');
     if (!a && !held) return out_({ error: 'empty', why: String(c0.finishReason || '') });
-    return out_(a ? { a: a.replace(/[*_#`]+/g, '') } : { a: 'Hoo, that is a great one to ask Mom or Dad.', held: String(held === true ? c0.finishReason : held) });
+    return out_(held ? { a: 'Hoo, that is a great one to ask Mom or Dad.', held: String(held === true ? c0.finishReason : held) } : { a: a.replace(/[*_#`]+/g, '') });
   } catch (err) {
     return out_({ error: 'relay' });
   }

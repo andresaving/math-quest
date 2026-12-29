@@ -268,14 +268,19 @@ async function ask(k){
   let a='';
   const w0=work(),cut=(t,n)=>String(t==null?'':t).slice(0,n);
   const info=w0?{subject:cut(w0.subject,80),q:cut(w0.q,600),a:cut(w0.a,200),steps:cut(w0.sol,700),hint:cut(w0.hint,300),tried:cut(w0.tried,100),choices:(w0.choices||[]).slice(0,6).map(c=>cut(c,160)),about:cut(w0.about,1500)}:null;
-  const call=async(more='')=>{const body=JSON.stringify({kid:k,topic:lastTopic,work:info,q:q+more,history:hist.slice(-8)});const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
-    try{const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:c.signal});return (await r.json()).a||'';}
+  let held=false;
+  const call=async(more='')=>{held=false;const body=JSON.stringify({kid:k,topic:lastTopic,work:info,q:q+more,history:hist.slice(-8)});const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+    try{const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:c.signal});const j=await r.json();held=!!j.held;return j.a||'';}
     catch(e){return '';}finally{clearTimeout(t);}};
   a=await call();
   if(!a&&my===session)a=await call();   // the model sometimes stalls; one quiet retry
+  // Google's safety filter now and then holds back a reply to plain schoolwork; the same words pass on another try. Something truly unsafe is held every time.
+  for(let i=0;i<2&&a&&held&&w0&&my===session;i++){const b=await call();if(b)a=b;else{held=true;break;}}
+  const parent=held&&!!w0;if(parent)a='';
   // he may never hand over the answer: ask again for a hint only, then fall back to the lesson's own hint
-  if(a&&leaks(a,w0,q)&&my===session){a=await call(' (Give me only a hint or the first step. Do not say the answer.)');if(leaks(a,w0,q))a='';}
+  if(a&&leaks(a,w0,q)&&my===session){a=await call(' (Give me only a hint or the first step. Do not say the answer.)');if(held||leaks(a,w0,q))a='';}
   if(!a&&w0)a=w0.hint&&!leaks(w0.hint,w0,q)?'Here is a hint. '+String(w0.hint).replace(/<[^>]+>/g,''):w0.choices?'Read the question again slowly. Cross out the choices you know are wrong. What is left?':'Read the problem again slowly. What do you know, and what are you trying to find? Write that much on your paper first.';
+  if(parent)a='Hoo, that is a great one to ask Mom or Dad. '+a;
   if(my!==session||!stack)return;
   w.remove();busy=false;send.disabled=false;
   if(!a){a='Hoo, my feathers are ruffled and I could not hear. Try again in a little bit, or ask Mom or Dad.';bubble('owl',a,k);talk(false);if(PRE[k])speak(a);return;}
