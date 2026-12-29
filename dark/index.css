@@ -399,6 +399,7 @@ html,body{background:var(--paper);color:var(--t1)}
 .oak .big.locked,.oak .big.gold.locked{background:var(--sunk,#2f2b21);color:var(--t2);box-shadow:none}
 .oak .lock-fill{background:var(--fill-ac)}
 .oak .say-box{color:var(--t1);background:var(--card,#24221f);border:1px solid var(--hair2)}
+.oak .bk-early{color:var(--t1)}
 .oak .bk-say{color:var(--t1)}
 .oak .subj.shut .tx b{color:var(--t2)}
 .oak .subj .shut-ic{color:var(--t2)}

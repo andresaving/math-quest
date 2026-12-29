@@ -95,7 +95,7 @@ const subArt=s=>h('span',{class:'r-art sub'},U.SUBART[s]?h('img',{src:'art/sub_'
 const LOOK={phonics:'Ask to hear a few words',writing:'Look at the worksheet',bible:'Hear the verse and catechism',reading:'Ask about the chapter'};
 const ofDay=(t,d)=>d.slice(0,10)===OAK.day()?t:t+' · '+new Date(d.slice(0,10)+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 const lessons=k=>OAK.waiting(k).map(w=>w.all?{x:{all:1,day:w.day,at:0},n:'Finished every subject',sub:ofDay('Bonus',w.day),v:w.n}
-  :{x:{les:w.sub,day:w.day,at:w.at},n:OAK.SUBJ[w.sub].name,sub:ofDay([w.pct!=null?w.pct+'%':'Not scored. '+(LOOK[w.sub]||'Ask to see it'),w.note==='book'?'says the whole book is finished':w.note==='told'?KIDS[k].pre||w.say?'':'self-marked':w.note==='app'?'read in the app, no book':'',w.sub==='bible'&&w.pct!=null?'hear them say it':''].filter(Boolean).join(', '),w.day),say:w.say,v:w.n});
+  :{x:{les:w.sub,day:w.day,at:w.at},n:OAK.SUBJ[w.sub].name,sub:ofDay([w.pct!=null?w.pct+'%':'Not scored. '+(LOOK[w.sub]||'Ask to see it'),w.note==='book'?'says the whole book is finished':w.note==='told'?KIDS[k].pre||w.say?'':'self-marked':w.note==='app'?'read in the app, no book':'',w.sub==='bible'&&w.pct!=null?'hear them say it':''].filter(Boolean).join(', '),w.day),say:w.say,early:w.early,v:w.n});
 const basket=k=>[...lessons(k),...local(k)];
 const same=(x,y)=>y.at===x.at&&y.job===x.job&&y.buy===x.buy&&y.les===x.les&&y.all===x.all&&(!x.at||y.at)&&(x.day===y.day||!(x.les||x.all));
 const count=B=>B.filter(i=>!i.x.all).length||(B.length?1:0);
@@ -151,7 +151,7 @@ function shop(k){
 function basketPage(k){
   const bal=OAK.balance(kidK(k)),B=basket(k),les=bSum(B.filter(i=>i.x.les||i.x.all)),earn=bSum(B.filter(i=>i.x.job)),cost=-bSum(B.filter(i=>i.x.buy)),after=bal+les+earn-cost,short=cost&&after<0,N=count(B);frame(k,'Acorn Shop');
   const back=i=>U.parentGate(()=>{OAK.sendBack(k,i.x.day,i.x.les,i.x.at);basketPage(k);},'Send '+i.n+' back');
-  const row=i=>h('div',{class:'bk-row'},i.art?art(i.art):i.x.les?subArt(i.x.les):h('span',{class:'r-art sub',html:ACORN}),h('span',{class:'bk-n'},h('b',{},i.n),i.sub?h('span',{},i.sub,i.say?h('q',{class:'bk-say'},i.say):null):i.x.job?h('span',{},i.x.day===OAK.day()?'Job':'Job, '+new Date(i.x.day+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})):h('span',{},i.r.d)),
+  const row=i=>h('div',{class:'bk-row'},i.art?art(i.art):i.x.les?subArt(i.x.les):h('span',{class:'r-art sub',html:ACORN}),h('span',{class:'bk-n'},h('b',{},i.n),i.sub?h('span',{},i.sub,i.early?h('span',{class:'bk-early'},h('b',{},'Finished early: '+Math.floor(i.early.m)+' of '+i.early.g+' minutes'),i.early.why?h('q',{class:'bk-say'},i.early.why):null):null,i.say?h('q',{class:'bk-say'},i.say):null):i.x.job?h('span',{},i.x.day===OAK.day()?'Job':'Job, '+new Date(i.x.day+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})):h('span',{},i.r.d)),
     h('span',{class:'bk-v'+(i.v>0?' up':'')},(i.v>0?'+':'−')+Math.abs(i.v)),
     i.x.all?h('span',{class:'bk-x none'}):i.x.les?h('button',{class:'bk-x','aria-label':'Send back '+i.n,on:{click:()=>back(i)}},'×'):h('button',{class:'bk-x','aria-label':'Take out '+i.n,on:{click:()=>{bDrop(k,[i.x]);basketPage(k);}}},'×'));
   app.append(header(k,kidK(k)),OAK.focus(k)?'':tabs(k,'basket'));
@@ -159,7 +159,7 @@ function basketPage(k){
   app.append(h('div',{class:'card bk'},...B.map(row),
     h('div',{class:'math'},h('span',{},'You have'),acornN(bal),les?h('span',{},'Lessons'):null,les?h('span',{class:'bk-v up'},'+'+les):null,earn?h('span',{},'Jobs'):null,earn?h('span',{class:'bk-v up'},'+'+earn):null,cost?h('span',{},'Rewards'):null,cost?h('span',{class:'bk-v'},'−'+cost):null,h('span',{},'You\'ll have'),acornN(after)),
     short?h('p',{class:'hint',role:'status'},'You are '+(-after)+' acorns short. Take a reward out, or do another job.'):pwBtn('Parent PIN: approve '+(N>1?'all '+N:B[0].n),()=>approveAll(k,B))));
-  if(les)app.append(h('p',{class:'note'},'Mom or Dad: × sends a lesson back to be done again.'));
+  if(les)app.append(h('p',{class:'note'},'Mom or Dad: × sends a lesson back to be done again.'+(B.some(i=>i.early)?' If the time was too long, change the minutes in For Mom & Dad.':'')));
   say(k,short?'You need '+(-after)+' more acorns. Take something out.':'You have '+N+(N>1?' things':' thing')+' in your basket. Ask Mom or Dad to look.');
 }
 function approveAll(k,B){

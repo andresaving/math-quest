@@ -539,6 +539,10 @@ body.owl-on #app{padding-bottom:96px}
 .oak .say-box{display:block;width:100%;margin:14px 0 8px;padding:12px 14px;font:400 18px/1.5 var(--sans);color:var(--t1);background:var(--card,#fffdf8);border:1px solid var(--hair2);border-radius:12px;resize:vertical}
 .oak .say-box~.big{margin-top:12px}
 .oak .big:disabled:not(.locked){opacity:.5}
+.oak .t-btns,.oak .t-btns+.qa{margin:16px 0}
+.oak .t-btns .big+.big{margin-top:10px}
+.oak .t-btns [hidden],.oak .clock-l [hidden],.oak .card [hidden],.oak .t-btns[hidden],.oak .card[hidden]{display:none!important}
+.oak .bk-early{display:block;margin-top:6px;color:var(--t1)}
 .oak .bk-say{display:block;margin-top:6px;color:var(--t1);font:400 16px/1.45 var(--sans)}
 /* Ada's path: lessons that wait their turn */
 .oak .subj.shut{cursor:default}

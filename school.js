@@ -476,6 +476,7 @@ function open(k,s){
 }
 function sheet(k){return h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back to school',on:{click:()=>school(k)}},ico('back')),h('h1',{},''));}
 function finished(k,s,o){
+  const time=window.OAK_TIME&&OAK_TIME.take(k,s);if(time)o={...o,time,...(time.why!=null&&!o.pin?{hold:1}:{})};   // stopped early: it always waits for a parent, with the child's answer (unless a parent just finished it with the PIN)
   const r=OAK.finish(k,s,o);clear();
   // straight on to the next subject; a lesson that needs another try, or a finished day, goes home first
   const plan=OAK.needs(k),D=OAK.today(k),next=r.pass?plan.find(x=>!(D[x]&&D[x].done)):null;
@@ -584,16 +585,13 @@ function writing(k){
     :[h('h3',{},'Copywork: '+C.verse.ref),h('p',{class:'src'},C.verse.text),lines(3),
         h('h3',{},'Catechism '+n),h('p',{class:'src'},qa[0]+' '+qa[1]),lines(3),
         h('h3',{},'Write 3 to 5 sentences'),h('p',{class:'src'},prompt),lines(8)]);
-  // Cady (Andres 2026-12-28): the sheet takes real minutes, and she types her best sentence from it before it counts
-  const R=window.OAK_RIGOR&&OAK_RIGOR.on(k)?OAK_RIGOR:null,done=R?(()=>{const box=R.sayBox({ask:'Type your best sentence from the sheet',min:8,button:'I finished my sheet',go:text=>finished(k,'writing',{pass:true,hold:1,say:text})}),
-      b=h('button',{class:'big ghost'},'My sheet is done');box[0].rows=2;const next=h('div',{},h('p',{class:'q sm'},'Type your best sentence from the sheet.'),...box);next.hidden=true;
-      b.addEventListener('click',()=>{b.remove();next.hidden=false;box[0].focus();});R.hold(b,R.SHEET_MS,k+':'+dayN+':writing:'+(OAK.today(k)._round||1),'Write your sheet first');
-      return h('div',{class:'card'},b,next);})():null;
+  // the sheet takes real minutes; Cady (Andres 2026-12-28) also types her best sentence from it before it counts
+  const R=window.OAK_RIGOR&&OAK_RIGOR.on(k)?OAK_RIGOR:null,done=R?(()=>{const box=R.sayBox({ask:'Type your best sentence from the sheet',min:8,button:'I finished my sheet',go:text=>finished(k,'writing',{pass:true,hold:1,say:text})});box[0].rows=2;const next=h('div',{class:'card qa'},h('p',{class:'q sm'},'Type your best sentence from the sheet.'),...box);next.hidden=true;return next;})():null;
+  const T=OAK_TIME.card(k,'writing',{noun:'Writing',hint:'Get your sheet and a pencil first. The clock starts when you tap Start.',ready:'I finished my sheet',go:()=>{if(!done)return finished(k,'writing',{pass:true,hold:1});done.hidden=false;done.querySelector('textarea').focus({preventScroll:true});done.scrollIntoView({block:'center'});}});
   const tip=h('p',{class:'note',role:'status'},'Now tap Print in the menu.');tip.hidden=true;
   app.append(sheet(k),h('div',{class:'card'},h('p',{class:'q'},KIDS[k].pre?'Ask Mom or Dad to print your sheet.':'Print your writing sheet and write on it.'),
       h('button',{class:'big gold',on:{click:()=>{if(window.printSheet(page,name+' writing')){tip.hidden=false;say(k,'Now tap Print.');}}}},ico('print'),'Print my sheet'),tip,
-      ...(R?[]:[h('div',{style:'height:10px'}),h('button',{class:'big ghost',on:{click:()=>finished(k,'writing',{pass:true,hold:1})}},'I finished my sheet')]),
-      h('p',{class:'note'},'Neat and complete counts. Keep your sheet: Mom or Dad will look at it.')),done,
+      h('p',{class:'note'},'Neat and complete counts. Keep your sheet: Mom or Dad will look at it.')),h('div',{class:'card'},...T.clock),...T.finish,...(done?[done]:[]),
     h('div',{class:'preview'},page));
   app.querySelector('.top h1').textContent='Writing';say(k,'Ask Mom or Dad to print your writing sheet.');
 }
@@ -682,13 +680,14 @@ function settings(){
     const bk=h('select',{},...books.map((b,i)=>{const o=h('option',{value:String(i)},b.t);if(i===PR.b)o.selected=true;return o;})),ch=h('input',{type:'number',min:1,value:PR.c||1}),
       sl=h('input',{type:'number',min:1,max:(L.science||[]).length||1,value:(P.science||0)+1}),hl=h('input',{type:'number',min:1,max:(L.history||[]).length||1,value:(P.history||0)+1}),wl=h('input',{type:'number',min:1,max:(L.worldview||[]).length||1,value:(P.worldview||0)+1});
     const fo=OAK.FOCUS[k]?h('input',{type:'checkbox'}):null;if(fo)fo.checked=!OAK.kidOf(OAK.load(),k).free;
-    return{k,ln,bk,ch,sl,hl,wl,fo,el:h('div',{class:'card'},h('h3',{},v.name),fo?h('label',{class:'fld row'},fo,h('span',{},'One step at a time: on school days, games and the shop stay closed until school is done')):null,f(kc.plan?'Catechism learned through question # (goes up '+kc.plan.per+' every Monday)':'Catechism learned through question #',ln),...(books.length?[f('Reading book',bk),f('Chapter',ch),f('Science lesson #',sl),f('History lesson #',hl),f('Worldview lesson #',wl)]:[]))};});
+    const tm=OAK.subjectsFor(k).filter(s=>OAK.SUBJ[s]&&OAK.SUBJ[s].timed).map(s=>({s,i:h('input',{type:'number',min:3,max:90,value:OAK.tgt(k,s).target})}));
+    return{k,ln,bk,ch,sl,hl,wl,fo,tm,el:h('div',{class:'card'},h('h3',{},v.name),fo?h('label',{class:'fld row'},fo,h('span',{},'One step at a time: on school days, games and the shop stay closed until school is done')):null,f(kc.plan?'Catechism learned through question # (goes up '+kc.plan.per+' every Monday)':'Catechism learned through question #',ln),...tm.map(t=>f(OAK.SUBJ[t.s].name+' minutes (the clock stays locked until then)',t.i)),...(books.length?[f('Reading book',bk),f('Chapter',ch),f('Science lesson #',sl),f('History lesson #',hl),f('Worldview lesson #',wl)]:[]))};});
   app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:picker}},ico('back')),h('h1',{},'For Mom & Dad')),
     h('div',{class:'card'},h('h3',{},'Family Grove (weekly goal for all the kids together)'),f('Acorn goal',gg),f('Prize',gz),h('label',{class:'fld row'},mu,h('span',{},'Sounds on')),h('label',{class:'fld row'},dk,h('span',{},'Dark mode (easier on the eyes)'))),
     SCHOOL_APP.requestsCard?SCHOOL_APP.requestsCard():'',
     window.OAKSYNC?OAKSYNC.card():'',
     (()=>{const vi=window.OAKVOICE?OAKVOICE.info():{name:'none',quality:'none'};return h('div',{class:'card'},h('h3',{},'Reading voice'),h('p',{class:'hint'},'Using: '+vi.name+(vi.quality==='premium'?' (Premium, best)':vi.quality==='enhanced'?' (Enhanced)':'')),vi.quality==='premium'?null:h('p',{class:'hint'},'For a voice that sounds like a person: on the iPad open Settings, Accessibility, Spoken Content, Voices, English, and download Ava (Premium) or Zoe (Premium). Then reopen this page.'),h('button',{class:'big ghost',style:'margin-top:12px',on:{click:()=>OAKVOICE.speak('Good morning, Soren. Today we are going to learn about how God made the birds. Are you ready?')}},ico('spk'),'Test the voice'));})(),h('div',{class:'card'},h('h3',{},'Memory verse this week'),f('Reference',vr),f('Text (any translation you like)',vt)),...per.map(p=>p.el),window.SCHOOL_APP.shopSettings?window.SCHOOL_APP.shopSettings():null,window.SCHOOL_APP.levelSettings?window.SCHOOL_APP.levelSettings():null,
-    h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||3000),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const st=OAK.load(),KK=OAK.kidOf(st,p.k);KK.prog=KK.prog||{};KK.prog.reading=Object.assign(KK.prog.reading||{},{b:+p.bk.value||0,c:Math.max(1,Math.round(+p.ch.value)||1)});KK.prog.science=Math.max(0,(Math.round(+p.sl.value)||1)-1);KK.prog.history=Math.max(0,(Math.round(+p.hl.value)||1)-1);KK.prog.worldview=Math.max(0,(Math.round(+p.wl.value)||1)-1);if(p.fo)KK.free=!p.fo.checked;OAK.save(st);});per.forEach(p=>{const kc=KC(p.k),v=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));if(kc.plan&&v!==kc.learned)kc.plan={base:v,from:monday(),per:kc.plan.per};kc.learned=v;});saveC();picker();}}},'Save'),
+    h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||3000),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const st=OAK.load(),KK=OAK.kidOf(st,p.k);KK.prog=KK.prog||{};KK.prog.reading=Object.assign(KK.prog.reading||{},{b:+p.bk.value||0,c:Math.max(1,Math.round(+p.ch.value)||1)});KK.prog.science=Math.max(0,(Math.round(+p.sl.value)||1)-1);KK.prog.history=Math.max(0,(Math.round(+p.hl.value)||1)-1);KK.prog.worldview=Math.max(0,(Math.round(+p.wl.value)||1)-1);if(p.fo)KK.free=!p.fo.checked;p.tm.forEach(t=>{const v=Math.max(3,Math.min(90,Math.round(+t.i.value)||0));if(+t.i.value&&v!==OAK.tgt(p.k,t.s).target)(KK.mins=KK.mins||{})[t.s]=v;});OAK.save(st);});per.forEach(p=>{const kc=KC(p.k),v=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));if(kc.plan&&v!==kc.learned)kc.plan={base:v,from:monday(),per:kc.plan.per};kc.learned=v;});saveC();picker();}}},'Save'),
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:changePw}},'Change parent PIN'),h('p',{class:'note'},'Math Quest and Psalter Piano keep their own progress; this page only sets the school day.'));
 }
 

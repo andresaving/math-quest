@@ -2,7 +2,8 @@
    Subject apps call OAK.start(kid, subject) when work begins and OAK.finish(kid, subject, {pass, pct})
    each time an attempt ends.
    Per subject per day:  Complete +5 (any genuine finish) · Pass +3 (≥80% or grown-up approval, retries allowed)
-                         · Prompt +2 (first attempt passed, between the floor and the target minutes).
+                         · Prompt +2 (first attempt passed, between the floor and the target minutes;
+                         reading and writing: the whole time on the clock).
    Day: All done +15 · 3rd day in a row +5 · 5th day in a row +10. Weekends never break a streak.
    Extra days: once every subject is done, a kid may start a second school day the same date; it pays
    double (all acorns ×2, all-done bonus ×2) and never touches the streak. Until the fire sale ends (Dec 31, 2026)
@@ -14,8 +15,8 @@ const KEY='oakSchool.v1';
 const SUBJ={            // [floor, target] minutes per kid
   math:   {name:'Math',             t:{cady:[10,25],ada:[6,15],soren:[3,8]}},
   science:{name:'Science',          t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
-  reading:{name:'Reading',          t:{cady:[8,30],ada:[5,15],soren:[3,8]}},
-  writing:{name:'Writing',          t:{cady:[8,20],ada:[5,15],soren:[3,10]}},
+  reading:{name:'Reading',          t:{cady:[18,30],ada:[9,15],soren:[5,8]},timed:1},
+  writing:{name:'Writing',          t:{cady:[12,20],ada:[9,15],soren:[6,10]},timed:1},
   history:{name:'History',          t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
   worldview:{name:'Worldview',      t:{cady:[5,15],ada:[4,12],soren:[3,8]}},
   bible:  {name:'Bible & Catechism',t:{cady:[3,8],ada:[3,8],soren:[2,8],agatha:[2,6]}},
@@ -35,7 +36,8 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.kids)r
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
 function kidOf(s,k){return s.kids[k]=s.kids[k]||{acorns:0,streak:0,best:0,lastAll:'',days:{},plan:null};}
 function today(k){return kidOf(load(),k).days[day()]||{};}
-function tgt(k,sub){const t=(SUBJ[sub]&&SUBJ[sub].t[k])||[3,15];return{floor:t[0],target:t[1]};}
+/* reading and writing are on a locked clock: a parent can set each child's minutes (For Mom & Dad), and stopping early opens at 60% of them */
+function tgt(k,sub){const S=SUBJ[sub],t=(S&&S.t[k])||[3,15],m=S&&S.timed&&+((kidOf(load(),k).mins||{})[sub]);return m?{floor:Math.ceil(m*.6),target:m}:{floor:t[0],target:t[1]};}
 // Soren is learning to read (Andres 12/20): his day centres on phonics; science, history and worldview wait until he reads.
 const PLAN={soren:['phonics','math','writing','bible','piano'],agatha:['sprout','bible']}; // Agatha (pre-K, 12/21): tap-and-listen lessons plus catechism
 function subjectsFor(k){return kidOf(load(),k).plan||PLAN[k]||Object.keys(SUBJ).filter(s=>s!=='phonics'&&s!=='sprout');}
@@ -71,17 +73,17 @@ function finish(k,sub,o={}){
   if(!r.done){r.done=now;r.mins=Math.round(mins*10)/10;got+=PAY.done;out.done=1;}
   if(pass&&!o.old)r.fwd=now;   // the lesson she is really up to, not an old one done over
   if(pass&&!r.passed){r.passed=now;got+=PAY.pass;out.passed=1;
-    const t=tgt(k,sub);if(r.tries===1&&mins>=t.floor&&mins<=t.target&&o.prompt!==false){r.prompt=1;got+=PAY.prompt;out.prompt=1;}}
+    const t=tgt(k,sub);if(r.tries===1&&(o.time?o.time.m>=o.time.g:mins>=t.floor&&mins<=t.target)&&o.prompt!==false){r.prompt=1;got+=PAY.prompt;out.prompt=1;}}
   if(o.pct!=null)r.pct=Math.max(r.pct||0,Math.round(o.pct*100));
   got*=mult;
   // a passed lesson moves the day on at once; its acorns wait here until a parent approves the day (Andres 2026-12-24)
-  if(o.hold&&got){const h=r.hold={n:got+(o.bonus||0),at:now};if(out.done)h.d=1;if(o.bonus)h.b=o.bonus;if(o.pct!=null)h.pct=Math.round(o.pct*100);if(o.note)h.note=o.note;if(o.say)h.say=String(o.say).slice(0,700);if(o.back)h.back=o.back;out.held=h.n;got=0;}
+  if(o.hold&&got){const h=r.hold={n:got+(o.bonus||0),at:now};if(out.done)h.d=1;if(o.bonus)h.b=o.bonus;if(o.pct!=null)h.pct=Math.round(o.pct*100);if(o.note)h.note=o.note;if(o.say)h.say=String(o.say).slice(0,700);if(o.back)h.back=o.back;if(o.time&&o.time.why!=null)h.early=o.time;out.held=h.n;got=0;}
   r.acorns=(r.acorns||0)+got;
   got+=close(k,K,D,dk,out);
   K.acorns+=got;save(s);
   out.acorns=got;out.total=K.acorns;const h=HEAD[k]||0;out.grew=stage(K.acorns+h).i>stage(before+h).i?stage(K.acorns+h):null;
   out.friend=FRIENDS.find(f=>before+h<f[0]&&K.acorns+h>=f[0])||null;
-  if(got||out.held)try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'subjectDone',kid:k,subject:sub,mins:r.mins,pass,prompt:!!out.prompt,acorns:got,waiting:out.held||0,total:K.acorns,pct:r.pct==null?null:r.pct,...(o.say?{said:String(o.say).slice(0,700)}:{}),date:new Date().toISOString()}));
+  if(got||out.held)try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'subjectDone',kid:k,subject:sub,mins:r.mins,pass,prompt:!!out.prompt,acorns:got,waiting:out.held||0,total:K.acorns,pct:r.pct==null?null:r.pct,...(o.say?{said:String(o.say).slice(0,700)}:{}),...(o.time?{timer:o.time.m,goal:o.time.g,...(o.time.why!=null?{early:1,why:o.time.why}:o.time.pin?{early:1,byParent:1}:{})}:{}),date:new Date().toISOString()}));
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}
   return out;
 }
@@ -101,7 +103,8 @@ function sendBack(k,d,sub,at){const s=load(),K=kidOf(s,k),D=(K.days||{})[d],r=D&
   if(D._hold){delete D._all;   // a bonus already paid stays paid, and is never paid again
     delete D._allB;delete D._hold;delete D._seen;
     if(d===day()&&D._pre&&(D._round||1)<2&&K.lastAll===d)[K.streak,K.lastAll,K.best]=D._pre;delete D._pre;}
-  if(b){if(b.x){if(p.extraDone)delete p.extraDone[b.x];}
+  if(b){if(b.fin!=null){const q=p.reading;if(q&&q.log)q.log=q.log.filter(x=>!(x.fin&&x.b===b.fin));}
+    else if(b.x){if(p.extraDone)delete p.extraDone[b.x];}
     else if(sub==='reading'){const q=p.reading;if(q&&q.b===b.to[0]&&q.c===b.to[1]){q.b=b.b;q.c=b.c;if(q.done&&b.t)q.done=q.done.filter(t=>t!==b.t);delete q.all;}}
     else if(sub==='phonics'){try{const key='oakPhonics:'+k,q=JSON.parse(localStorage.getItem(key));if(q&&q.n===b.n+1){q.n=b.n;localStorage.setItem(key,JSON.stringify(q));}}catch(e){}}
     else if(p[sub]===b.n+1)p[sub]=b.n;}
