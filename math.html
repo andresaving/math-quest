@@ -404,7 +404,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 @media (prefers-reduced-motion:reduce){.wrap>.card,.hello,.lead,.part.today{animation:none!important}.qhead+.bar i,.phead .bar i{transition:none}}
 @media print{.qhead+.bar i::after{display:none}}
 </style>
-<link rel="stylesheet" href="ui.css?v=35">
+<link rel="stylesheet" href="ui.css?v=36">
 <style>
 .mq .pcard .lvbadge small,.mq .pcard .flame small,.mq .pcard .pmeta,.mq .pcard .pmeta span,.mq .pcard .pmeta b,.mq .pcard .pmeta .muted,.mq .pcard .shelf summary,.mq .qhead,.mq .qhead .hs,.mq .phead .hs{font-size:14px}
 .mq .pcard .lvbadge{min-width:60px;min-height:60px}
@@ -420,7 +420,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 .mq .intro-top .back-btn svg{width:24px;height:24px}
 @media(min-width:700px){.mq .wrap.math-intro{padding-left:24px;padding-right:24px}.mq .intro-top h1{font-size:26px}}
 </style>
-<script src="sync.js?v=10"></script><script src="widget.js?v=4"></script>
+<script src="sync.js?v=11"></script><script src="widget.js?v=4"></script>
 <script src="voice.js?v=4"></script>
 <link rel="stylesheet" href="motion.css?v=3"><link rel="stylesheet" href="sale.css?v=2">
 <script src="motion.js?v=6"></script>
@@ -709,7 +709,7 @@ function buildPlan(results,{start,target,breaks=true}){
 if(typeof module!=='undefined')module.exports={SKILLS,SK,PARTS,LADDER,parseAns,check,buildPlan,sprintFacts,factQ,scoreSprint,nextMonday,statusOf};
 </script>
 
-<script src="oak.js?v=20"></script><script src="sale.js?v=8"></script>
+<script src="oak.js?v=21"></script><script src="sale.js?v=8"></script>
 <script id="ui">
 /* ===== UI ===== */
 const KEY='cadyMathMap.v1';
@@ -1409,10 +1409,12 @@ function startLesson(k,d){if(!doneOf(k,d)&&d!==nextDay(k))return home();
   L.g=(pos&&pos.day===d&&pos.g)||{stars:0,combo:0,best:0,fast:0,stuck:0,miss:0,boss:(l.exitTicket||[]).length};G(k);
   if(pos&&pos.day===d&&pos.key){const j=L.sc.findIndex(x=>skey(x)===pos.key);if(j>=0)L.i=j;}
   if(L.i>=L.sc.length-1)L.i=0;
+  // this question already counted before the page closed: it is only practice now, never marked twice
+  const was=L.g.said;if(was&&was.key===skey(L.sc[L.i])){if(was.fb)L.fb=was.fb;else L.retry={ans:was.ans};}
   show();}
 const skey=s=>s?`${s.t}|${s.part||''}|${s.i==null?'':s.i}`:'';
 function savePos(){S.lpos[L.k]={day:L.d,rev:L.l.rev||0,v:L.v||0,i:L.i,key:skey(L.sc[L.i]),score:L.score,g:L.g};save();}
-function go(n){const lesson=L,previous=OakMotion.widths();L.i=Math.max(0,Math.min(L.sc.length-1,L.i+n));savePos();OakMotion.soft(()=>{if(L!==lesson)return;show();OakMotion.progress(previous);},document.getElementById('app'),n<0);}
+function go(n){L.retry=L.helpAt=null;const lesson=L,previous=OakMotion.widths();L.i=Math.max(0,Math.min(L.sc.length-1,L.i+n));savePos();OakMotion.soft(()=>{if(L!==lesson)return;show();OakMotion.progress(previous);},document.getElementById('app'),n<0);}
 function moveParentLink(){
   const button=$('#toParent'),footer=document.createElement('footer');
   footer.className='parent-footer';button.onclick=parent;footer.append(button);app.append(footer);
@@ -1465,10 +1467,10 @@ function show(){
       ${s.part==='bonus'?'<div class="bonustag">🍕 Bonus · doesn\'t count, just for fun</div>':''}${qSupply(p)?`<p class="supply sm">✏️ ${qSupply(p)}</p>`:''}<div class="qmain ${s.words||String(p.q).length>40?'words':''}">${mt(p.q)}</div>${p.pic?`<div class="ppic">${pic(fb&&p.pic.t==='pizza'?{...p.pic,show:1}:p.pic)}</div>`:''}
       ${fb?(fb.ok?`<div class="banner good pop"><b>${fb.self?'Great!':s.part==='exit'?'Hit! 💥':'Yes! ✓'}</b> ${fb.self?'':`<span class="gm">${L.g.last&&L.g.last.pts?`+${L.g.last.pts} stars. `:''}${esc(L.g.last&&L.g.last.msg||'')}</span>`} ${fb.self?'':''}${p.sol?`<br><span class="muted">${mt(p.sol)}</span>`:''}</div>`
           :`<div class="banner warn">Not quite. Your answer: <b>${esc(fb.ans)}</b>${L.g.last&&L.g.last.msg?` <span class="gm">${esc(L.g.last.msg)}</span>`:''}<div class="scr" id="scr"><div class="scl" data-say="The answer is ${esc(String(p.a))}.">The answer is <b>${mt(ansShow(p))}</b>.</div>${sents(p.sol).map(t=>`<div class="scl muted" data-say="${esc(t)}">${mt(t)}</div>`).join('')}</div></div>`)
-        :`<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="${KIDS[L.k]&&KIDS[L.k].pad&&!p.spell?'numeric':'text'}" placeholder="${p.spell?'Type it in words':p.pic&&p.pic.t==='pizza'?(/\[\s*\]|more or less|yes or no/.test(p.q)?'Type your answer':'Type like 3/8'):'Type your answer'}">${p.spell?`<p class="spellnote${L.nudge?' warn':''}">⌨️ ${L.nudge?'Use letters, not digits. Like <b>sixty-four</b>, not 64.':'Spell the number in words, like <b>sixty-four</b>.'}</p>`:L.nudge?`<p class="spellnote warn">Type a number. If you don\'t know, tap <b>I\'m stuck</b>.</p>`:''}
+        :`${L.retry&&L.retry.ans?`<div class="banner warn again" role="status">Not yet. You put <b>${esc(L.retry.ans)}</b>. Try it once more. Professor Hoot can help you find the mistake.</div>`:''}<input class="lin" id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="${KIDS[L.k]&&KIDS[L.k].pad&&!p.spell?'numeric':'text'}" placeholder="${p.spell?'Type it in words':p.pic&&p.pic.t==='pizza'?(/\[\s*\]|more or less|yes or no/.test(p.q)?'Type your answer':'Type like 3/8'):'Type your answer'}">${p.spell?`<p class="spellnote${L.nudge?' warn':''}">⌨️ ${L.nudge?'Use letters, not digits. Like <b>sixty-four</b>, not 64.':'Spell the number in words, like <b>sixty-four</b>.'}</p>`:L.nudge?`<p class="spellnote warn">Type a number. If you don\'t know, tap <b>I\'m stuck</b>.</p>`:''}
           ${s.hint&&p.hint?`<details class="hint"><summary>Need a hint?</summary>${mt(p.hint)}</details>`:''}`}
       ${fb&&L.g.sec?`<div class="banner secb">🎯 ${esc(L.g.sec)}</div>`:''}<div class="actions">${fb?`<button class="btn" id="next">Next →</button>`
-        :`<button class="btn" id="check" disabled>Check</button><button class="btn ghost" id="skip">I'm stuck. Show me</button>`}</div></div>`;
+        :`<button class="btn" id="check" disabled>Check</button><button class="btn ghost" id="skip"${COACH[L.k]&&L.helpAt&&Date.now()-L.helpAt<SHOW_AFTER?' disabled':''}>${COACH[L.k]?(L.helpAt?'Still stuck. Show me':"I'm stuck. Help me"):"I'm stuck. Show me"}</button>`}</div></div>`;
   }else if(s.t==='done'){
     const sc=L.score,ex=sc.exit||{right:0,of:0},tot=Object.values(sc).reduce((a,x)=>({right:a.right+x.right,of:a.of+x.of}),{right:0,of:0});
     const g=L.g,[be,bn]=boss(L.d),won=ex.of&&g.boss===0,ns=(g.newSt||[]).map(stk).filter(Boolean);
@@ -1486,14 +1488,14 @@ function show(){
     const hd=$('details.hint');if(hd)hd.ontoggle=()=>{if(hd.open)say(s.p.hint);};}
   else if(window.speechSynthesis)try{speechSynthesis.cancel();}catch(e){}
   const q=x=>$(x);
-  if(q('#next'))q('#next').onclick=()=>{if(q('#next').disabled)return;L.fb=null;L.reveal=null;L.scr=L.scrDone=null;go(1);};
+  if(q('#next'))q('#next').onclick=()=>{if(q('#next').disabled)return;L.fb=null;L.retry=L.helpAt=null;L.reveal=null;L.scr=L.scrDone=null;go(1);};
   if(s.t==='q'&&L.fb&&!L.fb.ok&&s.part!=='bonus')lockUntilScratched(q('#next'));
   if(q('#step'))q('#step').onclick=()=>{L.reveal++;show();};
   if(q('#lquit'))q('#lquit').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}L.tr=null;L=null;home();};
   if(s.t==='q'&&!L.fb){const inp=q('#lin'),c=q('#check');L.t0=L.t0||Date.now();
     inp.oninput=inp.onkeyup=inp.onchange=()=>{c.disabled=!inp.value.trim();};
     inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();answer(inp.value.trim());}};
-    c.onclick=()=>answer(inp.value.trim());q('#skip').onclick=()=>{const v=inp.value.trim();answer(v?v:null);}; // typed something then hit Stuck: grade what she typed (Cady's 120, Dec 3)
+    c.onclick=()=>answer(inp.value.trim());q('#skip').onclick=()=>{const v=inp.value.trim();if(!v&&COACH[L.k]&&!(L.helpAt&&Date.now()-L.helpAt>=SHOW_AFTER))return stuck();answer(v?v:null);};if(L.helpAt&&q('#skip').disabled){const b=q('#skip'),at=L.helpAt;setTimeout(()=>{if(b.isConnected)b.disabled=false;},Math.max(0,at+SHOW_AFTER-Date.now()));} // typed something then hit Stuck: grade what she typed (Cady's 120, Dec 3)
     try{inp.focus({preventScroll:true});}catch(e){inp.focus();}}
   if(q('#fin'))q('#fin').onclick=()=>{L=null;home();};
   if(q('#toschool'))q('#toschool').onclick=()=>{location.href='./?kid='+encodeURIComponent(L.k);};
@@ -1502,17 +1504,30 @@ function show(){
   window.scrollTo(0,0);
 }
 function notNumber(right,raw){return /^-?\d[\d,.\/ ]*$/.test(String(right).trim())&&(!/\d/.test(raw)||/\d[a-z;]+\d/i.test(raw)||raw.length>24)&&!lcheck(right,raw);}
+/* Hoot coaches before the answer is shown (Andres 2026-12-28: "help them TO solve the problems themselves").
+   A first wrong answer still counts as missed, then she gets one more go. "I'm stuck" opens Hoot first; the answer comes after that. */
+const COACH={cady:1,ada:1},SHOW_AFTER=45e3;
+window.OAKWORK=()=>{const s=L&&L.sc&&L.sc[L.i];if(!s||s.t!=='q'||L.fb||!COACH[L.k])return null;const p=s.p;return{subject:'math, '+L.l.title,q:String(p.q),a:p.spell?numToWords(String(p.a).replace(/,/g,'')):String(p.a),sol:p.sol||'',hint:p.hint||'',tried:L.retry?L.retry.ans||'':'',idle:12e4};};
+const owl=f=>{try{return !!(window.OAKOWL&&OAKOWL[f]&&OAKOWL[f]());}catch(e){return false;}};
+function secondTry(raw){const s=L.sc[L.i],ok=raw!==null&&(s.p.spell?spellOk(s.p.a,raw):lcheck(s.p.a,raw));L.t0=0;
+  L.g.last={pts:0,msg:ok?'You worked it out.':''};L.g.sec=null;if(ok)sfx.ding();else if(raw!==null)sfx.miss();
+  L.fb={ok,ans:raw===null?'(stuck)':raw,again:1};L.scr=L.scrDone=null;if(L.g.said){L.g.said.fb=L.fb;savePos();}
+  logLesson({kid:L.k,day:L.d,part:s.part,n:s.i+1,q:s.p.q,right:s.p.a,ans:raw===null?'—':raw,ok,again:1});show();}
+function stuck(){const t=L.helpAt;if(!t){L.helpAt=Date.now();show();if(owl('help'))return;}L.helpAt=1;show();}
 function answer(raw){
   if(raw!==null&&L.sc[L.i].p.spell&&/\d/.test(raw)){L.nudge=1;show();return;}
   // letters where a number goes are not an answer: say so, and do not mark it (Cady, Dec 28)
   if(raw!==null&&!L.sc[L.i].p.spell&&notNumber(L.sc[L.i].p.a,raw)){L.nudge=1;show();return;}L.nudge=0;
+  if(L.retry)return secondTry(raw);
   const s=L.sc[L.i],ok=raw!==null&&(s.p.spell?spellOk(s.p.a,raw):lcheck(s.p.a,raw)),ms=Date.now()-(L.t0||Date.now());L.t0=0;
   const sc=s.part==='bonus'?(L.bonusSc=L.bonusSc||{right:0,of:0}):(L.score[s.part]=L.score[s.part]||{right:0,of:0});sc.of++;if(ok)sc.right++;
   L.g.sec=null;if(ok||s.part!=='bonus')gameAnswer(s,ok,ms,raw===null);else L.g.last={pts:0,msg:'Bonus, no worries! '};const nx=L.sc[L.i+1];if(!nx||nx.part!==s.part)sectionEnd(s);
-  L.fb={ok,ans:raw===null?'(stuck)':raw};L.scr=L.scrDone=null;savePos();
+  const again=!ok&&raw!==null&&COACH[L.k];
+  if(again)L.retry={ans:raw};else L.fb={ok,ans:raw===null?'(stuck)':raw};L.scr=L.scrDone=null;
+  L.g.said={key:skey(s),ans:raw===null?'':raw,fb:L.fb||null};savePos();
   logLesson({kid:L.k,day:L.d,part:s.part,n:s.i+1,q:s.p.q,right:s.p.a,ans:raw===null?'—':raw,ok,ms});
   if(L.sc[L.i+1]&&L.sc[L.i+1].t==='done')finishLesson();
-  show();if(!calm())OakMotion.feedback($('.qcard'),ok);}
+  show();if(again)owl('nudge');if(!calm())OakMotion.feedback($('.qcard'),ok);}
 function finishLesson(){
   const upTo=nextDay(L.k),old=doneOf(L.k,L.d)&&upTo!=null;   // read before this result is saved
   S.lessons[L.k]=S.lessons[L.k]||{};
@@ -1590,6 +1605,6 @@ function holdAll(){if(typeof app!=='undefined')app.querySelectorAll(HOLD_SEL).fo
 for(const n of ['show','showPre']){const f=window[n];if(typeof f==='function')window[n]=function(){const r=f.apply(this,arguments);try{holdAll();}catch(e){}return r;};}
 
 </script>
-<script src="owl.js?v=12"></script>
+<script src="owl.js?v=13"></script>
 </body>
 </html>

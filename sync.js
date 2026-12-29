@@ -56,6 +56,8 @@ function merge(b,r,l,key){
     const pen=x=>[...(x.fines||[]).map(f=>f.id),...Object.keys(x.voided||{})].sort().join();
     const sameP='acorns' in o&&typeof l.acorns==='number'&&typeof r.acorns==='number'&&pen(l)!==pen(B)&&pen(l)===pen(r);
     if(sameP)o.acorns=Math.min(l.acorns,r.acorns);
+    // the same mistaken payment taken back on two devices is taken back once
+    if(typeof o.acorns==='number'&&!sameP&&obj(l.fixes)&&obj(r.fixes))Object.keys(l.fixes).forEach(id=>{if(id in r.fixes&&!(obj(B.fixes)&&id in B.fixes))o.acorns+=+l.fixes[id]||0;});
     // the same lesson approved on two devices is paid once
     const twice=(a,c,d)=>a&&c&&!d;
     if(twice(l.ok,r.ok,B.ok)&&'acorns' in o)o.acorns=Math.max(l.acorns||0,r.acorns||0);

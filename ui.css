@@ -531,3 +531,12 @@ body.owl-on #app{padding-bottom:96px}
 .newdot{position:absolute;top:6px;left:58px;z-index:2;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#d70015;color:#fff;font:600 13px/22px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--surface,#fff);pointer-events:none}
 .oak .pre-reader .newdot{left:74px}
 .mq .part:has(>.newdot){position:relative}.mq .part>.newdot{top:-8px;left:auto;right:-6px}.mq .pcar>.newdot{top:-8px;left:auto;right:-6px;min-width:28px;height:28px;border-radius:14px;font-size:16px;line-height:28px}
+
+/* a button that opens after a real read (curriculum.js hold) */
+.oak .big.locked,.oak .big.gold.locked{position:relative;overflow:hidden;opacity:1;background:var(--sunk,#ece6d8);color:var(--t2);box-shadow:none;cursor:default}
+.oak .big.locked>span{position:relative}
+.oak .lock-fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--gold,#edb953);opacity:.38;transition:width .25s linear}
+.oak .say-box{display:block;width:100%;margin:14px 0 8px;padding:12px 14px;font:400 18px/1.5 var(--sans);color:var(--t1);background:var(--card,#fffdf8);border:1px solid var(--hair2);border-radius:12px;resize:vertical}
+.oak .say-box~.big{margin-top:12px}
+.oak .big:disabled:not(.locked){opacity:.5}
+.oak .bk-say{display:block;margin-top:6px;color:var(--t1);font:400 16px/1.45 var(--sans)}

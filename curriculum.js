@@ -105,6 +105,14 @@ function applyFines(){FINES.forEach(F=>{const s=OAK.load(),K=s.kids[F.kid];if(!K
   const raw=(K.acorns||0)+(K.got||0)-(K.spent||0),n=raw-F.to;K.spent=(K.spent||0)+n;(K.fines=K.fines||[]).push({id:F.id,n,at:Date.now()});OAK.save(s);
   try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'fine',kid:F.kid,before:raw,balance:OAK.balance(K),total:K.acorns,date:new Date().toISOString()}));
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}});}
+/* Acorns the app paid by mistake, taken back once (Andres 2026-12-28: five of Cady's lessons were paid three times). They were never earned,
+   so they leave the lifetime total too. Marked in K.fixes, which is how sync.js keeps two iPads from taking them twice. */
+const FIXES=[{id:'fix-2026-12-28',kid:'cady',day:'2026-12-28~1',n:120}];
+function applyFixes(){let on=false;try{on=!!localStorage.getItem('oakSync.code');}catch(e){}if(!on)return;
+  FIXES.forEach(F=>{const s=OAK.load(),K=s.kids&&s.kids[F.kid],D=K&&(K.days||{})[F.day];if(!D||!Object.values(D).some(r=>r&&r.ok)||(K.fixes||{})[F.id]||(K.acorns||0)<F.n)return;
+    const before=OAK.balance(K);K.acorns-=F.n;(K.fixes=K.fixes||{})[F.id]=F.n;OAK.save(s);
+    try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'correction',kid:F.kid,why:'same lessons paid more than once',n:-F.n,before,balance:OAK.balance(K),total:K.acorns,date:new Date().toISOString()}));
+      fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}});}
 /* Jobs a parent approved by word (Andres 2026-12-28). Paid like any job in Earn: once a day each, and two iPads never pay the same one twice.
    Only on a device with the family code, where the real acorns are. */
 /* Lessons waiting in the basket that a parent approved by word, from a photo of it (Andres 2026-12-28, 10:32). Only these, only as they stood then:
@@ -120,6 +128,36 @@ const TIERS=['small','mid','big'],GRADE={small:1,mid:3,big:4};
 function lvState(p,s,k){p.lv=p.lv||{};const st=p.lv[s]=p.lv[s]||{};if(st.t==null)st.t=TIERS.indexOf(ageOf(k));st.h=st.h||[];st.miss=st.miss||[];return st;}
 function levelOf(k,s){const{p}=prog(k);return TIERS[lvState(p,s,k).t];}
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((m,n)=>m[0]-n[0]).map(x=>x[1]);
+
+/* ---------- No skipping (Andres 2026-12-28: "Turn up the heat on her. She shouldn't be easily skipping through this.") ----------
+   For these kids a page has to stay up long enough to be read, the history book takes real minutes, and "tell it back" is written,
+   so Mom or Dad sees her own words before the acorns are approved. The 80% rule is the same for everybody. */
+const RIGOR={cady:1};
+const PAGE_WPM=130,PAGE_MIN=10e3,BOOK_MS=5*60e3,AGAIN_MS=2*60e3,SHEET_MS=12*60e3;
+/* a button that opens at a set time; the gold fills while she waits. The time is kept, so reloading doesn't restart or skip it. */
+function hold(btn,ms,key,wait){const old=btn._hold;if(old)old();let end=0;const K='oakHold:'+key;
+  if(key)try{end=+localStorage.getItem(K)||0;}catch(e){}
+  if(!end||end>Date.now()+ms){end=Date.now()+ms;if(key)try{localStorage.setItem(K,String(end));}catch(e){}}
+  const label=[...btn.childNodes].map(n=>n.cloneNode(true)),fill=h('i',{class:'lock-fill','aria-hidden':'true'}),txt=h('span',{});let iv=0;
+  const left=()=>end-Date.now(),off=()=>{clearInterval(iv);btn._hold=null;btn.disabled=false;btn.classList.remove('locked');btn.replaceChildren(...label);};
+  if(left()<=0)return off();
+  const tick=()=>{const l=left();if(l<=0)return off();fill.style.width=Math.min(100,100-l/ms*100)+'%';const m=Math.ceil(l/60e3);txt.textContent=l>60e3?wait+' ('+m+' min)':wait;};
+  btn.disabled=true;btn.classList.add('locked');btn.replaceChildren(fill,txt);tick();iv=setInterval(tick,250);btn._hold=off;U.onClean(()=>clearInterval(iv));}
+/* her answer in her own words: enough of them, real ones, and about this lesson */
+const wordsOf=t=>String(t).toLowerCase().match(/[a-z][a-z'’]*/g)||[];
+function sayCheck(t,min,about){const w=wordsOf(t),u=new Set(w);if(w.length<min)return w.length?(min-w.length)+' more word'+(min-w.length===1?'':'s'):'Write at least '+min+' words';
+  if(u.size<Math.ceil(min*.55)||w.filter(x=>/[aeiouy]/.test(x)).length<w.length*.85||w.some(x=>/(.)\1{3}/.test(x)))return 'Write it in real sentences';
+  if(about){const A=new Set(wordsOf(about).filter(x=>x.length>4));if(A.size>5&&[...u].filter(x=>A.has(x)).length<2)return 'Say more about this lesson';}
+  return '';}
+function sayBox({ask,min,about,button,go}){const ta=h('textarea',{class:'say-box',rows:5,maxlength:700,autocomplete:'off','aria-label':ask}),note=h('p',{class:'hint','aria-live':'polite'}),b=h('button',{class:'big gold',disabled:true},button);
+  const upd=()=>{const bad=sayCheck(ta.value,min,about);b.disabled=!!bad;note.textContent=bad||'Good. Mom or Dad will read this.';};
+  ta.addEventListener('paste',e=>e.preventDefault());ta.addEventListener('drop',e=>e.preventDefault());ta.addEventListener('input',upd);upd();
+  b.addEventListener('click',()=>{if(!sayCheck(ta.value,min,about)){b.disabled=true;go(ta.value.trim().replace(/\s+/g,' '));}});
+  return [ta,note,b];}
+window.OAK_RIGOR={on:k=>!!RIGOR[k],hold,sayBox,SHEET_MS};
+/* Hoot's owl blinks when a lesson is going badly, and knows which question is on the screen */
+const blink=()=>{try{window.OAKOWL&&OAKOWL.nudge&&OAKOWL.nudge();}catch(e){}};
+let onQ=null;window.OAKWORK=()=>onQ&&onQ.el.isConnected&&onQ.el.offsetParent?{subject:onQ.s,q:onQ.q,a:onQ.a,choices:onQ.ch,tried:onQ.tried||'',about:onQ.about||''}:null;
 
 /* ---------- Reading ---------- */
 const SPINE=['#2e6b47','#82552a','#3d5a80','#9a3b3b','#5b4b8a','#2f6f73','#a0672a','#4a5a3a'];
@@ -174,6 +212,11 @@ function reading(k){
       ok?h('button',{class:'big gold',on:{click:()=>done(advance,'told')}},'Finish'):h('button',{class:'big gold',on:{click:()=>{logIt(got);qi=0;marks.length=0;OakMotion.soft(drawQ,tell);}}},'Try the questions again'),
       ok&&!bk.ch?h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>done(wholeBook,'book')}},'I finished this whole book'):null,
       ok?null:h('div',{style:'height:10px'}),ok?null:pwBtn('Tell it to Mom or Dad instead',parentMark,'big ghost')].filter(Boolean));};
+  const writeIt=(lead,pct)=>{tell.innerHTML='';const ask=unit==='chapter'?'What happened in this chapter? Tell who, what and why.':'What did you read today? Tell it in your own words.';
+    const go=(fn,note)=>text=>finished(k,'reading',{pass:true,hold:1,pct,note,say:text,back:step(fn)}),box=sayBox({ask,min:pct==null?40:25,button:'Finish',go:t=>go(advance,pct==null?'told':'')(t)}),ta=box[0];
+    tell.append(...[h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},ask),h('p',{class:'hint'},lead+'Write it in whole sentences.'),...box,
+      bk.ch?null:(()=>{const w=h('button',{class:'big ghost',style:'margin-top:10px',disabled:true,on:{click:()=>go(wholeBook,'book')(ta.value.trim().replace(/\s+/g,' '))}},'I finished this whole book');ta.addEventListener('input',()=>{w.disabled=box[2].disabled;});return w;})()].filter(Boolean));
+    say(k,ask);tell.scrollIntoView({block:'start'});};
   // chapter quiz: real questions about this chapter, answered in the app (Andres 12/21: multiple choice, close choices)
   const bankFor=()=>bk.q?fetch('data/readq/'+bk.q+'.json?v=1',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
   const runQuiz=items=>{const pre=!!KIDS[k].pre,first=[];let i=0;
@@ -187,13 +230,16 @@ function reading(k){
         b.addEventListener('click',()=>{if(lock)return;lock=true;
           const right=o===it.a;if(first[i]==null)first[i]=right;
           if(right){b.classList.add('ok');tone(880,0,.09,'sine',.07);tone(1320,.1,.12,'sine',.06);fb.textContent='That\'s right.';say(k,'That\'s right.');}
-          else{b.classList.add('bad');const rb=opts.querySelectorAll('.opt')[order.indexOf(it.a)];rb.classList.add('ok');tone(200,0,.15,'sine',.06);fb.textContent='The answer was: '+it.ch[it.a]+'.';say(k,'Not quite. The answer was '+it.ch[it.a]+'.');}
+          else{if(first.filter(x=>x===false).length>1)blink();b.classList.add('bad');const rb=opts.querySelectorAll('.opt')[order.indexOf(it.a)];rb.classList.add('ok');tone(200,0,.15,'sine',.06);fb.textContent='The answer was: '+it.ch[it.a]+'.';say(k,'Not quite. The answer was '+it.ch[it.a]+'.');}
           opts.querySelectorAll('.opt').forEach(x=>x.disabled=true);next.style.display='';next.focus({preventScroll:true});});
         return h('div',{class:'opt-row'},b,pre?h('button',{class:'opt-say','aria-label':'Hear '+it.ch[o],on:{click:()=>say(k,it.ch[o])}},ico('spk')):null);}));
-      tell.append(h('p',{class:'tag'},'Question '+(i+1)+' of '+items.length),h('div',{class:'q-row'},h('p',{class:'q'},it.q),h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,spoken())}},ico('spk'))),opts,fb,next);
+      tell.append(h('p',{class:'tag'},'Question '+(i+1)+' of '+items.length),h('div',{class:'q-row'},h('p',{class:'q'},it.q),h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,spoken())}},ico('spk'))),opts,fb,next);onQ={el:opts,s:'reading, '+bk.t,q:it.q,a:it.ch[it.a],ch:order.map(o=>it.ch[o])};
       if(pre)say(k,spoken());};
     const score=()=>{const got=first.filter(Boolean).length,pct=got/items.length,ok=pct>=0.8;
       if(!fin)setProg(k,p=>{(p.reading.log=p.reading.log||[]).push({b:bi,c,day,got,of:items.length,quiz:1});if(p.reading.log.length>60)p.reading.log.splice(0,p.reading.log.length-60);});
+      if(!ok)blink();
+      // passed: now she tells it in writing, and that is what Mom or Dad reads
+      if(ok&&!fin&&RIGOR[k])return writeIt(got+' of '+items.length+' right. ',pct);
       tell.append(...[h('p',{class:'tag'},fin?'How it ends':'Chapter quiz'),h('p',{class:'q'},got+' of '+items.length+' right'),
         h('p',{class:'hint'},ok?'You really read it. Well done.':'You need '+Math.ceil(items.length*0.8-1e-9)+' right to finish. Look back through the '+(fin?'last chapters':'chapter')+' and try again.'),
         ok?h('button',{class:'big gold',on:{click:()=>{if(fin)finDone(got);else advance();finished(k,'reading',{pass:true,pct});}}},'Finish'):
@@ -210,7 +256,7 @@ function reading(k){
   const startQuiz=()=>bankFor().then(B=>{if(!tell.isConnected)return;
     if(fin){tell.style.display='';if(B)runQuiz(endQuiz(B));else{tell.innerHTML='';tell.append(h('p',{class:'q sm'},'The questions could not load. Check the Wi-Fi, then try again.'),h('button',{class:'big gold',on:{click:startQuiz}},'Try again'),byParent());}tell.scrollIntoView({block:'start'});return;}
     const C=B&&B.chapters&&B.chapters[String(c)],items=C&&C.items&&C.items.length?C.items:null;
-    tell.style.display='';if(items)runQuiz(items);else drawQ();tell.scrollIntoView({block:'start'});});
+    tell.style.display='';if(items)runQuiz(items);else if(RIGOR[k])writeIt('',null);else drawQ();tell.scrollIntoView({block:'start'});});
   const ready=h('button',{class:'big gold',style:started()?'':'display:none',on:{click:()=>{ready.remove();startQuiz();}}},KIDS[k].pre?'We read it':'I read it, now tell it back');
   app.append(sheet(k),
     h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
@@ -240,7 +286,7 @@ function lesson(k,s){
    for(const j of [...Array(L.length-1).keys()].map(x=>x+1).sort((a,b)=>((i-a<0)-(i-b<0))||0)){if(qs.length>=10)break;const o=L[(i-j+L.length)%L.length],ol=o[tier]||o.mid;if(les.v2&&!o.v2)continue;(ol.q||[]).forEach(x=>add(x,'rev'));}}
   const marks=[];
   const coreN=lv.q.length,chN=(lv.ch||[]).length;let qi=0,first=0,firstCh=0;const body=h('div');
-  const pre=KIDS[k].pre,pages=paras(lv.read,pre?1:3);let pg=0;
+  const pre=KIDS[k].pre,pages=paras(lv.read,pre?1:3),seen=new Set();let pg=0;
   const termP=t=>{const p=h('p',{});const re=/\b(called|named)\s+([A-Za-z][A-Za-z]+)/g,STOP=/^(the|a|an|it|him|her|them|us|me|out|up|after|for|on|to|in|this|that|his|its|their|our|by|back|together|upon)$/i;let last=0,m;while((m=re.exec(t))){if(STOP.test(m[2]))continue;p.append(t.slice(last,m.index+m[1].length+1),h('b',{class:'term'},m[2]));last=m.index+m[0].length;}p.append(t.slice(last));return p;};
   const read=h('div',{class:'read'+(pre?' pre-read':'')}),dots=h('span',{class:'pg-dots','aria-hidden':'true'},...pages.map(()=>h('i'))),live=h('span',{class:'sr','aria-live':'polite'});
   const back=h('button',{class:'pg-btn','aria-label':'Previous page',on:{click:()=>show(pg-1)}},ico('back'));
@@ -254,12 +300,14 @@ function lesson(k,s){
     les.extra?(les.assign?h('div',{class:'card-note assign'},h('b',{},'Read first'),h('p',{},les.assign)):null):s==='history'?timeline(i,les):s==='worldview'?areaChip(les,i,L):unitChip(i,les,L),
     pre?h('button',{class:'listen',on:{click:()=>say(k,pages[pg])}},ico('spk'),'Read to me'):null,
     read,extras,pager);
-  const key=e=>{if(e.key==='ArrowRight'&&pg<pages.length-1)show(pg+1);else if(e.key==='ArrowLeft'&&pg>0)show(pg-1);};
+  const key=e=>{if(e.key==='ArrowRight'&&pg<pages.length-1&&!next.disabled)show(pg+1);else if(e.key==='ArrowLeft'&&pg>0)show(pg-1);};
   document.addEventListener('keydown',key);U.onClean(()=>document.removeEventListener('keydown',key));
   function show(n){if(!read.firstChild)return drawPage(n);return OakMotion.soft(()=>drawPage(n),read,n<pg);}
   function drawPage(n){pg=Math.max(0,Math.min(pages.length-1,n));read.innerHTML='';const p=termP(pages[pg]);p.className='pg-in';read.append(p);
     [...dots.children].forEach((d,j)=>d.className=j===pg?'on':j<pg?'past':'');live.textContent='Page '+(pg+1)+' of '+pages.length;
     back.style.visibility=pg?'visible':'hidden';const lastPg=pg===pages.length-1;next.textContent=lastPg?'I\'m ready for questions':'Next';extras.style.display=lastPg?'':'none';
+    if(next._hold)next._hold();next.textContent=lastPg?'I\'m ready for questions':'Next';
+    if(RIGOR[k]&&!seen.has(pg)){const me=pg;hold(next,Math.max(PAGE_MIN,pages[me].split(/\s+/).length/PAGE_WPM*60e3),'','Read this page first');const iv=setInterval(()=>{if(pg===me&&!next.disabled){seen.add(me);clearInterval(iv);}else if(pg!==me)clearInterval(iv);},200);U.onClean(()=>clearInterval(iv));}
     if(pages.length<2)dots.style.display='none';
     say(k,(pg===0?les.title+'. ':'')+pages[pg]);}
   let quizStarted=false;
@@ -285,15 +333,16 @@ function lesson(k,s){
     read.style.display='none';pager.style.display='none';
     const today=qs.filter(x=>x.kind!=='rev'),older=qs.length-today.length;
     const list=h('ol',{class:'hunt-list'},...today.map(x=>h('li',{},x.q)));
+    const readIt=h('button',{class:'big gold',on:{click:()=>startQuiz()}},'I read it. Ready for questions'),HK=k+':'+OAK.dayNum()+':'+(les.id||les.title);
     const step2=h('div',{class:'hunt-step',style:'display:none'},
       h('p',{class:'q sm',tabindex:'-1'},pre?'Mom or Dad reads the book with you. Listen for these answers.':'Read the pages and hunt for these answers. Keep the book open for the questions.'),
       list,older?h('p',{class:'hint'},'Plus '+older+' review question'+(older>1?'s':'')+' from earlier lessons.'):null,
-      h('button',{class:'big gold',on:{click:()=>startQuiz()}},'I read it. Ready for questions'));
+      readIt);
     const hunt=h('div',{class:'hunt'},
       h('p',{class:'tag'},'Find it in a book'),
       h('p',{class:'q'},bookName?'Get '+bookName+' from the shelf.':'Find a history book about this, at home or at the library.'),
       h('p',{class:'hint'},les.page?'Turn to Lesson '+les.n+' on page '+les.page+'.':'Look for "'+les.title+'" in the table of contents or the index.'+(bookName?' Any good book about it works too.':'')),
-      h('button',{class:'big gold',on:{click:e=>{e.currentTarget.remove();step2.style.display='';step2.firstChild.focus({preventScroll:true});step2.scrollIntoView({block:'start',behavior:'smooth'});say(k,'Hunt for these answers.');}}},pre?'We have the book':'I found the book'),
+      h('button',{class:'big gold',on:{click:e=>{e.currentTarget.remove();step2.style.display='';if(RIGOR[k])hold(readIt,BOOK_MS,HK,'Read the pages first');step2.firstChild.focus({preventScroll:true});step2.scrollIntoView({block:'start',behavior:'smooth'});say(k,'Hunt for these answers.');}}},pre?'We have the book':'I found the book'),
       step2,
       h('button',{class:'ghost',on:{click:()=>{noBook=true;useApp=true;hunt.remove();body.style.display='none';card.style.display='';read.style.display='';pager.style.display='';if(!pager.isConnected)card.append(pager);document.removeEventListener('keydown',key);document.addEventListener('keydown',key);show(0);}}},'No book today? Read it in the app'));
     card.insertBefore(hunt,read);
@@ -307,15 +356,22 @@ function lesson(k,s){
             st.h.push({c:nOk/rows.length,x:chN?firstCh/chN:null,pass:passed});st.h=st.h.slice(-6);const last=st.h.slice(-3),l2=st.h.slice(-2);
             if(st.t<2&&last.length===3&&last.every(e=>e.c>=(k==='cady'?.9:1)&&e.x!=null&&e.x>=.5)){st.t++;st.h=[];msg='up';}
             else if(st.t>0&&l2.length===2&&l2.every(e=>!e.pass)){st.t--;st.h=[];msg='down';}});return msg;};
+      const wrap=text=>{const back=les.extra?{x:les.id}:{n:p[s]||0},msg=record(true);
+        if(msg==='up')alert('Level up! '+KIDS[k].name+' moves to grade '+GRADE[TIERS[TIERS.indexOf(tier)+1]]+' '+OAK.SUBJ[s].name+'.');
+        finished(k,s,{pass:true,hold:1,pct:nOk/rows.length,bonus,back,note:noBook?'app':'',say:text});};
+      const writeBack=()=>{body.innerHTML='';const old=app.querySelector('.again.big');if(old)old.remove();
+        body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},nOk+' of '+rows.length+' right on the first try.'+(bonus?' Challenge bonus +'+bonus+' acorns.':'')+' Now write your answer in whole sentences.'),
+          ...sayBox({ask:lv.tell,min:25,about:[les.title,lv.read,lv.tell,...qs.map(x=>x.q+' '+x.right)].join(' '),button:'Finish',go:wrap})));say(k,lv.tell);};
       body.append(U.gradeSheet({title:les.title+', '+KIDS[k].name,rows,
         passLabel:'Tell it back',
-        onPass:()=>{body.innerHTML='';body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},nOk+' of '+rows.length+' right on the first try.'+(bonus?' Challenge bonus +'+bonus+' acorns.':'')),
+        onPass:()=>{if(RIGOR[k])return writeBack();body.innerHTML='';body.append(h('div',{class:'card qa'},h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},lv.tell),h('p',{class:'hint'},nOk+' of '+rows.length+' right on the first try.'+(bonus?' Challenge bonus +'+bonus+' acorns.':'')),
           h('button',{class:'big gold',on:{click:()=>{const back=les.extra?{x:les.id}:{n:p[s]||0},msg=record(true);
             if(msg==='up')alert('Level up! '+KIDS[k].name+' moves to grade '+GRADE[TIERS[TIERS.indexOf(tier)+1]]+' '+OAK.SUBJ[s].name+'.');
             finished(k,s,{pass:true,hold:1,pct:nOk/rows.length,bonus,back,note:noBook?'app':''});}}},'Finish')));say(k,lv.tell);},
-        onRetry:()=>{record(false);lesson(k,s);}}));
+        onRetry:()=>{record(false);if(RIGOR[k])try{localStorage.setItem('oakHold:'+k+':'+OAK.dayNum()+':'+(les.id||les.title),String(Date.now()+AGAIN_MS));}catch(e){}lesson(k,s);}}));
+      if(!pass)blink();
       say(k,pass?'You passed! '+nOk+' of '+rows.length+'.':nOk+' of '+rows.length+'. Not yet. Let\'s read it again and try again.');body.scrollIntoView({behavior:'instant',block:'start'});return;}
-    const it=qs[qi];let tried=false,locked=false,heard=null;const PRE_K=!!KIDS[k].pre,pp=PRE_K&&typeof picSvg==='function'?it.opts.map(picSvg):[],PICS=pp.length&&pp.every(Boolean)&&new Set(pp).size===pp.length?pp:null;const optSay=(oi,o)=>PICS||!PRE_K?o:SHAPES[oi%4].name+': '+o;const readAll=()=>it.q+' '+(PRE_K?it.opts.map((o,oi)=>optSay(oi,o)).join('. '):it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));
+    const it=qs[qi];let tried=false,wrongs=0,locked=false,heard=null;const PRE_K=!!KIDS[k].pre,pp=PRE_K&&typeof picSvg==='function'?it.opts.map(picSvg):[],PICS=pp.length&&pp.every(Boolean)&&new Set(pp).size===pp.length?pp:null;const optSay=(oi,o)=>PICS||!PRE_K?o:SHAPES[oi%4].name+': '+o;const readAll=()=>it.q+' '+(PRE_K?it.opts.map((o,oi)=>optSay(oi,o)).join('. '):it.opts.map((o,oi)=>(oi+1)+'. '+o).join(' '));
     const again=h('p',{class:'again',role:'status'});
     const opts=h('div',{class:'opts'+(PICS?' pics':PRE_K?' shapes':'')},...it.opts.map((o,oi)=>h('div',{class:'opt-row'},h('button',{class:'opt',style:PRE_K&&!PICS?'--marker:'+['100,153,182','224,164,58','101,150,106','215,109,99'][oi%4]:null,'aria-pressed':PRE_K?'false':null,'aria-label':PRE_K?optSay(oi,o):null,on:{click:e=>{
       if(locked)return;
@@ -330,9 +386,9 @@ function lesson(k,s){
       if(o===it.right){locked=true;again.textContent='';marks[qi]={q:it.q,ok:!tried,note:'Answer: '+it.right};if(!tried){if(it.kind==='core')first++;else if(it.kind==='ch')firstCh++;}
         if(it.kind==='rev'&&!tried)setProg(k,p=>{const st=lvState(p,s,k);st.miss=st.miss.filter(m=>m.q!==it.q);});e.currentTarget.classList.add('ok');tone(880,0,.1,'triangle',.08);setTimeout(()=>{qi++;quiz();},650);}
       else{if(!tried&&it.kind!=='rev')setProg(k,p=>{const st=lvState(p,s,k);if(!st.miss.some(m=>m.q===it.q))st.miss.push({id:les.id,q:it.src.q,a:it.src.a});st.miss=st.miss.slice(-12);});
-        tried=true;e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);again.textContent='Not that one. Pick another answer.';say(k,again.textContent);}}}},...(PRE_K?(PICS?[h('span',{class:'opt-pic','aria-hidden':'true',html:PICS[oi]})]:[h('span',{class:'opt-shape','aria-hidden':'true',html:SHAPES[oi%4].svg})]):[h('span',{class:'opt-n'},String(oi+1))]),h('span',{class:'opt-label'},o)))));
+        tried=true;wrongs++;if(onQ)onQ.tried=o;if(wrongs>1||(qi&&marks[qi-1]&&!marks[qi-1].ok))blink();e.currentTarget.classList.add('bad');e.currentTarget.disabled=true;tone(200,0,.15,'sine',.06);again.textContent='Not that one. Pick another answer.';say(k,again.textContent);}}}},...(PRE_K?(PICS?[h('span',{class:'opt-pic','aria-hidden':'true',html:PICS[oi]})]:[h('span',{class:'opt-shape','aria-hidden':'true',html:SHAPES[oi%4].svg})]):[h('span',{class:'opt-n'},String(oi+1))]),h('span',{class:'opt-label'},o)))));
     const tagT=it.kind==='ch'?'Challenge, grade '+(g+1):it.kind==='rev'?'Review':null;
-    body.append(h('div',{class:'card qa lesson-quiz'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+((qi+1)/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('div',{class:'q-row'},h('p',{class:'q sm'},it.q),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,readAll())}},ico('spk')):null),opts,again));
+    body.append(h('div',{class:'card qa lesson-quiz'+(it.kind==='ch'?' chq':'')},h('div',{class:'prog'},h('i',{style:'width:'+((qi+1)/qs.length*100)+'%'})),tagT?h('p',{class:'tag'},tagT):null,h('div',{class:'q-row'},h('p',{class:'q sm'},it.q),KIDS[k].pre?h('button',{class:'opt-say','aria-label':'Hear the question',on:{click:()=>say(k,readAll())}},ico('spk')):null),opts,again));onQ={el:opts,s:OAK.SUBJ[s].name+', '+les.title,q:it.q,a:it.right,ch:it.opts,about:it.kind==='rev'?'':lv.read};
     say(k,readAll());body.scrollIntoView({behavior:'instant',block:'start'});
   }
 }
@@ -347,6 +403,6 @@ function lazyLesson(k,s){
   clear();
   OAK_DATA.show(app,()=>OAK_SUBJECTS.ensure(s),()=>OakMotion.run(()=>lesson(k,s)),()=>U.school(k));
 }
-paperDays();liftLevels();voidApprovals();applyFines();toldJobs();
+paperDays();liftLevels();voidApprovals();applyFines();toldJobs();applyFixes();
 U.reading=reading;U.lesson=lazyLesson;U.READING=READING;U.levelSettings=levelSettings;U.levelOf=levelOf;
 })();

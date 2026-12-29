@@ -8,7 +8,7 @@
 'use strict';
 const RELAY='https://script.google.com/macros/s/AKfycbwSovQt6RnW3McRQortqLXmyAqi48dOBlS5Zeye4PlDHuZSC62kp8-JkulTzVlmHZiq/exec';
 const NAMES={cady:'Cady',ada:'Ada',soren:'Soren',agatha:'Agatha'},PRE={soren:1,agatha:1};
-const CAP=15, KEEP_DAYS=14, SHOW=3, FAB=64;
+const CAP=40, KEEP_DAYS=14, SHOW=3, FAB=64;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const kid=()=>{const k=new URLSearchParams(location.search).get('kid');return k&&own(NAMES,k)?k:null;};
 const today=()=>new Date().toLocaleDateString('en-CA');
@@ -29,7 +29,22 @@ function saveLog(k,m){
   try{localStorage.setItem(logKey(k),JSON.stringify(a.slice(-500)));}catch(e){}
 }
 
+/* what is on the screen right now: the page says it itself (math.html, curriculum.js), with the right answer so Hoot can coach
+   toward it. The answer goes only to the helper, and leaks() keeps it out of what the child reads. */
+const work=()=>{try{const w=window.OAKWORK&&window.OAKWORK();return w&&w.q?w:null;}catch(e){return null;}};
+const N1='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),N10='twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const NW=new RegExp('\\b(?:'+[...N10,...N1.slice().reverse(),'hundred','thousand'].join('|')+')(?:[ -]+(?:and +)?(?:'+[...N10,...N1.slice().reverse(),'hundred','thousand'].join('|')+'))*\\b','g');
+const wordNum=s=>{if(s==='one')return s;let t=0,c=0;s.split(/[ -]+/).forEach(w=>{const a=N1.indexOf(w),b=N10.indexOf(w);if(a>=0)c+=a;else if(b>=0)c+=(b+2)*10;else if(w==='hundred')c=(c||1)*100;else if(w==='thousand'){t+=(c||1)*1000;c=0;}});return String(t+c);};
+const flat=t=>' '+String(t==null?'':t).toLowerCase().replace(/(\d)\s*\/\s*(\d)/g,'$1/$2').replace(NW,wordNum).replace(/(\d),(?=\d{3})/g,'$1').replace(/[^a-z0-9./]+/g,' ').replace(/[./]+(?= |$)/g,'').trim()+' ';
+function leaks(a,w,said){if(!w||!w.a)return false;
+  // "write 64 in words": the words are the answer
+  const sp=x=>' '+String(x).toLowerCase().replace(/[^a-z]+/g,' ').trim()+' ';if(/^[a-z -]+$/i.test(w.a)&&/\d/.test(flat(w.a)))return !sp(w.q).includes(sp(w.a))&&!sp(said).includes(sp(w.a))&&sp(a).includes(sp(w.a));
+  const r=flat(w.a);if(r.trim().length<1||flat(w.q).includes(r)||flat(said).includes(r))return false;
+  // multiple choice: naming the choices is fine when he names more than one
+  if(w.choices&&!new RegExp('(answer|right one|correct one|correct choice)( is|:| must be)? *'+r.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(flat(a))&&w.choices.filter(c=>flat(a).includes(flat(c))).length>1)return false;if(flat(a).includes(r))return true;
+  const n=r.match(/\d[\d./]*/g);return !w.choices&&!!n&&n.length===1&&![w.q,said].some(x=>flat(x).includes(' '+n[0]+' '))&&flat(a).includes(' '+n[0]+' ');}
 function topic(){
+  const w=work();if(w)return ((w.subject?w.subject+': ':'')+w.q).replace(/\s+/g,' ').slice(0,300);
   const sel=['.lesson-quiz .q','#pdisp','.qtext','.lesson .pre-read p','.lesson .read p','.lesson h2','.lesson h1','.card h1','.card h2'];
   let t='';for(const s of sel){for(const e of document.querySelectorAll(s)){if(e.offsetParent!==null&&e.textContent.trim()){t=e.textContent.trim();break;}}if(t)break;}
   const home=document.querySelector('.kids,.subjects,.today-list')&&!t;
@@ -44,6 +59,8 @@ const SPK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="c
 const CLK='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg>';
 const CSS=`
 .owl-fab{position:fixed;z-index:62;width:${FAB}px;height:${FAB}px;border-radius:50%;border:1px solid rgba(38,59,52,.12);background:#fffaf0;box-shadow:0 4px 14px rgba(38,59,52,.18);padding:3px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s ease,left .22s ease,right .22s ease,translate .25s ease,opacity .25s ease}
+.owl-fab.nudge{animation:owlCall 1.9s ease-in-out infinite;opacity:1;translate:none}
+@keyframes owlCall{0%,100%{box-shadow:0 4px 14px rgba(38,59,52,.18),0 0 0 0 rgba(237,185,83,0)}45%{box-shadow:0 4px 14px rgba(38,59,52,.18),0 0 0 9px rgba(237,185,83,.6)}}
 .owl-fab.tuck{opacity:.55;translate:calc(var(--tx,1) * 62%) 0}.owl-fab.tuck.l{--tx:-1}
 .owl-fab.drag{cursor:grabbing;transition:none;transform:scale(1.06);box-shadow:0 10px 24px rgba(38,59,52,.24)}
 .owl-fab:active:not(.drag){transform:scale(.94)}
@@ -98,7 +115,7 @@ body.owl-open .owl-fab{opacity:0;pointer-events:none;transform:scale(.8);visibil
 .owl-row.kid div{background:#f6ead2;border-bottom-right-radius:6px}
 .owl-empty{color:#5b6b64;padding:28px 4px;text-align:center}
 @media (hover:hover) and (pointer:fine){.owl-fab:not(.drag):hover{transform:translateY(-3px) rotate(-4deg);box-shadow:0 10px 22px rgba(30,35,32,.22)}}
-@media (prefers-reduced-motion:reduce){.owl-fab,.owl-b{transition:none}.owl-fab.tuck{translate:none}.owl-b.new,.owl-sheet,.owl-stage{animation:none}.owl-dots i{animation:none;opacity:.7}}`;
+@media (prefers-reduced-motion:reduce){.owl-fab.nudge{animation:none;box-shadow:0 0 0 6px rgba(237,185,83,.7)}.owl-fab,.owl-b{transition:none}.owl-fab.tuck{translate:none}.owl-b.new,.owl-sheet,.owl-stage{animation:none}.owl-dots i{animation:none;opacity:.7}}`;
 
 let ac=null,focusT=0,fab,img,stage,stack,input,send,dlg,histBox,K=null,hist=[],lastTopic='',busy=false,session=0,pos=null;
 
@@ -167,10 +184,10 @@ function wire(){
     }
     if(e.type==='pointercancel')return;
     if(timer){clearTimeout(timer);timer=0;hideStage();openHist();return;}   // second tap inside the window
-    timer=setTimeout(()=>{timer=0;if(window.oakFabTap&&!stage.classList.contains('on')&&window.oakFabTap())return;stage.classList.contains('on')?hideStage():showStage();},300);
+    timer=setTimeout(()=>{timer=0;if(calling){calm();if(!stage.classList.contains('on'))showStage();return;}if(window.oakFabTap&&!stage.classList.contains('on')&&window.oakFabTap())return;stage.classList.contains('on')?hideStage():showStage();},300);
   };
   fab.addEventListener('pointerup',up);fab.addEventListener('pointercancel',up);
-  fab.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(window.oakFabTap&&!stage.classList.contains('on')&&window.oakFabTap())return;stage.classList.contains('on')?hideStage():showStage();}});
+  fab.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(calling){calm();showStage();return;}if(window.oakFabTap&&!stage.classList.contains('on')&&window.oakFabTap())return;stage.classList.contains('on')?hideStage():showStage();}});
   fab.addEventListener('contextmenu',e=>e.preventDefault());
   document.addEventListener('pointerdown',e=>{if(stage&&stage.classList.contains('on')&&!stage.contains(e.target)&&!fab.contains(e.target))hideStage();},sig);
   addEventListener('resize',place,sig);
@@ -197,10 +214,23 @@ function bubble(who,text,k){
   return b;
 }
 function talk(on){if(img)img.src=on?'art/owl_talk.svg':'art/owl.svg';}
+/* the child is struggling: Hoot blinks to say "ask me" (Andres 2026-12-28). Quiet: no sound, no box, 20 seconds, at most once every 40. */
+let calling=0,callT=0,eyeT=0,lastCall=0;
+function calm(){if(!calling)return;calling=0;clearTimeout(callT);clearInterval(eyeT);if(fab){fab.classList.remove('nudge');fab.setAttribute('aria-label',fab.dataset.was||'Professor Hoot');}if(img)img.src='art/owl.svg';}
+function nudge(){if(!fab||!K||PRE[K]||calling||stage.classList.contains('on')||Date.now()-lastCall<40e3)return false;
+  calling=1;lastCall=Date.now();fab.dataset.was=fab.getAttribute('aria-label')||'';fab.setAttribute('aria-label','Need help? Ask Professor Hoot');fab.classList.remove('tuck');fab.classList.add('nudge');
+  const eye=()=>{if(!calling||!img)return;img.src='art/owl_blink.svg';setTimeout(()=>{if(img&&calling)img.src='art/owl.svg';},190);};if(!reduce()){eye();eyeT=setInterval(eye,1900);}
+  callT=setTimeout(calm,20e3);return true;}
+/* sitting on one question for a long time counts as struggling too */
+let idleQ='',idleAt=0;
+function idle(){const w=!PRE[K]&&work(),busyNow=document.visibilityState!=='visible';if(!w||busyNow){idleQ='';return;}
+  if(w.q!==idleQ){idleQ=w.q;idleAt=Date.now();return;}if(Date.now()-idleAt>(w.idle||75e3)){idleAt=Date.now()+6e4;nudge();}}
+/* "I'm stuck": Hoot opens and starts coaching at once */
+function help(){if(!fab||PRE[K])return false;calm();showStage();if(busy)return true;input.value='I am stuck. How do I start?';ask(K);return true;}
 function showStage(){
-  const k=K,tp=topic();
+  const k=K,tp=topic();calm();
   if(tp!==lastTopic){session++;busy=false;send.disabled=false;hist=[];stack.textContent='';lastTopic=tp;
-    const hi=PRE[k]?'Hoo! Hello, Soren. What do you want to know about this lesson?':'Hoo! Hello, '+NAMES[k]+'. Stuck on something? Ask me about this lesson.';
+    const hi=PRE[k]?'Hoo! Hello, Soren. What do you want to know about this lesson?':'Hoo! Hello, '+NAMES[k]+'. '+(work()?'Tell me what you tried, and we will work it out together.':'Stuck on something? Ask me about this lesson.');
     fab.classList.remove('tuck');stage.classList.add('on');document.body.classList.add('owl-open');place();bubble('owl',hi,k);
     if(PRE[k]){talk(true);speak(hi);setTimeout(()=>talk(false),2500);}}
   else{fab.classList.remove('tuck');stage.classList.add('on');document.body.classList.add('owl-open');place();}
@@ -236,12 +266,16 @@ async function ask(k){
   busy=true;send.disabled=true;
   const w=bubble('wait','',k);talk(true);
   let a='';
-  const body=JSON.stringify({kid:k,topic:lastTopic,q,history:hist.slice(-8)});
-  const call=async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  const w0=work(),cut=(t,n)=>String(t==null?'':t).slice(0,n);
+  const info=w0?{subject:cut(w0.subject,80),q:cut(w0.q,600),a:cut(w0.a,200),steps:cut(w0.sol,700),hint:cut(w0.hint,300),tried:cut(w0.tried,100),choices:(w0.choices||[]).slice(0,6).map(c=>cut(c,160)),about:cut(w0.about,1500)}:null;
+  const call=async(more='')=>{const body=JSON.stringify({kid:k,topic:lastTopic,work:info,q:q+more,history:hist.slice(-8)});const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
     try{const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:c.signal});return (await r.json()).a||'';}
     catch(e){return '';}finally{clearTimeout(t);}};
   a=await call();
   if(!a&&my===session)a=await call();   // the model sometimes stalls; one quiet retry
+  // he may never hand over the answer: ask again for a hint only, then fall back to the lesson's own hint
+  if(a&&leaks(a,w0,q)&&my===session){a=await call(' (Give me only a hint or the first step. Do not say the answer.)');if(leaks(a,w0,q))a='';}
+  if(!a&&w0)a=w0.hint&&!leaks(w0.hint,w0,q)?'Here is a hint. '+String(w0.hint).replace(/<[^>]+>/g,''):w0.choices?'Read the question again slowly. Cross out the choices you know are wrong. What is left?':'Read the problem again slowly. What do you know, and what are you trying to find? Write that much on your paper first.';
   if(my!==session||!stack)return;
   w.remove();busy=false;send.disabled=false;
   if(!a){a='Hoo, my feathers are ruffled and I could not hear. Try again in a little bit, or ask Mom or Dad.';bubble('owl',a,k);talk(false);if(PRE[k])speak(a);return;}
@@ -259,10 +293,10 @@ function boot(){
       if(window.speechSynthesis)speechSynthesis.cancel();document.body.classList.remove('owl-on','owl-open');}
     if(k)build(k);built=k;lastMin=null;
   }
-  if(fab){const m=minBottom();if(m!==lastMin){lastMin=m;place();}}   // lift above the lesson pager when one appears
+  if(fab){idle();const m=minBottom();if(m!==lastMin){lastMin=m;place();}}   // lift above the lesson pager when one appears
 }
 setInterval(boot,800);
 document.addEventListener('keydown',e=>{if(e.key==='Tab'&&dlg&&dlg.classList.contains('on')){e.preventDefault();dlg.querySelector('.owl-x').focus();return;}if(e.key!=='Escape')return;if(dlg&&dlg.classList.contains('on'))closeHist();else if(stage&&stage.classList.contains('on')){hideStage();fab.focus();}});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.OAKOWL={boot};
+window.OAKOWL={boot,nudge,help,leaks};
 })();

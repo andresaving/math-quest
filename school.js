@@ -581,11 +581,16 @@ function writing(k){
     :[h('h3',{},'Copywork: '+C.verse.ref),h('p',{class:'src'},C.verse.text),lines(3),
         h('h3',{},'Catechism '+n),h('p',{class:'src'},qa[0]+' '+qa[1]),lines(3),
         h('h3',{},'Write 3 to 5 sentences'),h('p',{class:'src'},prompt),lines(8)]);
+  // Cady (Andres 2026-12-28): the sheet takes real minutes, and she types her best sentence from it before it counts
+  const R=window.OAK_RIGOR&&OAK_RIGOR.on(k)?OAK_RIGOR:null,done=R?(()=>{const box=R.sayBox({ask:'Type your best sentence from the sheet',min:8,button:'I finished my sheet',go:text=>finished(k,'writing',{pass:true,hold:1,say:text})}),
+      b=h('button',{class:'big ghost'},'My sheet is done');box[0].rows=2;const next=h('div',{},h('p',{class:'q sm'},'Type your best sentence from the sheet.'),...box);next.hidden=true;
+      b.addEventListener('click',()=>{b.remove();next.hidden=false;box[0].focus();});R.hold(b,R.SHEET_MS,k+':'+dayN+':writing:'+(OAK.today(k)._round||1),'Write your sheet first');
+      return h('div',{class:'card'},b,next);})():null;
   const tip=h('p',{class:'note',role:'status'},'Now tap Print in the menu.');tip.hidden=true;
   app.append(sheet(k),h('div',{class:'card'},h('p',{class:'q'},KIDS[k].pre?'Ask Mom or Dad to print your sheet.':'Print your writing sheet and write on it.'),
       h('button',{class:'big gold',on:{click:()=>{if(window.printSheet(page,name+' writing')){tip.hidden=false;say(k,'Now tap Print.');}}}},ico('print'),'Print my sheet'),tip,
-      h('div',{style:'height:10px'}),h('button',{class:'big ghost',on:{click:()=>finished(k,'writing',{pass:true,hold:1})}},'I finished my sheet'),
-      h('p',{class:'note'},'Neat and complete counts. Keep your sheet: Mom or Dad will look at it.')),
+      ...(R?[]:[h('div',{style:'height:10px'}),h('button',{class:'big ghost',on:{click:()=>finished(k,'writing',{pass:true,hold:1})}},'I finished my sheet')]),
+      h('p',{class:'note'},'Neat and complete counts. Keep your sheet: Mom or Dad will look at it.')),done,
     h('div',{class:'preview'},page));
   app.querySelector('.top h1').textContent='Writing';say(k,'Ask Mom or Dad to print your writing sheet.');
 }

@@ -75,13 +75,13 @@ function finish(k,sub,o={}){
   if(o.pct!=null)r.pct=Math.max(r.pct||0,Math.round(o.pct*100));
   got*=mult;
   // a passed lesson moves the day on at once; its acorns wait here until a parent approves the day (Andres 2026-12-24)
-  if(o.hold&&got){const h=r.hold={n:got+(o.bonus||0),at:now};if(out.done)h.d=1;if(o.bonus)h.b=o.bonus;if(o.pct!=null)h.pct=Math.round(o.pct*100);if(o.note)h.note=o.note;if(o.back)h.back=o.back;out.held=h.n;got=0;}
+  if(o.hold&&got){const h=r.hold={n:got+(o.bonus||0),at:now};if(out.done)h.d=1;if(o.bonus)h.b=o.bonus;if(o.pct!=null)h.pct=Math.round(o.pct*100);if(o.note)h.note=o.note;if(o.say)h.say=String(o.say).slice(0,700);if(o.back)h.back=o.back;out.held=h.n;got=0;}
   r.acorns=(r.acorns||0)+got;
   got+=close(k,K,D,dk,out);
   K.acorns+=got;save(s);
   out.acorns=got;out.total=K.acorns;const h=HEAD[k]||0;out.grew=stage(K.acorns+h).i>stage(before+h).i?stage(K.acorns+h):null;
   out.friend=FRIENDS.find(f=>before+h<f[0]&&K.acorns+h>=f[0])||null;
-  if(got||out.held)try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'subjectDone',kid:k,subject:sub,mins:r.mins,pass,prompt:!!out.prompt,acorns:got,waiting:out.held||0,total:K.acorns,pct:r.pct==null?null:r.pct,date:new Date().toISOString()}));
+  if(got||out.held)try{const b=new URLSearchParams();b.set('entry.139038487',JSON.stringify({v:1,app:'school',kind:'subjectDone',kid:k,subject:sub,mins:r.mins,pass,prompt:!!out.prompt,acorns:got,waiting:out.held||0,total:K.acorns,pct:r.pct==null?null:r.pct,...(o.say?{said:String(o.say).slice(0,700)}:{}),date:new Date().toISOString()}));
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSfnTJwUcO3ejDZ9ABLv23JRaMsECuYFQmzXw_-VUBu-rpN4cw/formResponse',{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}
   return out;
 }
