@@ -201,7 +201,7 @@ const uttDue=k=>{if(!UTT.mins[k])return false;const t=tRead(TK(k,'worldview'));r
 const uttSaid=k=>{const t=tRead(TK(k,'worldview'));return t.pg?UTT.t+', pages '+t.from+' to '+t.pg+(t.said?': '+t.said:'.'):'';};
 function uttStep(k,go){
   clear();app.append(sheet(k));app.querySelector('.top h1').textContent=OAK.SUBJ.worldview.name;
-  const q=TK(k,'worldview'),mins=UTT.mins[k],at=(prog(k).p.utt||{}).pg||0,own=!!RIGOR[k],card=h('div',{class:'card book'}),after=h('div',{class:'card qa'});after.hidden=true;
+  const q=TK(k,'worldview'),mins=UTT.mins[k],last=(prog(k).p.utt||{}).pg||0,at=last>=UTT.pages?0:last,own=!!RIGOR[k],card=h('div',{class:'card book'}),after=h('div',{class:'card qa'});after.hidden=true;
   const where=at?'Open it to your bookmark, page '+at+'.':'Start at the very beginning, on the first page of the introduction.';
   const how=own?'Put the iPad down and read on your own for '+mins+' minutes.':'Sit with Mom or Dad. Read it out loud together for '+mins+' minutes.';
   const pageAsk=()=>{after.hidden=false;const inp=h('input',{type:'number',inputmode:'numeric',min:1,max:UTT.pages,'aria-label':'The page you stopped on'}),msg=h('p',{class:'hint','aria-live':'polite'},'Put your bookmark there. You start on that page next time.');let sure=0;
