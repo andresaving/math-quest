@@ -146,7 +146,13 @@ const newArcade=k=>{const s=saved('oakArcade:'+k).seen;return s!==1&&!(s||{})[ar
    Newton Jr. can be left and come back to until his fifth wish; that wish starts the 4 hours again. Car Drill, Training Camp and Block Houses are practice, so they stay open.
    rest: when games open again, or null. A time more than 4 hours off means the clock was moved, so it does not count */
 const NAP=4*36e5;
-function rest(k,id){const n=Date.now(),p=kidOf(load(),k).gamePlay||{},ok=t=>t>n&&t<=n+NAP?+t:0,N=ok(saved('oakNewton:'+k).rest),t=Math.max(ok(p.till),N);
+/* One step at a time (Andres, Dec 28 2026: "lock her down to a path until she learns to be focused"). On school days a child listed here can open only her next
+   lesson; games, practice extras and the shop wait until the day's school is done. Lessons a parent still has to check count as done, so she is never stuck waiting.
+   Mom or Dad turns it off in For Mom & Dad (free). focus: her next lesson, or null when nothing is locked */
+const FOCUS={ada:1};
+function focus(k){if(!FOCUS[k])return null;const K=kidOf(load(),k),D=(K.days||{})[day()]||{},w=new Date().getDay();if(K.free||w===0||w===6||(D._round||1)>1)return null;
+  return needs(k,D).find(s=>!(D[s]&&D[s].done))||null;}
+function rest(k,id){if(focus(k))return{t:Date.now()+6e4,at:'when school is done'};const n=Date.now(),p=kidOf(load(),k).gamePlay||{},ok=t=>t>n&&t<=n+NAP?+t:0,N=ok(saved('oakNewton:'+k).rest),t=Math.max(ok(p.till),N);
   if(!t||id==='newton'&&p.id==='newton'&&ok(p.till)&&N<=p.at)return null;const d=new Date(t);return{t,at:d.getDate()===new Date(n).getDate()?'at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'tomorrow'};}
 const nap=k=>rest(k,'newton'),restLine=k=>{const z=rest(k);return z?'<p>Games are resting now. The next one opens '+z.at+'.</p>':'';};
 function played(G,k,id){if(!G||G.on)return;G.on=1;if(rest(k))return;const s=load(),n=Date.now();kidOf(s,k).gamePlay={id,at:n,till:n+NAP};save(s);}   // her first move in a game
@@ -175,5 +181,11 @@ const CITE={'fine-2026-12-23':{day:'2026-12-23',n:500}};
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.slice(0,10).split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));
   Object.values(s.kids).forEach(K=>new Set((K.fines||[]).map(f=>f.id)).forEach(id=>{const c=CITE[id];if(!c)return;const[y,m,dd]=c.day.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)n-=c.n;}));return n;}
-window.OAK={sale,catchUp,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,NAP,nap,rest,restLine,played,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,mathFirst,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={FOCUS,focus,sale,catchUp,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,NAP,nap,rest,restLine,played,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,mathFirst,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+/* a game or practice page opened some other way (left open overnight, say) goes back to her path */
+const PLAY=/\/(stalk|newton|arcade|heist|blocks|car|train|piano)(\.html|\/|\/index\.html)?$/.exec(location.pathname);
+function away(k){const f=focus(k),pi=!!PLAY&&PLAY[1]==='piano';if(!f||pi&&(f==='piano'||(today(k).piano||{}).done))return false;location.replace((pi?'../':'./')+'?kid='+k);return true;}
+OAK.away=away;
+if(PLAY){const home=()=>{const g=PLAY[1],k=new URLSearchParams(location.search).get('kid')||(g==='blocks'?'ada':/car|train|piano/.test(g)?'':saved('cadyMathMap.v1').kid);if(k)away(k);};
+  home();document.addEventListener('visibilitychange',()=>{if(!document.hidden)home();});addEventListener('pageshow',e=>{if(e.persisted)home();});}
 })();

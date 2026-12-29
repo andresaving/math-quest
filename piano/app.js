@@ -231,7 +231,7 @@ function home(){
     h('div',{class:'kids'},...Object.entries(KIDS).map(([k,v])=>{const n=nextLesson(k);return h('button',{class:'kid',on:{click:()=>{kid=k;map();}}},h('span',{class:'av'},v.av),v.name,h('small',{},n.locked?'All ready lessons done!':'Unit '+n.u+' · Day '+n.d));})),
     h('p',{class:'note',style:'margin-top:16px'},'Pick a name to open lessons and the hymn library.'));
 }
-function map(){
+function map(){if(window.OAK&&OAK.away(kid))return;
   clear();const s=K(kid),n=nextLesson(kid),U=UNITS[n.u-1];
   const goalOn=GOALAT.map(u=>unitPct(kid,u)>=1);
   app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:()=>{if(qk)location.href='../?kid='+kid;else home();}}},'←'),h('h1',{},KIDS[kid].name),h('span',{class:'pill'},(s.stars||0)+' stars'),h('span',{class:'pill'},(s.streak||0)+'-day streak')),

@@ -93,7 +93,7 @@ svg.art{width:1em;height:1em;display:inline-block;vertical-align:-.14em}
 </style>
 <script src="sync.js?v=11"></script><script src="widget.js?v=4"></script>
 <script src="voice.js?v=4"></script>
-<script src="oak.js?v=21"></script>
+<script src="oak.js?v=22"></script>
 <link rel="stylesheet" href="dark/car.css?v=222990252" media="screen" id="dark"><script>try{if(localStorage.getItem('oakSchool.theme')==='light'){document.getElementById('dark').media='not all';var t=document.querySelector('meta[name=theme-color]');if(t)t.content='#fff6e3';}}catch(e){}</script>
 </head>
 <body>
@@ -209,7 +209,7 @@ function pick(only){G=null;app.innerHTML=`<button class="back" id="back">← Mat
 function toMap(){try{speechSynthesis.cancel();}catch(e){}location.href='math.html';}
 /* first try of the day, 80% or better: acorns, no parent needed (Andres 2026-12-27) */
 const prize=k=>window.OAK?OAK.prize(k,'car'):0,used=()=>{if(G.pz&&!G.try)G.try=OAK.firstTry(G.kid,'car')||{won:1};};
-function start(kid){G={kid,pz:prize(kid),name:NAME[kid],set:makeSet(kid),i:0,s:0,val:'',missed:false,right:0,miss:[],fb:null,t0:Date.now()};
+function start(kid){if(OAK.away(kid))return;G={kid,pz:prize(kid),name:NAME[kid],set:makeSet(kid),i:0,s:0,val:'',missed:false,right:0,miss:[],fb:null,t0:Date.now()};
   say(kid==='soren'?`Hi Soren! Car drill. Look at the picture and listen. Tap the number, then hold the green check.`:`Hi ${G.name}! Car drill. No paper needed. I'll keep every number on the screen for you. Type with the number buttons, then hold Check.`);
   setTimeout(render,50);}
 function render(){const p=G.set[G.i];

@@ -396,7 +396,7 @@ function school(k){
   const v=KIDS[k],K=OAK.kidOf(OAK.load(),k),st=OAK.stage(OAK.grown(k,K)),D=OAK.today(k),plan=OAK.subjectsFor(k);
   const need=OAK.needs(k),done=need.filter(s=>D[s]&&D[s].done).length,left=need.length-done,todayA=plan.reduce((a,s)=>a+((D[s]&&D[s].acorns)||0),0)+(D._bonus||0),W=OAK.waiting(k),wLes=W.filter(x=>!x.all).length,wSum=W.reduce((n,x)=>n+x.n,0),toCheck=()=>SCHOOL_APP.basketPage(k);
   const pct=st.next?Math.round((OAK.grown(k,K)-st.from)/(st.next-st.from)*100):100;
-  const next=need.find(s=>!(D[s]&&D[s].done));
+  const next=need.find(s=>!(D[s]&&D[s].done)),path=OAK.focus(k),shut=s=>!!path&&s!==path&&!(D[s]&&D[s].done);
   document.title=v.name+'\'s School';
   const R=D._round||1,R2=R>1,X=OAK.times(R),NTH=['','First','Second','Third','Fourth'],TIMES={2:'double',4:'four times the',8:'eight times the'};
   const hello=left===0?(R2?NTH[R]+' day done, '+v.name+'!':'School\'s done, '+v.name+'!'):R2&&!done?NTH[R]+' day, '+TIMES[X]+' acorns!':done?'Keep going, '+v.name+'!':greeting()+', '+v.name+'!';
@@ -404,7 +404,7 @@ function school(k){
   tr.addEventListener('click',()=>{tr.classList.remove('shake');void tr.offsetWidth;tr.classList.add('shake');chirp(k);});
   app.className=v.pre?'pre-reader':'';
   appendAll(
-    h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:()=>vt(picker,document.querySelector('.hero-scene'),'.kid[data-k="'+k+'"] .scene')}},ico('back')),h('h1',{},v.name+'\'s day'),h('button',{class:'bal-btn',on:{click:()=>SCHOOL_APP.shop&&SCHOOL_APP.shop(k)}},acornPill(OAK.balance(K)),h('span',{class:'sr-only'},' acorns, open the shop')),streakPill(OAK.streak(k))),
+    h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Switch child',on:{click:()=>vt(picker,document.querySelector('.hero-scene'),'.kid[data-k="'+k+'"] .scene')}},ico('back')),h('h1',{},v.name+'\'s day'),h('button',{class:'bal-btn'+(path?' off':''),on:{click:()=>path?first(k,path):SCHOOL_APP.shop&&SCHOOL_APP.shop(k)}},acornPill(OAK.balance(K)),h('span',{class:'sr-only'},path?' acorns, the shop opens when school is done':' acorns, open the shop')),streakPill(OAK.streak(k))),
     window.SALE?SALE.board(k):null,
     h('section',{class:'hero',style:'--kc:'+v.color},tr,h('div',{class:'hero-tx'},
       h('p',{class:'hello'},hello.replace(/!$/,''),v.pre?h('button',{class:'hello-say','aria-label':'Hear it again',on:{click:()=>say(k,hello+(next?' Next up: '+OAK.SUBJ[next].name+'.':''))}},ico('spk')):null),
@@ -418,17 +418,17 @@ function school(k){
       h('button',{class:'big gold',on:{click:()=>open(k,'math')}},'Go to math')):null,
     OAK.canNextRound(k)?h('div',{class:'card day2'},h('p',{class:'q sm'},'Want to keep going?'),h('p',{class:'hint'},'Do a whole '+NTH[R+1].toLowerCase()+' day of school today and every acorn counts '+(R<2?'double':TIMES[X*2].replace(' the',''))+'.'+(OAK.sale()&&plan.includes('piano')?' Piano is excused.':'')),
       h('button',{class:'big gold',on:{click:()=>{if(OAK.nextRound(k)){school(k);}}}},'Start Day '+(R+1)+': '+(R<2?'double':X*2+' times the')+' acorns')):null,
-    h('div',{class:'subjects'},...plan.map(s=>{const r=D[s]||{},fin=!!r.done,[col,tint]=SUBCOL[s],t=OAK.tgt(k,s);
-      const tile=h('button',{class:'subj'+(fin?' done':'')+(s===next?' next':''),style:`--sc:${col};--st:${tint}`,on:{click:()=>open(k,s)}},
+    h('div',{class:'subjects'},...plan.map(s=>{const r=D[s]||{},fin=!!r.done,no=shut(s),[col,tint]=SUBCOL[s],t=OAK.tgt(k,s);
+      const tile=h('button',{class:'subj'+(fin?' done':'')+(s===next?' next':'')+(no?' shut':''),'aria-disabled':no?'true':null,style:`--sc:${col};--st:${tint}`,on:{click:()=>no?first(k,path):open(k,s)}},
         !v.pre&&s===next?h('span',{class:'nextup'},'Next'):null,
         s==='math'&&newGames(k)?h('span',{class:'newdot'},String(newGames(k)),h('span',{class:'sr-only'},newGames(k)>1?' new games':' new game')):null,
         (SUBART[s]?h('span',{class:'ic art'},h('img',{src:'art/sub_'+s+'.'+SUBART[s],alt:'',width:'56',height:'56',decoding:'async'}),fin?CHECK():null):h('span',{class:'ic',html:`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[s]}</svg>`},fin?h('span',{class:'check',html:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#17a34a"/><path d="M6.5 12.5l3.5 3.5 7-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}):null)),
-        h('span',{class:'tx'},h('b',{},OAK.SUBJ[s].name),h('span',{class:'blurb'},fin?(r.hold?'Done · Mom or Dad will check it':r.passed?'Done'+(r.prompt?' · right on time':''):'Done · try again for +'+OAK.PAY.pass*X):BLURB[s]+' · about '+t.target+' min')),
-        v.pre?null:h('span',{class:'pay'+(fin&&!r.hold?' got':'')},r.hold?r.hold.n+' waiting':fin?'✓ +'+(r.acorns||0):R2&&OAK.sale()?h('s',{},'+'+(OAK.PAY.done+OAK.PAY.pass+OAK.PAY.prompt)):null,r.hold||fin?null:'+'+(OAK.PAY.done+OAK.PAY.pass+OAK.PAY.prompt)*X));
+        h('span',{class:'tx'},h('b',{},OAK.SUBJ[s].name),h('span',{class:'blurb'},fin?(r.hold?'Done · Mom or Dad will check it':r.passed?'Done'+(r.prompt?' · right on time':''):'Done · try again for +'+OAK.PAY.pass*X):no?(need.includes(s)?'Opens after '+OAK.SUBJ[need.slice(0,need.indexOf(s)).reverse().find(x=>!(D[x]&&D[x].done))||path].name:'Opens when school is done'):BLURB[s]+' · about '+t.target+' min')),
+        v.pre?null:no?h('span',{class:'shut-ic'},ico('lock')):h('span',{class:'pay'+(fin&&!r.hold?' got':'')},r.hold?r.hold.n+' waiting':fin?'✓ +'+(r.acorns||0):R2&&OAK.sale()?h('s',{},'+'+(OAK.PAY.done+OAK.PAY.pass+OAK.PAY.prompt)):null,r.hold||fin?null:'+'+(OAK.PAY.done+OAK.PAY.pass+OAK.PAY.prompt)*X));
       if(v.pre){const sp=h('span',{class:'speak',role:'button','aria-label':'Hear '+OAK.SUBJ[s].name,html:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'});
         sp.addEventListener('click',e=>{e.stopPropagation();say(k,SAY[s]);});tile.append(sp);}
       return tile;}),...(k==='agatha'?gameTiles(k):[])),
-    window.SCHOOL_APP&&window.SCHOOL_APP.shopBtn?window.SCHOOL_APP.shopBtn(k):null,
+    path?h('p',{class:'note path-note'},'One step at a time. Games and the shop open when school is done.'):window.SCHOOL_APP&&window.SCHOOL_APP.shopBtn?window.SCHOOL_APP.shopBtn(k):null,
     h('p',{class:'note'},'Each subject: finish +'+OAK.PAY.done+', done well +'+OAK.PAY.pass+', right the first time and on time +'+OAK.PAY.prompt+'. Finish '+(OAK.sale()&&plan.includes('piano')?'everything but piano':'every subject')+' for a +'+OAK.PAY.allDone+' bonus.'+(R2?' Day '+R+': every acorn counts '+(X>2?X+' times':'double')+'.':(OAK.sale()&&plan.includes('piano')?' Finish everything but piano':' Finish every subject')+(k==='cady'?' and pass math':'')+' to unlock a second day at double acorns.')+(OAK.sale()&&plan.includes('piano')?' Piano is extra credit today.':'')+' Weekends never break a streak.'));
   if(window.OakMotion){OakMotion.rows(k);OakMotion.counter(k,OAK.balance(K),app.querySelector('.top .acorns b'));}
   // acorns earned since this screen was last shown (math and piano finish on their own pages)
@@ -464,7 +464,10 @@ function celebrate(k){
     h('button',{class:'big ghost',on:{click:()=>{close();picker();}}},'Switch to Another Child')));
   document.body.append(m);marimba();say(k,'School is done, '+v.name+'! '+(wait?'Your acorns are waiting for Mom or Dad.':'You earned '+total+' acorns today.'));
 }
+/* a locked tile: point at the step she is on */
+function first(k,s){const go=app.querySelector('.hero-go');say(k,'First, '+OAK.SUBJ[s].name+'.');if(!go)return;go.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});go.focus({preventScroll:true});}
 function open(k,s){
+  const p=OAK.focus(k),was=OAK.today(k)[s];if(p&&s!==p&&!(was&&was.done))return school(k);
   OAK.start(k,s);
   if(s==='math')return location.href='math.html?kid='+k;
   if(s==='piano')return location.href='piano/?kid='+k;
@@ -678,13 +681,14 @@ function settings(){
   const per=Object.entries(KIDS).map(([k,v])=>{const kc=KC(k);const ln=h('input',{type:'number',min:1,max:WSC.length,value:kc.learned}),X=window.SCHOOL_APP,P=(OAK.kidOf(OAK.load(),k).prog)||{},PR=P.reading||{b:0,c:1},books=(X.READING&&X.READING[k]&&X.READING[k].books)||[],L=window.LESSONS||{};
     const bk=h('select',{},...books.map((b,i)=>{const o=h('option',{value:String(i)},b.t);if(i===PR.b)o.selected=true;return o;})),ch=h('input',{type:'number',min:1,value:PR.c||1}),
       sl=h('input',{type:'number',min:1,max:(L.science||[]).length||1,value:(P.science||0)+1}),hl=h('input',{type:'number',min:1,max:(L.history||[]).length||1,value:(P.history||0)+1}),wl=h('input',{type:'number',min:1,max:(L.worldview||[]).length||1,value:(P.worldview||0)+1});
-    return{k,ln,bk,ch,sl,hl,wl,el:h('div',{class:'card'},h('h3',{},v.name),f(kc.plan?'Catechism learned through question # (goes up '+kc.plan.per+' every Monday)':'Catechism learned through question #',ln),...(books.length?[f('Reading book',bk),f('Chapter',ch),f('Science lesson #',sl),f('History lesson #',hl),f('Worldview lesson #',wl)]:[]))};});
+    const fo=OAK.FOCUS[k]?h('input',{type:'checkbox'}):null;if(fo)fo.checked=!OAK.kidOf(OAK.load(),k).free;
+    return{k,ln,bk,ch,sl,hl,wl,fo,el:h('div',{class:'card'},h('h3',{},v.name),fo?h('label',{class:'fld row'},fo,h('span',{},'One step at a time: on school days, games and the shop stay closed until school is done')):null,f(kc.plan?'Catechism learned through question # (goes up '+kc.plan.per+' every Monday)':'Catechism learned through question #',ln),...(books.length?[f('Reading book',bk),f('Chapter',ch),f('Science lesson #',sl),f('History lesson #',hl),f('Worldview lesson #',wl)]:[]))};});
   app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:picker}},ico('back')),h('h1',{},'For Mom & Dad')),
     h('div',{class:'card'},h('h3',{},'Family Grove (weekly goal for all the kids together)'),f('Acorn goal',gg),f('Prize',gz),h('label',{class:'fld row'},mu,h('span',{},'Sounds on')),h('label',{class:'fld row'},dk,h('span',{},'Dark mode (easier on the eyes)'))),
     SCHOOL_APP.requestsCard?SCHOOL_APP.requestsCard():'',
     window.OAKSYNC?OAKSYNC.card():'',
     (()=>{const vi=window.OAKVOICE?OAKVOICE.info():{name:'none',quality:'none'};return h('div',{class:'card'},h('h3',{},'Reading voice'),h('p',{class:'hint'},'Using: '+vi.name+(vi.quality==='premium'?' (Premium, best)':vi.quality==='enhanced'?' (Enhanced)':'')),vi.quality==='premium'?null:h('p',{class:'hint'},'For a voice that sounds like a person: on the iPad open Settings, Accessibility, Spoken Content, Voices, English, and download Ava (Premium) or Zoe (Premium). Then reopen this page.'),h('button',{class:'big ghost',style:'margin-top:12px',on:{click:()=>OAKVOICE.speak('Good morning, Soren. Today we are going to learn about how God made the birds. Are you ready?')}},ico('spk'),'Test the voice'));})(),h('div',{class:'card'},h('h3',{},'Memory verse this week'),f('Reference',vr),f('Text (any translation you like)',vt)),...per.map(p=>p.el),window.SCHOOL_APP.shopSettings?window.SCHOOL_APP.shopSettings():null,window.SCHOOL_APP.levelSettings?window.SCHOOL_APP.levelSettings():null,
-    h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||3000),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const st=OAK.load(),KK=OAK.kidOf(st,p.k);KK.prog=KK.prog||{};KK.prog.reading=Object.assign(KK.prog.reading||{},{b:+p.bk.value||0,c:Math.max(1,Math.round(+p.ch.value)||1)});KK.prog.science=Math.max(0,(Math.round(+p.sl.value)||1)-1);KK.prog.history=Math.max(0,(Math.round(+p.hl.value)||1)-1);KK.prog.worldview=Math.max(0,(Math.round(+p.wl.value)||1)-1);OAK.save(st);});per.forEach(p=>{const kc=KC(p.k),v=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));if(kc.plan&&v!==kc.learned)kc.plan={base:v,from:monday(),per:kc.plan.per};kc.learned=v;});saveC();picker();}}},'Save'),
+    h('button',{class:'big gold',on:{click:()=>{C.verse={ref:vr.value.trim(),text:vt.value.trim()};C.grove={goal:Math.max(50,+gg.value||3000),prize:gz.value.trim()||'a family treat'};C.mute=!mu.checked;per.forEach(p=>{const st=OAK.load(),KK=OAK.kidOf(st,p.k);KK.prog=KK.prog||{};KK.prog.reading=Object.assign(KK.prog.reading||{},{b:+p.bk.value||0,c:Math.max(1,Math.round(+p.ch.value)||1)});KK.prog.science=Math.max(0,(Math.round(+p.sl.value)||1)-1);KK.prog.history=Math.max(0,(Math.round(+p.hl.value)||1)-1);KK.prog.worldview=Math.max(0,(Math.round(+p.wl.value)||1)-1);if(p.fo)KK.free=!p.fo.checked;OAK.save(st);});per.forEach(p=>{const kc=KC(p.k),v=Math.max(1,Math.min(WSC.length,Math.round(+p.ln.value)||1));if(kc.plan&&v!==kc.learned)kc.plan={base:v,from:monday(),per:kc.plan.per};kc.learned=v;});saveC();picker();}}},'Save'),
     h('button',{class:'big ghost',style:'margin-top:10px',on:{click:changePw}},'Change parent PIN'),h('p',{class:'note'},'Math Quest and Psalter Piano keep their own progress; this page only sets the school day.'));
 }
 

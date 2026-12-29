@@ -540,3 +540,10 @@ body.owl-on #app{padding-bottom:96px}
 .oak .say-box~.big{margin-top:12px}
 .oak .big:disabled:not(.locked){opacity:.5}
 .oak .bk-say{display:block;margin-top:6px;color:var(--t1);font:400 16px/1.45 var(--sans)}
+/* Ada's path: lessons that wait their turn */
+.oak .subj.shut{cursor:default}
+.oak .subj.shut .ic{opacity:.38;filter:grayscale(1)}
+.oak .subj.shut .tx b{color:var(--t2)}
+.oak .subj .shut-ic{order:4;display:inline-flex;align-items:center;margin-left:auto;padding-right:4px;color:var(--t2)}
+.oak .subj .shut-ic svg{width:20px;height:20px}
+.oak .bal-btn.off .pill::after{display:none}

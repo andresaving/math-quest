@@ -483,6 +483,13 @@ html,body{background:var(--paper);color:var(--t1)}
 .card-note.assign{background:#242825;border:1px solid rgba(255,255,255,0.2)}
 .card-note.assign b{color:#90cfa6}
 .oak .grove .grove-top b.owed,.oak .pill.acorns.owed,.oak .pill.acorns.owed b,.oak .r-p.owed,.oak .shop-btn .r-p.owed,.oak .shop-balance.owed{color:#ffa193}
+.newdot{background:#d70015;color:#fff;box-shadow:0 0 0 2px var(--surface,#1c201e)}
+.oak .big.locked,.oak .big.gold.locked{background:var(--sunk,#2f2b21);color:var(--t2);box-shadow:none}
+.oak .lock-fill{background:var(--fill-ac)}
+.oak .say-box{color:var(--t1);background:var(--card,#24221f);border:1px solid var(--hair2)}
+.oak .bk-say{color:var(--t1)}
+.oak .subj.shut .tx b{color:var(--t2)}
+.oak .subj .shut-ic{color:var(--t2)}
 .mq .parent-footer .link{background:none;border:0;box-shadow:none;color:var(--t3,#a9b7b2)}
 .mq .intro-top h1{color:var(--t1,#cbe5db)}
 :root{--motion-fast:160ms;--motion-enter:280ms;--motion-y:7px}
@@ -490,6 +497,30 @@ html,body{background:var(--paper);color:var(--t1)}
 .oak-tick{color:#7fd3a1}
 .oak-tick::before,.oak-tick::after{background:currentColor}
 .oak .oak-leaving :is(.pw-box,.cele){--motion-y:-7px}}
+.sale-board,.sale-ad{--r:#fca397;--r-bg:#c31418;--y:#caa80b;--k:#eee3d3;--k-bg:#1a1207;--loud:'Avenir Next Condensed','Arial Narrow',Impact,sans-serif}
+.oak .sale-board{background:var(--y);color:var(--k);border:6px solid var(--r)}
+.oak .sale-top{color:var(--k)}
+.oak .sale-board h2{color:var(--r);text-shadow:3px 3px 0 #1c201e,5px 5px 0 var(--k)}
+.oak .sale-must{background:var(--k-bg);color:var(--y)}
+.oak .sale-prices svg{fill:var(--r)}
+.oak .sale-prices b{color:#fff}
+.oak .sale-prices em{background:#1450c8;color:#fff}
+.oak .sale-prices .sold svg{fill:#d1bd73}
+.oak .sale-prices .sold em{background:var(--k-bg)}
+.oak .sale-fine{color:var(--k)}
+.oak .sale-tv{background:#2b2622;border:0;color:#fff}
+.oak .sale-board :focus-visible{outline:3px solid var(--k)!important}
+html.sale .oak .subjects .pay:not(.got){background:#e3131b;color:#fff}
+html.sale .oak .subjects .pay:not(.got)::before{background:#caa80b}
+html.sale .oak .day2{background:#caa80b;border:6px solid #e3131b;color:#eee3d3}
+html.sale .oak .day2 :is(.q,.hint){color:#eee3d3}
+html.sale .oak .day2 .big{background:#e3131b;color:#fff;border-color:#e3131b}
+.sale-ad{background:#000}
+.sale-ad video{background:#000}
+.sale-ad button{border:0}
+.sale-ad .sale-skip{background:#1c201e;color:#e4e4e4}
+.sale-ad .sale-loud{background:#caa80b;color:#eee3d3}
+.sale-ad button:focus-visible{outline:3px solid #423d2b!important}
 .owl-fab{border:1px solid rgba(255,255,255,0.13);background:#26231c;box-shadow:0 4px 14px rgba(0,0,0,0.36)}
 .owl-fab.tuck.l{--tx:-1}
 .owl-fab.drag{box-shadow:0 10px 24px rgba(0,0,0,0.48)}
@@ -521,6 +552,7 @@ html,body{background:var(--paper);color:var(--t1)}
 .owl-row.kid div{background:#312818}
 .owl-empty{color:#adbfb7}
 @media (hover:hover) and (pointer:fine){.owl-fab:not(.drag):hover{box-shadow:0 10px 22px rgba(0,0,0,0.44)}}
+@media (prefers-reduced-motion:reduce){.owl-fab.nudge{box-shadow:0 0 0 6px rgba(237,185,83,0.35)}}
 img[src*="art/"]:not([src*="owl"]){filter:brightness(.8)}
 svg.clk circle{fill:#26302c}
 svg.clk .hub{fill:#e3e6e1}

@@ -127,6 +127,7 @@ function shopBtn(k){
 }
 
 function shop(k){
+  if(OAK.focus(k))return U.school(k);   // her path: the shop waits for school
   const K=kidK(k),bal=OAK.balance(K);frame(k,'Acorn Shop');
   const wrap=h('div'),top=h('div');
   const draw=()=>{const B=basket(k),free=bal+bSum(B);let grid=null,lastG=-1;wrap.textContent='';top.replaceChildren(tabs(k,'shop'));
@@ -153,7 +154,7 @@ function basketPage(k){
   const row=i=>h('div',{class:'bk-row'},i.art?art(i.art):i.x.les?subArt(i.x.les):h('span',{class:'r-art sub',html:ACORN}),h('span',{class:'bk-n'},h('b',{},i.n),i.sub?h('span',{},i.sub,i.say?h('q',{class:'bk-say'},i.say):null):i.x.job?h('span',{},i.x.day===OAK.day()?'Job':'Job, '+new Date(i.x.day+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})):h('span',{},i.r.d)),
     h('span',{class:'bk-v'+(i.v>0?' up':'')},(i.v>0?'+':'−')+Math.abs(i.v)),
     i.x.all?h('span',{class:'bk-x none'}):i.x.les?h('button',{class:'bk-x','aria-label':'Send back '+i.n,on:{click:()=>back(i)}},'×'):h('button',{class:'bk-x','aria-label':'Take out '+i.n,on:{click:()=>{bDrop(k,[i.x]);basketPage(k);}}},'×'));
-  app.append(header(k,kidK(k)),tabs(k,'basket'));
+  app.append(header(k,kidK(k)),OAK.focus(k)?'':tabs(k,'basket'));
   if(!N){app.append(h('div',{class:'card',style:'text-align:center'},h('p',{class:'hint'},'Your basket is empty. Passed lessons, finished jobs and rewards you pick wait here for Mom or Dad.')));return say(k,'Your basket is empty.');}
   app.append(h('div',{class:'card bk'},...B.map(row),
     h('div',{class:'math'},h('span',{},'You have'),acornN(bal),les?h('span',{},'Lessons'):null,les?h('span',{class:'bk-v up'},'+'+les):null,earn?h('span',{},'Jobs'):null,earn?h('span',{class:'bk-v up'},'+'+earn):null,cost?h('span',{},'Rewards'):null,cost?h('span',{class:'bk-v'},'−'+cost):null,h('span',{},'You\'ll have'),acornN(after)),
@@ -250,6 +251,7 @@ function requestsCard(){
     window.OAKSYNC&&OAKSYNC.on()?h('button',{class:'big ghost',style:'margin-top:12px',on:{click:async()=>{draw('Checking…');const ok=await OAKSYNC.fresh();draw(ok?'':'Could not reach the family Sheet. Try again.');}}},'Check now'):'');};
   draw();return box;}
 function tickets(k){
+  if(OAK.focus(k))return U.school(k);
   const K=kidK(k),open=unused(K).slice().reverse(),past=(K.bought||[]).filter(b=>b.used||b.back).slice(-6).reverse();frame(k,'Acorn Shop');
   const list=h('div',{class:'tix'});
   if(!open.length)list.append(h('div',{class:'card',style:'text-align:center'},h('p',{class:'hint'},'No tickets yet. Get a reward in the shop!')));
@@ -280,7 +282,7 @@ const jDone=(k,j,d)=>OAK.awardedToday(k,'job:'+j.id,d)||(j.id==='teach'&&OAK.awa
 function teachCard(k){const live=JOBS.filter(j=>!jOff(j)),done=live.filter(j=>jDone(k,j)).length;
   return h('button',{class:'extra teach',on:{click:()=>jobs(k)}},art('earn'),
     h('span',{class:'tx'},h('b',{},'Earn acorns'),h('span',{},done?done+' done today':'Jobs and helping')),h('span',{class:'earn'},'+'));}
-function jobs(k){const K=kidK(k);frame(k,'Earn acorns');
+function jobs(k){if(OAK.focus(k))return U.school(k);const K=kidK(k);frame(k,'Earn acorns');
   const grid=h('div',{class:'shop-grid'}),top=h('div');
   const draw=()=>{const d=OAK.day(),B=basket(k);top.replaceChildren(tabs(k,'earn'));grid.textContent='';
     JOBS.filter(j=>!jOff(j)).forEach((j,i)=>{const done=jDone(k,j),p=jPrice(j),inB=B.some(b=>b.x.job===j.id&&b.x.day===d),pre=KIDS[k].pre;
@@ -293,7 +295,7 @@ function jobs(k){const K=kidK(k);frame(k,'Earn acorns');
 /* Give acorns to a sibling: any amount, from spendable only; the receiver can spend it, but it never grows their tree. */
 function giveCard(k,bal){return h('button',{class:'extra give',on:{click:()=>give(k)}},art('give'),
     h('span',{class:'tx'},h('b',{},'Give acorns'),h('span',{},'To a brother or sister')),h('span',{class:'earn'},'♥'));}
-function give(k){const bal=OAK.balance(kidK(k));frame(k,'Give acorns');let to=null,n=Math.max(0,Math.min(10,bal));
+function give(k){if(OAK.focus(k))return U.school(k);const bal=OAK.balance(kidK(k));frame(k,'Give acorns');let to=null,n=Math.max(0,Math.min(10,bal));
   const sibs=Object.keys(KIDS).filter(x=>x!==k),num=h('b',{class:'give-n'},String(n));
   const pick=h('div',{class:'give-to'},...sibs.map(x=>h('button',{class:'sib',on:{click:e=>{to=x;pick.querySelectorAll('.sib').forEach(b=>b.classList.remove('on'));e.currentTarget.classList.add('on');}}},KIDS[x].name)));
   const step=d=>{if(bal<1)return;n=Math.max(1,Math.min(bal,n+d));num.textContent=String(n);};
