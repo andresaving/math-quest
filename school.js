@@ -381,8 +381,8 @@ function picker(){
 let lastSeen={};try{lastSeen=JSON.parse(sessionStorage.getItem('oakSeen'))||{};}catch(e){}
 // red badge on Math until she has opened Beanstalk once (Andres 12/25); math.html has the matching one on the game
 const unseen=(p,k)=>{try{const s=JSON.parse(localStorage.getItem(p+k))||{};return !s.seen&&!Object.keys(s.best||{}).length;}catch(e){return false;}};
-const newGame=k=>!OAK.rest(k)&&unseen('oakStalk:',k),newHeist=k=>k==='cady'&&!OAK.rest(k)&&unseen('oakHeist:',k);
-const newGames=k=>newGame(k)+newHeist(k)+OAK.newArcade(k)+OAK.newNewton(k);
+const newGame=k=>!OAK.rest(k)&&unseen('oakStalk:',k),newHeist=k=>k==='cady'&&!OAK.rest(k)&&unseen('oakHeist:',k),newTiles=k=>k==='ada'&&!OAK.focus(k)&&unseen('oakTiles:',k);
+const newGames=k=>newGame(k)+newHeist(k)+newTiles(k)+OAK.newArcade(k)+OAK.newNewton(k);
 // Agatha has no Math menu, so her games sit under her lessons (Andres 12/27). They are for fun: not counted in her school day
 function gameTiles(k){const A=OAK.arcade(),z=OAK.nap(k),r=OAK.rest(k),go=u=>()=>{location.href=u+'?kid='+k;};
   return [['newton','Newton Jr.',z?'Napping. He wakes up '+z.at:'He needs you! Make his wishes come true',OAK.newNewton(k),go('newton.html'),z?'Newton Junior is napping. Come back later.':'Newton Junior! He needs you.'],[A.id,A.name,r?'Resting. Opens '+r.at:'Today\u2019s game',OAK.newArcade(k),go('arcade.html'),r?'Games are resting. Come back later.':A.name+'! Tap to play.']].map(([id,name,blurb,fresh,open_,line])=>{

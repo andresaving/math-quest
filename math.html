@@ -420,7 +420,7 @@ h1.brand i,.hero .wm i{color:var(--coral)}
 .mq .intro-top .back-btn svg{width:24px;height:24px}
 @media(min-width:700px){.mq .wrap.math-intro{padding-left:24px;padding-right:24px}.mq .intro-top h1{font-size:26px}}
 </style>
-<script src="sync.js?v=11"></script><script src="widget.js?v=4"></script>
+<script src="sync.js?v=12"></script><script src="widget.js?v=4"></script>
 <script src="voice.js?v=4"></script>
 <link rel="stylesheet" href="motion.css?v=3"><link rel="stylesheet" href="sale.css?v=2">
 <script src="motion.js?v=6"></script>
@@ -709,7 +709,7 @@ function buildPlan(results,{start,target,breaks=true}){
 if(typeof module!=='undefined')module.exports={SKILLS,SK,PARTS,LADDER,parseAns,check,buildPlan,sprintFacts,factQ,scoreSprint,nextMonday,statusOf};
 </script>
 
-<script src="oak.js?v=25"></script><script src="sale.js?v=8"></script>
+<script src="oak.js?v=26"></script><script src="sale.js?v=8"></script>
 <script id="ui">
 /* ===== UI ===== */
 const KEY='cadyMathMap.v1';
@@ -1300,7 +1300,7 @@ function showPre(){const s=L.sc[L.i],l=L.l,r=L.reveal=L.reveal||0;let h='',acts=
   window.scrollTo(0,0);}
 // red badge on Beanstalk until she has opened it once; the Math tile on the home page has the matching one
 const unseen=(p,k)=>{try{const s=JSON.parse(localStorage.getItem(p+k))||{};return !s.seen&&!Object.keys(s.best||{}).length;}catch(e){return false;}};
-const newGame=k=>!OAK.rest(k)&&unseen('oakStalk:',k),newHeist=k=>k==='cady'&&!OAK.rest(k)&&unseen('oakHeist:',k);
+const newGame=k=>!OAK.rest(k)&&unseen('oakStalk:',k),newHeist=k=>k==='cady'&&!OAK.rest(k)&&unseen('oakHeist:',k),newTiles=k=>k==='ada'&&!OAK.focus(k)&&unseen('oakTiles:',k);
 // one game, then they all rest for 4 hours: what a game's card says and how it looks
 const gameSays=(k,t)=>{const z=OAK.rest(k);return z?'Resting. Opens '+z.at+'.':t;},asleep=(k,id)=>OAK.rest(k,id)?' asleep':'';
 const newDot=(k,f=newGame)=>f(k)?'<span class="newdot">1<span class="sr-only"> new game</span></span>':'';
@@ -1349,6 +1349,7 @@ function home(){
    ${todayCard}
    ${OAK.focus(k)?`<p class="lead">One step at a time. Games open when school is done.</p>`:`${(k==='cady'||k==='ada')?`<button class="part car" id="carDrill"><div class="num">${ART.car}</div><div><h3>Car Drill</h3><p>Math in the car. No paper needed.</p></div><div class="go">Go →</div></button>`:''}
    ${k==='ada'?`<button class="part car small" id="blockHouses"><div class="num">${svgA('<path d="M6 30 18 18 30 30z" fill="#e09a00"/><rect x="8" y="30" width="20" height="26" fill="#fff3d6" stroke="#e09a00" stroke-width="3"/><path d="M34 30 46 18 58 30z" fill="#2f6fb3"/><rect x="36" y="30" width="20" height="26" fill="#e3effb" stroke="#2f6fb3" stroke-width="3"/><ellipse cx="46" cy="44" rx="5" ry="7" fill="none" stroke="#ffb72b" stroke-width="3"/><rect x="11" y="46" width="14" height="4" fill="#ffc54d"/><rect x="11" y="40" width="14" height="4" fill="#ffc54d"/>')}</div><div><h3>Block Houses</h3><p>Drag the blocks home. Zero saves the seat.</p></div><div class="go">Go →</div></button>`:''}
+   ${k==='ada'?`<button class="part car small" id="timesTiles"><div class="num">${svgA('<rect x="4" y="4" width="56" height="56" rx="8" fill="#dfe9dc"/><path d="M4 12a8 8 0 0 1 8-8h11v18H4zM41 4h11a8 8 0 0 1 8 8v10H41zM23 22h18v19H23zM4 41h19v19H12a8 8 0 0 1-8-8zM41 41h19v11a8 8 0 0 1-8 8H41z" fill="#5a9d6e"/><rect x="25" y="24" width="30" height="30" rx="7" fill="#c99a55"/><rect x="25" y="22" width="30" height="29" rx="7" fill="#f0d6a2"/><path d="M34 30l12 13M46 30 34 43" stroke="#33240f" stroke-width="4.500" stroke-linecap="round"/>')}</div><div><h3>Times Tiles</h3><p>Put the numbers on the times table. Beat your best score.</p></div><div class="go">Go →</div>${newDot(k,newTiles)}</button>`:''}
    <button class="part car small" id="trainCamp"><div class="num">${svgA('<path d="M32 12 5 56h54z" fill="#ffb72b"/><path d="M32 12 19 56h26z" fill="#ff6b4a"/><path d="M32 32 25 56h14z" fill="#14204a"/><path d="M32 4v10" stroke="#14204a" stroke-width="3" stroke-linecap="round"/><path d="M33 4l11 4-11 4z" fill="#2e8b57"/>')}</div><div><h3>Training Camp</h3><p>Quick practice for your tricky spots.</p></div><div class="go">Go →</div></button>
    <button class="part car small${asleep(k,'newton')}" id="newtonJr"><div class="num">${svgA(NEWTART)}</div><div><h3>Newton Jr.</h3><p>${OAK.nap(k)?'Napping. He wakes up '+OAK.nap(k).at+'.':'He needs you! Make his wishes come true.'}</p></div><div class="go">Go →</div>${newDot(k,OAK.newNewton)}</button>
    <button class="part car small${asleep(k)}" id="arcade"><div class="num">${svgA(ARCART[OAK.arcade().id])}</div><div><h3>${OAK.arcade().name}</h3><p>${gameSays(k,'Today’s game. Tomorrow: '+OAK.arcade(1).name+'.')}</p></div><div class="go">Go →</div>${newDot(k,OAK.newArcade)}</button>
@@ -1364,6 +1365,7 @@ function home(){
   if($('#beanstalk')){$('#beanstalk').onclick=()=>{location.href='stalk.html?kid='+k;};
   $('#newtonJr').onclick=()=>{location.href='newton.html?kid='+k;};$('#arcade').onclick=()=>{location.href='arcade.html?kid='+k;};}
   const ah=$('#acornHeist');if(ah)ah.onclick=()=>{location.href='heist.html?kid='+k;};
+  const tl=$('#timesTiles');if(tl)tl.onclick=()=>{location.href='tiles.html?kid='+k;};
   const bh=$('#blockHouses');if(bh)bh.onclick=()=>{location.href='blocks.html?kid='+k;};
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>startLesson(k,+b.dataset.day));
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{const p=PARTS[+b.dataset.part-1];startRun({title:`Part ${p.n}: ${p.title}`,ids:p.ids,stopRule:true});});

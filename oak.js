@@ -147,7 +147,7 @@ ART.newton='<path d="M17 24C12 20 9 15 9 8M14 30C8 28 4 24 2 18M47 24c5-4 8-9 8-
 const saved=key=>{try{return JSON.parse(localStorage.getItem(key))||{};}catch(e){return{seen:1};}};
 const newArcade=k=>{const s=saved('oakArcade:'+k).seen;return s!==1&&!(s||{})[arcade().id]&&!rest(k);},newNewton=k=>!saved('oakNewton:'+k).seen&&!rest(k);
 /* One game, then every game rests for 4 hours (Andres, Dec 28 2026: "they've spent an hour just on the games"). The clock starts at her first move, and the game under way may be finished.
-   Newton Jr. can be left and come back to until his fifth wish; that wish starts the 4 hours again. Car Drill, Training Camp and Block Houses are practice, so they stay open.
+   Newton Jr. can be left and come back to until his fifth wish; that wish starts the 4 hours again. Car Drill, Training Camp, Block Houses and Times Tiles are practice, so they stay open.
    rest: when games open again, or null. A time more than 4 hours off means the clock was moved, so it does not count */
 const NAP=4*36e5;
 /* One step at a time (Andres, Dec 28 2026: "lock her down to a path until she learns to be focused"). On school days a child listed here can open only her next
@@ -187,9 +187,9 @@ function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.
   Object.values(s.kids).forEach(K=>new Set((K.fines||[]).map(f=>f.id)).forEach(id=>{const c=CITE[id];if(!c)return;const[y,m,dd]=c.day.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)n-=c.n;}));return n;}
 window.OAK={FOCUS,focus,sale,catchUp,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,NAP,nap,rest,restLine,played,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,mathFirst,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 /* a game or practice page opened some other way (left open overnight, say) goes back to her path */
-const PLAY=/\/(stalk|newton|arcade|heist|blocks|car|train|piano)(\.html|\/|\/index\.html)?$/.exec(location.pathname);
+const PLAY=/\/(stalk|newton|arcade|heist|blocks|tiles|car|train|piano)(\.html|\/|\/index\.html)?$/.exec(location.pathname);
 function away(k){const f=focus(k),pi=!!PLAY&&PLAY[1]==='piano';if(!f||pi&&(f==='piano'||(today(k).piano||{}).done))return false;location.replace((pi?'../':'./')+'?kid='+k);return true;}
 OAK.away=away;
-if(PLAY){const home=()=>{const g=PLAY[1],k=new URLSearchParams(location.search).get('kid')||(g==='blocks'?'ada':/car|train|piano/.test(g)?'':saved('cadyMathMap.v1').kid);if(k)away(k);};
+if(PLAY){const home=()=>{const g=PLAY[1],k=new URLSearchParams(location.search).get('kid')||(g==='blocks'?'ada':/car|train|piano|tiles/.test(g)?'':saved('cadyMathMap.v1').kid);if(k)away(k);};
   home();document.addEventListener('visibilitychange',()=>{if(!document.hidden)home();});addEventListener('pageshow',e=>{if(e.persisted)home();});}
 })();
