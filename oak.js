@@ -160,9 +160,10 @@ function rest(k,id){if(focus(k))return{t:Date.now()+6e4,at:'when school is done'
   if(!t||id==='newton'&&p.id==='newton'&&ok(p.till)&&N<=p.at)return null;const d=new Date(t);return{t,at:d.getDate()===new Date(n).getDate()?'at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'tomorrow'};}
 const nap=k=>rest(k,'newton'),restLine=k=>{const z=rest(k);return z?'<p>Games are resting now. The next one opens '+z.at+'.</p>':'';};
 function played(G,k,id){if(!G||G.on)return;G.on=1;if(rest(k))return;const s=load(),n=Date.now();kidOf(s,k).gamePlay={id,at:n,till:n+NAP};save(s);}   // her first move in a game
-const GAME={stalk:10,heist:10,blocks:10,car:5,arcade:10,newton:10},whyOf=id=>id==='car'?'car':'game:'+id;
+const GAME={stalk:10,heist:10,blocks:10,car:5,arcade:10,newton:10,heroes:10},whyOf=id=>id==='car'?'car':'game:'+id;
 function prize(k,id){const K=kidOf(load(),k);return (K.tries||{})[id]===dayNum()||awardedToday(k,whyOf(id))?0:GAME[id];}   // what a win would pay right now
 function firstTry(k,id){if(!prize(k,id))return null;const t={k,id,day:day()},s=load(),K=kidOf(s,k);(K.tries=K.tries||{})[id]=dayNum();save(s);return prize(k,id)?null:t;}   // null: not the first try, or it couldn't be written down
+function untry(t){if(!t||t.won||t.day!==day())return;const s=load(),K=kidOf(s,t.k);if((K.tries||{})[t.id]===dayNum()){delete K.tries[t.id];save(s);}t.won=1;}   // the iPad could not hear her: today's first try is still hers
 function winGame(t,n){if(!t||t.won)return 0;t.won=1;const full=GAME[t.id],a=n==null?full:Math.max(0,Math.min(full,Math.floor(n)||0));return a&&award(t.k,a,whyOf(t.id),t.day)&&awardedToday(t.k,whyOf(t.id),t.day)?a:0;}   // n: what is left of the prize, when wrong answers wear it down
 function spend(k,id,cost,name,cap,app){const s=load(),K=kidOf(s,k),d=day();if(balance(K)<cost)return null;
   if(cap&&(K.bought||[]).filter(b=>b.id===id&&b.day===d&&!b.back).length>=cap)return null;
@@ -185,11 +186,11 @@ const CITE={'fine-2026-12-23':{day:'2026-12-23',n:500}};
 function weekAcorns(){const s=load(),d=new Date(),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));mon.setHours(0,0,0,0);let n=0;
   Object.values(s.kids).forEach(K=>Object.entries(K.days||{}).forEach(([dk,D])=>{const[y,m,dd]=dk.slice(0,10).split('-').map(Number);if(new Date(y,m-1,dd)>=mon)Object.entries(D).forEach(([x,r])=>{if(x==='_bonus')n+=r;else if(r&&r.acorns)n+=r.acorns;});}));
   Object.values(s.kids).forEach(K=>new Set((K.fines||[]).map(f=>f.id)).forEach(id=>{const c=CITE[id];if(!c)return;const[y,m,dd]=c.day.split('-').map(Number);if(new Date(y,m-1,dd)>=mon)n-=c.n;}));return n;}
-window.OAK={FOCUS,focus,sale,catchUp,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,NAP,nap,rest,restLine,played,prize,firstTry,winGame,settle,waiting,release,sendBack,receipt,requests,round,mathFirst,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
+window.OAK={FOCUS,focus,sale,catchUp,times,mult,needs,ART,arcade,ARCADE,newArcade,newNewton,NAP,nap,rest,restLine,played,prize,firstTry,untry,winGame,settle,waiting,release,sendBack,receipt,requests,round,mathFirst,canNextRound,nextRound,gift,award,awardedToday,balance,spend,boughtToday,HEAD,grown,dayNum,KEY,SUBJ,PAY,STAGES,FRIENDS,day,load,save,kidOf,today,tgt,start,finish,stage,friends,streak,subjectsFor,weekAcorns,prevSchoolDay};
 /* a game or practice page opened some other way (left open overnight, say) goes back to her path */
-const PLAY=/\/(stalk|newton|arcade|heist|blocks|tiles|car|train|piano)(\.html|\/|\/index\.html)?$/.exec(location.pathname);
-function away(k){const f=focus(k),pi=!!PLAY&&PLAY[1]==='piano';if(!f||pi&&(f==='piano'||(today(k).piano||{}).done))return false;location.replace((pi?'../':'./')+'?kid='+k);return true;}
+const PLAY=/\/(stalk|newton|arcade|heist|blocks|tiles|car|train|piano|heroes)(\.html|\/|\/index\.html)?$/.exec(location.pathname);
+function away(k){const f=focus(k),pi=!!PLAY&&PLAY[1]==='piano',mu=pi||!!PLAY&&PLAY[1]==='heroes';if(!f||mu&&(f==='piano'||(today(k).piano||{}).done))return false;location.replace((pi?'../':'./')+'?kid='+k);return true;}
 OAK.away=away;
-if(PLAY){const home=()=>{const g=PLAY[1],k=new URLSearchParams(location.search).get('kid')||(g==='blocks'?'ada':/car|train|piano|tiles/.test(g)?'':saved('cadyMathMap.v1').kid);if(k)away(k);};
+if(PLAY){const home=()=>{const g=PLAY[1],k=new URLSearchParams(location.search).get('kid')||(g==='blocks'?'ada':/car|train|piano|tiles|heroes/.test(g)?'':saved('cadyMathMap.v1').kid);if(k)away(k);};
   home();document.addEventListener('visibilitychange',()=>{if(!document.hidden)home();});addEventListener('pageshow',e=>{if(e.persisted)home();});}
 })();

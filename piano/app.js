@@ -245,6 +245,7 @@ function map(){if(window.OAK&&OAK.away(kid))return;
       h('p',{class:'sub',style:'text-align:left;margin:0 0 12px'},n.locked?'Practice psalter tunes in the Hymn library meanwhile.':U[2]),
       n.locked?h('button',{class:'big gold',on:{click:library}},'📖 Hymn library'):h('button',{class:'big gold',on:{click:()=>startLesson(n.u,n.d)}},'▶ Start today\'s lesson'),
       h('div',{class:'goal'},...GOALS.map((g,i)=>h('span',{class:goalOn[i]?'on':''},(goalOn[i]?'✓ ':'')+g)))),
+    h('button',{class:'big ghost',style:'margin-top:12px',on:{click:()=>{ear.stop();location.href='../heroes.html?kid='+kid;}}},'Hymnal Heroes'),
     h('div',{class:'grid2',style:'margin-top:12px'},h('button',{class:'big ghost',on:{click:library}},'📖 Hymns'),h('button',{class:'big ghost',on:{click:()=>micCheck(map)}},'🎤 Mic check')),
     h('div',{class:'ladder'},...UNITS.map(([u,t,sub,days,ic])=>{const p=unitPct(kid,u),now=u===n.u&&!n.locked,lock=u>READY||(u>n.u);
       return h('button',{class:'unit'+(p>=1?' done':'')+(now?' now':'')+(lock?' lock':''),disabled:lock?'':false,'aria-label':'Unit '+u+' '+t,on:{click:()=>{if(!lock)unitDays(u);}}},

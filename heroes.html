@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#131614">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Hymnal Heroes · Psalter Piano</title>
+<meta name="description" content="Hymnal Heroes: play hymns on the real piano, notes first and then the page.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#131614;--card:#1c2420;--t1:#eef1ec;--t2:#b6c0b9;--hair:rgba(255,255,255,.16);--go:#33724e;--sun:#f2c14e;--R:#f2c14e;--L:#7fb8c9;--bad:#d98569;--paper:#1c201e;--hot:#f6c64e;color-scheme:dark}
+html.day{--bg:#f4f3ec;--card:#fff;--t1:#1e2320;--t2:#535d57;--hair:rgba(30,35,32,.18);--go:#2e6b47;--sun:#d99a1c;--R:#c98a12;--L:#2f7f97;--bad:#ae4935;--paper:#fff;--hot:#875600;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--t1);font:400 17px/1.35 'Figtree',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{flex:none;height:72px;display:flex;align-items:center;gap:12px;padding:8px 14px}
+.sq{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--card);border:1px solid var(--hair)}.sq svg{width:26px;height:26px}
+.ttl{flex:1;min-width:0}.ttl b{display:block;font:600 24px/1.3 'Literata',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl span{color:var(--t2);font-size:16px}
+.chip{flex:none;height:56px;border-radius:14px;padding:0 16px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--hair);color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap}.chip b{font:600 28px/1 'Literata',Georgia,serif;color:var(--t1)}
+#ears i{display:block;width:44px;height:8px;border-radius:9px;background:var(--hair);overflow:hidden}#ears i u{display:block;height:100%;width:0;background:#5aa97c}
+#list{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 32px}
+#list>div{max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+#list h1{font:600 36px/1.15 'Literata',Georgia,serif;margin:12px 0 4px}#list p{margin:12px 0 20px;color:var(--t2);font-size:19px;max-width:34em}
+.up{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:14px 20px 14px 12px;margin:0 0 20px;border-radius:20px;background:var(--card);border:1px solid var(--hair)}.up img{flex:none;width:123px;height:104px}.up span{flex:1;min-width:0}.up em,.up i{display:block;font-style:normal;color:var(--t2);font-size:17px}.up em{color:var(--hot);font-weight:600}.up b{display:block;font:600 26px/1.25 'Literata',Georgia,serif;text-wrap:balance}.up u{flex:none;text-decoration:none;display:grid;place-items:center;min-height:56px;padding:0 26px;border-radius:16px;background:var(--go);color:#fff;font-weight:600;font-size:21px}.up:active{transform:scale(.98)}
+.chip.prac{color:var(--hot);border-color:currentColor;font-weight:600}
+.quiet{display:block;min-height:52px;margin:8px auto 0;padding:0 24px;color:var(--t2);font-weight:600;font-size:19px}
+.rough{background:var(--paper);border:1px solid var(--hair);border-radius:14px;padding:4px 8px;margin:0 0 20px}.rough svg{display:block;max-width:100%}html:not(.day) .rough svg{filter:invert(1) hue-rotate(180deg)}
+.hymn{display:flex;align-items:center;gap:16px;width:100%;min-height:76px;flex:1 0 auto;max-height:104px;padding:12px 4px;text-align:left;border-top:1px solid var(--hair)}.hymn:last-child{border-bottom:1px solid var(--hair)}
+.hymn .no{flex:none;width:72px;font:600 24px/1 'Literata',Georgia,serif;color:var(--t2);font-variant-numeric:tabular-nums}
+.hymn .nm{flex:1;min-width:0;font:600 21px/1.25 'Literata',Georgia,serif}
+.inc{flex:none;width:190px}.inc svg{display:block;width:100%;height:auto;opacity:.75}html:not(.day) .inc svg{filter:invert(1) hue-rotate(180deg)}@media (max-width:700px){.inc{display:none}}
+.pips{flex:none;display:flex;gap:6px}.pips i{width:22px;height:27px}.pips svg,.nuts svg{display:block;width:100%;height:100%;fill:none;stroke:var(--t2);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.pips i.on svg,.nuts svg{stroke:none}.pips i.on .nut,.nuts .nut{fill:var(--sun)}.pips i.on .cap,.nuts .cap{fill:#9a6428;stroke:#9a6428}
+.nuts{display:flex;justify-content:center;gap:6px;margin:0 0 12px}.nuts{align-items:flex-end}.nuts img{width:99px;height:84px;margin:-12px 4px 0 0}.nuts i{width:24px;height:30px;margin-bottom:6px;animation:land .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--k)*80ms + 250ms)}@keyframes land{from{transform:translateY(-60px) rotate(-25deg);opacity:0}}
+#play{flex:1;min-height:0;display:flex;flex-direction:column}
+.say{flex:none;min-height:60px;padding:6px 14px;display:grid;place-items:center;text-align:center;font:600 26px/1.25 'Literata',Georgia,serif;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .15s;text-wrap:balance}.say.on{opacity:1}
+#paper{flex:none;display:grid;gap:8px;padding:0 14px}
+.ln{position:relative;border-radius:14px;background:var(--paper);border:1px solid var(--hair);padding:4px 6px 4px 16px;overflow:hidden;transition:opacity .25s}.ln.next{opacity:.5}.ln.gr{padding-left:28px}
+.ln svg{display:block;max-width:100%;height:auto;position:relative;overflow:visible}html:not(.day) .ln svg{filter:invert(1) hue-rotate(180deg)}
+.ln .ph{position:absolute;width:30px;margin-left:-15px;border-radius:10px;background:var(--sun);opacity:.34;left:0;top:0}
+#stage{flex:1;min-height:150px;position:relative}#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#help{position:absolute;right:14px;top:10px;min-height:48px;padding:0 18px;border-radius:12px;background:var(--card);border:1px solid var(--hair);font-weight:600}
+.go{min-height:64px;border-radius:16px;background:var(--go);color:#fff;font-weight:600;font-size:21px;padding:0 24px}.go.alt{background:none;border:1px solid var(--hair);color:var(--t1)}.go:active,.sq:active,.hymn:active{transform:scale(.98)}
+.sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:safe center center;padding:20px 16px;overflow:auto;background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.card{width:min(560px,100%);background:var(--card);border:1px solid var(--hair);border-radius:26px;padding:34px 32px;text-align:center}
+.card h1{font:600 34px/1.15 'Literata',Georgia,serif;margin:0 0 10px;text-wrap:balance}.card p{margin:0 0 22px;color:var(--t2);font-size:20px;text-wrap:balance}.card p b{color:var(--hot);font-weight:600}
+.fig{font:600 104px/1 'Literata',Georgia,serif;font-variant-numeric:tabular-nums;margin:8px 0 14px}.fig.gold{color:var(--sun)}
+.steps{display:grid;gap:8px;margin:0 0 24px;text-align:left}.steps button{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 14px;border-radius:14px;border:1px solid var(--hair);font-size:18px;text-align:left}.steps button b{flex:none;width:26px;font:600 22px/1 'Literata',Georgia,serif;text-align:center}.steps button span{flex:1}.steps button em{font-style:normal;color:var(--t2);font-size:16px;font-variant-numeric:tabular-nums}.steps button.on{border-color:var(--sun);box-shadow:inset 0 0 0 1px var(--sun)}.steps button:disabled{color:var(--t2);background:color-mix(in srgb,var(--t2) 8%,transparent);cursor:default}.steps em svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round}
+.acts{display:flex;gap:12px}.acts .go{flex:1;padding:0 10px}.wide{width:100%;margin-top:12px}
+@media (max-width:560px){.up{gap:10px;padding:10px}.up img{width:76px;height:64px}.up b{font-size:20px}.up em,.up i{font-size:15px}.up u{padding:0 16px;font-size:18px;min-height:48px}.nuts img{width:66px;height:56px}.nuts{gap:3px}.nuts i{width:18px;height:22px}.bar{height:64px;gap:8px;padding:6px 10px}.sq,.chip{height:48px}.sq{width:48px}.ttl b{font-size:18px}.ttl span{font-size:13px}.chip{padding:0 10px}.chip b{font-size:21px}.say{font-size:20px;min-height:48px}.hymn .no{width:54px;font-size:19px}.hymn .nm{font-size:18px}.hymn{gap:10px}.pips i{width:15px;height:19px}.pips{gap:3px}.card{padding:24px 18px}.card h1{font-size:27px}.card p{font-size:17px;margin-bottom:16px}.fig{font-size:76px}.go{font-size:18px;min-height:56px}#ears span{display:none}}
+@media (max-height:900px) and (min-width:900px){.say{min-height:46px;font-size:22px}.card{padding:24px 28px}.fig{font-size:76px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>try{if(localStorage.getItem('oakSchool.theme')==='light')document.documentElement.classList.add('day');}catch(e){}</script>
+<script src="sync.js?v=13"></script><script src="widget.js?v=4"></script>
+<script src="voice.js?v=4"></script>
+</head>
+<body>
+<div id="game">
+<header class="bar"><button class="sq" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="ttl" id="ttl"></div><div class="chip" id="ears" hidden><span></span><i><u></u></i></div><div class="chip" id="row" hidden></div></header>
+<main id="list"></main>
+<main id="play" hidden><div class="say" id="say" role="status"></div><div id="paper"></div><div id="stage"><canvas id="c" aria-hidden="true"></canvas><button id="help" hidden>Skip this note</button></div></main>
+</div>
+<div id="sheet"></div><div id="tries" hidden></div>
+<script src="piano/vexflow.js"></script><script src="piano/staff.js?v=2"></script><script src="piano/ear.js?v=3"></script><script src="piano/heroes-core.js?v=1"></script><script src="piano/data.js"></script>
+<script src="oak.js?v=27"></script><script src="kit.js?v=3"></script><script src="heroes.js?v=1"></script>
+</body>
+</html>

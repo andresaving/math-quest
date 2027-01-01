@@ -79,7 +79,7 @@ class Listen{
 
 /* ---------- the iPad side ---------- */
 class Ear{
-  constructor(){this.on=false;this.state='off';this.strikes=[];this.states=[];this.lastStrike=null;this.level=0;this.count=0;
+  constructor(){this.on=false;this.state='off';this.strikes=[];this.states=[];this.lastStrike=null;this.level=0;this.count=0;this.wired=false;Ear.all.push(this);
     const wake=()=>{if(this.ac&&this.ac.state!=='running'&&this.ac.state!=='closed')this.ac.resume().catch(()=>{});};
     ['pointerdown','touchend','click','keydown'].forEach(e=>document.addEventListener(e,wake,{capture:true,passive:true}));
     document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();if(this.on)setTimeout(()=>this.check(true),600);else if(/silent|failed/.test(this.state)){this.tries=0;this.again();}}});
@@ -89,7 +89,7 @@ class Ear{
   onStrike(cb){this.strikes.push(cb);return()=>{this.strikes=this.strikes.filter(x=>x!==cb);};}
   onState(cb){this.states.push(cb);return()=>{this.states=this.states.filter(x=>x!==cb);};}
   set(s){if(s===this.state)return;this.state=s;this.states.slice().forEach(f=>f(s));}
-  start(){if(this.on)return Promise.resolve(true);if(!this.p){const p=this.p=this.open().finally(()=>{if(this.p===p)this.p=null;});}return this.p;}
+  start(){if(this.on)return Promise.resolve(true);if(Ear.cable.on){this.wired=true;this.set('on');return Promise.resolve(true);}if(!this.p){const p=this.p=this.open().finally(()=>{if(this.p===p)this.p=null;});}return this.p;}
   async open(){let st=null;const gen=this.gen=(this.gen||0)+1;this.set('starting');const ac=this.ctx();             // inside the tap, before anything is awaited
     try{
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error('no microphone here'),{name:'NotSupportedError'});
@@ -122,7 +122,7 @@ class Ear{
   again(){if(this.p||document.hidden)return;this.tries=(this.tries||0)+1;if(this.tries>4){this.shut();this.free();return this.set('silent');}this.set('starting');this.shut();this.start().catch(()=>{});}
   shut(){this.on=false;clearInterval(this.dog);if(this.held){clearTimeout(this.held.id);this.held=null;}try{if(this.node){this.node.disconnect();if(this.node.port)this.node.port.onmessage=null;this.node.onaudioprocess=null;}if(this.src)this.src.disconnect();if(this.zero)this.zero.disconnect();}catch(e){}
     if(this.stream)this.stream.getTracks().forEach(t=>{t.onended=null;t.stop();});this.stream=this.node=this.src=this.zero=null;this.level=0;}
-  stop(){this.gen=(this.gen||0)+1;this.p=null;this.shut();this.tries=0;this.free();this.set('off');}
+  stop(){this.wired=false;this.gen=(this.gen||0)+1;this.p=null;this.shut();this.tries=0;this.free();this.set('off');}
   free(){try{if(navigator.audioSession)navigator.audioSession.type='auto';}catch(e){}}
   /* the Listen again button: a sound system that will not wake is thrown away for a new one */
   renew(){const stuck=this.ac&&this.ac.state!=='running',old=this.ac;this.stop();if(stuck){this.ac=null;try{old.close().catch(()=>{});}catch(e){}}return this.start();}
@@ -136,8 +136,13 @@ class Ear{
     const old=this.past=(this.past||[]).filter(l=>s.t-l.t<3000);s.echo=old.some(l=>l.bests.some(b=>{const d=s.best-b;return (d===0||d===12||d===-12)&&s.rise<1.7||[19,24,28,31,34,36,38,40].includes(d)&&s.rise<9;}));
     if(!s.echo&&s.rise>=2.4)old.push({t:s.t,bests:Object.keys(s.sc).map(Number).filter(m=>s.sc[m]>=s.top*.6)});this.lastStrike=s;this.count++;this.strikes.slice().forEach(cb=>cb(s));}
   /* 0 to 1 for the little bar: how far the sound stands out of this room, not how loud it is */
-  meter(){if(!this.on||!this.L||!this.L.frames)return 0;const q=this.quiet=Math.min(this.level||1,(this.quiet||1)*1.01);return Math.max(0,Math.min(1,Math.log10((this.level+1e-9)/(q+1e-9))/2));}
+  meter(){if(this.wired){const s=this.lastStrike;return s&&s.cable?Math.max(0,1-(performance.now()-s.t)/400):0;}if(!this.on||!this.L||!this.L.frames)return 0;const q=this.quiet=Math.min(this.level||1,(this.quiet||1)*1.01);return Math.max(0,Math.min(1,Math.log10((this.level+1e-9)/(q+1e-9))/2));}
   info(){return{state:this.state,why:this.why||'',rate:this.ac?this.ac.sampleRate:0,audio:this.ac?this.ac.state:'',db:this.level?Math.round(20*Math.log10(this.level)):null,quiet:this.quiet?Math.round(20*Math.log10(this.quiet)):null,heard:this.count};}
+  /* the cable: the piano says exactly which key went down and when, so nothing has to be guessed */
+  cable(){return!!this.wired;}
+  key(m,ago){if(!this.wired)return;const sc={};sc[m]=1;const s={best:m,conf:9,sc,top:1,slide:0,rise:99,echo:false,virtual:true,cable:true,t:performance.now()-(ago||0)};this.lastStrike=s;this.count++;this.strikes.slice().forEach(cb=>cb(s));}
+  plug(on){if(on){if(this.on||this.p||this.state&&this.state!=='off'){this.gen=(this.gen||0)+1;this.p=null;this.shut();this.free();this.wired=true;this.set('on');}}
+    else if(this.wired){this.wired=false;this.set('starting');this.start().catch(()=>{});}}
   heard(st,m){return Listen.heard(st,m);}
   sure(st){return Listen.sure(st);}
   ring(st){return Listen.ring(st);}
@@ -151,6 +156,13 @@ Ear.words=s=>{const app=!!(window.webkit&&window.webkit.messageHandlers&&window.
   blocked:{t:'The microphone is switched off',help:app?'A grown-up can turn it on: Settings, Privacy & Security, Microphone, then the switch beside OAK TREE.':'A grown-up can turn it on: Settings, Apps, Safari, Microphone, Allow.',fix:1},
   none:{t:'This screen can’t use a microphone',help:app?'A grown-up needs to update the OAK TREE app on this iPad.':'Open this page on the iPad.',fix:1},
   failed:{t:'The microphone didn’t start',help:'Tap Listen again.',fix:1}})[s]||{t:'',help:''};};
+/* The OAK TREE app calls these two when a piano is plugged in with a cable: oakCable(true or false), oakKey(key, how hard, how many ms ago).
+   A browser that can see the piano by itself (Chrome on the Mac) uses the same two. */
+Ear.cable={on:false};Ear.all=[];
+window.oakCable=on=>{on=!!on;if(Ear.cable.on===on)return;Ear.cable.on=on;Ear.all.forEach(e=>e.plug(on));};
+window.oakKey=(m,vel,ago)=>{m=+m;if(!(m>=21&&m<=108)||!(+vel>0))return;if(!Ear.cable.on)window.oakCable(true);Ear.all.forEach(e=>e.key(m,Math.max(0,Math.min(500,+ago||0))));};
+if(navigator.requestMIDIAccess&&navigator.permissions)navigator.permissions.query({name:'midi'}).then(p=>p.state==='granted'&&navigator.requestMIDIAccess()).then(a=>{if(!a)return;
+  const wire=()=>{let n=0;a.inputs.forEach(i=>{if(i.state!=='connected')return;n++;i.onmidimessage=e=>{if((e.data[0]&0xf0)===0x90)window.oakKey(e.data[1],e.data[2],performance.now()-e.timeStamp);};});window.oakCable(n>0);};a.onstatechange=wire;wire();}).catch(()=>{});
 window.Ear=Ear;
 window.Listen=Listen;window.ppPitch={f2m,m2f};
 })();

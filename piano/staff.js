@@ -37,6 +37,8 @@ function draw(el,m){
   const mIdx=o=>Math.floor((o-pk+ml*1000)/ml)-Math.floor((start-pk+ml*1000)/ml);
   const mStart=k=>Math.floor((start-pk+ml*1000)/ml)*ml-ml*1000+pk+k*ml;
   const nM=Math.max(1,...parts.map(p=>p.notes.length?Math.max(...p.notes.map(n=>mIdx(n[0]+n[1]-1)))+1:1),m.end!=null?mIdx(m.end-1)+1:1);
+  // a line cut out of a longer tune can stop or start inside a bar: no bar line where the bar goes on, and no rest that is not in the music
+  const last=Math.max(...parts.map(p=>p.notes.length?Math.max(...p.notes.map(n=>n[0]+n[1])):0)),open=!!m.more&&last<mStart(nM);
   // layout: measures per row by width
   const first=70+Math.abs(m.ks||0)*10+(m.showTime===false?0:22);
   const per=Math.max(1,Math.min(nM,Math.floor((W-first)/(m.mw||150))||1));
@@ -44,22 +46,27 @@ function draw(el,m){
   const r=new VF.Renderer(el,VF.Renderer.Backends.SVG);r.resize(W,rows*rowH+10);
   const ctx=r.getContext();ctx.setFont('Nunito',11);
   const noteRefs=[], carry={};
+  // in a line cut out of a tune, a pickup or a short last bar takes only the room its notes need
+  const tie=o=>{const t=new VF.StaveTie(o);t.render_options.cp1=13;t.render_options.cp2=17;return t;};   // an arc you can see
+  const wide=k=>{if(!m.cut)return 1;const a=Math.max(mStart(k),start),b=Math.min(mStart(k)+ml,last);return Math.max(.3,Math.min(1,(b-a)/ml));};
   for(let row=0;row<rows;row++){
     const m0=row*per, m1=Math.min(nM,m0+per), y=row*rowH+(m.labels?18:8);
-    const head=(row===0?first:58+Math.abs(m.ks||0)*10), bw=(W-head-6)/(m1-m0);
+    const head=(row===0?first:58+Math.abs(m.ks||0)*10), each=(W-head-6)/Array.from({length:m1-m0},(_,j)=>wide(m0+j)).reduce((a,b)=>a+b,0);let at=head;
     for(let k=m0;k<m1;k++){
-      const x=k===m0?4:head+(k-m0)*bw, w=k===m0?head+bw-4:bw;
+      const bw=each*wide(k),x=k===m0?4:at,w=k===m0?head+bw-4:bw;at+=bw;
       const staves=[];const clefs=grand?['treble','bass']:[m.clef||parts[0].clef||'treble'];
       clefs.forEach((c,ci)=>{const s=new VF.Stave(x,y+ci*95,w);
         if(k===m0){s.addClef(c);if(m.ks)s.addKeySignature(KEYS[m.ks]);if(row===0&&m.showTime!==false)s.addTimeSignature(m.ts||'4/4');}
-        if(k===nM-1)s.setEndBarType(VF.Barline.type.END);
+        if(k===nM-1&&!m.more)s.setEndBarType(m.part?VF.Barline.type.DOUBLE:VF.Barline.type.END);if(k===nM-1&&open)s.setEndBarType(VF.Barline.type.NONE);
         s.setContext(ctx).draw();staves.push(s);});
       if(grand&&k===m0){new VF.StaveConnector(staves[0],staves[1]).setType('brace').setContext(ctx).draw();new VF.StaveConnector(staves[0],staves[1]).setType('singleLeft').setContext(ctx).draw();}
-      if(grand&&k===nM-1){new VF.StaveConnector(staves[0],staves[1]).setType('boldDoubleRight').setContext(ctx).draw();}
+      if(grand&&k>m0)new VF.StaveConnector(staves[0],staves[1]).setType('singleLeft').setContext(ctx).draw();
+      if(grand&&k===m1-1&&k<nM-1)new VF.StaveConnector(staves[0],staves[1]).setType('singleRight').setContext(ctx).draw();
+      if(grand&&k===nM-1&&!open){new VF.StaveConnector(staves[0],staves[1]).setType(m.more?'singleRight':m.part?'thinDouble':'boldDoubleRight').setContext(ctx).draw();}
       const voices=[];const staveOf=[];
       parts.forEach((p,pi)=>{
         const si=grand?(p.clef==='bass'?1:0):0, clef=grand?(si?'bass':'treble'):(m.clef||p.clef||'treble');
-        const ms=mStart(k), me=ms+ml, tick=[];let t=ms;
+        const ms=mStart(k), me=ms+ml, tick=[];let t=m.cut&&k===0?Math.max(ms,start):ms;
         p.notes.forEach((n,ni)=>{
           const[o,d,mi,fg]=n;const no=Math.max(o,ms), ne=Math.min(o+d,me);if(ne<=no)return;
           if(no>t){split(no-t).forEach(q=>tick.push({rest:true,d:q}));}
@@ -89,11 +96,13 @@ function draw(el,m){
       const fmt=new VF.Formatter();Object.values(groups).forEach(g=>fmt.joinVoices(g));
       const avail=Math.max(40,w-(k===m0?head-4+12:24));
       fmt.format(voices.map(o=>o.v),avail);
-      voices.forEach(o=>{o.v.draw(ctx,staves[o.si]);
-        const f0=o.tick[0];if(f0&&f0.tieIn&&!f0.rest&&carry[o.pi]){try{new VF.StaveTie({first_note:carry[o.pi],last_note:f0.sn,first_indices:[0],last_indices:[0]}).setContext(ctx).draw();}catch(e){}}
+      // beams are made before the notes are drawn, or every eighth note keeps its flag as well
+      voices.forEach(o=>{let beams=[];try{beams=VF.Beam.generateBeams(o.v.getTickables(),{maintain_stem_directions:!!parts[o.pi].stem});}catch(e){}
+        o.v.draw(ctx,staves[o.si]);
+        const f0=o.tick[0];if(f0&&f0.tieIn&&!f0.rest&&carry[o.pi]){try{tie({first_note:carry[o.pi],last_note:f0.sn,first_indices:[0],last_indices:[0]}).setContext(ctx).draw();}catch(e){}}
         const fl=o.tick[o.tick.length-1];carry[o.pi]=fl&&fl.tieOut&&!fl.rest?fl.sn:null;
-        for(let i=0;i<o.tick.length-1;i++){const a=o.tick[i],b=o.tick[i+1];if(a.tieOut&&!a.rest&&!b.rest&&b.tieIn)new VF.StaveTie({first_note:a.sn,last_note:b.sn,first_indices:[0],last_indices:[0]}).setContext(ctx).draw();}
-        try{VF.Beam.generateBeams(o.v.getTickables().filter(t=>!t.isRest()),{}).forEach(b=>b.setContext(ctx).draw());}catch(e){}
+        for(let i=0;i<o.tick.length-1;i++){const a=o.tick[i],b=o.tick[i+1];if(a.tieOut&&!a.rest&&!b.rest&&b.tieIn)tie({first_note:a.sn,last_note:b.sn,first_indices:[0],last_indices:[0]}).setContext(ctx).draw();}
+        beams.forEach(b=>b.setContext(ctx).draw());
       });
     }
   }
