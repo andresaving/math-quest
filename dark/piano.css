@@ -31,6 +31,7 @@ button{color:inherit;border:0;background:none}
 .letters button.ok{background:#193424;border-color:var(--green)}
 .letters button.bad{background:#462924;border-color:var(--red)}
 .ear{color:var(--soft)}
+.earfix{background:var(--fill-ac);color:#fff}
 .meter{background:var(--line)}
 .meter i{background:var(--teal-bg)}
 .fb.ok{color:var(--green)}

@@ -42,22 +42,26 @@ function post(o){try{const b=new URLSearchParams();b.set(LOGF,JSON.stringify(Obj
   fetch(LOG,{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(e){}}
 
 /* ---------- sound ---------- */
-let AC=null,LIVE=[],muteUntil=0;const hush=()=>{LIVE.forEach(o=>{try{o.stop(0);}catch(e){}});LIVE=[];};const ac=()=>{if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;};
+let LIVE=[],muteUntil=0;const hush=()=>{LIVE.forEach(o=>{try{o.stop(0);}catch(e){}});LIVE=[];};const ac=()=>ear.ctx(); // one sound system for hearing and playing
 function tone(m,dur=0.6,when=0,vol=0.22){const a=ac(),t=a.currentTime+when,f=440*Math.pow(2,(m-69)/12);
   [1,2,3,4].forEach((h,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f*h;o.type='sine';
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol/(h*h*0.8+0.2),t+0.01);g.gain.exponentialRampToValueAtTime(0.0008,t+dur+0.4);
     o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+0.5);LIVE.push(o);o.onended=()=>{LIVE=LIVE.filter(x=>x!==o);};});}
-function click(when,hi){later(()=>{muteUntil=Math.max(muteUntil,performance.now()+90);},Math.max(0,when*1000-10));const a=ac(),t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.06);o.connect(g).connect(a.destination);o.start(t);o.stop(t+0.08);LIVE.push(o);o.onended=()=>{LIVE=LIVE.filter(x=>x!==o);};}
+// a wooden tick, not a beep: the ear only counts sounds that have a pitch, so a tick never counts as a note
+function click(when,hi){const a=ac(),t=a.currentTime+when,n=Math.round(a.sampleRate*.012),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const o=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();o.buffer=b;f.type='highpass';f.frequency.value=hi?3200:1900;g.gain.value=hi?.5:.3;o.connect(f).connect(g).connect(a.destination);o.start(t);LIVE.push(o);o.onended=()=>{LIVE=LIVE.filter(x=>x!==o);};}
 function playNotes(notes,bpm=72){const q=60/bpm/4, t0=notes[0][0];notes.forEach(n=>tone(n[2],n[1]*q*0.95,(n[0]-t0)*q));const d=(Math.max(...notes.map(n=>n[0]+n[1]))-t0)*q;mute(d);return d;}
-function say(t){if(!kid||!KIDS[kid].pre||S.voice===false||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/Ada/g,'Aid uh'));u.rate=0.95;speechSynthesis.speak(u);}catch(e){}}
+function say(t){if(!kid||!KIDS[kid].pre||S.voice===false||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/Ada/g,'Aid uh'));u.rate=0.95;mute(Math.min(6,t.length*.075));u.onend=()=>{if(LIVE.length===0)muteUntil=Math.min(muteUntil,performance.now()+250);};speechSynthesis.speak(u);}catch(e){}}
 
 /* ---------- input: microphone or touch keys ---------- */
 const ear=new Ear();let listeners=[];
-function onPlay(cb){listeners.push(cb);return()=>{listeners=listeners.filter(x=>x!==cb);};}
-const mute=sec=>{muteUntil=Math.max(muteUntil,performance.now()+sec*1000+600);};
-ear.onStrike(st=>{if(S.input!=='mic'||performance.now()<muteUntil)return;listeners.slice().forEach(cb=>cb(st));});
+function onPlay(cb){cb.since=performance.now();listeners.push(cb);return()=>{listeners=listeners.filter(x=>x!==cb);};}
+const mute=sec=>{muteUntil=Math.max(muteUntil,performance.now()+sec*1000+350);};
+// judged by when the key was struck, not by when the answer came back
+ear.onStrike(st=>{if(st.t<muteUntil)return;listeners.slice().forEach(cb=>{if(st.t>=cb.since)cb(st);});});
+ear.onState(s=>{if(/blocked|silent|failed|none/.test(s))post(Object.assign({kind:'ear'},ear.info()));});
 function virtualStrike(m){const sc={};sc[m]=1;const st={best:m,conf:9,sc,top:1,echo:false,virtual:true,t:performance.now()};tone(m,0.5);listeners.slice().forEach(cb=>cb(st));}
-function heard(st,m){if(st.virtual)return st.best===m?'yes':'no';return ear.heard(st,m);}
+const heard=(st,m)=>ear.heard(st,m);
 
 /* ---------- keyboard picture ---------- */
 const isBlack=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
@@ -85,10 +89,10 @@ function melody(set,len,{steps=true,skips=false,repeats=true}={}){
     const ok=moves.map(d=>i+d).filter(j=>j>=0&&j<set.length);i=pick(ok);out.push(set[i]);}
   return out;
 }
-function rhythmFill(n,ts,kinds){ // n notes -> durations (16ths) filling whole measures
-  const ml=ST.measLen(ts);for(let tries=0;tries<200;tries++){const d=[];let t=0;
+function rhythmFill(n,ts,kinds,bars){ // n notes -> durations (16ths) filling whole measures
+  const ml=ST.measLen(ts);for(let tries=0;tries<2000;tries++){const d=[];let t=0;
     for(let i=0;i<n;i++){const left=ml-(t%ml);const ok=kinds.filter(k=>k<=left);const x=i===n-1?Math.max(...ok):pick(ok);d.push(x);t+=x;}
-    if(t%ml===0)return d;}
+    if(t%ml===0&&(!bars||t===bars*ml))return d;}
   return new Array(n).fill(4);
 }
 function seq(ms,ds,fing){let o=0;return ms.map((m,i)=>{const n=[o,ds[i],m,fing?fing(m,i):undefined];o+=ds[i];return n;});}
@@ -170,7 +174,7 @@ function buildDay(u,d){
     else if(d===4)L.teach=[teach('Skips','A skip jumps over one note: line to line, or space to space.')];
     else if(d===5)L.teach=[teach('Repeats','When a note stays on the same line or space, play it again with the same finger.')];
     else L.teach=[teach(d===8?'Reading boss!':'Read it, then play it','Look at the first note, find it, then keep your eyes on the music.')];
-    const mk=(len,o)=>{const ms=melody(sub,len,o);const ds=rhythmFill(len,'4/4',d>=5?[4,8,16]:d>=3?[4,8]:[4]);return playItem(seq(ms,ds,(m,i)=>d>=7&&i>0?undefined:f(m)),{clef,hand,labels:false});};
+    const mk=(len,o)=>{if(d<=2)len=len>4?8:4;/* only quarter notes yet, so whole measures */const ms=melody(sub,len,o);const ds=rhythmFill(len,'4/4',d>=5?[4,8,16]:d>=3?[4,8]:[4],d===6&&len>=8?4:0);return playItem(seq(ms,ds,(m,i)=>d>=7&&i>0?undefined:f(m)),{clef,hand,labels:false});};
     const opt={steps:true,skips:d>=4,repeats:d!==3};
     L.warm=[nameItem(pick(sub),clef),nameItem(pick(sub),clef)];
     L.guided=[Object.assign(mk(4,opt),{labels:true}),Object.assign(mk(4,opt),{labels:true})];
@@ -221,18 +225,18 @@ function buildDay(u,d){
 function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='on')Object.entries(v).forEach(([ev,fn])=>e.addEventListener(ev,fn));else if(k==='html')e.innerHTML=v;else if(v!==false&&v!=null)e.setAttribute(k,v);}kids.flat().forEach(c=>{if(c==null||c===false)return;e.appendChild(typeof c==='string'?document.createTextNode(c.replace(EMO,'')):c);});return e;}
 // Oak Tree style: no emoji in the interface (keeps music signs like ♯ ♭ and ✓)
 const EMO=/(?:[\u{1F300}-\u{1FAFF}]|[\u2699\u23F1\u2B50\u270C\u25B6\u2328\u23ED])\uFE0F?\s?/gu;
-let cleanup=[],GEN=0;function clear(){GEN++;hush();muteUntil=0;cleanup.forEach(f=>{try{f();}catch(e){}});cleanup=[];app.innerHTML='';window.scrollTo(0,0);}
+let cleanup=[],GEN=0;function clear(){GEN++;hush();try{speechSynthesis.cancel();}catch(e){}muteUntil=0;cleanup.forEach(f=>{try{f();}catch(e){}});cleanup=[];app.innerHTML='';window.scrollTo(0,0);}
 function later(fn,ms){const g=GEN;const id=setTimeout(()=>{if(g===GEN)fn();},ms);cleanup.push(()=>clearTimeout(id));return id;}
 
 function home(){
-  clear();kid=null;if(ear.on)ear.stop();
+  clear();kid=null;ear.stop();
   app.append(h('div',{class:'top'},h('h1',{},'Psalter Piano'),h('button',{class:'icon-btn','aria-label':'Grown-up settings',on:{click:settings},html:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'})),
     h('p',{class:'sub',style:'text-align:left;font-size:17px'},'Learn to play the Trinity Psalter Hymnal, one little step a day. Who is playing?'),
     h('div',{class:'kids'},...Object.entries(KIDS).map(([k,v])=>{const n=nextLesson(k);return h('button',{class:'kid',on:{click:()=>{kid=k;map();}}},h('span',{class:'av'},v.av),v.name,h('small',{},n.locked?'All ready lessons done!':'Unit '+n.u+' · Day '+n.d));})),
     h('p',{class:'note',style:'margin-top:16px'},'Pick a name to open lessons and the hymn library.'));
 }
 function map(){if(window.OAK&&OAK.away(kid))return;
-  clear();const s=K(kid),n=nextLesson(kid),U=UNITS[n.u-1];
+  clear();ear.stop();const s=K(kid),n=nextLesson(kid),U=UNITS[n.u-1];
   const goalOn=GOALAT.map(u=>unitPct(kid,u)>=1);
   app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:()=>{if(qk)location.href='../?kid='+kid;else home();}}},'←'),h('h1',{},KIDS[kid].name),h('span',{class:'pill'},(s.stars||0)+' stars'),h('span',{class:'pill'},(s.streak||0)+'-day streak')),
     h('div',{class:'card'},
@@ -247,7 +251,7 @@ function map(){if(window.OAK&&OAK.away(kid))return;
         h('span',{class:'n'},p>=1?'✓':String(u)),h('span',{class:'t'},h('b',{},t),h('span',{},u>READY?'Coming soon: '+sub:sub+', '+days+' days'),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(p*100)+'%'}))));})));
 }
 function unitDays(u){
-  clear();const U=UNITS[u-1],s=K(kid);
+  clear();ear.stop();const U=UNITS[u-1],s=K(kid);
   app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:map}},'←'),h('h1',{},U[4]+' '+U[1])),
     h('div',{class:'ladder'},...Array.from({length:U[3]},(_,i)=>{const d=i+1,sc=(s.best||{})[u+'.'+d]!=null?s.best[u+'.'+d]:s.done[u+'.'+d],open=d===1||s.done[u+'.'+(d-1)]>=PASS||u<(s.start||1);
       return h('button',{class:'unit'+(s.done[u+'.'+d]>=PASS?' done':'')+(open?'':' lock'),disabled:open?false:'',on:{click:()=>open&&startLesson(u,d)}},h('span',{class:'n'},s.done[u+'.'+d]>=PASS?'✓':String(d)),h('span',{class:'t'},h('b',{},'Day '+d),h('span',{},sc!=null?'Best '+Math.round(sc*100)+'%':open?'Ready':'Locked')));})));
@@ -266,26 +270,24 @@ function settings(){
     h('button',{class:'big ghost',on:{click:close}},'Close')));
   document.body.append(m);
 }
-async function ensureEar(){
-  if(S.input!=='mic')return true;if(ear.on)return true;
-  try{await ear.start();return true;}catch(e){alert('I need the microphone to hear your piano. A grown-up can allow it in Settings, Safari, Microphone.');return false;}
-}
+const earSoon=()=>Promise.race([ensureEar(),new Promise(r=>setTimeout(r,2500))]); // never hold the page back while the iPad waits for an answer
+async function ensureEar(){if(ear.on)return true;try{return await ear.start();}catch(e){return false;}} // earBar says what is wrong, where the child is looking
 function micCheck(back){
   clear();
-  const lv=h('i'),msg=h('div',{class:'fb'},'Tap the button, then play any key.');
+  const msg=h('div',{class:'fb','aria-live':'polite'},ear.on?'Play any key.':'Tap the button, then play any key.');let told=0;
   app.append(h('div',{class:'top'},h('button',{class:'icon-btn','aria-label':'Back',on:{click:back}},'←'),h('h1',{},'Mic check')),
     h('div',{class:'card',style:'text-align:center'},h('p',{class:'prompt'},'Can I hear your piano?'),
-      h('button',{class:'big gold',on:{click:async()=>{S.input='mic';save();if(await ensureEar())msg.textContent='Listening… play any key.';}}},'🎤 Let me listen'),
-      h('div',{class:'ear'},'Sound',h('div',{class:'meter'},lv)),msg,
-      h('p',{class:'note'},'Put the phone or iPad on the music stand. Play one key at a time, firmly. A quiet room helps.')));
-  const off=onPlay(st=>{if(st.conf>=1.15){msg.className='fb ok';msg.textContent='I heard '+ST.name(st.best,0)+(Math.floor(st.best/12)-1)+'! 🎉';}});
-  const iv=setInterval(()=>{lv.style.width=Math.min(100,ear.level*1500)+'%';},80);cleanup.push(off,()=>clearInterval(iv));
+      h('button',{class:'big gold',on:{click:async()=>{if(await ear.renew().catch(()=>false))msg.textContent='Play any key.';}}},'Let me listen'),
+      earBar(),msg,
+      h('p',{class:'note'},'Put the iPad on the music stand, with the piano turned up to a normal loudness. Play one key at a time.')));
+  const off=onPlay(st=>{if(st.conf<1.15)return;msg.className='fb ok';msg.textContent='I heard '+ST.name(st.best,0)+(Math.floor(st.best/12)-1)+'!';if(++told===5)post(Object.assign({kind:'ear',note:st.best},ear.info()));});
+  cleanup.push(off);
 }
 
 /* ---------- lesson player ---------- */
 let LS=null;
 async function startLesson(u,d){
-  const g=GEN,who=kid;await ensureEar();if(g!==GEN||who!==kid||!kid)return;
+  const g=GEN,who=kid;await earSoon();if(g!==GEN||who!==kid||!kid)return;
   const day=buildDay(u,d);const steps=[];
   day.teach.forEach(x=>steps.push({sec:'teach',it:x}));
   day.warm.forEach(x=>steps.push({sec:'warm',it:x}));day.guided.forEach(x=>steps.push({sec:'guided',it:Object.assign({hint:true},x)}));
@@ -304,8 +306,9 @@ function step(){
   const result=(right,total,extra={})=>{if(scored){LS.right+=right;LS.total+=total;}post(Object.assign({kind:'piano',unit:LS.u,day:LS.d,part:sec,item:it.t,right,of:total},extra));};
   RUN[it.t](it,body,fb,{next,result,scored,sec});
 }
-function earBar(){const lv=h('i'),el=h('div',{class:'ear'},S.input==='mic'?'🎤 Listening':'🎤 Listening',S.input==='mic'?h('div',{class:'meter'},lv):null);
-  if(S.input==='mic'){const iv=setInterval(()=>{lv.style.width=Math.min(100,ear.level*1500)+'%';},80);cleanup.push(()=>clearInterval(iv));}return el;}
+function earBar(){const lv=h('i'),t=h('span'),mt=h('div',{class:'meter'},lv),fix=h('button',{class:'earfix',on:{click:()=>{ear.renew().catch(()=>{});}}},'Listen again'),help=h('div',{class:'note','aria-live':'polite'}),el=h('div',{},h('div',{class:'ear'},t,mt,fix),help);
+  let at=0;const show=()=>{at=performance.now();const w=Ear.words(ear.state);t.textContent=w.t;help.textContent=w.help;help.style.display=w.help?'':'none';fix.style.display=w.fix?'':'none';mt.style.display=ear.state==='on'?'':'none';};
+  show();const off=ear.onState(show),iv=setInterval(()=>{if(ear.state==='starting'&&performance.now()-at>6000)fix.style.display='';lv.style.width=Math.round(ear.meter()*100)+'%';},80);cleanup.push(off,()=>clearInterval(iv));return el;}
 const RUN={
   teach(it,body,fb,{next}){
     const c=h('div',{class:'card teach'},h('h2',{style:'font-size:26px'},it.h),h('p',{},it.body));
@@ -318,10 +321,10 @@ const RUN={
     const kb=keyboard(48,84,{hl:it.hint||!scored?it.hl:null});const showMap=it.hint||!scored;if(!showMap)kb.style.display='none';
     body.append(h('p',{class:'prompt'},it.prompt),h('p',{class:'note'},'Play it on your piano.'),h('div',{class:'card'},kb,earBar()));say(it.prompt);
     let miss=0,done=false;
-    const ok=st=>{const m=st.best,n=it.need;if(n.lo)return m<=55;if(n.hi)return m>=72;if(n.pc)return n.pc.includes(((m%12)+12)%12);if(n.midi)return n.midi.includes(m)||(!st.virtual&&n.midi.some(x=>heard(st,x)==='yes'));return false;};
-    const off=onPlay(st=>{if(done)return;const good=ok(st);
+    const ok=st=>{const m=st.best,n=it.need;if(n.lo)return m<=55;if(n.hi)return m>=72;if(n.pc)return n.pc.includes(((m%12)+12)%12);if(n.midi)return n.midi.some(x=>heard(st,x)==='yes');return false;};
+    const off=onPlay(st=>{if(done||ear.ring(st))return;const good=ok(st);if(!good&&it.need.midi&&it.need.midi.some(x=>heard(st,x)==='unclear'))return;
       if(good&&(st.conf>=1.08||st.virtual)){done=true;kb.mark(st.best,'ok');fb.className='fb ok';fb.textContent=pick(['Yes! ','Got it! ','Nice! '])+'✓';result(miss?0:1,1);later(next,800);}
-      else if(!good&&(st.virtual||(st.conf>=1.8&&!st.echo))){miss++;kb.mark(st.best,'bad');fb.className='fb bad';fb.textContent='Not that one, try again';
+      else if(!good&&ear.sure(st)){miss++;kb.mark(st.best,'bad');fb.className='fb bad';fb.textContent='Not that one, try again';
         if(miss>=2&&it.hl){kb.style.display='';it.hl.forEach(m=>{const k=kb.querySelector('[data-m="'+m+'"]');if(k)k.classList.add('hl');});}}});
     cleanup.push(off);
   },
@@ -347,7 +350,7 @@ const RUN={
     const render=()=>{ST.draw(m,{grand:it.grand,clef:it.clef||parts[0].clef,ks:it.ks||0,ts:it.ts||'4/4',pk:it.pk||0,parts,labels:it.labels||it.hint,width:Math.min(m.clientWidth||360,860),marks,cur:i<ev.length?{p:ev[i].ns[0].pi,i:ev[i].ns[0].ni}:null});
       kb.querySelectorAll('.hl').forEach(k=>k.classList.remove('hl'));if((it.hint||miss>=2)&&i<ev.length&&!firstTry||it.hint&&i<ev.length)ev[i].ns.forEach(n=>{const k=kb.querySelector('[data-m="'+n.m+'"]');if(k)k.classList.add('hl');});};
     requestAnimationFrame(render);say(it.hint?'Play along. The blue note is next.':'Read it and play it');
-    const advance=(good)=>{const e=ev[i];e.ns.forEach(n=>marks[n.pi+'.'+n.ni]=good&&firstTry?'ok':good?'oct':'bad');if(good&&firstTry)right++;i++;firstTry=true;
+    const advance=(good)=>{held=[];const e=ev[i];e.ns.forEach(n=>marks[n.pi+'.'+n.ni]=good&&firstTry?'ok':good?'oct':'bad');if(good&&firstTry)right++;i++;firstTry=true;
       if(i>=ev.length){done=true;const sc=right/ev.length;fb.className='fb '+(sc>=PASS?'ok':'bad');fb.textContent=right+' of '+ev.length+' right first try'+(sc>=PASS?' 🎉':'');result(right,ev.length,{title:it.title||'',tune:it.tune||''});
         if(it.pid&&scored&&sc>=PASS){K(kid).hymns[it.pid]=1;save();}
         render();later(next,1500);return;}
@@ -360,7 +363,8 @@ const RUN={
         else if(r==='no'){firstTry=false;miss++;kb.mark(st.best,'bad');fb.className='fb bad';fb.textContent='Oops, find '+ST.name(e.ns[0].m,it.ks||0);render();}}
       else{ // several notes at once
         let ok;if(st.virtual){held=held.filter(x=>performance.now()-x.t<900);held.push({m:st.best,t:performance.now()});ok=e.ns.every(n=>held.some(x=>x.m===n.m));if(ok)held=[];else if(!e.ns.some(n=>n.m===st.best)){firstTry=false;}}
-        else{const c=ear.check(e.ns.map(n=>n.m));ok=c.ok;if(!ok&&st.conf>=1.8&&!st.echo){firstTry=false;}}
+        else{const now=st.t,ms=e.ns.map(n=>n.m),c=ear.check4(st,ms);held=held.filter(x=>now-x.t<900);ms.forEach((m,k)=>{if(c.each[k]||heard(st,m)==='yes')held.push({m,t:now});}); // a rolled chord counts
+          ok=ms.every(m=>held.some(x=>x.m===m));if(ok)held=[];else if(ear.sure(st)&&ms.every(m=>heard(st,m)==='no'))firstTry=false;}
         if(ok){fb.textContent='';advance(true);}}});
     cleanup.push(off);
   },
@@ -371,14 +375,15 @@ const RUN={
     const pad=h('button',{class:'tap','aria-label':'Tap'},'TAP');
     body.append(h('p',{class:'prompt'},'Tap the rhythm'),m,beats,pad,h('div',{class:'foot'},h('button',{class:'big gold',id:'go'},'▶ Count me in')),earBar());
     requestAnimationFrame(()=>ST.draw(m,{clef:'treble',ks:0,ts:it.ts,fill:true,end:total,parts:[{notes:it.pat.reduce((a,d)=>{const s=a.o;a.o+=Math.abs(d);if(d>0)a.n.push([s,d,71]);return a;},{o:0,n:[]}).n,clef:'treble',stem:-1}],width:Math.min(m.clientWidth||360,620),showTime:true}));
-    let t0=null,taps=[],done=false;
-    const tapNow=()=>{if(t0===null||done)return;const at=performance.now()-t0;if(at<-beat*400)return;taps.push(at);pad.classList.add('hit');setTimeout(()=>pad.classList.remove('hit'),90);};
+    let t0=null,taps=[],done=false,broke=false;cleanup.push(ear.onState(s=>{if(t0!==null&&s==='asleep')broke=true;}));
+    const tapNow=t=>{if(t0===null||done)return;const at=(t||performance.now())-t0;if(at<-beat*400)return;taps.push(at);pad.classList.add('hit');setTimeout(()=>pad.classList.remove('hit'),90);};
     pad.addEventListener('pointerdown',e=>{e.preventDefault();tapNow();});
-    const off=onPlay(()=>tapNow());cleanup.push(off);
+    const off=onPlay(st=>{if(!ear.ring(st))tapNow(st.t);});cleanup.push(off);
     $('#go').addEventListener('click',()=>{$('#go').disabled=true;ac();const n=parseInt(it.ts);for(let b=0;b<n;b++){click(b*beat,b===0);later(()=>{beats.querySelectorAll('i').forEach((x,j)=>x.classList.toggle('on',j<=b));},b*beat*1000);}
       for(let b=0;b<total/4;b++)click(n*beat+b*beat,b%n===0);
       t0=performance.now()+n*beat*1000;
-      later(()=>{done=true;const tol=beat*0.3*1000;let right=0;const used=new Set();
+      later(()=>{if(broke||ac().state!=='running')return step();   // the sound stopped (a call, the lock button): that round does not count
+        done=true;const tol=beat*0.3*1000;let right=0;const used=new Set();
         notes.forEach(nn=>{const at=nn[0]*q*1000;const k=taps.findIndex((t,j)=>!used.has(j)&&Math.abs(t-at)<=tol);if(k>=0){used.add(k);right++;}});
         const extra=taps.length-used.size;if(extra>1)right=Math.max(0,right-(extra-1));
         fb.className='fb '+(right/notes.length>=PASS?'ok':'bad');fb.textContent=right+' of '+notes.length+' on the beat';result(right,notes.length);later(next,1500);},(n*beat+total*q+beat*0.6)*1000);});
@@ -386,13 +391,13 @@ const RUN={
   }
 };
 function finish(){
-  clear();const pct=LS.total?LS.right/LS.total:0, pass=LS.total>0&&pct>=PASS, s=K(kid), key=LS.u+'.'+LS.d;
+  clear();ear.stop();const pct=LS.total?LS.right/LS.total:0, pass=LS.total>0&&pct>=PASS, s=K(kid), key=LS.u+'.'+LS.d;
   const stars=pass?(pct>=0.95?3:pct>=0.88?2:1):0;
   s.best=s.best||{};s.best[key]=Math.max(s.best[key]||0,pct);
   if(pass){s.done[key]=Math.max(s.done[key]||0,pct);s.stars=(s.stars||0)+stars;}
-  if(s.last!==today()){const y=new Date(Date.now()-864e5);s.streak=s.last===(y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate())?(s.streak||0)+1:1;s.last=today();}
+  if(s.last!==today()){const y=new Date();y.setDate(y.getDate()-1);s.streak=s.last===(y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate())?(s.streak||0)+1:1;s.last=today();}
   try{if(window.OAK)OAK.finish(kid,'piano',{pass,pct});}catch(e){}
-  save();post({kind:'pianoDone',unit:LS.u,day:LS.d,title:LS.title,right:LS.right,of:LS.total,pct:Math.round(pct*100),passed:pass,mins:Math.round((Date.now()-LS.t0)/6e4),tries:s.tries[key]});
+  save();post({kind:'pianoDone',unit:LS.u,day:LS.d,title:LS.title,right:LS.right,of:LS.total,pct:Math.round(pct*100),passed:pass,ear:ear.info(),mins:Math.round((Date.now()-LS.t0)/6e4),tries:s.tries[key]});
   app.append(h('div',{class:'card done-card'},h('div',{class:'tag'},'Unit '+LS.u+', day '+LS.d),h('h2',{style:'font-size:28px'},LS.title),
     h('div',{class:'score'},Math.round(pct*100)+'%'),h('div',{class:'stars','aria-label':stars+' stars'},'★'.repeat(stars)+'☆'.repeat(3-stars)),
     h('p',{class:'sub'},pass?'You passed! Tomorrow: the next day.':'Almost! You need 80%. Try again: you\'ll get new music.'),
@@ -405,7 +410,7 @@ const nice=s=>String(s||'').replace(/'S\b/g,"'s");
 const tphNum=t=>{const m=String(t.tph[0]).match(/(\d+)([A-Z]?)/);return m?(+m[1])*10+(m[2]?m[2].charCodeAt(0)-64:0):9999;};
 function level(t){const s=t.st;let p=0;p+=s.srange>9?1:0;p+=s.acc>=2?1:0;p+=s.acc>=4?1:0;p+=s.eighth?1:0;p+=s.dotted?1:0;p+=s.leaps>4?1:0;return p<=1?['Easier','#d8f5e6']:p<=3?['Medium','#fff0cc']:['Harder','#ffd9d0'];}
 function library(){
-  if(!kid)return home();clear();
+  if(!kid)return home();clear();ear.stop();
   const list=h('div',{class:'list'}),q=h('input',{type:'search',placeholder:'Search by number or title (e.g. 100 or Abide)','aria-label':'Search hymns'});
   const sorted=LIB.slice().sort((a,b)=>tphNum(a)-tphNum(b));
   const fill=()=>{const v=q.value.trim().toLowerCase();list.innerHTML='';
@@ -422,7 +427,7 @@ function phrasesOf(notes,ts){const ml=ST.measLen(ts);const out=[];let cur=[];
 let HY=null;
 function hymn(t,part='S',ph=0){
   clear();const parts={S:'Tune',B:'Bass',SB:'Tune+Bass',SAB:'+Alto',SATB:'All 4'};
-  const phr=phrasesOf(t.S,t.ts), idx=phr[Math.min(ph,phr.length-1)], o0=t.S[idx[0]][0], o1=t.S[idx[idx.length-1]][0]+t.S[idx[idx.length-1]][1];
+  const phr=phrasesOf(t.S,t.ts), idx=phr[Math.min(ph,phr.length-1)], o0=ph>0?t.S[idx[0]][0]:0, o1=ph<phr.length-1?t.S[phr[ph+1][0]][0]:1e9;   // the bass may move while the tune rests
   const inR=n=>n[0]>=o0&&n[0]<o1;
   const fS=ST.finger(t.S,t.ks,'R'), fB=ST.finger(t.B,t.ks,'L');
   const mk={S:[{notes:t.S.map((n,i)=>[...n,fS[i]]).filter(inR),clef:'treble',hand:'R'}],B:[{notes:t.B.map((n,i)=>[...n,fB[i]]).filter(inR),clef:'bass',hand:'L'}],
@@ -436,11 +441,12 @@ function hymn(t,part='S',ph=0){
     h('div',{class:'tag'},'TPH '+t.tph.join(', ')+' · '+nice(t.tune)+(t.by?' · '+t.by:'')),seg,body,fb,
     h('div',{class:'foot'},h('button',{class:'big ghost',disabled:ph>0?false:'',on:{click:()=>hymn(t,part,ph-1)}},'← Phrase'),h('button',{class:'big ghost',disabled:ph<phr.length-1?false:'',on:{click:()=>hymn(t,part,ph+1)}},'Phrase →')),
     part.length>2?h('p',{class:'note'},'Several notes at once are harder for the microphone to hear. A quiet room helps; Skip note if it gets stuck.'):null,h('p',{class:'note'},'Tune = right hand · Bass = left hand')].filter(Boolean));
-  const g=GEN;HY=HY&&HY.id===t.id&&HY.part===part&&HY.kid===kid?HY:{id:t.id,part,kid,ok:{}};const fin=()=>{if(phr.every((_,j)=>HY.ok[j])){K(kid).hymns['lib.'+t.id]=1;save();return true;}return false;};
-  ensureEar().then(()=>{if(g!==GEN)return;RUN.play(it,body,fb,{scored:false,next:()=>{if(ph<phr.length-1)hymn(t,part,ph+1);else if(fin()){fb.className='fb ok';fb.textContent='You played the whole '+(part==='S'?'tune':'piece')+'! 🎉';}else{fb.className='fb';fb.textContent='Last phrase done. Play every phrase well (80%) to finish the hymn.';}},result:(r,n)=>{if(n&&r/n>=PASS){HY.ok[ph]=1;if(ph<phr.length-1&&fin()){fb.className='fb ok';fb.textContent='Every phrase done: you played the whole hymn! 🎉';}}post({kind:'pianoHymn',tune:t.id,tph:t.tph[0],part,phrase:ph+1,right:r,of:n});}});});
+  const g=GEN;HY=HY&&HY.id===t.id&&HY.part===part&&HY.kid===kid?HY:{id:t.id,part,kid,ok:{}};if(mk[part]&&mk[part].every(p=>!p.notes.length))HY.ok[ph]=1;   // this hand only rests here
+  const fin=()=>{if(phr.every((_,j)=>HY.ok[j])){K(kid).hymns['lib.'+t.id]=1;save();return true;}return false;};
+  earSoon().then(()=>{if(g!==GEN)return;RUN.play(it,body,fb,{scored:false,next:()=>{if(ph<phr.length-1)hymn(t,part,ph+1);else if(ear.stop(),fin()){fb.className='fb ok';fb.textContent='You played the whole '+(part==='S'?'tune':'piece')+'! 🎉';}else{fb.className='fb';fb.textContent='Last phrase done. Play every phrase well (80%) to finish the hymn.';}},result:(r,n)=>{if(n&&r/n>=PASS){HY.ok[ph]=1;if(ph<phr.length-1&&fin()){fb.className='fb ok';fb.textContent='Every phrase done: you played the whole hymn! 🎉';}}post({kind:'pianoHymn',tune:t.id,tph:t.tph[0],part,phrase:ph+1,right:r,of:n});}});});
 }
 
 const qk=new URLSearchParams(location.search).get('kid');
-window.PP={buildDay,K,S,save,startLesson,library,hymn,map,home,virtualStrike,get LS(){return LS;},set kid(v){kid=v;},get kid(){return kid;}};
+window.PP={ear,click,buildDay,K,S,save,startLesson,library,hymn,map,home,virtualStrike,get LS(){return LS;},set kid(v){kid=v;},get kid(){return kid;}};
 if(qk&&KIDS[qk]){kid=qk;map();}else home();
 })();
