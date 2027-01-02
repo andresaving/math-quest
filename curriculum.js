@@ -4,12 +4,23 @@
 (function(){
 'use strict';
 const U=window.SCHOOL_APP,{ico,h,clear,sheet,say,holdBtn,pwBtn,finished,tone,app,KIDS}=U;
+/* Sherlock Holmes (Andres 2027-01-02). Each part stops before Holmes explains, and she writes her own guess before reading on.
+   The first two stories are in The Adventures of Sherlock Holmes, the third in The Memoirs of Sherlock Holmes. */
+const HOLMES={t:'Sherlock Holmes: Three Mysteries',a:'Arthur Conan Doyle',q:'sherlock-holmes',ch:8,
+  names:['The Red-Headed League, part 1','The Red-Headed League, part 2','The Red-Headed League, part 3','The Blue Carbuncle, part 1','The Blue Carbuncle, part 2','Silver Blaze, part 1','Silver Blaze, part 2','Silver Blaze, part 3'],
+  stops:['Start the story. Stop when the notice on the office door says the League is finished.','Start where you stopped. Stop when Watson agrees to come to Baker Street at ten. Don\'t read on!','Now read to the end and see if you were right.',
+    'Start the story. Stop when shouting breaks out at the goose stall. Don\'t read on!','Now read to the end and see if you were right.',
+    'Start the story. Stop when the train ride is over and they reach Tavistock.','Start where you stopped. Stop when Holmes talks about the dog in the night. Don\'t read on!','Now read to the end and see if you were right.'],
+  asks:['What is strange about Mr. Wilson\'s job? Tell what you noticed.','What is Spaulding really up to? Give your three best clues.','What did Holmes notice that you missed?',
+    'How did the stone get inside the goose? Give your three best clues.','Was Holmes right to do what he did with the thief? Tell why.',
+    'What do you know so far about the night the horse disappeared?','Who took the horse out that night? Give your three best clues.','What did Holmes notice that you missed?']};
 const READING={
  cady:{mode:'self',books:[
   {t:'On the Edge of the Dark Sea of Darkness',a:'Andrew Peterson',q:'wingfeather-1',ch:0,finale:[[46,47,49,50],[35,37,38,39]]},
   /* the copy with the Memoria Press student guide. No finish date: she is still in the book before it (Andres 2026-12-30) */
   {t:'Dangerous Journey',a:'The Story of Pilgrim\'s Progress, arranged by Oliver Hunkin',q:'dangerous-journey',ch:9,guide:1,
     names:['The Slough of Despond','The Interpreter\'s House','The Hill Difficulty','The Fight with Apollyon','The Valley of the Shadow of Death','Vanity Fair','Doubting Castle','The Dark River','Christiana\'s Story']},
+  HOLMES,
   {t:'The Hobbit',a:'J. R. R. Tolkien',q:'the-hobbit',ch:19},
   {t:'Caddie Woodlawn',a:'Carol Ryrie Brink',ch:24},
   {t:'Misty of Chincoteague',a:'Marguerite Henry',ch:0},
@@ -18,6 +29,7 @@ const READING={
   {t:'A Wrinkle in Time',a:'Madeleine L\'Engle',ch:12}]},
  ada:{mode:'aloud',books:[
   {t:'Farmer Boy',a:'Laura Ingalls Wilder',q:'farmer-boy',ch:29},
+  HOLMES,
   {t:'Little House on the Prairie',a:'Laura Ingalls Wilder',ch:26},
   {t:'Stuart Little',a:'E. B. White',ch:15},
   {t:'On the Banks of Plum Creek',a:'Laura Ingalls Wilder',ch:41},
@@ -74,9 +86,12 @@ function liftLevels(){LIFT.forEach(V=>{if((prog(V.kid).p.lift||{})[V.id])return;
   setProg(V.kid,p=>{(p.lift=p.lift||{})[V.id]=1;Object.entries(V.to).forEach(([s,t])=>{const st=lvState(p,s,V.kid);if(st.t<t){st.t=t;st.h=[];}});});});}
 /* a book moved to the front of the line: if she had begun the one it displaced, her place there is kept (Andres 2026-12-29) */
 const markOf=(k,p)=>{const B=READING[k].books;while(p.reading.b<B.length-1&&(p.reading.done||[]).includes(B[p.reading.b].t))p.reading.b++;const b=B[Math.min(p.reading.b,B.length-1)];return(p.reading.at||{})[b.t]||1;};
-const QUEUE=[{id:'dangerous-journey',kid:'cady',b:1,was:'The Hobbit'}];
-function queueBooks(){QUEUE.forEach(V=>{if((prog(V.kid).p.queued||{})[V.id])return;
-  setProg(V.kid,p=>{(p.queued=p.queued||{})[V.id]=1;const q=p.reading;if(q.b===V.b&&q.c>1){(q.at=q.at||{})[V.was]=q.c;q.c=1;}else if(q.b>V.b){(q.at=q.at||{})[READING[V.kid].books[q.b+1]?READING[V.kid].books[q.b+1].t:'']=q.c;q.b=V.b;q.c=1;}(q.log||[]).forEach(e=>{if(e.b>=V.b)e.b++;});});});}
+const QUEUE=[{id:'dangerous-journey',kid:'cady',b:1},{id:'sherlock-holmes',kid:'cady',b:2},{id:'sherlock-holmes',kid:'ada',b:1}];
+function queueBooks(){QUEUE.forEach((V,i)=>{if((prog(V.kid).p.queued||{})[V.id])return;
+  const B=READING[V.kid].books,later=QUEUE.slice(i).filter(X=>X.kid===V.kid).map(X=>B[X.b].t),old=B.filter(b=>!later.includes(b.t));   // the list as it was before this book joined it
+  setProg(V.kid,p=>{(p.queued=p.queued||{})[V.id]=1;const q=p.reading;
+    if(q.b>=V.b){const was=old[Math.min(q.b,old.length-1)];if(q.c>1&&!q.all)(q.at=q.at||{})[was.t]=q.c;q.b=V.b;q.c=1;delete q.all;}
+    (q.log||[]).forEach(e=>{if(e.b>=V.b)e.b++;});});});}
 /* "She's not almost done. She needs to read up to chapter 15" (Andres 2026-12-30): back to that book, one lesson up to that chapter, then a chapter a day.
    The goal counts as met once her place is past it, so a lesson a parent sends back brings it up again. Once per child. */
 const GOALS=[{id:'wingfeather-15',kid:'cady',b:0,to:15}];
@@ -351,8 +366,9 @@ function reading(k){
   if(bk.due&&!fin&&!(p.reading.from||{})[bk.t]){app.append(sheet(k),h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
       h('p',{class:'q sm',style:'margin-top:18px'},'Which chapter do you read next?'),h('div',{class:'opts'},...bk.names.map((n,i)=>h('div',{class:'opt-row'},h('button',{class:'opt',on:{click:()=>{setProg(k,p=>{(p.reading.from=p.reading.from||{})[bk.t]=i+1;p.reading.c=i+1;});reading(k);}}},h('span',{class:'opt-n'},String(i+1)),h('span',{class:'opt-label'},n)))))));
     app.querySelector('.top h1').textContent='Reading';return say(k,'Which chapter do you read next?');}
-  const what=fin?'Finish the book':goal?'Read up to chapter '+goal:bk.due?(upTo>c?'Chapters '+c+' to '+upTo+' of '+bk.ch:'Chapter '+c+' of '+bk.ch+': '+bk.names[c-1]):bk.ch?(unit==='reading'?'Reading '+c+' of '+bk.ch:'Chapter '+c+' of '+bk.ch+(bk.names?': '+bk.names[c-1]:'')):(unit==='poem'?'A few poems':unit==='fable'?'Two fables':'Chapter '+c);
-  const how=fin?'Read to the very last page. Then answer 10 questions about how it ends. '+plan.books[at].t+' is next.':goal?'Start where you left off and read to the end of chapter '+goal+'. Then answer 10 questions about it.':bk.due?'Read '+(upTo>c?'these chapters':'this chapter')+' on your own'+(bk.guide?', then do the same '+(upTo>c?'chapters':'chapter')+' in the student guide':'')+'. The whole book is due '+new Date(bk.due+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'.':plan.mode==='self'?'Read it on your own. About '+tgt+' minutes.'+(bk.guide?' Then do the same chapter in the student guide.':''):KIDS[k].pre?'Snuggle up. Mom or Dad reads it to you.':'Mom or Dad reads it with you. You read a page too!';
+  const what=fin?'Finish the book':goal?'Read up to chapter '+goal:bk.due?(upTo>c?'Chapters '+c+' to '+upTo+' of '+bk.ch:'Chapter '+c+' of '+bk.ch+': '+bk.names[c-1]):bk.ch?(unit==='reading'?'Reading '+c+' of '+bk.ch:bk.stops?bk.names[c-1]:'Chapter '+c+' of '+bk.ch+(bk.names?': '+bk.names[c-1]:'')):(unit==='poem'?'A few poems':unit==='fable'?'Two fables':'Chapter '+c);
+  const stop=!fin&&bk.stops?bk.stops[c-1]:'';
+  const how=(stop?stop+' ':'')+(fin?'Read to the very last page. Then answer 10 questions about how it ends. '+plan.books[at].t+' is next.':goal?'Start where you left off and read to the end of chapter '+goal+'. Then answer 10 questions about it.':bk.due?'Read '+(upTo>c?'these chapters':'this chapter')+' on your own'+(bk.guide?', then do the same '+(upTo>c?'chapters':'chapter')+' in the student guide':'')+'. The whole book is due '+new Date(bk.due+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'.':plan.mode==='self'?'Read it on your own. About '+tgt+' minutes.'+(bk.guide?' Then do the same chapter in the student guide.':''):KIDS[k].pre?'Snuggle up. Mom or Dad reads it to you.':'Mom or Dad reads it with you. You read a page too!');
   // tell it back: one question at a time out loud, then a grown-up marks each answer; that mark is the record
   const pr=NARRATE[ageOf(k)],day=OAK.dayNum();let qs=[...Array(10).keys()].map(i=>pr[(day*3+i)%pr.length]).filter((v,i,a)=>a.indexOf(v)===i);
   const log=p.reading.log||[],prev=log[log.length-1];
@@ -386,8 +402,8 @@ function reading(k){
       ok?h('button',{class:'big gold',on:{click:()=>done(advance,'told')}},'Finish'):h('button',{class:'big gold',on:{click:()=>{logIt(got);qi=0;marks.length=0;OakMotion.soft(drawQ,tell);}}},'Try the questions again'),
       ok&&!bk.ch&&!goal?h('button',{class:'big ghost',style:'margin-top:10px',on:{click:()=>done(wholeBook,'book')}},'I finished this whole book'):null,
       ok?null:h('div',{style:'height:10px'}),ok?null:pwBtn('Tell it to Mom or Dad instead',parentMark,'big ghost')].filter(Boolean));};
-  const writeIt=(lead,pct)=>{tell.innerHTML='';const ask=goal||upTo>c?'What happened in these chapters? Tell who, what and why.':unit==='chapter'?'What happened in this chapter? Tell who, what and why.':'What did you read today? Tell it in your own words.';
-    const from=(p.reading.from||{})[bk.t],go=(fn,note)=>text=>finished(k,'reading',{pass:true,hold:1,pct,note,say:(goal?bk.t+', up to chapter '+goal+'. ':bk.due||bk.guide?bk.t+', '+(upTo>c?'chapters '+c+' to '+upTo:'chapter '+c)+(from>1?' (started at chapter '+from+')':'')+(bk.guide?'. Check the student guide too':'')+'. ':'')+text,back:step(fn)}),box=sayBox({ask,min:pct==null?40:25,button:'Finish',go:t=>go(advance,pct==null?'told':'')(t)}),ta=box[0];
+  const writeIt=(lead,pct)=>{tell.innerHTML='';const ask=!goal&&bk.asks?bk.asks[c-1]:goal||upTo>c?'What happened in these chapters? Tell who, what and why.':unit==='chapter'?'What happened in this chapter? Tell who, what and why.':'What did you read today? Tell it in your own words.';
+    const from=(p.reading.from||{})[bk.t],go=(fn,note)=>text=>finished(k,'reading',{pass:true,hold:1,pct,note,say:(goal?bk.t+', up to chapter '+goal+'. ':bk.stops?bk.names[c-1]+'. ':bk.due||bk.guide?bk.t+', '+(upTo>c?'chapters '+c+' to '+upTo:'chapter '+c)+(from>1?' (started at chapter '+from+')':'')+(bk.guide?'. Check the student guide too':'')+'. ':'')+text,back:step(fn)}),box=sayBox({ask,min:!RIGOR[k]?15:pct==null?40:25,button:'Finish',go:t=>go(advance,pct==null?'told':'')(t)}),ta=box[0];
     tell.append(...[h('p',{class:'tag'},'Tell it back'),h('p',{class:'q sm'},ask),h('p',{class:'hint'},lead+'Write it in whole sentences.'),...box,
       bk.ch||goal?null:(()=>{const w=h('button',{class:'big ghost',style:'margin-top:10px',disabled:true,on:{click:()=>go(wholeBook,'book')(ta.value.trim().replace(/\s+/g,' '))}},'I finished this whole book');ta.addEventListener('input',()=>{w.disabled=box[2].disabled;});return w;})()].filter(Boolean));
     say(k,ask);tell.scrollIntoView({block:'start'});};
@@ -413,9 +429,9 @@ function reading(k){
       if(!fin)setProg(k,p=>{(p.reading.log=p.reading.log||[]).push({b:bi,c,day,got,of:items.length,quiz:1});if(p.reading.log.length>60)p.reading.log.splice(0,p.reading.log.length-60);});
       if(!ok)blink();
       // passed: now she tells it in writing, and that is what Mom or Dad reads
-      if(ok&&!fin&&RIGOR[k])return writeIt(got+' of '+items.length+' right. ',pct);
+      if(ok&&!fin&&(RIGOR[k]||bk.asks))return writeIt(got+' of '+items.length+' right. ',pct);
       tell.append(...[h('p',{class:'tag'},fin?'How it ends':'Chapter quiz'),h('p',{class:'q'},got+' of '+items.length+' right'),
-        h('p',{class:'hint'},ok?'You really read it. Well done.':'You need '+Math.ceil(items.length*0.8-1e-9)+' right to finish. Look back through the '+(fin?'last chapters':'chapter')+' and try again.'),
+        h('p',{class:'hint'},ok?'You really read it. Well done.':'You need '+Math.ceil(items.length*0.8-1e-9)+' right to finish. Look back through the '+(fin?'last chapters':bk.stops?'story':'chapter')+' and try again.'),
         ok?h('button',{class:'big gold',on:{click:()=>{const back=fin?(finDone(got),{fin:bi}):step(advance);finished(k,'reading',{pass:true,pct,back});}}},'Finish'):
           h('button',{class:'big gold',on:{click:()=>{if(fin)return startQuiz();i=0;first.length=0;OakMotion.soft(one,tell);}}},'Try the questions again'),
         fin&&!ok?byParent():null,
@@ -435,7 +451,7 @@ function reading(k){
     // up to a chapter: four questions from that chapter, the rest shared between the ones before it
     if(goal&&B){const of=x=>shuffle(((B.chapters||{})[String(x)]||{items:[]}).items),end=of(goal).slice(0,4),L=Object.keys(B.chapters||{}).map(Number).filter(x=>x<goal).flatMap(x=>of(x).map((y,j)=>[j,y])).sort((m,n)=>m[0]-n[0]).map(x=>x[1]);C={items:shuffle([...L.slice(0,10-end.length),...end])};}
     const items=C&&C.items&&C.items.length?C.items:null;
-    tell.style.display='';if(items)runQuiz(items);else if(RIGOR[k])writeIt('',null);else drawQ();tell.scrollIntoView({block:'start'});});
+    tell.style.display='';if(items)runQuiz(items);else if(RIGOR[k]||bk.asks)writeIt('',null);else drawQ();tell.scrollIntoView({block:'start'});});
   const T=OAK_TIME.card(k,'reading',{noun:'Reading',hint:'Get the book first. The clock starts when you tap Start.',ready:KIDS[k].pre?'We read it':'I read it, now tell it back',go:startQuiz});
   app.append(sheet(k),
     h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),

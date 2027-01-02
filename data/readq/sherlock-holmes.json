@@ -1,0 +1,525 @@
+{
+ "title": "Sherlock Holmes: Three Mysteries",
+ "chapters": {
+  "1": {
+   "name": "The Red-Headed League, part 1",
+   "items": [
+    {
+     "q": "What does the newspaper advertisement offer a red-headed man?",
+     "ch": [
+      "Ten pounds for a lock of his hair",
+      "A free room near Fleet Street in London",
+      "Four pounds a week for very light work",
+      "A share in a shop owned by an American"
+     ],
+     "a": 2
+    },
+    {
+     "q": "How does Holmes know that Mr. Wilson has worked with his hands?",
+     "ch": [
+      "His right hand is larger than his left",
+      "His coat has sawdust on the sleeves",
+      "His fingers are stained with dark ink",
+      "His boots are worn down at the heels"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Why does Vincent Spaulding say he will work for half pay?",
+     "ch": [
+      "He owes Mr. Wilson some money",
+      "He is given a room and his meals",
+      "He only works in the mornings",
+      "He wants to learn the business"
+     ],
+     "a": 3
+    },
+    {
+     "q": "What does Spaulding keep going down to the cellar to do?",
+     "ch": [
+      "Count the goods for sale",
+      "Develop his photographs",
+      "Mend the broken clocks",
+      "Look after his rabbits"
+     ],
+     "a": 1
+    },
+    {
+     "q": "How does Duncan Ross make sure Mr. Wilson's hair is real?",
+     "ch": [
+      "He takes hold of it and pulls",
+      "He rubs it with a wet cloth",
+      "He looks at it under a lens",
+      "He asks Spaulding to swear to it"
+     ],
+     "a": 0
+    },
+    {
+     "q": "What work does Mr. Wilson do at the League's office?",
+     "ch": [
+      "He writes letters to red-headed men",
+      "He adds up the League's accounts",
+      "He copies out an encyclopedia",
+      "He reads the newspapers aloud"
+     ],
+     "a": 2
+    }
+   ]
+  },
+  "2": {
+   "name": "The Red-Headed League, part 2",
+   "items": [
+    {
+     "q": "What does Mr. Wilson find at the address the manager left behind?",
+     "ch": [
+      "An empty house to let",
+      "A maker of false knee-caps",
+      "A shop that sells wigs",
+      "An office of lawyers"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which of these does Holmes ask about Spaulding?",
+     "ch": [
+      "Whether his hair is dyed",
+      "Whether he can play the violin",
+      "Whether he has been to America",
+      "Whether his ears are pierced"
+     ],
+     "a": 3
+    },
+    {
+     "q": "What does Holmes do on the pavement outside Mr. Wilson's shop?",
+     "ch": [
+      "He measures it in long steps",
+      "He kneels to look for footprints",
+      "He thumps it with his stick",
+      "He chalks a mark beside the door"
+     ],
+     "a": 2
+    },
+    {
+     "q": "Holmes knocks at the shop and asks the way. What did he really want to see?",
+     "ch": [
+      "The knees of Spaulding's trousers",
+      "The scar on Spaulding's forehead",
+      "The lock on the door of the shop",
+      "The steps that lead to the cellar"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Which of these stands in the busy street behind the square?",
+     "ch": [
+      "A police station",
+      "A railway station",
+      "A newspaper office",
+      "A branch of a bank"
+     ],
+     "a": 3
+    },
+    {
+     "q": "How do Holmes and Watson spend the rest of the afternoon?",
+     "ch": [
+      "Asking questions at Scotland Yard",
+      "Listening to music at a concert",
+      "Watching the shop from a window",
+      "Reading old newspapers at home"
+     ],
+     "a": 1
+    }
+   ]
+  },
+  "3": {
+   "name": "The Red-Headed League, part 3",
+   "items": [
+    {
+     "q": "Where do Holmes and the others wait in the dark?",
+     "ch": [
+      "In the cellar of the bank",
+      "In the cellar of Mr. Wilson's shop",
+      "In the office of the League",
+      "In the lane behind the square"
+     ],
+     "a": 0
+    },
+    {
+     "q": "What had the thieves come to steal?",
+     "ch": [
+      "Jewels left at the pawnshop",
+      "Bank notes printed that week",
+      "Gold coins borrowed from France",
+      "Silver plate owned by a duke"
+     ],
+     "a": 2
+    },
+    {
+     "q": "Who is Vincent Spaulding really?",
+     "ch": [
+      "Duncan Ross, who runs the League",
+      "John Clay, a well-known criminal",
+      "Peter Jones, a police agent",
+      "William Morris, a lawyer"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Why did the thieves invent the Red-Headed League?",
+     "ch": [
+      "To find a partner with red hair",
+      "To get money from red-headed men",
+      "To learn what Mr. Wilson owned",
+      "To keep Mr. Wilson out of his shop"
+     ],
+     "a": 3
+    },
+    {
+     "q": "What did Holmes learn by hitting the pavement?",
+     "ch": [
+      "The tunnel was right under his feet",
+      "The stones had been moved lately",
+      "The cellar did not run out in front",
+      "Someone was listening down below"
+     ],
+     "a": 2
+    },
+    {
+     "q": "Why did Holmes expect the thieves on a Saturday?",
+     "ch": [
+      "They would have two days to get away",
+      "The guards went home on Saturdays",
+      "Mr. Wilson would be away from home",
+      "The gold would arrive that evening"
+     ],
+     "a": 0
+    }
+   ]
+  },
+  "4": {
+   "name": "The Blue Carbuncle, part 1",
+   "items": [
+    {
+     "q": "Who brings the lost hat and the goose to Holmes?",
+     "ch": [
+      "Breckinridge, the goose seller",
+      "Windigate, who keeps the inn",
+      "Horner, who works as a plumber",
+      "Peterson, the commissionaire"
+     ],
+     "a": 3
+    },
+    {
+     "q": "Why does Holmes say the owner of the hat must be clever?",
+     "ch": [
+      "The hat is very costly",
+      "The hat is very large",
+      "The hat is neatly mended",
+      "The hat has his name inside"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Where is the blue stone found?",
+     "ch": [
+      "Inside the goose",
+      "Inside the lining of the hat",
+      "Under the broken window",
+      "In a box at the hotel"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Who has been arrested for stealing the stone?",
+     "ch": [
+      "Henry Baker, who lost the goose",
+      "James Ryder, who works at the hotel",
+      "John Horner, a plumber",
+      "Catherine Cusack, the lady's maid"
+     ],
+     "a": 2
+    },
+    {
+     "q": "How does Holmes know that Henry Baker is not the thief?",
+     "ch": [
+      "He asks for the reward money",
+      "He gladly takes a different goose",
+      "He was away from London that day",
+      "He tells Holmes who the thief is"
+     ],
+     "a": 1
+    },
+    {
+     "q": "How does Holmes get the goose seller to show him his books?",
+     "ch": [
+      "He tells him that he works for the police",
+      "He offers to buy all of the geese he has left",
+      "He says that one of the geese made someone ill",
+      "He bets him that the goose was raised in town or country"
+     ],
+     "a": 3
+    }
+   ]
+  },
+  "5": {
+   "name": "The Blue Carbuncle, part 2",
+   "items": [
+    {
+     "q": "Who stole the blue stone?",
+     "ch": [
+      "Henry Baker, who lost the goose",
+      "John Horner, the plumber",
+      "James Ryder, who works at the hotel",
+      "Breckinridge, the goose seller"
+     ],
+     "a": 2
+    },
+    {
+     "q": "Why was it easy to make people think Horner did it?",
+     "ch": [
+      "He had been in trouble for robbery before",
+      "He was seen running from the hotel",
+      "He had the empty jewel box in his room",
+      "He told a friend that he needed money"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Whose geese were they before they went to market?",
+     "ch": [
+      "The hotel cook's",
+      "The countess's",
+      "Henry Baker's",
+      "The thief's sister's"
+     ],
+     "a": 3
+    },
+    {
+     "q": "How did the thief lose the stone?",
+     "ch": [
+      "He dropped it on the way to Kilburn",
+      "He carried off the wrong goose",
+      "His friend took it while he slept",
+      "He hid it in a hat and left it behind"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What does Holmes do with the thief in the end?",
+     "ch": [
+      "He lets him go",
+      "He hands him to the police",
+      "He takes him to the countess",
+      "He sends him to see Horner"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Why does Holmes think Horner will be set free?",
+     "ch": [
+      "The countess has asked the judge to let him go",
+      "Peterson saw him in the street at that time",
+      "The thief will not speak against him in court",
+      "Holmes has written down all that the thief said"
+     ],
+     "a": 2
+    }
+   ]
+  },
+  "6": {
+   "name": "Silver Blaze, part 1",
+   "items": [
+    {
+     "q": "How does Holmes work out the speed of the train?",
+     "ch": [
+      "He counts the stations on the map",
+      "He times the telegraph posts going by",
+      "He asks the guard at the last stop",
+      "He counts the turns of the wheels"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Why does everyone care so much about Silver Blaze?",
+     "ch": [
+      "He belongs to the royal family",
+      "He has never been ridden before",
+      "He has been stolen once already",
+      "He is the favorite to win a big race"
+     ],
+     "a": 3
+    },
+    {
+     "q": "What was mixed into the stable boy's supper?",
+     "ch": [
+      "Rat poison",
+      "Strong brandy",
+      "Powdered opium",
+      "Crushed leaves"
+     ],
+     "a": 2
+    },
+    {
+     "q": "What did Ned Hunter have for supper that night?",
+     "ch": [
+      "Curried mutton",
+      "Cold beef",
+      "Rabbit stew",
+      "Bread and cheese"
+     ],
+     "a": 0
+    },
+    {
+     "q": "What was in John Straker's right hand when he was found?",
+     "ch": [
+      "A heavy stick",
+      "A piece of bridle",
+      "A silver watch",
+      "A small knife"
+     ],
+     "a": 3
+    },
+    {
+     "q": "Who have the police arrested?",
+     "ch": [
+      "Silas Brown",
+      "Fitzroy Simpson",
+      "Ned Hunter",
+      "Lord Backwater"
+     ],
+     "a": 1
+    }
+   ]
+  },
+  "7": {
+   "name": "Silver Blaze, part 2",
+   "items": [
+    {
+     "q": "What does Holmes find in the mud where Straker died?",
+     "ch": [
+      "A half-burned match",
+      "A torn piece of cloth",
+      "A lost horseshoe nail",
+      "A button from a coat"
+     ],
+     "a": 0
+    },
+    {
+     "q": "What surprising paper was in Straker's pocket?",
+     "ch": [
+      "A letter from the owner of Mapleton",
+      "A ticket for a ship leaving England",
+      "A dressmaker's bill in another man's name",
+      "A list of bets on the Wessex Cup"
+     ],
+     "a": 2
+    },
+    {
+     "q": "How does Holmes prove the tracks are Silver Blaze's?",
+     "ch": [
+      "He measures how long the steps are",
+      "He fits a horseshoe into the print",
+      "He follows them back to the stable",
+      "He asks the groom who found them"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Where do the tracks lead in the end?",
+     "ch": [
+      "To a camp on the moor",
+      "To the town of Tavistock",
+      "To the railway station",
+      "To the Mapleton stables"
+     ],
+     "a": 3
+    },
+    {
+     "q": "What does Holmes learn about the sheep?",
+     "ch": [
+      "Three of them have been stolen",
+      "The dog has been chasing them",
+      "Three of them have gone lame",
+      "They were moved that same night"
+     ],
+     "a": 2
+    },
+    {
+     "q": "What does Holmes tell Colonel Ross about the race?",
+     "ch": [
+      "To leave his horse's name on the list",
+      "To enter a different horse instead",
+      "To ask for the race to be put off",
+      "To tell the papers the horse is lost"
+     ],
+     "a": 0
+    }
+   ]
+  },
+  "8": {
+   "name": "Silver Blaze, part 3",
+   "items": [
+    {
+     "q": "Why does Colonel Ross not know his own horse at the race?",
+     "ch": [
+      "It is wearing another owner's colors",
+      "Its mane and tail have been cut short",
+      "It has grown thin since it was lost",
+      "Its white markings are covered up"
+     ],
+     "a": 3
+    },
+    {
+     "q": "Why did the dog stay quiet that night?",
+     "ch": [
+      "It had been given the drugged food",
+      "It knew the person who came in",
+      "It was locked up in the house",
+      "It was asleep in the loft"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What was Straker going to do with the little knife?",
+     "ch": [
+      "Make a tiny cut so the horse would limp",
+      "Cut the rope that held the horse",
+      "Fight the man who followed him",
+      "Cut off a piece of the horse's mane"
+     ],
+     "a": 0
+    },
+    {
+     "q": "How did John Straker die?",
+     "ch": [
+      "He fell on his own knife",
+      "Simpson hit him with a stick",
+      "The horse kicked him",
+      "Silas Brown fought with him"
+     ],
+     "a": 2
+    },
+    {
+     "q": "Why was the curry an important clue?",
+     "ch": [
+      "Only Simpson knew how to make it",
+      "Its strong taste hid the drug",
+      "It made the stable boy thirsty",
+      "Nobody else in the house ate it"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Why had the sheep gone lame?",
+     "ch": [
+      "The horse had trampled them",
+      "The moor was too stony for them",
+      "The dog had bitten their legs",
+      "Straker had practiced on them"
+     ],
+     "a": 3
+    }
+   ]
+  }
+ }
+}
