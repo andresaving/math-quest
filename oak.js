@@ -106,7 +106,8 @@ function sendBack(k,d,sub,at){const s=load(),K=kidOf(s,k),D=(K.days||{})[d],r=D&
   if(b){if(b.fin!=null){const q=p.reading;if(q&&q.log)q.log=q.log.filter(x=>!(x.fin&&x.b===b.fin));}
     else if(b.bk){const q=p[b.bk];if(q&&q.fin){delete q.fin[b.ch];if(q.ch)q.ch[b.ch]=b.pg||0;}else if(q&&q.ch===b.ch+1){q.ch=b.ch;q.pg=b.pg||0;}}   // a book chapter: the bookmark goes back too, she reads again, then its quiz
     else if(b.x){if(p.extraDone)delete p.extraDone[b.x];}
-    else if(sub==='reading'){const q=p.reading;if(q&&q.b===b.to[0]&&q.c===b.to[1]){q.b=b.b;q.c=b.c;if(q.done&&b.t)q.done=q.done.filter(t=>t!==b.t);delete q.all;}}
+    else if(sub==='reading'){const q=p.reading;if(q&&q.b===b.to[0]&&q.c===b.to[1]){q.b=b.b;q.c=b.c;if(b.resume&&!q.resume)q.resume=b.resume;if(q.done&&b.t)q.done=q.done.filter(t=>t!==b.t);delete q.all;}
+      else if(q&&q.resume&&q.resume.b===b.to[0]&&q.resume.c===b.to[1]){q.resume.b=b.b;q.resume.c=b.c;if(q.at&&b.t)q.at[b.t]=b.c;if(q.done&&b.t)q.done=q.done.filter(t=>t!==b.t);}}   // that book is waiting while she reads another
     else if(sub==='phonics'){try{const key='oakPhonics:'+k,q=JSON.parse(localStorage.getItem(key));if(q&&q.n===b.n+1){q.n=b.n;localStorage.setItem(key,JSON.stringify(q));}}catch(e){}}
     else if(p[sub]===b.n+1)p[sub]=b.n;}
   save(s);return true;}

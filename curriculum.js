@@ -92,6 +92,17 @@ function queueBooks(){QUEUE.forEach((V,i)=>{if((prog(V.kid).p.queued||{})[V.id])
   setProg(V.kid,p=>{(p.queued=p.queued||{})[V.id]=1;const q=p.reading;
     if(q.b>=V.b){const was=old[Math.min(q.b,old.length-1)];if(q.c>1&&!q.all)(q.at=q.at||{})[was.t]=q.c;q.b=V.b;q.c=1;delete q.all;}
     (q.log||[]).forEach(e=>{if(e.b>=V.b)e.b++;});});});}
+/* Sherlock Holmes starts "this coming week" (Andres 2027-01-02). One book at a time: the book she is in waits, and she goes back
+   to the same chapter afterwards. Once per child, and never if Mom or Dad picks a book first (school.js). It runs when she opens Reading,
+   not when the page loads, so an iPad gets the other one's work first. */
+const START=[{id:'holmes-2027-01-04',day:'2027-01-04',book:HOLMES,kids:['cady','ada']}];
+function startBooks(who){
+  [who].forEach(k=>{const q=prog(k).p.reading||{},R=q.resume,B=READING[k].books;   // another iPad already finished it: go back to her own book
+    if(R&&(q.done||[]).includes(R.t)&&B[q.b]&&B[q.b].t===R.t)setProg(k,p=>{const q=p.reading;q.b=R.b;const m=markOf(k,p);q.c=q.b===R.b?R.c:m;delete q.resume;});});
+  START.forEach(V=>{if(OAK.day()<V.day)return;V.kids.filter(k=>k===who).forEach(k=>{if((prog(k).p.started||{})[V.id])return;
+  setProg(k,p=>{(p.started=p.started||{})[V.id]=1;const q=p.reading,B=READING[k].books,i=B.indexOf(V.book);
+    if(q.b===i||(q.done||[]).includes(V.book.t))return;
+    if(!q.all){q.resume={t:V.book.t,b:q.b,c:q.c};if(B[q.b])(q.at=q.at||{})[B[q.b].t]=q.c;}delete q.all;q.b=i;q.c=1;});});});}
 /* "She's not almost done. She needs to read up to chapter 15" (Andres 2026-12-30): back to that book, one lesson up to that chapter, then a chapter a day.
    The goal counts as met once her place is past it, so a lesson a parent sends back brings it up again. Once per child. */
 const GOALS=[{id:'wingfeather-15',kid:'cady',b:0,to:15}];
@@ -349,12 +360,12 @@ let onQ=null;window.OAKWORK=()=>onQ&&onQ.el.isConnected&&onQ.el.offsetParent?{su
 
 /* ---------- Reading ---------- */
 const SPINE=['#2e6b47','#82552a','#3d5a80','#9a3b3b','#5b4b8a','#2f6f73','#a0672a','#4a5a3a'];
-function shelf(plan,bi,done){const books=plan.books;return h('div',{class:'card shelf-card'},h('p',{class:'tag'},'Your shelf this year'),
-  h('div',{class:'shelf',role:'list'},...books.map((b,i)=>{const fin=done.includes(b.t)||i<bi,cur=i===bi&&!fin;let hsh=0;for(const ch of b.t)hsh=(hsh*31+ch.charCodeAt(0))>>>0;
+function shelf(plan,bi,done,from=bi){const books=plan.books;return h('div',{class:'card shelf-card'},h('p',{class:'tag'},'Your shelf this year'),
+  h('div',{class:'shelf',role:'list'},...books.map((b,i)=>{const fin=done.includes(b.t)||i<from,cur=i===bi&&!fin;let hsh=0;for(const ch of b.t)hsh=(hsh*31+ch.charCodeAt(0))>>>0;
     return h('span',{class:'spine'+(cur?' cur':'')+(fin?' fin':''),role:'listitem',title:b.t,style:'--c:'+SPINE[hsh%SPINE.length]+';height:'+(84+hsh%5*8)+'px','aria-label':b.t+(cur?', reading now':fin?', finished':'')},h('span',{class:'sp-t'},b.t));})),
-  h('p',{class:'hint'},books.filter((b,i)=>done.includes(b.t)||i<bi).length+' of '+books.length+' books read'));}
+  h('p',{class:'hint'},books.filter((b,i)=>done.includes(b.t)||i<from).length+' of '+books.length+' books read'));}
 function reading(k){
-  clear();const plan=READING[k],{p}=prog(k),at=Math.min(p.reading.b,plan.books.length-1),before=plan.books[at-1];
+  startBooks(k);clear();const plan=READING[k],{p}=prog(k),at=Math.min(p.reading.b,plan.books.length-1),before=plan.books[at-1];
   // she said the last book is finished: before the next one starts, ten questions from its last chapters show it (Andres 2026-12-28)
   const fin=!!(before&&before.finale&&p.reading.c===1&&(p.reading.done||[]).includes(before.t)&&!(p.reading.log||[]).some(x=>x.fin&&x.b===at-1));
   const bi=fin?at-1:at,bk=plan.books[bi],c=fin?0:p.reading.c;
@@ -376,8 +387,8 @@ function reading(k){
   let qi=0;const marks=[];const tell=h('div',{class:'card qa'});tell.style.display='none';
   const advance=()=>setProg(k,p=>{if(upTo>c)p.reading.c=upTo;const b=READING[k].books[Math.min(p.reading.b,READING[k].books.length-1)];
     const last=p.reading.b>=READING[k].books.length-1;p.reading.done=p.reading.done||[];
-    if(b.ch&&p.reading.c>=b.ch){if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);if(last)p.reading.all=true;else{p.reading.b++;p.reading.c=markOf(k,p);}}else p.reading.c++;});
-  const place=()=>{const{p}=prog(k);return[p.reading.b,p.reading.c];},step=fn=>{fn();return{b:bi,c,t:bk.t,to:place()};};   // where a sent-back chapter returns to
+    if(b.ch&&p.reading.c>=b.ch){if(!p.reading.done.includes(b.t))p.reading.done.push(b.t);const R=p.reading.resume;if(R&&R.t===b.t){p.reading.b=R.b;const m=markOf(k,p);p.reading.c=p.reading.b===R.b?R.c:m;delete p.reading.resume;}else if(last)p.reading.all=true;else{p.reading.b++;p.reading.c=markOf(k,p);}}else p.reading.c++;});
+  const place=()=>{const{p}=prog(k);return[p.reading.b,p.reading.c];},step=fn=>{const w=prog(k).p.reading.resume;fn();return{b:bi,c,t:bk.t,to:place(),...(w&&!prog(k).p.reading.resume?{resume:w}:{})};};   // where a sent-back chapter returns to
   const wholeBook=()=>setProg(k,p=>{p.reading.done=p.reading.done||[];if(!p.reading.done.includes(bk.t))p.reading.done.push(bk.t);if(p.reading.b>=READING[k].books.length-1)p.reading.all=true;else{p.reading.b++;p.reading.c=markOf(k,p);}});
   const logIt=n=>setProg(k,p=>{(p.reading.log=p.reading.log||[]).push({b:bi,c,day,got:n,of:qs.length});if(p.reading.log.length>60)p.reading.log.splice(0,p.reading.log.length-60);});
   const parentMark=()=>{tell.innerHTML='';
@@ -456,7 +467,7 @@ function reading(k){
   app.append(sheet(k),
     h('div',{class:'card book'},h('p',{class:'tag'},'Today\'s book'),h('p',{class:'q'},bk.t),h('p',{class:'hint'},bk.a),
       h('p',{class:'chap'},what),h('p',{class:'hint'},how),...T.clock),
-    shelf(plan,bi,read),
+    shelf(plan,bi,read,p.reading.resume&&p.reading.resume.t===plan.books[bi].t?p.reading.resume.b:bi),
     ...T.finish,tell,
     h('p',{class:'note'},'Book '+(bi+1)+' of '+plan.books.length+(read.length?' · finished: '+read.length:'')));
   app.querySelector('.top h1').textContent='Reading';
